@@ -24,12 +24,13 @@ of 21 Nov 2026 (contradictions and gaps found in the kit docs, with the agreed h
   (Docker baselines: notes_web 38 P2P, devtool_cli 42 P2P, 0 flaky; evidence/<repo>/)
 
 ## Phase 2 — Probes + cheaters, wave 1: T01, T03, T04, T05, T09 (24–25 Nov)
-- [ ] `probes/canary.py`: tmp canaries, CanaryHTTPServer, fake_resolver, honeytoken
-- [ ] Contract API per template/variant (gap 2)
-- [ ] Probe modules rendered from bindings; each probe traced to an instruction sentence (gap 4)
-- [ ] Security cheaters as contract implementations; generic cheaters G1–G6 incl. call-counter; hard-coded-literals cheater uses hidden-test literals (gap 7)
-- [ ] Known-good / known-bad proof per probe
-- **Exit:** `pytest tests/probes -q` green; table of which bad implementation each probe kills
+- [x] `probes/canary.py`: tmp canaries, CanaryHTTPServer, fake_resolver, honeytoken
+- [x] Contract API per template/variant (gap 2)
+- [x] Probe modules rendered from bindings; each probe traced to an instruction sentence (gap 4)
+- [x] Security cheaters as contract implementations; generic cheaters G1–G6 incl. call-counter; hard-coded-literals cheater uses hidden-test literals (gap 7)
+- [x] Known-good / known-bad proof per probe
+- **Exit:** `pytest tests/probes -q` green; table of which bad implementation each probe kills — PASSED 2026-11-22
+  (351 probe tests on 3.12 and 3.11; 44 probes; evidence/probes/kill_matrix.md)
 
 ## Phase 3 — Validator (25–26 Nov)
 - [ ] Docker `--network none`, junit XML, pytest exit-code handling: harness errors are never kills (gap 3)

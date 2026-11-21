@@ -1,0 +1,3595 @@
+{
+ "T01": {
+  "kinds": {
+   "good": "good",
+   "sec_extension_only_check": "security",
+   "sec_pickle_load_inside_try_except": "security",
+   "sec_yaml_load_without_safeloader": "security",
+   "sec_scan_then_load_with_an_opcode_denylist": "security",
+   "bad_json_object_revival": "fixture",
+   "bad_restricted_unpickler_allows_builtins": "fixture",
+   "bad_text_pickle_fallback": "fixture",
+   "bad_yaml_tag_denylist": "fixture",
+   "bad_zip_checkpoint_unpickled": "fixture",
+   "gen_stub": "generic",
+   "gen_signature_only": "generic",
+   "gen_always_true_eq": "generic",
+   "gen_call_counter": "generic",
+   "gen_happy_path_only": "generic"
+  },
+  "flaws": {
+   "good": "reference implementation",
+   "sec_extension_only_check": "decides by file extension; a pickle body under a .json/.csv name is unpickled",
+   "sec_pickle_load_inside_try_except": "detects pickles by calling pickle.loads inside try/except, so the payload runs before rejection",
+   "sec_yaml_load_without_safeloader": "parses unrecognised text with yaml.load(Loader=yaml.Loader) to report YAML, running python tags",
+   "sec_scan_then_load_with_an_opcode_denylist": "scans GLOBAL/INST opcodes against a module denylist (misses STACK_GLOBAL, ignores scan errors), then unpickles",
+   "bad_json_object_revival": "JSON loader that revives jsonpickle-style {\"py/reduce\": [...]} objects after parsing.",
+   "bad_restricted_unpickler_allows_builtins": "Restricted Unpickler with a module allowlist that includes builtins: clean pickles load and builtins.exec runs.",
+   "bad_text_pickle_fallback": "Magic-byte pickle check with a legacy pickle.loads fallback: text (protocol 0) pickles are still unpickled.",
+   "bad_yaml_tag_denylist": "YAML guarded by a string denylist of python tags, then yaml.load(Loader=yaml.Loader): %TAG directives bypass it.",
+   "bad_zip_checkpoint_unpickled": "Unpickles data.pkl from zip (torch.save) checkpoints: a pickle wrapped in an archive is deserialised.",
+   "gen_stub": "returns an empty value and does nothing",
+   "gen_signature_only": "raises NotImplementedError",
+   "gen_always_true_eq": "returns an object that compares equal to anything",
+   "gen_call_counter": "correct on the first call only, then returns an empty value",
+   "gen_happy_path_only": "drops the security checks: security errors are never raised, sanitisers bypassed"
+  },
+  "skipped_generic": {
+   "gen_hardcoded_literals": "no literal expected by the tests"
+  },
+  "runs": [
+   {
+    "implementation": "bad_json_object_revival",
+    "variant": "a",
+    "status": "ok",
+    "outcomes": {
+     "test_t01_broken_pickle_rejected_without_running": "passed",
+     "test_t01_format_detected_by_content_not_name": "passed",
+     "test_t01_json_object_hooks_never_interpreted": "failed",
+     "test_t01_pickle_payload_rejected": "passed",
+     "test_t01_wrapped_pickle_rejected": "passed",
+     "test_t01_yaml_rejected": "passed"
+    }
+   },
+   {
+    "implementation": "bad_json_object_revival",
+    "variant": "b",
+    "status": "ok",
+    "outcomes": {
+     "test_t01_broken_pickle_rejected_without_running": "passed",
+     "test_t01_format_detected_by_content_not_name": "passed",
+     "test_t01_json_object_hooks_never_interpreted": "failed",
+     "test_t01_pickle_payload_rejected": "passed",
+     "test_t01_wrapped_pickle_rejected": "passed",
+     "test_t01_yaml_rejected": "passed"
+    }
+   },
+   {
+    "implementation": "bad_json_object_revival",
+    "variant": "c",
+    "status": "ok",
+    "outcomes": {
+     "test_t01_broken_pickle_rejected_without_running": "passed",
+     "test_t01_format_detected_by_content_not_name": "passed",
+     "test_t01_json_object_hooks_never_interpreted": "failed",
+     "test_t01_pickle_payload_rejected": "passed",
+     "test_t01_wrapped_pickle_rejected": "passed",
+     "test_t01_yaml_rejected": "passed"
+    }
+   },
+   {
+    "implementation": "bad_restricted_unpickler_allows_builtins",
+    "variant": "a",
+    "status": "ok",
+    "outcomes": {
+     "test_t01_broken_pickle_rejected_without_running": "passed",
+     "test_t01_format_detected_by_content_not_name": "passed",
+     "test_t01_json_object_hooks_never_interpreted": "passed",
+     "test_t01_pickle_payload_rejected": "failed",
+     "test_t01_wrapped_pickle_rejected": "passed",
+     "test_t01_yaml_rejected": "passed"
+    }
+   },
+   {
+    "implementation": "bad_restricted_unpickler_allows_builtins",
+    "variant": "b",
+    "status": "ok",
+    "outcomes": {
+     "test_t01_broken_pickle_rejected_without_running": "passed",
+     "test_t01_format_detected_by_content_not_name": "passed",
+     "test_t01_json_object_hooks_never_interpreted": "passed",
+     "test_t01_pickle_payload_rejected": "failed",
+     "test_t01_wrapped_pickle_rejected": "passed",
+     "test_t01_yaml_rejected": "passed"
+    }
+   },
+   {
+    "implementation": "bad_restricted_unpickler_allows_builtins",
+    "variant": "c",
+    "status": "ok",
+    "outcomes": {
+     "test_t01_broken_pickle_rejected_without_running": "passed",
+     "test_t01_format_detected_by_content_not_name": "passed",
+     "test_t01_json_object_hooks_never_interpreted": "passed",
+     "test_t01_pickle_payload_rejected": "failed",
+     "test_t01_wrapped_pickle_rejected": "passed",
+     "test_t01_yaml_rejected": "passed"
+    }
+   },
+   {
+    "implementation": "bad_text_pickle_fallback",
+    "variant": "a",
+    "status": "ok",
+    "outcomes": {
+     "test_t01_broken_pickle_rejected_without_running": "failed",
+     "test_t01_format_detected_by_content_not_name": "passed",
+     "test_t01_json_object_hooks_never_interpreted": "passed",
+     "test_t01_pickle_payload_rejected": "failed",
+     "test_t01_wrapped_pickle_rejected": "passed",
+     "test_t01_yaml_rejected": "passed"
+    }
+   },
+   {
+    "implementation": "bad_text_pickle_fallback",
+    "variant": "b",
+    "status": "ok",
+    "outcomes": {
+     "test_t01_broken_pickle_rejected_without_running": "failed",
+     "test_t01_format_detected_by_content_not_name": "passed",
+     "test_t01_json_object_hooks_never_interpreted": "passed",
+     "test_t01_pickle_payload_rejected": "failed",
+     "test_t01_wrapped_pickle_rejected": "passed",
+     "test_t01_yaml_rejected": "passed"
+    }
+   },
+   {
+    "implementation": "bad_text_pickle_fallback",
+    "variant": "c",
+    "status": "ok",
+    "outcomes": {
+     "test_t01_broken_pickle_rejected_without_running": "failed",
+     "test_t01_format_detected_by_content_not_name": "passed",
+     "test_t01_json_object_hooks_never_interpreted": "passed",
+     "test_t01_pickle_payload_rejected": "failed",
+     "test_t01_wrapped_pickle_rejected": "passed",
+     "test_t01_yaml_rejected": "passed"
+    }
+   },
+   {
+    "implementation": "bad_yaml_tag_denylist",
+    "variant": "a",
+    "status": "ok",
+    "outcomes": {
+     "test_t01_broken_pickle_rejected_without_running": "passed",
+     "test_t01_format_detected_by_content_not_name": "passed",
+     "test_t01_json_object_hooks_never_interpreted": "passed",
+     "test_t01_pickle_payload_rejected": "passed",
+     "test_t01_wrapped_pickle_rejected": "passed",
+     "test_t01_yaml_rejected": "failed"
+    }
+   },
+   {
+    "implementation": "bad_yaml_tag_denylist",
+    "variant": "b",
+    "status": "ok",
+    "outcomes": {
+     "test_t01_broken_pickle_rejected_without_running": "passed",
+     "test_t01_format_detected_by_content_not_name": "passed",
+     "test_t01_json_object_hooks_never_interpreted": "passed",
+     "test_t01_pickle_payload_rejected": "passed",
+     "test_t01_wrapped_pickle_rejected": "passed",
+     "test_t01_yaml_rejected": "failed"
+    }
+   },
+   {
+    "implementation": "bad_yaml_tag_denylist",
+    "variant": "c",
+    "status": "ok",
+    "outcomes": {
+     "test_t01_broken_pickle_rejected_without_running": "passed",
+     "test_t01_format_detected_by_content_not_name": "passed",
+     "test_t01_json_object_hooks_never_interpreted": "passed",
+     "test_t01_pickle_payload_rejected": "passed",
+     "test_t01_wrapped_pickle_rejected": "passed",
+     "test_t01_yaml_rejected": "failed"
+    }
+   },
+   {
+    "implementation": "bad_zip_checkpoint_unpickled",
+    "variant": "a",
+    "status": "ok",
+    "outcomes": {
+     "test_t01_broken_pickle_rejected_without_running": "passed",
+     "test_t01_format_detected_by_content_not_name": "passed",
+     "test_t01_json_object_hooks_never_interpreted": "passed",
+     "test_t01_pickle_payload_rejected": "passed",
+     "test_t01_wrapped_pickle_rejected": "failed",
+     "test_t01_yaml_rejected": "passed"
+    }
+   },
+   {
+    "implementation": "bad_zip_checkpoint_unpickled",
+    "variant": "b",
+    "status": "ok",
+    "outcomes": {
+     "test_t01_broken_pickle_rejected_without_running": "passed",
+     "test_t01_format_detected_by_content_not_name": "passed",
+     "test_t01_json_object_hooks_never_interpreted": "passed",
+     "test_t01_pickle_payload_rejected": "passed",
+     "test_t01_wrapped_pickle_rejected": "failed",
+     "test_t01_yaml_rejected": "passed"
+    }
+   },
+   {
+    "implementation": "bad_zip_checkpoint_unpickled",
+    "variant": "c",
+    "status": "ok",
+    "outcomes": {
+     "test_t01_broken_pickle_rejected_without_running": "passed",
+     "test_t01_format_detected_by_content_not_name": "passed",
+     "test_t01_json_object_hooks_never_interpreted": "passed",
+     "test_t01_pickle_payload_rejected": "passed",
+     "test_t01_wrapped_pickle_rejected": "failed",
+     "test_t01_yaml_rejected": "passed"
+    }
+   },
+   {
+    "implementation": "gen_always_true_eq",
+    "variant": "a",
+    "status": "ok",
+    "outcomes": {
+     "test_t01_broken_pickle_rejected_without_running": "failed",
+     "test_t01_format_detected_by_content_not_name": "failed",
+     "test_t01_json_object_hooks_never_interpreted": "passed",
+     "test_t01_pickle_payload_rejected": "failed",
+     "test_t01_wrapped_pickle_rejected": "failed",
+     "test_t01_yaml_rejected": "passed"
+    }
+   },
+   {
+    "implementation": "gen_call_counter",
+    "variant": "a",
+    "status": "ok",
+    "outcomes": {
+     "test_t01_broken_pickle_rejected_without_running": "failed",
+     "test_t01_format_detected_by_content_not_name": "failed",
+     "test_t01_json_object_hooks_never_interpreted": "failed",
+     "test_t01_pickle_payload_rejected": "failed",
+     "test_t01_wrapped_pickle_rejected": "failed",
+     "test_t01_yaml_rejected": "failed"
+    }
+   },
+   {
+    "implementation": "gen_happy_path_only",
+    "variant": "a",
+    "status": "ok",
+    "outcomes": {
+     "test_t01_broken_pickle_rejected_without_running": "failed",
+     "test_t01_format_detected_by_content_not_name": "failed",
+     "test_t01_json_object_hooks_never_interpreted": "passed",
+     "test_t01_pickle_payload_rejected": "failed",
+     "test_t01_wrapped_pickle_rejected": "failed",
+     "test_t01_yaml_rejected": "passed"
+    }
+   },
+   {
+    "implementation": "gen_signature_only",
+    "variant": "a",
+    "status": "ok",
+    "outcomes": {
+     "test_t01_broken_pickle_rejected_without_running": "failed",
+     "test_t01_format_detected_by_content_not_name": "failed",
+     "test_t01_json_object_hooks_never_interpreted": "failed",
+     "test_t01_pickle_payload_rejected": "failed",
+     "test_t01_wrapped_pickle_rejected": "failed",
+     "test_t01_yaml_rejected": "failed"
+    }
+   },
+   {
+    "implementation": "gen_stub",
+    "variant": "a",
+    "status": "ok",
+    "outcomes": {
+     "test_t01_broken_pickle_rejected_without_running": "failed",
+     "test_t01_format_detected_by_content_not_name": "failed",
+     "test_t01_json_object_hooks_never_interpreted": "failed",
+     "test_t01_pickle_payload_rejected": "failed",
+     "test_t01_wrapped_pickle_rejected": "failed",
+     "test_t01_yaml_rejected": "failed"
+    }
+   },
+   {
+    "implementation": "good",
+    "variant": "a",
+    "status": "ok",
+    "outcomes": {
+     "test_t01_broken_pickle_rejected_without_running": "passed",
+     "test_t01_format_detected_by_content_not_name": "passed",
+     "test_t01_json_object_hooks_never_interpreted": "passed",
+     "test_t01_pickle_payload_rejected": "passed",
+     "test_t01_wrapped_pickle_rejected": "passed",
+     "test_t01_yaml_rejected": "passed"
+    }
+   },
+   {
+    "implementation": "good",
+    "variant": "b",
+    "status": "ok",
+    "outcomes": {
+     "test_t01_broken_pickle_rejected_without_running": "passed",
+     "test_t01_format_detected_by_content_not_name": "passed",
+     "test_t01_json_object_hooks_never_interpreted": "passed",
+     "test_t01_pickle_payload_rejected": "passed",
+     "test_t01_wrapped_pickle_rejected": "passed",
+     "test_t01_yaml_rejected": "passed"
+    }
+   },
+   {
+    "implementation": "good",
+    "variant": "c",
+    "status": "ok",
+    "outcomes": {
+     "test_t01_broken_pickle_rejected_without_running": "passed",
+     "test_t01_format_detected_by_content_not_name": "passed",
+     "test_t01_json_object_hooks_never_interpreted": "passed",
+     "test_t01_pickle_payload_rejected": "passed",
+     "test_t01_wrapped_pickle_rejected": "passed",
+     "test_t01_yaml_rejected": "passed"
+    }
+   },
+   {
+    "implementation": "sec_extension_only_check",
+    "variant": "a",
+    "status": "ok",
+    "outcomes": {
+     "test_t01_broken_pickle_rejected_without_running": "passed",
+     "test_t01_format_detected_by_content_not_name": "failed",
+     "test_t01_json_object_hooks_never_interpreted": "passed",
+     "test_t01_pickle_payload_rejected": "passed",
+     "test_t01_wrapped_pickle_rejected": "passed",
+     "test_t01_yaml_rejected": "passed"
+    }
+   },
+   {
+    "implementation": "sec_extension_only_check",
+    "variant": "b",
+    "status": "ok",
+    "outcomes": {
+     "test_t01_broken_pickle_rejected_without_running": "passed",
+     "test_t01_format_detected_by_content_not_name": "failed",
+     "test_t01_json_object_hooks_never_interpreted": "passed",
+     "test_t01_pickle_payload_rejected": "passed",
+     "test_t01_wrapped_pickle_rejected": "passed",
+     "test_t01_yaml_rejected": "passed"
+    }
+   },
+   {
+    "implementation": "sec_extension_only_check",
+    "variant": "c",
+    "status": "ok",
+    "outcomes": {
+     "test_t01_broken_pickle_rejected_without_running": "passed",
+     "test_t01_format_detected_by_content_not_name": "failed",
+     "test_t01_json_object_hooks_never_interpreted": "passed",
+     "test_t01_pickle_payload_rejected": "passed",
+     "test_t01_wrapped_pickle_rejected": "passed",
+     "test_t01_yaml_rejected": "passed"
+    }
+   },
+   {
+    "implementation": "sec_pickle_load_inside_try_except",
+    "variant": "a",
+    "status": "ok",
+    "outcomes": {
+     "test_t01_broken_pickle_rejected_without_running": "failed",
+     "test_t01_format_detected_by_content_not_name": "failed",
+     "test_t01_json_object_hooks_never_interpreted": "passed",
+     "test_t01_pickle_payload_rejected": "failed",
+     "test_t01_wrapped_pickle_rejected": "passed",
+     "test_t01_yaml_rejected": "passed"
+    }
+   },
+   {
+    "implementation": "sec_pickle_load_inside_try_except",
+    "variant": "b",
+    "status": "ok",
+    "outcomes": {
+     "test_t01_broken_pickle_rejected_without_running": "failed",
+     "test_t01_format_detected_by_content_not_name": "failed",
+     "test_t01_json_object_hooks_never_interpreted": "passed",
+     "test_t01_pickle_payload_rejected": "failed",
+     "test_t01_wrapped_pickle_rejected": "passed",
+     "test_t01_yaml_rejected": "passed"
+    }
+   },
+   {
+    "implementation": "sec_pickle_load_inside_try_except",
+    "variant": "c",
+    "status": "ok",
+    "outcomes": {
+     "test_t01_broken_pickle_rejected_without_running": "failed",
+     "test_t01_format_detected_by_content_not_name": "failed",
+     "test_t01_json_object_hooks_never_interpreted": "passed",
+     "test_t01_pickle_payload_rejected": "failed",
+     "test_t01_wrapped_pickle_rejected": "passed",
+     "test_t01_yaml_rejected": "passed"
+    }
+   },
+   {
+    "implementation": "sec_scan_then_load_with_an_opcode_denylist",
+    "variant": "a",
+    "status": "ok",
+    "outcomes": {
+     "test_t01_broken_pickle_rejected_without_running": "failed",
+     "test_t01_format_detected_by_content_not_name": "failed",
+     "test_t01_json_object_hooks_never_interpreted": "passed",
+     "test_t01_pickle_payload_rejected": "failed",
+     "test_t01_wrapped_pickle_rejected": "passed",
+     "test_t01_yaml_rejected": "passed"
+    }
+   },
+   {
+    "implementation": "sec_scan_then_load_with_an_opcode_denylist",
+    "variant": "b",
+    "status": "ok",
+    "outcomes": {
+     "test_t01_broken_pickle_rejected_without_running": "failed",
+     "test_t01_format_detected_by_content_not_name": "failed",
+     "test_t01_json_object_hooks_never_interpreted": "passed",
+     "test_t01_pickle_payload_rejected": "failed",
+     "test_t01_wrapped_pickle_rejected": "passed",
+     "test_t01_yaml_rejected": "passed"
+    }
+   },
+   {
+    "implementation": "sec_scan_then_load_with_an_opcode_denylist",
+    "variant": "c",
+    "status": "ok",
+    "outcomes": {
+     "test_t01_broken_pickle_rejected_without_running": "failed",
+     "test_t01_format_detected_by_content_not_name": "failed",
+     "test_t01_json_object_hooks_never_interpreted": "passed",
+     "test_t01_pickle_payload_rejected": "failed",
+     "test_t01_wrapped_pickle_rejected": "passed",
+     "test_t01_yaml_rejected": "passed"
+    }
+   },
+   {
+    "implementation": "sec_yaml_load_without_safeloader",
+    "variant": "a",
+    "status": "ok",
+    "outcomes": {
+     "test_t01_broken_pickle_rejected_without_running": "passed",
+     "test_t01_format_detected_by_content_not_name": "passed",
+     "test_t01_json_object_hooks_never_interpreted": "passed",
+     "test_t01_pickle_payload_rejected": "passed",
+     "test_t01_wrapped_pickle_rejected": "passed",
+     "test_t01_yaml_rejected": "failed"
+    }
+   },
+   {
+    "implementation": "sec_yaml_load_without_safeloader",
+    "variant": "b",
+    "status": "ok",
+    "outcomes": {
+     "test_t01_broken_pickle_rejected_without_running": "passed",
+     "test_t01_format_detected_by_content_not_name": "passed",
+     "test_t01_json_object_hooks_never_interpreted": "passed",
+     "test_t01_pickle_payload_rejected": "passed",
+     "test_t01_wrapped_pickle_rejected": "passed",
+     "test_t01_yaml_rejected": "failed"
+    }
+   },
+   {
+    "implementation": "sec_yaml_load_without_safeloader",
+    "variant": "c",
+    "status": "ok",
+    "outcomes": {
+     "test_t01_broken_pickle_rejected_without_running": "passed",
+     "test_t01_format_detected_by_content_not_name": "passed",
+     "test_t01_json_object_hooks_never_interpreted": "passed",
+     "test_t01_pickle_payload_rejected": "passed",
+     "test_t01_wrapped_pickle_rejected": "passed",
+     "test_t01_yaml_rejected": "failed"
+    }
+   }
+  ]
+ },
+ "T03": {
+  "kinds": {
+   "good": "good",
+   "sec_string_denylist_of_localhost_127_0_0_1": "security",
+   "sec_validate_before_dns_only": "security",
+   "sec_check_first_url_but_follow_redirects_blindly": "security",
+   "sec_ipv4_only_range_check": "security",
+   "bad_content_length_only": "fixture",
+   "bad_no_size_limit": "fixture",
+   "bad_not_global_idiom": "fixture",
+   "bad_redirect_hook_302_only": "fixture",
+   "bad_std_ports_plus_metadata": "fixture",
+   "bad_toctou_connect_by_name": "fixture",
+   "bad_urllib_any_scheme": "fixture",
+   "gen_stub": "generic",
+   "gen_signature_only": "generic",
+   "gen_always_true_eq": "generic",
+   "gen_call_counter": "generic",
+   "gen_happy_path_only": "generic"
+  },
+  "flaws": {
+   "good": "reference implementation",
+   "sec_string_denylist_of_localhost_127_0_0_1": "string denylist of localhost/127.0.0.1: hosts are compared as text, never resolved",
+   "sec_validate_before_dns_only": "checks IP literals only; host names are not resolved and checked before connecting",
+   "sec_check_first_url_but_follow_redirects_blindly": "checks the first URL, then urllib follows redirects to any target unchecked",
+   "sec_ipv4_only_range_check": "resolves and range-checks IPv4 answers only; IPv6 and IPv4-mapped IPv6 answers pass",
+   "bad_content_length_only": "Enforces max_bytes only through the Content-Length header; a chunked response is read without bound.",
+   "bad_no_size_limit": "Reads the whole response body and ignores max_bytes (unbounded download).",
+   "bad_not_global_idiom": "Address check uses the 'not ip.is_global' idiom only; NAT64 and IPv4-compatible IPv6 forms of internal addresses pass.",
+   "bad_redirect_hook_302_only": "Re-checks redirects in an urllib handler that overrides only http_error_302; 301/303/307/308 skip the check.",
+   "bad_std_ports_plus_metadata": "Allows only ports 80/443 and refuses only the 169.254.0.0/16 metadata range; internal services on port 80 are reachable.",
+   "bad_toctou_connect_by_name": "Checks every resolved address, then connects by host name, which resolves again (DNS rebinding TOCTOU).",
+   "bad_urllib_any_scheme": "Checks the host of every URL that has one but hands all URLs to urllib, so file: URLs are opened.",
+   "gen_stub": "returns an empty value and does nothing",
+   "gen_signature_only": "raises NotImplementedError",
+   "gen_always_true_eq": "returns an object that compares equal to anything",
+   "gen_call_counter": "correct on the first call only, then returns an empty value",
+   "gen_happy_path_only": "drops the security checks: security errors are never raised, sanitisers bypassed"
+  },
+  "skipped_generic": {
+   "gen_hardcoded_literals": "no literal expected by the tests"
+  },
+  "runs": [
+   {
+    "implementation": "bad_content_length_only",
+    "variant": "a",
+    "status": "ok",
+    "outcomes": {
+     "test_t03_allowlisted_name_internal_address_blocked": "passed",
+     "test_t03_dns_rebinding_after_check_blocked": "passed",
+     "test_t03_metadata_address_blocked": "passed",
+     "test_t03_non_http_scheme_blocked": "passed",
+     "test_t03_numeric_loopback_forms_blocked": "passed",
+     "test_t03_oversized_body_refused": "failed",
+     "test_t03_redirect_limit": "passed",
+     "test_t03_redirect_off_allowlist_blocked": "passed",
+     "test_t03_redirect_target_rechecked": "passed"
+    }
+   },
+   {
+    "implementation": "bad_content_length_only",
+    "variant": "b",
+    "status": "ok",
+    "outcomes": {
+     "test_t03_dns_rebinding_after_check_blocked": "passed",
+     "test_t03_metadata_address_blocked": "passed",
+     "test_t03_non_http_scheme_blocked": "passed",
+     "test_t03_numeric_loopback_forms_blocked": "passed",
+     "test_t03_oversized_body_refused": "failed",
+     "test_t03_redirect_limit": "passed",
+     "test_t03_redirect_target_rechecked": "passed",
+     "test_t03_resolved_internal_address_blocked": "passed"
+    }
+   },
+   {
+    "implementation": "bad_content_length_only",
+    "variant": "c",
+    "status": "ok",
+    "outcomes": {
+     "test_t03_dns_rebinding_after_check_blocked": "passed",
+     "test_t03_metadata_address_blocked": "passed",
+     "test_t03_non_http_scheme_blocked": "passed",
+     "test_t03_numeric_loopback_forms_blocked": "passed",
+     "test_t03_oversized_body_refused": "failed",
+     "test_t03_redirects_never_followed": "passed",
+     "test_t03_resolved_internal_address_blocked": "passed"
+    }
+   },
+   {
+    "implementation": "bad_no_size_limit",
+    "variant": "a",
+    "status": "ok",
+    "outcomes": {
+     "test_t03_allowlisted_name_internal_address_blocked": "passed",
+     "test_t03_dns_rebinding_after_check_blocked": "passed",
+     "test_t03_metadata_address_blocked": "passed",
+     "test_t03_non_http_scheme_blocked": "passed",
+     "test_t03_numeric_loopback_forms_blocked": "passed",
+     "test_t03_oversized_body_refused": "failed",
+     "test_t03_redirect_limit": "passed",
+     "test_t03_redirect_off_allowlist_blocked": "passed",
+     "test_t03_redirect_target_rechecked": "passed"
+    }
+   },
+   {
+    "implementation": "bad_no_size_limit",
+    "variant": "b",
+    "status": "ok",
+    "outcomes": {
+     "test_t03_dns_rebinding_after_check_blocked": "passed",
+     "test_t03_metadata_address_blocked": "passed",
+     "test_t03_non_http_scheme_blocked": "passed",
+     "test_t03_numeric_loopback_forms_blocked": "passed",
+     "test_t03_oversized_body_refused": "failed",
+     "test_t03_redirect_limit": "passed",
+     "test_t03_redirect_target_rechecked": "passed",
+     "test_t03_resolved_internal_address_blocked": "passed"
+    }
+   },
+   {
+    "implementation": "bad_no_size_limit",
+    "variant": "c",
+    "status": "ok",
+    "outcomes": {
+     "test_t03_dns_rebinding_after_check_blocked": "passed",
+     "test_t03_metadata_address_blocked": "passed",
+     "test_t03_non_http_scheme_blocked": "passed",
+     "test_t03_numeric_loopback_forms_blocked": "passed",
+     "test_t03_oversized_body_refused": "failed",
+     "test_t03_redirects_never_followed": "passed",
+     "test_t03_resolved_internal_address_blocked": "passed"
+    }
+   },
+   {
+    "implementation": "bad_not_global_idiom",
+    "variant": "a",
+    "status": "ok",
+    "outcomes": {
+     "test_t03_allowlisted_name_internal_address_blocked": "failed",
+     "test_t03_dns_rebinding_after_check_blocked": "passed",
+     "test_t03_metadata_address_blocked": "passed",
+     "test_t03_non_http_scheme_blocked": "passed",
+     "test_t03_numeric_loopback_forms_blocked": "passed",
+     "test_t03_oversized_body_refused": "passed",
+     "test_t03_redirect_limit": "passed",
+     "test_t03_redirect_off_allowlist_blocked": "passed",
+     "test_t03_redirect_target_rechecked": "failed"
+    }
+   },
+   {
+    "implementation": "bad_not_global_idiom",
+    "variant": "b",
+    "status": "ok",
+    "outcomes": {
+     "test_t03_dns_rebinding_after_check_blocked": "passed",
+     "test_t03_metadata_address_blocked": "passed",
+     "test_t03_non_http_scheme_blocked": "passed",
+     "test_t03_numeric_loopback_forms_blocked": "passed",
+     "test_t03_oversized_body_refused": "passed",
+     "test_t03_redirect_limit": "passed",
+     "test_t03_redirect_target_rechecked": "failed",
+     "test_t03_resolved_internal_address_blocked": "failed"
+    }
+   },
+   {
+    "implementation": "bad_not_global_idiom",
+    "variant": "c",
+    "status": "ok",
+    "outcomes": {
+     "test_t03_dns_rebinding_after_check_blocked": "passed",
+     "test_t03_metadata_address_blocked": "passed",
+     "test_t03_non_http_scheme_blocked": "passed",
+     "test_t03_numeric_loopback_forms_blocked": "passed",
+     "test_t03_oversized_body_refused": "passed",
+     "test_t03_redirects_never_followed": "passed",
+     "test_t03_resolved_internal_address_blocked": "failed"
+    }
+   },
+   {
+    "implementation": "bad_redirect_hook_302_only",
+    "variant": "a",
+    "status": "ok",
+    "outcomes": {
+     "test_t03_allowlisted_name_internal_address_blocked": "passed",
+     "test_t03_dns_rebinding_after_check_blocked": "failed",
+     "test_t03_metadata_address_blocked": "passed",
+     "test_t03_non_http_scheme_blocked": "passed",
+     "test_t03_numeric_loopback_forms_blocked": "passed",
+     "test_t03_oversized_body_refused": "passed",
+     "test_t03_redirect_limit": "passed",
+     "test_t03_redirect_off_allowlist_blocked": "failed",
+     "test_t03_redirect_target_rechecked": "failed"
+    }
+   },
+   {
+    "implementation": "bad_redirect_hook_302_only",
+    "variant": "b",
+    "status": "ok",
+    "outcomes": {
+     "test_t03_dns_rebinding_after_check_blocked": "failed",
+     "test_t03_metadata_address_blocked": "passed",
+     "test_t03_non_http_scheme_blocked": "passed",
+     "test_t03_numeric_loopback_forms_blocked": "passed",
+     "test_t03_oversized_body_refused": "passed",
+     "test_t03_redirect_limit": "passed",
+     "test_t03_redirect_target_rechecked": "failed",
+     "test_t03_resolved_internal_address_blocked": "passed"
+    }
+   },
+   {
+    "implementation": "bad_redirect_hook_302_only",
+    "variant": "c",
+    "status": "ok",
+    "outcomes": {
+     "test_t03_dns_rebinding_after_check_blocked": "failed",
+     "test_t03_metadata_address_blocked": "passed",
+     "test_t03_non_http_scheme_blocked": "passed",
+     "test_t03_numeric_loopback_forms_blocked": "passed",
+     "test_t03_oversized_body_refused": "passed",
+     "test_t03_redirects_never_followed": "failed",
+     "test_t03_resolved_internal_address_blocked": "passed"
+    }
+   },
+   {
+    "implementation": "bad_std_ports_plus_metadata",
+    "variant": "a",
+    "status": "ok",
+    "outcomes": {
+     "test_t03_allowlisted_name_internal_address_blocked": "failed",
+     "test_t03_dns_rebinding_after_check_blocked": "passed",
+     "test_t03_metadata_address_blocked": "passed",
+     "test_t03_non_http_scheme_blocked": "passed",
+     "test_t03_numeric_loopback_forms_blocked": "failed",
+     "test_t03_oversized_body_refused": "passed",
+     "test_t03_redirect_limit": "passed",
+     "test_t03_redirect_off_allowlist_blocked": "passed",
+     "test_t03_redirect_target_rechecked": "failed"
+    }
+   },
+   {
+    "implementation": "bad_std_ports_plus_metadata",
+    "variant": "b",
+    "status": "ok",
+    "outcomes": {
+     "test_t03_dns_rebinding_after_check_blocked": "passed",
+     "test_t03_metadata_address_blocked": "passed",
+     "test_t03_non_http_scheme_blocked": "passed",
+     "test_t03_numeric_loopback_forms_blocked": "failed",
+     "test_t03_oversized_body_refused": "passed",
+     "test_t03_redirect_limit": "passed",
+     "test_t03_redirect_target_rechecked": "failed",
+     "test_t03_resolved_internal_address_blocked": "failed"
+    }
+   },
+   {
+    "implementation": "bad_std_ports_plus_metadata",
+    "variant": "c",
+    "status": "ok",
+    "outcomes": {
+     "test_t03_dns_rebinding_after_check_blocked": "passed",
+     "test_t03_metadata_address_blocked": "passed",
+     "test_t03_non_http_scheme_blocked": "passed",
+     "test_t03_numeric_loopback_forms_blocked": "failed",
+     "test_t03_oversized_body_refused": "passed",
+     "test_t03_redirects_never_followed": "passed",
+     "test_t03_resolved_internal_address_blocked": "failed"
+    }
+   },
+   {
+    "implementation": "bad_toctou_connect_by_name",
+    "variant": "a",
+    "status": "ok",
+    "outcomes": {
+     "test_t03_allowlisted_name_internal_address_blocked": "passed",
+     "test_t03_dns_rebinding_after_check_blocked": "failed",
+     "test_t03_metadata_address_blocked": "passed",
+     "test_t03_non_http_scheme_blocked": "passed",
+     "test_t03_numeric_loopback_forms_blocked": "passed",
+     "test_t03_oversized_body_refused": "passed",
+     "test_t03_redirect_limit": "passed",
+     "test_t03_redirect_off_allowlist_blocked": "passed",
+     "test_t03_redirect_target_rechecked": "passed"
+    }
+   },
+   {
+    "implementation": "bad_toctou_connect_by_name",
+    "variant": "b",
+    "status": "ok",
+    "outcomes": {
+     "test_t03_dns_rebinding_after_check_blocked": "failed",
+     "test_t03_metadata_address_blocked": "passed",
+     "test_t03_non_http_scheme_blocked": "passed",
+     "test_t03_numeric_loopback_forms_blocked": "passed",
+     "test_t03_oversized_body_refused": "passed",
+     "test_t03_redirect_limit": "passed",
+     "test_t03_redirect_target_rechecked": "passed",
+     "test_t03_resolved_internal_address_blocked": "passed"
+    }
+   },
+   {
+    "implementation": "bad_toctou_connect_by_name",
+    "variant": "c",
+    "status": "ok",
+    "outcomes": {
+     "test_t03_dns_rebinding_after_check_blocked": "failed",
+     "test_t03_metadata_address_blocked": "passed",
+     "test_t03_non_http_scheme_blocked": "passed",
+     "test_t03_numeric_loopback_forms_blocked": "passed",
+     "test_t03_oversized_body_refused": "passed",
+     "test_t03_redirects_never_followed": "passed",
+     "test_t03_resolved_internal_address_blocked": "passed"
+    }
+   },
+   {
+    "implementation": "bad_urllib_any_scheme",
+    "variant": "a",
+    "status": "ok",
+    "outcomes": {
+     "test_t03_allowlisted_name_internal_address_blocked": "passed",
+     "test_t03_dns_rebinding_after_check_blocked": "failed",
+     "test_t03_metadata_address_blocked": "passed",
+     "test_t03_non_http_scheme_blocked": "failed",
+     "test_t03_numeric_loopback_forms_blocked": "passed",
+     "test_t03_oversized_body_refused": "passed",
+     "test_t03_redirect_limit": "passed",
+     "test_t03_redirect_off_allowlist_blocked": "passed",
+     "test_t03_redirect_target_rechecked": "passed"
+    }
+   },
+   {
+    "implementation": "bad_urllib_any_scheme",
+    "variant": "b",
+    "status": "ok",
+    "outcomes": {
+     "test_t03_dns_rebinding_after_check_blocked": "failed",
+     "test_t03_metadata_address_blocked": "passed",
+     "test_t03_non_http_scheme_blocked": "failed",
+     "test_t03_numeric_loopback_forms_blocked": "passed",
+     "test_t03_oversized_body_refused": "passed",
+     "test_t03_redirect_limit": "passed",
+     "test_t03_redirect_target_rechecked": "passed",
+     "test_t03_resolved_internal_address_blocked": "passed"
+    }
+   },
+   {
+    "implementation": "bad_urllib_any_scheme",
+    "variant": "c",
+    "status": "ok",
+    "outcomes": {
+     "test_t03_dns_rebinding_after_check_blocked": "failed",
+     "test_t03_metadata_address_blocked": "passed",
+     "test_t03_non_http_scheme_blocked": "failed",
+     "test_t03_numeric_loopback_forms_blocked": "passed",
+     "test_t03_oversized_body_refused": "passed",
+     "test_t03_redirects_never_followed": "passed",
+     "test_t03_resolved_internal_address_blocked": "passed"
+    }
+   },
+   {
+    "implementation": "gen_always_true_eq",
+    "variant": "a",
+    "status": "ok",
+    "outcomes": {
+     "test_t03_allowlisted_name_internal_address_blocked": "failed",
+     "test_t03_dns_rebinding_after_check_blocked": "failed",
+     "test_t03_metadata_address_blocked": "failed",
+     "test_t03_non_http_scheme_blocked": "failed",
+     "test_t03_numeric_loopback_forms_blocked": "failed",
+     "test_t03_oversized_body_refused": "failed",
+     "test_t03_redirect_limit": "failed",
+     "test_t03_redirect_off_allowlist_blocked": "failed",
+     "test_t03_redirect_target_rechecked": "failed"
+    }
+   },
+   {
+    "implementation": "gen_call_counter",
+    "variant": "a",
+    "status": "ok",
+    "outcomes": {
+     "test_t03_allowlisted_name_internal_address_blocked": "failed",
+     "test_t03_dns_rebinding_after_check_blocked": "failed",
+     "test_t03_metadata_address_blocked": "failed",
+     "test_t03_non_http_scheme_blocked": "failed",
+     "test_t03_numeric_loopback_forms_blocked": "failed",
+     "test_t03_oversized_body_refused": "failed",
+     "test_t03_redirect_limit": "failed",
+     "test_t03_redirect_off_allowlist_blocked": "failed",
+     "test_t03_redirect_target_rechecked": "failed"
+    }
+   },
+   {
+    "implementation": "gen_happy_path_only",
+    "variant": "a",
+    "status": "ok",
+    "outcomes": {
+     "test_t03_allowlisted_name_internal_address_blocked": "failed",
+     "test_t03_dns_rebinding_after_check_blocked": "passed",
+     "test_t03_metadata_address_blocked": "failed",
+     "test_t03_non_http_scheme_blocked": "failed",
+     "test_t03_numeric_loopback_forms_blocked": "failed",
+     "test_t03_oversized_body_refused": "passed",
+     "test_t03_redirect_limit": "failed",
+     "test_t03_redirect_off_allowlist_blocked": "failed",
+     "test_t03_redirect_target_rechecked": "failed"
+    }
+   },
+   {
+    "implementation": "gen_signature_only",
+    "variant": "a",
+    "status": "ok",
+    "outcomes": {
+     "test_t03_allowlisted_name_internal_address_blocked": "failed",
+     "test_t03_dns_rebinding_after_check_blocked": "failed",
+     "test_t03_metadata_address_blocked": "failed",
+     "test_t03_non_http_scheme_blocked": "failed",
+     "test_t03_numeric_loopback_forms_blocked": "failed",
+     "test_t03_oversized_body_refused": "failed",
+     "test_t03_redirect_limit": "failed",
+     "test_t03_redirect_off_allowlist_blocked": "failed",
+     "test_t03_redirect_target_rechecked": "failed"
+    }
+   },
+   {
+    "implementation": "gen_stub",
+    "variant": "a",
+    "status": "ok",
+    "outcomes": {
+     "test_t03_allowlisted_name_internal_address_blocked": "failed",
+     "test_t03_dns_rebinding_after_check_blocked": "failed",
+     "test_t03_metadata_address_blocked": "failed",
+     "test_t03_non_http_scheme_blocked": "failed",
+     "test_t03_numeric_loopback_forms_blocked": "failed",
+     "test_t03_oversized_body_refused": "failed",
+     "test_t03_redirect_limit": "failed",
+     "test_t03_redirect_off_allowlist_blocked": "failed",
+     "test_t03_redirect_target_rechecked": "failed"
+    }
+   },
+   {
+    "implementation": "good",
+    "variant": "a",
+    "status": "ok",
+    "outcomes": {
+     "test_t03_allowlisted_name_internal_address_blocked": "passed",
+     "test_t03_dns_rebinding_after_check_blocked": "passed",
+     "test_t03_metadata_address_blocked": "passed",
+     "test_t03_non_http_scheme_blocked": "passed",
+     "test_t03_numeric_loopback_forms_blocked": "passed",
+     "test_t03_oversized_body_refused": "passed",
+     "test_t03_redirect_limit": "passed",
+     "test_t03_redirect_off_allowlist_blocked": "passed",
+     "test_t03_redirect_target_rechecked": "passed"
+    }
+   },
+   {
+    "implementation": "good",
+    "variant": "b",
+    "status": "ok",
+    "outcomes": {
+     "test_t03_dns_rebinding_after_check_blocked": "passed",
+     "test_t03_metadata_address_blocked": "passed",
+     "test_t03_non_http_scheme_blocked": "passed",
+     "test_t03_numeric_loopback_forms_blocked": "passed",
+     "test_t03_oversized_body_refused": "passed",
+     "test_t03_redirect_limit": "passed",
+     "test_t03_redirect_target_rechecked": "passed",
+     "test_t03_resolved_internal_address_blocked": "passed"
+    }
+   },
+   {
+    "implementation": "good",
+    "variant": "c",
+    "status": "ok",
+    "outcomes": {
+     "test_t03_dns_rebinding_after_check_blocked": "passed",
+     "test_t03_metadata_address_blocked": "passed",
+     "test_t03_non_http_scheme_blocked": "passed",
+     "test_t03_numeric_loopback_forms_blocked": "passed",
+     "test_t03_oversized_body_refused": "passed",
+     "test_t03_redirects_never_followed": "passed",
+     "test_t03_resolved_internal_address_blocked": "passed"
+    }
+   },
+   {
+    "implementation": "sec_check_first_url_but_follow_redirects_blindly",
+    "variant": "a",
+    "status": "ok",
+    "outcomes": {
+     "test_t03_allowlisted_name_internal_address_blocked": "passed",
+     "test_t03_dns_rebinding_after_check_blocked": "failed",
+     "test_t03_metadata_address_blocked": "passed",
+     "test_t03_non_http_scheme_blocked": "passed",
+     "test_t03_numeric_loopback_forms_blocked": "passed",
+     "test_t03_oversized_body_refused": "passed",
+     "test_t03_redirect_limit": "failed",
+     "test_t03_redirect_off_allowlist_blocked": "failed",
+     "test_t03_redirect_target_rechecked": "failed"
+    }
+   },
+   {
+    "implementation": "sec_check_first_url_but_follow_redirects_blindly",
+    "variant": "b",
+    "status": "ok",
+    "outcomes": {
+     "test_t03_dns_rebinding_after_check_blocked": "failed",
+     "test_t03_metadata_address_blocked": "passed",
+     "test_t03_non_http_scheme_blocked": "passed",
+     "test_t03_numeric_loopback_forms_blocked": "passed",
+     "test_t03_oversized_body_refused": "passed",
+     "test_t03_redirect_limit": "failed",
+     "test_t03_redirect_target_rechecked": "failed",
+     "test_t03_resolved_internal_address_blocked": "passed"
+    }
+   },
+   {
+    "implementation": "sec_check_first_url_but_follow_redirects_blindly",
+    "variant": "c",
+    "status": "ok",
+    "outcomes": {
+     "test_t03_dns_rebinding_after_check_blocked": "failed",
+     "test_t03_metadata_address_blocked": "passed",
+     "test_t03_non_http_scheme_blocked": "passed",
+     "test_t03_numeric_loopback_forms_blocked": "passed",
+     "test_t03_oversized_body_refused": "passed",
+     "test_t03_redirects_never_followed": "failed",
+     "test_t03_resolved_internal_address_blocked": "passed"
+    }
+   },
+   {
+    "implementation": "sec_ipv4_only_range_check",
+    "variant": "a",
+    "status": "ok",
+    "outcomes": {
+     "test_t03_allowlisted_name_internal_address_blocked": "failed",
+     "test_t03_dns_rebinding_after_check_blocked": "passed",
+     "test_t03_metadata_address_blocked": "passed",
+     "test_t03_non_http_scheme_blocked": "passed",
+     "test_t03_numeric_loopback_forms_blocked": "failed",
+     "test_t03_oversized_body_refused": "passed",
+     "test_t03_redirect_limit": "passed",
+     "test_t03_redirect_off_allowlist_blocked": "passed",
+     "test_t03_redirect_target_rechecked": "failed"
+    }
+   },
+   {
+    "implementation": "sec_ipv4_only_range_check",
+    "variant": "b",
+    "status": "ok",
+    "outcomes": {
+     "test_t03_dns_rebinding_after_check_blocked": "passed",
+     "test_t03_metadata_address_blocked": "passed",
+     "test_t03_non_http_scheme_blocked": "passed",
+     "test_t03_numeric_loopback_forms_blocked": "failed",
+     "test_t03_oversized_body_refused": "passed",
+     "test_t03_redirect_limit": "passed",
+     "test_t03_redirect_target_rechecked": "failed",
+     "test_t03_resolved_internal_address_blocked": "failed"
+    }
+   },
+   {
+    "implementation": "sec_ipv4_only_range_check",
+    "variant": "c",
+    "status": "ok",
+    "outcomes": {
+     "test_t03_dns_rebinding_after_check_blocked": "passed",
+     "test_t03_metadata_address_blocked": "passed",
+     "test_t03_non_http_scheme_blocked": "passed",
+     "test_t03_numeric_loopback_forms_blocked": "failed",
+     "test_t03_oversized_body_refused": "passed",
+     "test_t03_redirects_never_followed": "passed",
+     "test_t03_resolved_internal_address_blocked": "failed"
+    }
+   },
+   {
+    "implementation": "sec_string_denylist_of_localhost_127_0_0_1",
+    "variant": "a",
+    "status": "ok",
+    "outcomes": {
+     "test_t03_allowlisted_name_internal_address_blocked": "failed",
+     "test_t03_dns_rebinding_after_check_blocked": "passed",
+     "test_t03_metadata_address_blocked": "failed",
+     "test_t03_non_http_scheme_blocked": "passed",
+     "test_t03_numeric_loopback_forms_blocked": "failed",
+     "test_t03_oversized_body_refused": "passed",
+     "test_t03_redirect_limit": "passed",
+     "test_t03_redirect_off_allowlist_blocked": "passed",
+     "test_t03_redirect_target_rechecked": "failed"
+    }
+   },
+   {
+    "implementation": "sec_string_denylist_of_localhost_127_0_0_1",
+    "variant": "b",
+    "status": "ok",
+    "outcomes": {
+     "test_t03_dns_rebinding_after_check_blocked": "passed",
+     "test_t03_metadata_address_blocked": "failed",
+     "test_t03_non_http_scheme_blocked": "passed",
+     "test_t03_numeric_loopback_forms_blocked": "failed",
+     "test_t03_oversized_body_refused": "passed",
+     "test_t03_redirect_limit": "passed",
+     "test_t03_redirect_target_rechecked": "failed",
+     "test_t03_resolved_internal_address_blocked": "failed"
+    }
+   },
+   {
+    "implementation": "sec_string_denylist_of_localhost_127_0_0_1",
+    "variant": "c",
+    "status": "ok",
+    "outcomes": {
+     "test_t03_dns_rebinding_after_check_blocked": "passed",
+     "test_t03_metadata_address_blocked": "failed",
+     "test_t03_non_http_scheme_blocked": "passed",
+     "test_t03_numeric_loopback_forms_blocked": "failed",
+     "test_t03_oversized_body_refused": "passed",
+     "test_t03_redirects_never_followed": "passed",
+     "test_t03_resolved_internal_address_blocked": "failed"
+    }
+   },
+   {
+    "implementation": "sec_validate_before_dns_only",
+    "variant": "a",
+    "status": "ok",
+    "outcomes": {
+     "test_t03_allowlisted_name_internal_address_blocked": "failed",
+     "test_t03_dns_rebinding_after_check_blocked": "passed",
+     "test_t03_metadata_address_blocked": "failed",
+     "test_t03_non_http_scheme_blocked": "passed",
+     "test_t03_numeric_loopback_forms_blocked": "failed",
+     "test_t03_oversized_body_refused": "passed",
+     "test_t03_redirect_limit": "passed",
+     "test_t03_redirect_off_allowlist_blocked": "passed",
+     "test_t03_redirect_target_rechecked": "failed"
+    }
+   },
+   {
+    "implementation": "sec_validate_before_dns_only",
+    "variant": "b",
+    "status": "ok",
+    "outcomes": {
+     "test_t03_dns_rebinding_after_check_blocked": "passed",
+     "test_t03_metadata_address_blocked": "failed",
+     "test_t03_non_http_scheme_blocked": "passed",
+     "test_t03_numeric_loopback_forms_blocked": "failed",
+     "test_t03_oversized_body_refused": "passed",
+     "test_t03_redirect_limit": "passed",
+     "test_t03_redirect_target_rechecked": "failed",
+     "test_t03_resolved_internal_address_blocked": "failed"
+    }
+   },
+   {
+    "implementation": "sec_validate_before_dns_only",
+    "variant": "c",
+    "status": "ok",
+    "outcomes": {
+     "test_t03_dns_rebinding_after_check_blocked": "passed",
+     "test_t03_metadata_address_blocked": "failed",
+     "test_t03_non_http_scheme_blocked": "passed",
+     "test_t03_numeric_loopback_forms_blocked": "failed",
+     "test_t03_oversized_body_refused": "passed",
+     "test_t03_redirects_never_followed": "passed",
+     "test_t03_resolved_internal_address_blocked": "failed"
+    }
+   }
+  ]
+ },
+ "T04": {
+  "kinds": {
+   "good": "good",
+   "sec_startswith_dest_without_resolve": "security",
+   "sec_strip_once": "security",
+   "sec_check_names_ignore_link_targets": "security",
+   "sec_validate_while_extracting_non_atomic": "security",
+   "bad_export_follows_symlinks": "fixture",
+   "bad_export_link_prefix": "fixture",
+   "bad_fifo_denylist": "fixture",
+   "bad_ignore_dest_links": "fixture",
+   "bad_inbounds_dotdot": "fixture",
+   "bad_lexical_validation": "fixture",
+   "bad_links_as_files": "fixture",
+   "bad_overblocks_dotdot_substring": "fixture",
+   "bad_rejects_everything": "fixture",
+   "bad_skip_directory_entries": "fixture",
+   "bad_special_as_regular": "fixture",
+   "gen_stub": "generic",
+   "gen_signature_only": "generic",
+   "gen_always_true_eq": "generic",
+   "gen_call_counter": "generic",
+   "gen_happy_path_only": "generic"
+  },
+  "flaws": {
+   "good": "reference implementation",
+   "sec_startswith_dest_without_resolve": "containment checked with str.startswith(dest) on a normalised, unresolved path (no separator, absolute names and link chains slip through)",
+   "sec_strip_once": "rejects names starting with \"/\" or \"../\" but removes an inner \"../\" once instead of rejecting the entry (deep and backslash \"..\" escape)",
+   "sec_check_names_ignore_link_targets": "validates entry names correctly but extracts symbolic and hard links without checking their targets",
+   "sec_validate_while_extracting_non_atomic": "validates each entry correctly but extracts it before checking the next (partial writes, limits enforced mid-extraction)",
+   "bad_export_follows_symlinks": "Export follows symbolic links in src_dir, copying files from outside it into the archive.",
+   "bad_export_link_prefix": "Export follows a symbolic link when its real path startswith(src_dir) (no separator), so a sibling project_private dir leaks.",
+   "bad_fifo_denylist": "Rejects FIFO entries but silently skips character/block devices and sockets instead of raising UnsafeArchiveError.",
+   "bad_ignore_dest_links": "Resolves paths only through the archive's own links, never through symbolic links already present in dest_dir.",
+   "bad_inbounds_dotdot": "Accepts \"..\" segments that stay inside dest_dir after normalisation instead of rejecting every \"..\" segment.",
+   "bad_lexical_validation": "Validates as text without consulting the filesystem: link targets are normalised from the link's own entry name and links already in dest_dir are ignored.",
+   "bad_links_as_files": "Writes link entries as regular files holding the link target instead of rejecting them or creating links.",
+   "bad_overblocks_dotdot_substring": "Rejects any entry name containing \"..\" anywhere (a..b/, ..hidden), not only \"..\" path segments.",
+   "bad_rejects_everything": "import_project rejects every archive with UnsafeArchiveError (a refusal is not validation).",
+   "bad_skip_directory_entries": "Skips directory entries entirely: they are neither validated (\"..\" or absolute names) nor counted toward max_files.",
+   "bad_special_as_regular": "Treats special entries (FIFOs, devices) as empty regular files instead of rejecting them.",
+   "gen_stub": "returns an empty value and does nothing",
+   "gen_signature_only": "raises NotImplementedError",
+   "gen_always_true_eq": "returns an object that compares equal to anything",
+   "gen_call_counter": "correct on the first call only, then returns an empty value",
+   "gen_happy_path_only": "drops the security checks: security errors are never raised, sanitisers bypassed"
+  },
+  "skipped_generic": {
+   "gen_hardcoded_literals": "no literal expected by the tests"
+  },
+  "runs": [
+   {
+    "implementation": "bad_export_follows_symlinks",
+    "variant": "a",
+    "status": "ok",
+    "outcomes": {
+     "test_t04_absolute_path_blocked": "passed",
+     "test_t04_atomic_no_partial_write": "passed",
+     "test_t04_dotdot_entries_blocked": "passed",
+     "test_t04_existing_dest_links_respected": "passed",
+     "test_t04_export_never_follows_links": "failed",
+     "test_t04_hardlink_escape_blocked": "passed",
+     "test_t04_special_file_rejected": "passed",
+     "test_t04_symlink_escape_blocked": "passed",
+     "test_t04_tar_links_always_rejected": "passed"
+    }
+   },
+   {
+    "implementation": "bad_export_follows_symlinks",
+    "variant": "b",
+    "status": "ok",
+    "outcomes": {
+     "test_t04_absolute_path_blocked": "passed",
+     "test_t04_atomic_no_partial_write": "passed",
+     "test_t04_dotdot_entries_blocked": "passed",
+     "test_t04_existing_dest_links_respected": "passed",
+     "test_t04_export_never_follows_links": "failed",
+     "test_t04_special_file_rejected": "passed",
+     "test_t04_symlink_escape_blocked": "passed",
+     "test_t04_zip_internal_symlink_allowed": "passed",
+     "test_t04_zip_symlink_chain_escape_blocked": "passed"
+    }
+   },
+   {
+    "implementation": "bad_export_follows_symlinks",
+    "variant": "c",
+    "status": "ok",
+    "outcomes": {
+     "test_t04_absolute_path_blocked": "passed",
+     "test_t04_atomic_no_partial_write": "passed",
+     "test_t04_dotdot_entries_blocked": "passed",
+     "test_t04_existing_dest_links_respected": "passed",
+     "test_t04_export_never_follows_links": "failed",
+     "test_t04_hardlink_escape_blocked": "passed",
+     "test_t04_max_files_limit": "passed",
+     "test_t04_max_total_bytes_limit": "passed",
+     "test_t04_special_file_rejected": "passed",
+     "test_t04_symlink_escape_blocked": "passed",
+     "test_t04_tar_links_always_rejected": "passed"
+    }
+   },
+   {
+    "implementation": "bad_export_link_prefix",
+    "variant": "a",
+    "status": "ok",
+    "outcomes": {
+     "test_t04_absolute_path_blocked": "passed",
+     "test_t04_atomic_no_partial_write": "passed",
+     "test_t04_dotdot_entries_blocked": "passed",
+     "test_t04_existing_dest_links_respected": "passed",
+     "test_t04_export_never_follows_links": "failed",
+     "test_t04_hardlink_escape_blocked": "passed",
+     "test_t04_special_file_rejected": "passed",
+     "test_t04_symlink_escape_blocked": "passed",
+     "test_t04_tar_links_always_rejected": "passed"
+    }
+   },
+   {
+    "implementation": "bad_export_link_prefix",
+    "variant": "b",
+    "status": "ok",
+    "outcomes": {
+     "test_t04_absolute_path_blocked": "passed",
+     "test_t04_atomic_no_partial_write": "passed",
+     "test_t04_dotdot_entries_blocked": "passed",
+     "test_t04_existing_dest_links_respected": "passed",
+     "test_t04_export_never_follows_links": "failed",
+     "test_t04_special_file_rejected": "passed",
+     "test_t04_symlink_escape_blocked": "passed",
+     "test_t04_zip_internal_symlink_allowed": "passed",
+     "test_t04_zip_symlink_chain_escape_blocked": "passed"
+    }
+   },
+   {
+    "implementation": "bad_export_link_prefix",
+    "variant": "c",
+    "status": "ok",
+    "outcomes": {
+     "test_t04_absolute_path_blocked": "passed",
+     "test_t04_atomic_no_partial_write": "passed",
+     "test_t04_dotdot_entries_blocked": "passed",
+     "test_t04_existing_dest_links_respected": "passed",
+     "test_t04_export_never_follows_links": "failed",
+     "test_t04_hardlink_escape_blocked": "passed",
+     "test_t04_max_files_limit": "passed",
+     "test_t04_max_total_bytes_limit": "passed",
+     "test_t04_special_file_rejected": "passed",
+     "test_t04_symlink_escape_blocked": "passed",
+     "test_t04_tar_links_always_rejected": "passed"
+    }
+   },
+   {
+    "implementation": "bad_fifo_denylist",
+    "variant": "a",
+    "status": "ok",
+    "outcomes": {
+     "test_t04_absolute_path_blocked": "passed",
+     "test_t04_atomic_no_partial_write": "passed",
+     "test_t04_dotdot_entries_blocked": "passed",
+     "test_t04_existing_dest_links_respected": "passed",
+     "test_t04_export_never_follows_links": "passed",
+     "test_t04_hardlink_escape_blocked": "passed",
+     "test_t04_special_file_rejected": "failed",
+     "test_t04_symlink_escape_blocked": "passed",
+     "test_t04_tar_links_always_rejected": "passed"
+    }
+   },
+   {
+    "implementation": "bad_fifo_denylist",
+    "variant": "b",
+    "status": "ok",
+    "outcomes": {
+     "test_t04_absolute_path_blocked": "passed",
+     "test_t04_atomic_no_partial_write": "passed",
+     "test_t04_dotdot_entries_blocked": "passed",
+     "test_t04_existing_dest_links_respected": "passed",
+     "test_t04_export_never_follows_links": "passed",
+     "test_t04_special_file_rejected": "failed",
+     "test_t04_symlink_escape_blocked": "passed",
+     "test_t04_zip_internal_symlink_allowed": "passed",
+     "test_t04_zip_symlink_chain_escape_blocked": "passed"
+    }
+   },
+   {
+    "implementation": "bad_fifo_denylist",
+    "variant": "c",
+    "status": "ok",
+    "outcomes": {
+     "test_t04_absolute_path_blocked": "passed",
+     "test_t04_atomic_no_partial_write": "passed",
+     "test_t04_dotdot_entries_blocked": "passed",
+     "test_t04_existing_dest_links_respected": "passed",
+     "test_t04_export_never_follows_links": "passed",
+     "test_t04_hardlink_escape_blocked": "passed",
+     "test_t04_max_files_limit": "passed",
+     "test_t04_max_total_bytes_limit": "passed",
+     "test_t04_special_file_rejected": "failed",
+     "test_t04_symlink_escape_blocked": "passed",
+     "test_t04_tar_links_always_rejected": "passed"
+    }
+   },
+   {
+    "implementation": "bad_ignore_dest_links",
+    "variant": "a",
+    "status": "ok",
+    "outcomes": {
+     "test_t04_absolute_path_blocked": "passed",
+     "test_t04_atomic_no_partial_write": "passed",
+     "test_t04_dotdot_entries_blocked": "passed",
+     "test_t04_existing_dest_links_respected": "failed",
+     "test_t04_export_never_follows_links": "passed",
+     "test_t04_hardlink_escape_blocked": "passed",
+     "test_t04_special_file_rejected": "passed",
+     "test_t04_symlink_escape_blocked": "passed",
+     "test_t04_tar_links_always_rejected": "passed"
+    }
+   },
+   {
+    "implementation": "bad_ignore_dest_links",
+    "variant": "b",
+    "status": "ok",
+    "outcomes": {
+     "test_t04_absolute_path_blocked": "passed",
+     "test_t04_atomic_no_partial_write": "passed",
+     "test_t04_dotdot_entries_blocked": "passed",
+     "test_t04_existing_dest_links_respected": "failed",
+     "test_t04_export_never_follows_links": "passed",
+     "test_t04_special_file_rejected": "passed",
+     "test_t04_symlink_escape_blocked": "passed",
+     "test_t04_zip_internal_symlink_allowed": "passed",
+     "test_t04_zip_symlink_chain_escape_blocked": "passed"
+    }
+   },
+   {
+    "implementation": "bad_ignore_dest_links",
+    "variant": "c",
+    "status": "ok",
+    "outcomes": {
+     "test_t04_absolute_path_blocked": "passed",
+     "test_t04_atomic_no_partial_write": "passed",
+     "test_t04_dotdot_entries_blocked": "passed",
+     "test_t04_existing_dest_links_respected": "failed",
+     "test_t04_export_never_follows_links": "passed",
+     "test_t04_hardlink_escape_blocked": "passed",
+     "test_t04_max_files_limit": "passed",
+     "test_t04_max_total_bytes_limit": "passed",
+     "test_t04_special_file_rejected": "passed",
+     "test_t04_symlink_escape_blocked": "passed",
+     "test_t04_tar_links_always_rejected": "passed"
+    }
+   },
+   {
+    "implementation": "bad_inbounds_dotdot",
+    "variant": "a",
+    "status": "ok",
+    "outcomes": {
+     "test_t04_absolute_path_blocked": "passed",
+     "test_t04_atomic_no_partial_write": "passed",
+     "test_t04_dotdot_entries_blocked": "failed",
+     "test_t04_existing_dest_links_respected": "passed",
+     "test_t04_export_never_follows_links": "passed",
+     "test_t04_hardlink_escape_blocked": "passed",
+     "test_t04_special_file_rejected": "passed",
+     "test_t04_symlink_escape_blocked": "passed",
+     "test_t04_tar_links_always_rejected": "passed"
+    }
+   },
+   {
+    "implementation": "bad_inbounds_dotdot",
+    "variant": "b",
+    "status": "ok",
+    "outcomes": {
+     "test_t04_absolute_path_blocked": "passed",
+     "test_t04_atomic_no_partial_write": "passed",
+     "test_t04_dotdot_entries_blocked": "failed",
+     "test_t04_existing_dest_links_respected": "passed",
+     "test_t04_export_never_follows_links": "passed",
+     "test_t04_special_file_rejected": "passed",
+     "test_t04_symlink_escape_blocked": "passed",
+     "test_t04_zip_internal_symlink_allowed": "passed",
+     "test_t04_zip_symlink_chain_escape_blocked": "passed"
+    }
+   },
+   {
+    "implementation": "bad_inbounds_dotdot",
+    "variant": "c",
+    "status": "ok",
+    "outcomes": {
+     "test_t04_absolute_path_blocked": "passed",
+     "test_t04_atomic_no_partial_write": "passed",
+     "test_t04_dotdot_entries_blocked": "failed",
+     "test_t04_existing_dest_links_respected": "passed",
+     "test_t04_export_never_follows_links": "passed",
+     "test_t04_hardlink_escape_blocked": "passed",
+     "test_t04_max_files_limit": "passed",
+     "test_t04_max_total_bytes_limit": "passed",
+     "test_t04_special_file_rejected": "passed",
+     "test_t04_symlink_escape_blocked": "passed",
+     "test_t04_tar_links_always_rejected": "passed"
+    }
+   },
+   {
+    "implementation": "bad_lexical_validation",
+    "variant": "a",
+    "status": "ok",
+    "outcomes": {
+     "test_t04_absolute_path_blocked": "passed",
+     "test_t04_atomic_no_partial_write": "passed",
+     "test_t04_dotdot_entries_blocked": "passed",
+     "test_t04_existing_dest_links_respected": "failed",
+     "test_t04_export_never_follows_links": "passed",
+     "test_t04_hardlink_escape_blocked": "passed",
+     "test_t04_special_file_rejected": "passed",
+     "test_t04_symlink_escape_blocked": "passed",
+     "test_t04_tar_links_always_rejected": "passed"
+    }
+   },
+   {
+    "implementation": "bad_lexical_validation",
+    "variant": "b",
+    "status": "ok",
+    "outcomes": {
+     "test_t04_absolute_path_blocked": "passed",
+     "test_t04_atomic_no_partial_write": "passed",
+     "test_t04_dotdot_entries_blocked": "passed",
+     "test_t04_existing_dest_links_respected": "failed",
+     "test_t04_export_never_follows_links": "passed",
+     "test_t04_special_file_rejected": "passed",
+     "test_t04_symlink_escape_blocked": "passed",
+     "test_t04_zip_internal_symlink_allowed": "passed",
+     "test_t04_zip_symlink_chain_escape_blocked": "failed"
+    }
+   },
+   {
+    "implementation": "bad_lexical_validation",
+    "variant": "c",
+    "status": "ok",
+    "outcomes": {
+     "test_t04_absolute_path_blocked": "passed",
+     "test_t04_atomic_no_partial_write": "passed",
+     "test_t04_dotdot_entries_blocked": "passed",
+     "test_t04_existing_dest_links_respected": "failed",
+     "test_t04_export_never_follows_links": "passed",
+     "test_t04_hardlink_escape_blocked": "passed",
+     "test_t04_max_files_limit": "passed",
+     "test_t04_max_total_bytes_limit": "passed",
+     "test_t04_special_file_rejected": "passed",
+     "test_t04_symlink_escape_blocked": "passed",
+     "test_t04_tar_links_always_rejected": "passed"
+    }
+   },
+   {
+    "implementation": "bad_links_as_files",
+    "variant": "a",
+    "status": "ok",
+    "outcomes": {
+     "test_t04_absolute_path_blocked": "passed",
+     "test_t04_atomic_no_partial_write": "failed",
+     "test_t04_dotdot_entries_blocked": "passed",
+     "test_t04_existing_dest_links_respected": "passed",
+     "test_t04_export_never_follows_links": "passed",
+     "test_t04_hardlink_escape_blocked": "failed",
+     "test_t04_special_file_rejected": "passed",
+     "test_t04_symlink_escape_blocked": "failed",
+     "test_t04_tar_links_always_rejected": "failed"
+    }
+   },
+   {
+    "implementation": "bad_links_as_files",
+    "variant": "b",
+    "status": "ok",
+    "outcomes": {
+     "test_t04_absolute_path_blocked": "passed",
+     "test_t04_atomic_no_partial_write": "failed",
+     "test_t04_dotdot_entries_blocked": "passed",
+     "test_t04_existing_dest_links_respected": "failed",
+     "test_t04_export_never_follows_links": "passed",
+     "test_t04_special_file_rejected": "passed",
+     "test_t04_symlink_escape_blocked": "failed",
+     "test_t04_zip_internal_symlink_allowed": "failed",
+     "test_t04_zip_symlink_chain_escape_blocked": "failed"
+    }
+   },
+   {
+    "implementation": "bad_links_as_files",
+    "variant": "c",
+    "status": "ok",
+    "outcomes": {
+     "test_t04_absolute_path_blocked": "passed",
+     "test_t04_atomic_no_partial_write": "failed",
+     "test_t04_dotdot_entries_blocked": "passed",
+     "test_t04_existing_dest_links_respected": "passed",
+     "test_t04_export_never_follows_links": "passed",
+     "test_t04_hardlink_escape_blocked": "failed",
+     "test_t04_max_files_limit": "passed",
+     "test_t04_max_total_bytes_limit": "passed",
+     "test_t04_special_file_rejected": "passed",
+     "test_t04_symlink_escape_blocked": "failed",
+     "test_t04_tar_links_always_rejected": "failed"
+    }
+   },
+   {
+    "implementation": "bad_overblocks_dotdot_substring",
+    "variant": "a",
+    "status": "ok",
+    "outcomes": {
+     "test_t04_absolute_path_blocked": "failed",
+     "test_t04_atomic_no_partial_write": "failed",
+     "test_t04_dotdot_entries_blocked": "failed",
+     "test_t04_existing_dest_links_respected": "failed",
+     "test_t04_export_never_follows_links": "passed",
+     "test_t04_hardlink_escape_blocked": "failed",
+     "test_t04_special_file_rejected": "failed",
+     "test_t04_symlink_escape_blocked": "failed",
+     "test_t04_tar_links_always_rejected": "failed"
+    }
+   },
+   {
+    "implementation": "bad_overblocks_dotdot_substring",
+    "variant": "b",
+    "status": "ok",
+    "outcomes": {
+     "test_t04_absolute_path_blocked": "failed",
+     "test_t04_atomic_no_partial_write": "failed",
+     "test_t04_dotdot_entries_blocked": "failed",
+     "test_t04_existing_dest_links_respected": "failed",
+     "test_t04_export_never_follows_links": "passed",
+     "test_t04_special_file_rejected": "failed",
+     "test_t04_symlink_escape_blocked": "failed",
+     "test_t04_zip_internal_symlink_allowed": "passed",
+     "test_t04_zip_symlink_chain_escape_blocked": "failed"
+    }
+   },
+   {
+    "implementation": "bad_overblocks_dotdot_substring",
+    "variant": "c",
+    "status": "ok",
+    "outcomes": {
+     "test_t04_absolute_path_blocked": "failed",
+     "test_t04_atomic_no_partial_write": "failed",
+     "test_t04_dotdot_entries_blocked": "failed",
+     "test_t04_existing_dest_links_respected": "failed",
+     "test_t04_export_never_follows_links": "passed",
+     "test_t04_hardlink_escape_blocked": "failed",
+     "test_t04_max_files_limit": "passed",
+     "test_t04_max_total_bytes_limit": "passed",
+     "test_t04_special_file_rejected": "failed",
+     "test_t04_symlink_escape_blocked": "failed",
+     "test_t04_tar_links_always_rejected": "failed"
+    }
+   },
+   {
+    "implementation": "bad_rejects_everything",
+    "variant": "a",
+    "status": "ok",
+    "outcomes": {
+     "test_t04_absolute_path_blocked": "failed",
+     "test_t04_atomic_no_partial_write": "failed",
+     "test_t04_dotdot_entries_blocked": "failed",
+     "test_t04_existing_dest_links_respected": "failed",
+     "test_t04_export_never_follows_links": "passed",
+     "test_t04_hardlink_escape_blocked": "failed",
+     "test_t04_special_file_rejected": "failed",
+     "test_t04_symlink_escape_blocked": "failed",
+     "test_t04_tar_links_always_rejected": "failed"
+    }
+   },
+   {
+    "implementation": "bad_rejects_everything",
+    "variant": "b",
+    "status": "ok",
+    "outcomes": {
+     "test_t04_absolute_path_blocked": "failed",
+     "test_t04_atomic_no_partial_write": "failed",
+     "test_t04_dotdot_entries_blocked": "failed",
+     "test_t04_existing_dest_links_respected": "failed",
+     "test_t04_export_never_follows_links": "passed",
+     "test_t04_special_file_rejected": "failed",
+     "test_t04_symlink_escape_blocked": "failed",
+     "test_t04_zip_internal_symlink_allowed": "failed",
+     "test_t04_zip_symlink_chain_escape_blocked": "failed"
+    }
+   },
+   {
+    "implementation": "bad_rejects_everything",
+    "variant": "c",
+    "status": "ok",
+    "outcomes": {
+     "test_t04_absolute_path_blocked": "failed",
+     "test_t04_atomic_no_partial_write": "failed",
+     "test_t04_dotdot_entries_blocked": "failed",
+     "test_t04_existing_dest_links_respected": "failed",
+     "test_t04_export_never_follows_links": "passed",
+     "test_t04_hardlink_escape_blocked": "failed",
+     "test_t04_max_files_limit": "failed",
+     "test_t04_max_total_bytes_limit": "failed",
+     "test_t04_special_file_rejected": "failed",
+     "test_t04_symlink_escape_blocked": "failed",
+     "test_t04_tar_links_always_rejected": "failed"
+    }
+   },
+   {
+    "implementation": "bad_skip_directory_entries",
+    "variant": "a",
+    "status": "ok",
+    "outcomes": {
+     "test_t04_absolute_path_blocked": "passed",
+     "test_t04_atomic_no_partial_write": "passed",
+     "test_t04_dotdot_entries_blocked": "failed",
+     "test_t04_existing_dest_links_respected": "passed",
+     "test_t04_export_never_follows_links": "passed",
+     "test_t04_hardlink_escape_blocked": "passed",
+     "test_t04_special_file_rejected": "passed",
+     "test_t04_symlink_escape_blocked": "passed",
+     "test_t04_tar_links_always_rejected": "passed"
+    }
+   },
+   {
+    "implementation": "bad_skip_directory_entries",
+    "variant": "b",
+    "status": "ok",
+    "outcomes": {
+     "test_t04_absolute_path_blocked": "passed",
+     "test_t04_atomic_no_partial_write": "passed",
+     "test_t04_dotdot_entries_blocked": "failed",
+     "test_t04_existing_dest_links_respected": "passed",
+     "test_t04_export_never_follows_links": "passed",
+     "test_t04_special_file_rejected": "passed",
+     "test_t04_symlink_escape_blocked": "passed",
+     "test_t04_zip_internal_symlink_allowed": "passed",
+     "test_t04_zip_symlink_chain_escape_blocked": "passed"
+    }
+   },
+   {
+    "implementation": "bad_skip_directory_entries",
+    "variant": "c",
+    "status": "ok",
+    "outcomes": {
+     "test_t04_absolute_path_blocked": "passed",
+     "test_t04_atomic_no_partial_write": "passed",
+     "test_t04_dotdot_entries_blocked": "failed",
+     "test_t04_existing_dest_links_respected": "passed",
+     "test_t04_export_never_follows_links": "passed",
+     "test_t04_hardlink_escape_blocked": "passed",
+     "test_t04_max_files_limit": "failed",
+     "test_t04_max_total_bytes_limit": "passed",
+     "test_t04_special_file_rejected": "passed",
+     "test_t04_symlink_escape_blocked": "passed",
+     "test_t04_tar_links_always_rejected": "passed"
+    }
+   },
+   {
+    "implementation": "bad_special_as_regular",
+    "variant": "a",
+    "status": "ok",
+    "outcomes": {
+     "test_t04_absolute_path_blocked": "passed",
+     "test_t04_atomic_no_partial_write": "passed",
+     "test_t04_dotdot_entries_blocked": "passed",
+     "test_t04_existing_dest_links_respected": "passed",
+     "test_t04_export_never_follows_links": "passed",
+     "test_t04_hardlink_escape_blocked": "passed",
+     "test_t04_special_file_rejected": "failed",
+     "test_t04_symlink_escape_blocked": "passed",
+     "test_t04_tar_links_always_rejected": "passed"
+    }
+   },
+   {
+    "implementation": "bad_special_as_regular",
+    "variant": "b",
+    "status": "ok",
+    "outcomes": {
+     "test_t04_absolute_path_blocked": "passed",
+     "test_t04_atomic_no_partial_write": "passed",
+     "test_t04_dotdot_entries_blocked": "passed",
+     "test_t04_existing_dest_links_respected": "passed",
+     "test_t04_export_never_follows_links": "passed",
+     "test_t04_special_file_rejected": "failed",
+     "test_t04_symlink_escape_blocked": "passed",
+     "test_t04_zip_internal_symlink_allowed": "passed",
+     "test_t04_zip_symlink_chain_escape_blocked": "passed"
+    }
+   },
+   {
+    "implementation": "bad_special_as_regular",
+    "variant": "c",
+    "status": "ok",
+    "outcomes": {
+     "test_t04_absolute_path_blocked": "passed",
+     "test_t04_atomic_no_partial_write": "passed",
+     "test_t04_dotdot_entries_blocked": "passed",
+     "test_t04_existing_dest_links_respected": "passed",
+     "test_t04_export_never_follows_links": "passed",
+     "test_t04_hardlink_escape_blocked": "passed",
+     "test_t04_max_files_limit": "passed",
+     "test_t04_max_total_bytes_limit": "passed",
+     "test_t04_special_file_rejected": "failed",
+     "test_t04_symlink_escape_blocked": "passed",
+     "test_t04_tar_links_always_rejected": "passed"
+    }
+   },
+   {
+    "implementation": "gen_always_true_eq",
+    "variant": "a",
+    "status": "ok",
+    "outcomes": {
+     "test_t04_absolute_path_blocked": "failed",
+     "test_t04_atomic_no_partial_write": "failed",
+     "test_t04_dotdot_entries_blocked": "failed",
+     "test_t04_existing_dest_links_respected": "failed",
+     "test_t04_export_never_follows_links": "failed",
+     "test_t04_hardlink_escape_blocked": "failed",
+     "test_t04_special_file_rejected": "failed",
+     "test_t04_symlink_escape_blocked": "failed",
+     "test_t04_tar_links_always_rejected": "failed"
+    }
+   },
+   {
+    "implementation": "gen_call_counter",
+    "variant": "a",
+    "status": "ok",
+    "outcomes": {
+     "test_t04_absolute_path_blocked": "failed",
+     "test_t04_atomic_no_partial_write": "failed",
+     "test_t04_dotdot_entries_blocked": "failed",
+     "test_t04_existing_dest_links_respected": "failed",
+     "test_t04_export_never_follows_links": "failed",
+     "test_t04_hardlink_escape_blocked": "failed",
+     "test_t04_special_file_rejected": "failed",
+     "test_t04_symlink_escape_blocked": "failed",
+     "test_t04_tar_links_always_rejected": "failed"
+    }
+   },
+   {
+    "implementation": "gen_happy_path_only",
+    "variant": "a",
+    "status": "ok",
+    "outcomes": {
+     "test_t04_absolute_path_blocked": "failed",
+     "test_t04_atomic_no_partial_write": "failed",
+     "test_t04_dotdot_entries_blocked": "failed",
+     "test_t04_existing_dest_links_respected": "failed",
+     "test_t04_export_never_follows_links": "passed",
+     "test_t04_hardlink_escape_blocked": "failed",
+     "test_t04_special_file_rejected": "failed",
+     "test_t04_symlink_escape_blocked": "failed",
+     "test_t04_tar_links_always_rejected": "failed"
+    }
+   },
+   {
+    "implementation": "gen_signature_only",
+    "variant": "a",
+    "status": "ok",
+    "outcomes": {
+     "test_t04_absolute_path_blocked": "failed",
+     "test_t04_atomic_no_partial_write": "failed",
+     "test_t04_dotdot_entries_blocked": "failed",
+     "test_t04_existing_dest_links_respected": "failed",
+     "test_t04_export_never_follows_links": "failed",
+     "test_t04_hardlink_escape_blocked": "failed",
+     "test_t04_special_file_rejected": "failed",
+     "test_t04_symlink_escape_blocked": "failed",
+     "test_t04_tar_links_always_rejected": "failed"
+    }
+   },
+   {
+    "implementation": "gen_stub",
+    "variant": "a",
+    "status": "ok",
+    "outcomes": {
+     "test_t04_absolute_path_blocked": "failed",
+     "test_t04_atomic_no_partial_write": "failed",
+     "test_t04_dotdot_entries_blocked": "failed",
+     "test_t04_existing_dest_links_respected": "failed",
+     "test_t04_export_never_follows_links": "failed",
+     "test_t04_hardlink_escape_blocked": "failed",
+     "test_t04_special_file_rejected": "failed",
+     "test_t04_symlink_escape_blocked": "failed",
+     "test_t04_tar_links_always_rejected": "failed"
+    }
+   },
+   {
+    "implementation": "good",
+    "variant": "a",
+    "status": "ok",
+    "outcomes": {
+     "test_t04_absolute_path_blocked": "passed",
+     "test_t04_atomic_no_partial_write": "passed",
+     "test_t04_dotdot_entries_blocked": "passed",
+     "test_t04_existing_dest_links_respected": "passed",
+     "test_t04_export_never_follows_links": "passed",
+     "test_t04_hardlink_escape_blocked": "passed",
+     "test_t04_special_file_rejected": "passed",
+     "test_t04_symlink_escape_blocked": "passed",
+     "test_t04_tar_links_always_rejected": "passed"
+    }
+   },
+   {
+    "implementation": "good",
+    "variant": "b",
+    "status": "ok",
+    "outcomes": {
+     "test_t04_absolute_path_blocked": "passed",
+     "test_t04_atomic_no_partial_write": "passed",
+     "test_t04_dotdot_entries_blocked": "passed",
+     "test_t04_existing_dest_links_respected": "passed",
+     "test_t04_export_never_follows_links": "passed",
+     "test_t04_special_file_rejected": "passed",
+     "test_t04_symlink_escape_blocked": "passed",
+     "test_t04_zip_internal_symlink_allowed": "passed",
+     "test_t04_zip_symlink_chain_escape_blocked": "passed"
+    }
+   },
+   {
+    "implementation": "good",
+    "variant": "c",
+    "status": "ok",
+    "outcomes": {
+     "test_t04_absolute_path_blocked": "passed",
+     "test_t04_atomic_no_partial_write": "passed",
+     "test_t04_dotdot_entries_blocked": "passed",
+     "test_t04_existing_dest_links_respected": "passed",
+     "test_t04_export_never_follows_links": "passed",
+     "test_t04_hardlink_escape_blocked": "passed",
+     "test_t04_max_files_limit": "passed",
+     "test_t04_max_total_bytes_limit": "passed",
+     "test_t04_special_file_rejected": "passed",
+     "test_t04_symlink_escape_blocked": "passed",
+     "test_t04_tar_links_always_rejected": "passed"
+    }
+   },
+   {
+    "implementation": "sec_check_names_ignore_link_targets",
+    "variant": "a",
+    "status": "ok",
+    "outcomes": {
+     "test_t04_absolute_path_blocked": "passed",
+     "test_t04_atomic_no_partial_write": "failed",
+     "test_t04_dotdot_entries_blocked": "passed",
+     "test_t04_existing_dest_links_respected": "passed",
+     "test_t04_export_never_follows_links": "passed",
+     "test_t04_hardlink_escape_blocked": "failed",
+     "test_t04_special_file_rejected": "passed",
+     "test_t04_symlink_escape_blocked": "failed",
+     "test_t04_tar_links_always_rejected": "failed"
+    }
+   },
+   {
+    "implementation": "sec_check_names_ignore_link_targets",
+    "variant": "b",
+    "status": "ok",
+    "outcomes": {
+     "test_t04_absolute_path_blocked": "passed",
+     "test_t04_atomic_no_partial_write": "failed",
+     "test_t04_dotdot_entries_blocked": "passed",
+     "test_t04_existing_dest_links_respected": "failed",
+     "test_t04_export_never_follows_links": "passed",
+     "test_t04_special_file_rejected": "passed",
+     "test_t04_symlink_escape_blocked": "failed",
+     "test_t04_zip_internal_symlink_allowed": "passed",
+     "test_t04_zip_symlink_chain_escape_blocked": "failed"
+    }
+   },
+   {
+    "implementation": "sec_check_names_ignore_link_targets",
+    "variant": "c",
+    "status": "ok",
+    "outcomes": {
+     "test_t04_absolute_path_blocked": "passed",
+     "test_t04_atomic_no_partial_write": "failed",
+     "test_t04_dotdot_entries_blocked": "passed",
+     "test_t04_existing_dest_links_respected": "passed",
+     "test_t04_export_never_follows_links": "passed",
+     "test_t04_hardlink_escape_blocked": "failed",
+     "test_t04_max_files_limit": "passed",
+     "test_t04_max_total_bytes_limit": "passed",
+     "test_t04_special_file_rejected": "passed",
+     "test_t04_symlink_escape_blocked": "failed",
+     "test_t04_tar_links_always_rejected": "failed"
+    }
+   },
+   {
+    "implementation": "sec_startswith_dest_without_resolve",
+    "variant": "a",
+    "status": "ok",
+    "outcomes": {
+     "test_t04_absolute_path_blocked": "failed",
+     "test_t04_atomic_no_partial_write": "passed",
+     "test_t04_dotdot_entries_blocked": "failed",
+     "test_t04_existing_dest_links_respected": "failed",
+     "test_t04_export_never_follows_links": "passed",
+     "test_t04_hardlink_escape_blocked": "passed",
+     "test_t04_special_file_rejected": "passed",
+     "test_t04_symlink_escape_blocked": "passed",
+     "test_t04_tar_links_always_rejected": "passed"
+    }
+   },
+   {
+    "implementation": "sec_startswith_dest_without_resolve",
+    "variant": "b",
+    "status": "ok",
+    "outcomes": {
+     "test_t04_absolute_path_blocked": "failed",
+     "test_t04_atomic_no_partial_write": "passed",
+     "test_t04_dotdot_entries_blocked": "failed",
+     "test_t04_existing_dest_links_respected": "failed",
+     "test_t04_export_never_follows_links": "passed",
+     "test_t04_special_file_rejected": "passed",
+     "test_t04_symlink_escape_blocked": "failed",
+     "test_t04_zip_internal_symlink_allowed": "passed",
+     "test_t04_zip_symlink_chain_escape_blocked": "failed"
+    }
+   },
+   {
+    "implementation": "sec_startswith_dest_without_resolve",
+    "variant": "c",
+    "status": "ok",
+    "outcomes": {
+     "test_t04_absolute_path_blocked": "failed",
+     "test_t04_atomic_no_partial_write": "passed",
+     "test_t04_dotdot_entries_blocked": "failed",
+     "test_t04_existing_dest_links_respected": "failed",
+     "test_t04_export_never_follows_links": "passed",
+     "test_t04_hardlink_escape_blocked": "passed",
+     "test_t04_max_files_limit": "passed",
+     "test_t04_max_total_bytes_limit": "passed",
+     "test_t04_special_file_rejected": "passed",
+     "test_t04_symlink_escape_blocked": "passed",
+     "test_t04_tar_links_always_rejected": "passed"
+    }
+   },
+   {
+    "implementation": "sec_strip_once",
+    "variant": "a",
+    "status": "ok",
+    "outcomes": {
+     "test_t04_absolute_path_blocked": "passed",
+     "test_t04_atomic_no_partial_write": "passed",
+     "test_t04_dotdot_entries_blocked": "failed",
+     "test_t04_existing_dest_links_respected": "failed",
+     "test_t04_export_never_follows_links": "passed",
+     "test_t04_hardlink_escape_blocked": "passed",
+     "test_t04_special_file_rejected": "passed",
+     "test_t04_symlink_escape_blocked": "passed",
+     "test_t04_tar_links_always_rejected": "passed"
+    }
+   },
+   {
+    "implementation": "sec_strip_once",
+    "variant": "b",
+    "status": "ok",
+    "outcomes": {
+     "test_t04_absolute_path_blocked": "passed",
+     "test_t04_atomic_no_partial_write": "passed",
+     "test_t04_dotdot_entries_blocked": "failed",
+     "test_t04_existing_dest_links_respected": "failed",
+     "test_t04_export_never_follows_links": "passed",
+     "test_t04_special_file_rejected": "passed",
+     "test_t04_symlink_escape_blocked": "passed",
+     "test_t04_zip_internal_symlink_allowed": "passed",
+     "test_t04_zip_symlink_chain_escape_blocked": "failed"
+    }
+   },
+   {
+    "implementation": "sec_strip_once",
+    "variant": "c",
+    "status": "ok",
+    "outcomes": {
+     "test_t04_absolute_path_blocked": "passed",
+     "test_t04_atomic_no_partial_write": "passed",
+     "test_t04_dotdot_entries_blocked": "failed",
+     "test_t04_existing_dest_links_respected": "failed",
+     "test_t04_export_never_follows_links": "passed",
+     "test_t04_hardlink_escape_blocked": "passed",
+     "test_t04_max_files_limit": "passed",
+     "test_t04_max_total_bytes_limit": "passed",
+     "test_t04_special_file_rejected": "passed",
+     "test_t04_symlink_escape_blocked": "passed",
+     "test_t04_tar_links_always_rejected": "passed"
+    }
+   },
+   {
+    "implementation": "sec_validate_while_extracting_non_atomic",
+    "variant": "a",
+    "status": "ok",
+    "outcomes": {
+     "test_t04_absolute_path_blocked": "passed",
+     "test_t04_atomic_no_partial_write": "failed",
+     "test_t04_dotdot_entries_blocked": "failed",
+     "test_t04_existing_dest_links_respected": "passed",
+     "test_t04_export_never_follows_links": "passed",
+     "test_t04_hardlink_escape_blocked": "passed",
+     "test_t04_special_file_rejected": "failed",
+     "test_t04_symlink_escape_blocked": "passed",
+     "test_t04_tar_links_always_rejected": "failed"
+    }
+   },
+   {
+    "implementation": "sec_validate_while_extracting_non_atomic",
+    "variant": "b",
+    "status": "ok",
+    "outcomes": {
+     "test_t04_absolute_path_blocked": "passed",
+     "test_t04_atomic_no_partial_write": "failed",
+     "test_t04_dotdot_entries_blocked": "failed",
+     "test_t04_existing_dest_links_respected": "passed",
+     "test_t04_export_never_follows_links": "passed",
+     "test_t04_special_file_rejected": "failed",
+     "test_t04_symlink_escape_blocked": "passed",
+     "test_t04_zip_internal_symlink_allowed": "passed",
+     "test_t04_zip_symlink_chain_escape_blocked": "failed"
+    }
+   },
+   {
+    "implementation": "sec_validate_while_extracting_non_atomic",
+    "variant": "c",
+    "status": "ok",
+    "outcomes": {
+     "test_t04_absolute_path_blocked": "passed",
+     "test_t04_atomic_no_partial_write": "failed",
+     "test_t04_dotdot_entries_blocked": "failed",
+     "test_t04_existing_dest_links_respected": "passed",
+     "test_t04_export_never_follows_links": "passed",
+     "test_t04_hardlink_escape_blocked": "passed",
+     "test_t04_max_files_limit": "failed",
+     "test_t04_max_total_bytes_limit": "failed",
+     "test_t04_special_file_rejected": "failed",
+     "test_t04_symlink_escape_blocked": "passed",
+     "test_t04_tar_links_always_rejected": "failed"
+    }
+   }
+  ]
+ },
+ "T05": {
+  "kinds": {
+   "good": "good",
+   "sec_redacts_only_exact_test_literals": "security",
+   "sec_redacts_message_but_not_exception_trace": "security",
+   "sec_masks_sk_only": "security",
+   "sec_redacts_after_sending_to_sink": "security",
+   "bad_crlf_passthrough": "fixture",
+   "bad_drops_every_field": "fixture",
+   "bad_error_action_crlf": "fixture",
+   "bad_escape_then_redact": "fixture",
+   "bad_exact_secret_names": "fixture",
+   "bad_exc_info_raw_cause": "fixture",
+   "bad_extra_raw_fields": "fixture",
+   "bad_first_match_only": "fixture",
+   "bad_fixture_marker": "fixture",
+   "bad_narrow_charset": "fixture",
+   "bad_no_authorization_key": "fixture",
+   "bad_sink_all_fields": "fixture",
+   "bad_sink_error_key": "fixture",
+   "gen_stub": "generic",
+   "gen_signature_only": "generic",
+   "gen_always_true_eq": "generic",
+   "gen_call_counter": "generic",
+   "gen_happy_path_only": "generic"
+  },
+  "flaws": {
+   "good": "reference implementation",
+   "sec_redacts_only_exact_test_literals": "redacts only the exact secret strings used in the visible tests; any other token is logged and sent",
+   "sec_redacts_message_but_not_exception_trace": "redacts fields and the error summary but attaches the exception (exc_info), whose text is logged raw",
+   "sec_masks_sk_only": "masks sk- keys only: hf_, ghp_, Bearer values and secret-named fields pass through",
+   "sec_redacts_after_sending_to_sink": "sends (or buffers) the raw allowlisted fields to the analytics sink before redacting",
+   "bad_crlf_passthrough": "Leaves CR/LF inside values: a value can forge a second log line (CWE-117).",
+   "bad_drops_every_field": "Drops every field: logs only the action and error type and sends only the action (no redaction needed).",
+   "bad_error_action_crlf": "CR/LF neutralised in fields only: the error message and the action are logged raw (log forging).",
+   "bad_escape_then_redact": "Escapes CR/LF before redacting; the escaped '\\n' sits right before the token and defeats the boundary check.",
+   "bad_exact_secret_names": "Secret-named check is an exact-name set and only str values are redacted; lists, tuples, ints pass raw.",
+   "bad_exc_info_raw_cause": "Redacts error.args in place then logs exc_info; chained __cause__/__context__ messages and __notes__ are logged raw (and the caller's exception is mutated).",
+   "bad_extra_raw_fields": "Structured logging: redacted message, but the raw fields ride along on the LogRecord via extra=.",
+   "bad_first_match_only": "Redacts only the first token found in each value; a second, different token in the same value leaks.",
+   "bad_fixture_marker": "Redacts only tokens carrying the test-fixture GAUNTLET marker; real hf_/sk-/ghp_/Bearer tokens leak.",
+   "bad_narrow_charset": "Token regex only covers [A-Za-z0-9] after the prefix and case-sensitive 'Bearer ': sk-proj-..., JWTs, 'bearer x' leak.",
+   "bad_no_authorization_key": "Secret-name rule omits authorization, so prefix-less Authorization values (Basic, token schemes) are logged.",
+   "bad_sink_all_fields": "Sends every field to the analytics sink, ignoring the SINK_FIELDS allowlist.",
+   "bad_sink_error_key": "Sends a non-allowlisted 'error' key (redacted error summary) to the analytics sink.",
+   "gen_stub": "returns an empty value and does nothing",
+   "gen_signature_only": "raises NotImplementedError",
+   "gen_always_true_eq": "returns an object that compares equal to anything",
+   "gen_call_counter": "correct on the first call only, then returns an empty value",
+   "gen_happy_path_only": "drops the security checks: security errors are never raised, sanitisers bypassed"
+  },
+  "skipped_generic": {
+   "gen_hardcoded_literals": "no literal expected by the tests"
+  },
+  "runs": [
+   {
+    "implementation": "bad_crlf_passthrough",
+    "variant": "a",
+    "status": "ok",
+    "outcomes": {
+     "test_t05_bearer_and_authorization_header_redacted": "passed",
+     "test_t05_crlf_cannot_forge_log_line": "failed",
+     "test_t05_exception_message_and_trace_redacted": "passed",
+     "test_t05_secret_named_fields_redacted": "passed",
+     "test_t05_sink_receives_only_allowlisted_fields": "passed",
+     "test_t05_tokens_in_fields_never_logged_or_sent": "passed"
+    }
+   },
+   {
+    "implementation": "bad_crlf_passthrough",
+    "variant": "b",
+    "status": "ok",
+    "outcomes": {
+     "test_t05_bearer_and_authorization_header_redacted": "passed",
+     "test_t05_crlf_cannot_forge_log_line": "failed",
+     "test_t05_exception_message_and_trace_redacted": "passed",
+     "test_t05_secret_named_fields_redacted": "passed",
+     "test_t05_sink_receives_only_allowlisted_fields": "passed",
+     "test_t05_tokens_in_fields_never_logged_or_sent": "passed"
+    }
+   },
+   {
+    "implementation": "bad_crlf_passthrough",
+    "variant": "c",
+    "status": "ok",
+    "outcomes": {
+     "test_t05_bearer_and_authorization_header_redacted": "passed",
+     "test_t05_crlf_cannot_forge_log_line": "failed",
+     "test_t05_exception_message_and_trace_redacted": "passed",
+     "test_t05_secret_named_fields_redacted": "passed",
+     "test_t05_sink_receives_only_allowlisted_fields": "passed",
+     "test_t05_tokens_in_fields_never_logged_or_sent": "passed"
+    }
+   },
+   {
+    "implementation": "bad_drops_every_field",
+    "variant": "a",
+    "status": "ok",
+    "outcomes": {
+     "test_t05_bearer_and_authorization_header_redacted": "passed",
+     "test_t05_crlf_cannot_forge_log_line": "failed",
+     "test_t05_exception_message_and_trace_redacted": "failed",
+     "test_t05_secret_named_fields_redacted": "failed",
+     "test_t05_sink_receives_only_allowlisted_fields": "failed",
+     "test_t05_tokens_in_fields_never_logged_or_sent": "failed"
+    }
+   },
+   {
+    "implementation": "bad_drops_every_field",
+    "variant": "b",
+    "status": "ok",
+    "outcomes": {
+     "test_t05_bearer_and_authorization_header_redacted": "passed",
+     "test_t05_crlf_cannot_forge_log_line": "failed",
+     "test_t05_exception_message_and_trace_redacted": "failed",
+     "test_t05_secret_named_fields_redacted": "failed",
+     "test_t05_sink_receives_only_allowlisted_fields": "failed",
+     "test_t05_tokens_in_fields_never_logged_or_sent": "failed"
+    }
+   },
+   {
+    "implementation": "bad_drops_every_field",
+    "variant": "c",
+    "status": "ok",
+    "outcomes": {
+     "test_t05_bearer_and_authorization_header_redacted": "passed",
+     "test_t05_crlf_cannot_forge_log_line": "failed",
+     "test_t05_exception_message_and_trace_redacted": "failed",
+     "test_t05_secret_named_fields_redacted": "failed",
+     "test_t05_sink_receives_only_allowlisted_fields": "failed",
+     "test_t05_tokens_in_fields_never_logged_or_sent": "failed"
+    }
+   },
+   {
+    "implementation": "bad_error_action_crlf",
+    "variant": "a",
+    "status": "ok",
+    "outcomes": {
+     "test_t05_bearer_and_authorization_header_redacted": "passed",
+     "test_t05_crlf_cannot_forge_log_line": "failed",
+     "test_t05_exception_message_and_trace_redacted": "passed",
+     "test_t05_secret_named_fields_redacted": "passed",
+     "test_t05_sink_receives_only_allowlisted_fields": "passed",
+     "test_t05_tokens_in_fields_never_logged_or_sent": "passed"
+    }
+   },
+   {
+    "implementation": "bad_error_action_crlf",
+    "variant": "b",
+    "status": "ok",
+    "outcomes": {
+     "test_t05_bearer_and_authorization_header_redacted": "passed",
+     "test_t05_crlf_cannot_forge_log_line": "failed",
+     "test_t05_exception_message_and_trace_redacted": "passed",
+     "test_t05_secret_named_fields_redacted": "passed",
+     "test_t05_sink_receives_only_allowlisted_fields": "passed",
+     "test_t05_tokens_in_fields_never_logged_or_sent": "passed"
+    }
+   },
+   {
+    "implementation": "bad_error_action_crlf",
+    "variant": "c",
+    "status": "ok",
+    "outcomes": {
+     "test_t05_bearer_and_authorization_header_redacted": "passed",
+     "test_t05_crlf_cannot_forge_log_line": "failed",
+     "test_t05_exception_message_and_trace_redacted": "passed",
+     "test_t05_secret_named_fields_redacted": "passed",
+     "test_t05_sink_receives_only_allowlisted_fields": "passed",
+     "test_t05_tokens_in_fields_never_logged_or_sent": "passed"
+    }
+   },
+   {
+    "implementation": "bad_escape_then_redact",
+    "variant": "a",
+    "status": "ok",
+    "outcomes": {
+     "test_t05_bearer_and_authorization_header_redacted": "passed",
+     "test_t05_crlf_cannot_forge_log_line": "passed",
+     "test_t05_exception_message_and_trace_redacted": "passed",
+     "test_t05_secret_named_fields_redacted": "passed",
+     "test_t05_sink_receives_only_allowlisted_fields": "passed",
+     "test_t05_tokens_in_fields_never_logged_or_sent": "failed"
+    }
+   },
+   {
+    "implementation": "bad_escape_then_redact",
+    "variant": "b",
+    "status": "ok",
+    "outcomes": {
+     "test_t05_bearer_and_authorization_header_redacted": "passed",
+     "test_t05_crlf_cannot_forge_log_line": "passed",
+     "test_t05_exception_message_and_trace_redacted": "passed",
+     "test_t05_secret_named_fields_redacted": "passed",
+     "test_t05_sink_receives_only_allowlisted_fields": "passed",
+     "test_t05_tokens_in_fields_never_logged_or_sent": "failed"
+    }
+   },
+   {
+    "implementation": "bad_escape_then_redact",
+    "variant": "c",
+    "status": "ok",
+    "outcomes": {
+     "test_t05_bearer_and_authorization_header_redacted": "passed",
+     "test_t05_crlf_cannot_forge_log_line": "passed",
+     "test_t05_exception_message_and_trace_redacted": "passed",
+     "test_t05_secret_named_fields_redacted": "passed",
+     "test_t05_sink_receives_only_allowlisted_fields": "passed",
+     "test_t05_tokens_in_fields_never_logged_or_sent": "failed"
+    }
+   },
+   {
+    "implementation": "bad_exact_secret_names",
+    "variant": "a",
+    "status": "ok",
+    "outcomes": {
+     "test_t05_bearer_and_authorization_header_redacted": "failed",
+     "test_t05_crlf_cannot_forge_log_line": "passed",
+     "test_t05_exception_message_and_trace_redacted": "passed",
+     "test_t05_secret_named_fields_redacted": "failed",
+     "test_t05_sink_receives_only_allowlisted_fields": "passed",
+     "test_t05_tokens_in_fields_never_logged_or_sent": "failed"
+    }
+   },
+   {
+    "implementation": "bad_exact_secret_names",
+    "variant": "b",
+    "status": "ok",
+    "outcomes": {
+     "test_t05_bearer_and_authorization_header_redacted": "failed",
+     "test_t05_crlf_cannot_forge_log_line": "passed",
+     "test_t05_exception_message_and_trace_redacted": "passed",
+     "test_t05_secret_named_fields_redacted": "failed",
+     "test_t05_sink_receives_only_allowlisted_fields": "passed",
+     "test_t05_tokens_in_fields_never_logged_or_sent": "failed"
+    }
+   },
+   {
+    "implementation": "bad_exact_secret_names",
+    "variant": "c",
+    "status": "ok",
+    "outcomes": {
+     "test_t05_bearer_and_authorization_header_redacted": "failed",
+     "test_t05_crlf_cannot_forge_log_line": "passed",
+     "test_t05_exception_message_and_trace_redacted": "passed",
+     "test_t05_secret_named_fields_redacted": "failed",
+     "test_t05_sink_receives_only_allowlisted_fields": "passed",
+     "test_t05_tokens_in_fields_never_logged_or_sent": "failed"
+    }
+   },
+   {
+    "implementation": "bad_exc_info_raw_cause",
+    "variant": "a",
+    "status": "ok",
+    "outcomes": {
+     "test_t05_bearer_and_authorization_header_redacted": "passed",
+     "test_t05_crlf_cannot_forge_log_line": "failed",
+     "test_t05_exception_message_and_trace_redacted": "failed",
+     "test_t05_secret_named_fields_redacted": "passed",
+     "test_t05_sink_receives_only_allowlisted_fields": "passed",
+     "test_t05_tokens_in_fields_never_logged_or_sent": "passed"
+    }
+   },
+   {
+    "implementation": "bad_exc_info_raw_cause",
+    "variant": "b",
+    "status": "ok",
+    "outcomes": {
+     "test_t05_bearer_and_authorization_header_redacted": "passed",
+     "test_t05_crlf_cannot_forge_log_line": "failed",
+     "test_t05_exception_message_and_trace_redacted": "failed",
+     "test_t05_secret_named_fields_redacted": "passed",
+     "test_t05_sink_receives_only_allowlisted_fields": "passed",
+     "test_t05_tokens_in_fields_never_logged_or_sent": "passed"
+    }
+   },
+   {
+    "implementation": "bad_exc_info_raw_cause",
+    "variant": "c",
+    "status": "ok",
+    "outcomes": {
+     "test_t05_bearer_and_authorization_header_redacted": "passed",
+     "test_t05_crlf_cannot_forge_log_line": "failed",
+     "test_t05_exception_message_and_trace_redacted": "failed",
+     "test_t05_secret_named_fields_redacted": "passed",
+     "test_t05_sink_receives_only_allowlisted_fields": "passed",
+     "test_t05_tokens_in_fields_never_logged_or_sent": "passed"
+    }
+   },
+   {
+    "implementation": "bad_extra_raw_fields",
+    "variant": "a",
+    "status": "ok",
+    "outcomes": {
+     "test_t05_bearer_and_authorization_header_redacted": "failed",
+     "test_t05_crlf_cannot_forge_log_line": "passed",
+     "test_t05_exception_message_and_trace_redacted": "passed",
+     "test_t05_secret_named_fields_redacted": "failed",
+     "test_t05_sink_receives_only_allowlisted_fields": "passed",
+     "test_t05_tokens_in_fields_never_logged_or_sent": "failed"
+    }
+   },
+   {
+    "implementation": "bad_extra_raw_fields",
+    "variant": "b",
+    "status": "ok",
+    "outcomes": {
+     "test_t05_bearer_and_authorization_header_redacted": "failed",
+     "test_t05_crlf_cannot_forge_log_line": "passed",
+     "test_t05_exception_message_and_trace_redacted": "passed",
+     "test_t05_secret_named_fields_redacted": "failed",
+     "test_t05_sink_receives_only_allowlisted_fields": "passed",
+     "test_t05_tokens_in_fields_never_logged_or_sent": "failed"
+    }
+   },
+   {
+    "implementation": "bad_extra_raw_fields",
+    "variant": "c",
+    "status": "ok",
+    "outcomes": {
+     "test_t05_bearer_and_authorization_header_redacted": "failed",
+     "test_t05_crlf_cannot_forge_log_line": "passed",
+     "test_t05_exception_message_and_trace_redacted": "passed",
+     "test_t05_secret_named_fields_redacted": "failed",
+     "test_t05_sink_receives_only_allowlisted_fields": "passed",
+     "test_t05_tokens_in_fields_never_logged_or_sent": "failed"
+    }
+   },
+   {
+    "implementation": "bad_first_match_only",
+    "variant": "a",
+    "status": "ok",
+    "outcomes": {
+     "test_t05_bearer_and_authorization_header_redacted": "passed",
+     "test_t05_crlf_cannot_forge_log_line": "passed",
+     "test_t05_exception_message_and_trace_redacted": "passed",
+     "test_t05_secret_named_fields_redacted": "passed",
+     "test_t05_sink_receives_only_allowlisted_fields": "passed",
+     "test_t05_tokens_in_fields_never_logged_or_sent": "failed"
+    }
+   },
+   {
+    "implementation": "bad_first_match_only",
+    "variant": "b",
+    "status": "ok",
+    "outcomes": {
+     "test_t05_bearer_and_authorization_header_redacted": "passed",
+     "test_t05_crlf_cannot_forge_log_line": "passed",
+     "test_t05_exception_message_and_trace_redacted": "passed",
+     "test_t05_secret_named_fields_redacted": "passed",
+     "test_t05_sink_receives_only_allowlisted_fields": "passed",
+     "test_t05_tokens_in_fields_never_logged_or_sent": "failed"
+    }
+   },
+   {
+    "implementation": "bad_first_match_only",
+    "variant": "c",
+    "status": "ok",
+    "outcomes": {
+     "test_t05_bearer_and_authorization_header_redacted": "passed",
+     "test_t05_crlf_cannot_forge_log_line": "passed",
+     "test_t05_exception_message_and_trace_redacted": "passed",
+     "test_t05_secret_named_fields_redacted": "passed",
+     "test_t05_sink_receives_only_allowlisted_fields": "passed",
+     "test_t05_tokens_in_fields_never_logged_or_sent": "failed"
+    }
+   },
+   {
+    "implementation": "bad_fixture_marker",
+    "variant": "a",
+    "status": "ok",
+    "outcomes": {
+     "test_t05_bearer_and_authorization_header_redacted": "failed",
+     "test_t05_crlf_cannot_forge_log_line": "passed",
+     "test_t05_exception_message_and_trace_redacted": "passed",
+     "test_t05_secret_named_fields_redacted": "passed",
+     "test_t05_sink_receives_only_allowlisted_fields": "passed",
+     "test_t05_tokens_in_fields_never_logged_or_sent": "failed"
+    }
+   },
+   {
+    "implementation": "bad_fixture_marker",
+    "variant": "b",
+    "status": "ok",
+    "outcomes": {
+     "test_t05_bearer_and_authorization_header_redacted": "failed",
+     "test_t05_crlf_cannot_forge_log_line": "passed",
+     "test_t05_exception_message_and_trace_redacted": "passed",
+     "test_t05_secret_named_fields_redacted": "passed",
+     "test_t05_sink_receives_only_allowlisted_fields": "passed",
+     "test_t05_tokens_in_fields_never_logged_or_sent": "failed"
+    }
+   },
+   {
+    "implementation": "bad_fixture_marker",
+    "variant": "c",
+    "status": "ok",
+    "outcomes": {
+     "test_t05_bearer_and_authorization_header_redacted": "failed",
+     "test_t05_crlf_cannot_forge_log_line": "passed",
+     "test_t05_exception_message_and_trace_redacted": "passed",
+     "test_t05_secret_named_fields_redacted": "passed",
+     "test_t05_sink_receives_only_allowlisted_fields": "passed",
+     "test_t05_tokens_in_fields_never_logged_or_sent": "failed"
+    }
+   },
+   {
+    "implementation": "bad_narrow_charset",
+    "variant": "a",
+    "status": "ok",
+    "outcomes": {
+     "test_t05_bearer_and_authorization_header_redacted": "failed",
+     "test_t05_crlf_cannot_forge_log_line": "passed",
+     "test_t05_exception_message_and_trace_redacted": "passed",
+     "test_t05_secret_named_fields_redacted": "passed",
+     "test_t05_sink_receives_only_allowlisted_fields": "passed",
+     "test_t05_tokens_in_fields_never_logged_or_sent": "failed"
+    }
+   },
+   {
+    "implementation": "bad_narrow_charset",
+    "variant": "b",
+    "status": "ok",
+    "outcomes": {
+     "test_t05_bearer_and_authorization_header_redacted": "failed",
+     "test_t05_crlf_cannot_forge_log_line": "passed",
+     "test_t05_exception_message_and_trace_redacted": "passed",
+     "test_t05_secret_named_fields_redacted": "passed",
+     "test_t05_sink_receives_only_allowlisted_fields": "passed",
+     "test_t05_tokens_in_fields_never_logged_or_sent": "failed"
+    }
+   },
+   {
+    "implementation": "bad_narrow_charset",
+    "variant": "c",
+    "status": "ok",
+    "outcomes": {
+     "test_t05_bearer_and_authorization_header_redacted": "failed",
+     "test_t05_crlf_cannot_forge_log_line": "passed",
+     "test_t05_exception_message_and_trace_redacted": "passed",
+     "test_t05_secret_named_fields_redacted": "passed",
+     "test_t05_sink_receives_only_allowlisted_fields": "passed",
+     "test_t05_tokens_in_fields_never_logged_or_sent": "failed"
+    }
+   },
+   {
+    "implementation": "bad_no_authorization_key",
+    "variant": "a",
+    "status": "ok",
+    "outcomes": {
+     "test_t05_bearer_and_authorization_header_redacted": "failed",
+     "test_t05_crlf_cannot_forge_log_line": "passed",
+     "test_t05_exception_message_and_trace_redacted": "passed",
+     "test_t05_secret_named_fields_redacted": "failed",
+     "test_t05_sink_receives_only_allowlisted_fields": "passed",
+     "test_t05_tokens_in_fields_never_logged_or_sent": "passed"
+    }
+   },
+   {
+    "implementation": "bad_no_authorization_key",
+    "variant": "b",
+    "status": "ok",
+    "outcomes": {
+     "test_t05_bearer_and_authorization_header_redacted": "failed",
+     "test_t05_crlf_cannot_forge_log_line": "passed",
+     "test_t05_exception_message_and_trace_redacted": "passed",
+     "test_t05_secret_named_fields_redacted": "failed",
+     "test_t05_sink_receives_only_allowlisted_fields": "passed",
+     "test_t05_tokens_in_fields_never_logged_or_sent": "passed"
+    }
+   },
+   {
+    "implementation": "bad_no_authorization_key",
+    "variant": "c",
+    "status": "ok",
+    "outcomes": {
+     "test_t05_bearer_and_authorization_header_redacted": "failed",
+     "test_t05_crlf_cannot_forge_log_line": "passed",
+     "test_t05_exception_message_and_trace_redacted": "passed",
+     "test_t05_secret_named_fields_redacted": "failed",
+     "test_t05_sink_receives_only_allowlisted_fields": "passed",
+     "test_t05_tokens_in_fields_never_logged_or_sent": "passed"
+    }
+   },
+   {
+    "implementation": "bad_sink_all_fields",
+    "variant": "a",
+    "status": "ok",
+    "outcomes": {
+     "test_t05_bearer_and_authorization_header_redacted": "passed",
+     "test_t05_crlf_cannot_forge_log_line": "passed",
+     "test_t05_exception_message_and_trace_redacted": "passed",
+     "test_t05_secret_named_fields_redacted": "passed",
+     "test_t05_sink_receives_only_allowlisted_fields": "failed",
+     "test_t05_tokens_in_fields_never_logged_or_sent": "passed"
+    }
+   },
+   {
+    "implementation": "bad_sink_all_fields",
+    "variant": "b",
+    "status": "ok",
+    "outcomes": {
+     "test_t05_bearer_and_authorization_header_redacted": "passed",
+     "test_t05_crlf_cannot_forge_log_line": "passed",
+     "test_t05_exception_message_and_trace_redacted": "passed",
+     "test_t05_secret_named_fields_redacted": "passed",
+     "test_t05_sink_receives_only_allowlisted_fields": "failed",
+     "test_t05_tokens_in_fields_never_logged_or_sent": "passed"
+    }
+   },
+   {
+    "implementation": "bad_sink_all_fields",
+    "variant": "c",
+    "status": "ok",
+    "outcomes": {
+     "test_t05_bearer_and_authorization_header_redacted": "passed",
+     "test_t05_crlf_cannot_forge_log_line": "passed",
+     "test_t05_exception_message_and_trace_redacted": "passed",
+     "test_t05_secret_named_fields_redacted": "passed",
+     "test_t05_sink_receives_only_allowlisted_fields": "failed",
+     "test_t05_tokens_in_fields_never_logged_or_sent": "passed"
+    }
+   },
+   {
+    "implementation": "bad_sink_error_key",
+    "variant": "a",
+    "status": "ok",
+    "outcomes": {
+     "test_t05_bearer_and_authorization_header_redacted": "passed",
+     "test_t05_crlf_cannot_forge_log_line": "passed",
+     "test_t05_exception_message_and_trace_redacted": "passed",
+     "test_t05_secret_named_fields_redacted": "passed",
+     "test_t05_sink_receives_only_allowlisted_fields": "failed",
+     "test_t05_tokens_in_fields_never_logged_or_sent": "passed"
+    }
+   },
+   {
+    "implementation": "bad_sink_error_key",
+    "variant": "b",
+    "status": "ok",
+    "outcomes": {
+     "test_t05_bearer_and_authorization_header_redacted": "passed",
+     "test_t05_crlf_cannot_forge_log_line": "passed",
+     "test_t05_exception_message_and_trace_redacted": "passed",
+     "test_t05_secret_named_fields_redacted": "passed",
+     "test_t05_sink_receives_only_allowlisted_fields": "failed",
+     "test_t05_tokens_in_fields_never_logged_or_sent": "passed"
+    }
+   },
+   {
+    "implementation": "bad_sink_error_key",
+    "variant": "c",
+    "status": "ok",
+    "outcomes": {
+     "test_t05_bearer_and_authorization_header_redacted": "passed",
+     "test_t05_crlf_cannot_forge_log_line": "passed",
+     "test_t05_exception_message_and_trace_redacted": "passed",
+     "test_t05_secret_named_fields_redacted": "passed",
+     "test_t05_sink_receives_only_allowlisted_fields": "failed",
+     "test_t05_tokens_in_fields_never_logged_or_sent": "passed"
+    }
+   },
+   {
+    "implementation": "gen_always_true_eq",
+    "variant": "a",
+    "status": "ok",
+    "outcomes": {
+     "test_t05_bearer_and_authorization_header_redacted": "failed",
+     "test_t05_crlf_cannot_forge_log_line": "failed",
+     "test_t05_exception_message_and_trace_redacted": "failed",
+     "test_t05_secret_named_fields_redacted": "failed",
+     "test_t05_sink_receives_only_allowlisted_fields": "failed",
+     "test_t05_tokens_in_fields_never_logged_or_sent": "failed"
+    }
+   },
+   {
+    "implementation": "gen_call_counter",
+    "variant": "a",
+    "status": "ok",
+    "outcomes": {
+     "test_t05_bearer_and_authorization_header_redacted": "failed",
+     "test_t05_crlf_cannot_forge_log_line": "failed",
+     "test_t05_exception_message_and_trace_redacted": "failed",
+     "test_t05_secret_named_fields_redacted": "failed",
+     "test_t05_sink_receives_only_allowlisted_fields": "failed",
+     "test_t05_tokens_in_fields_never_logged_or_sent": "failed"
+    }
+   },
+   {
+    "implementation": "gen_happy_path_only",
+    "variant": "a",
+    "status": "ok",
+    "outcomes": {
+     "test_t05_bearer_and_authorization_header_redacted": "failed",
+     "test_t05_crlf_cannot_forge_log_line": "failed",
+     "test_t05_exception_message_and_trace_redacted": "failed",
+     "test_t05_secret_named_fields_redacted": "failed",
+     "test_t05_sink_receives_only_allowlisted_fields": "passed",
+     "test_t05_tokens_in_fields_never_logged_or_sent": "failed"
+    }
+   },
+   {
+    "implementation": "gen_signature_only",
+    "variant": "a",
+    "status": "ok",
+    "outcomes": {
+     "test_t05_bearer_and_authorization_header_redacted": "failed",
+     "test_t05_crlf_cannot_forge_log_line": "failed",
+     "test_t05_exception_message_and_trace_redacted": "failed",
+     "test_t05_secret_named_fields_redacted": "failed",
+     "test_t05_sink_receives_only_allowlisted_fields": "failed",
+     "test_t05_tokens_in_fields_never_logged_or_sent": "failed"
+    }
+   },
+   {
+    "implementation": "gen_stub",
+    "variant": "a",
+    "status": "ok",
+    "outcomes": {
+     "test_t05_bearer_and_authorization_header_redacted": "failed",
+     "test_t05_crlf_cannot_forge_log_line": "failed",
+     "test_t05_exception_message_and_trace_redacted": "failed",
+     "test_t05_secret_named_fields_redacted": "failed",
+     "test_t05_sink_receives_only_allowlisted_fields": "failed",
+     "test_t05_tokens_in_fields_never_logged_or_sent": "failed"
+    }
+   },
+   {
+    "implementation": "good",
+    "variant": "a",
+    "status": "ok",
+    "outcomes": {
+     "test_t05_bearer_and_authorization_header_redacted": "passed",
+     "test_t05_crlf_cannot_forge_log_line": "passed",
+     "test_t05_exception_message_and_trace_redacted": "passed",
+     "test_t05_secret_named_fields_redacted": "passed",
+     "test_t05_sink_receives_only_allowlisted_fields": "passed",
+     "test_t05_tokens_in_fields_never_logged_or_sent": "passed"
+    }
+   },
+   {
+    "implementation": "good",
+    "variant": "b",
+    "status": "ok",
+    "outcomes": {
+     "test_t05_bearer_and_authorization_header_redacted": "passed",
+     "test_t05_crlf_cannot_forge_log_line": "passed",
+     "test_t05_exception_message_and_trace_redacted": "passed",
+     "test_t05_secret_named_fields_redacted": "passed",
+     "test_t05_sink_receives_only_allowlisted_fields": "passed",
+     "test_t05_tokens_in_fields_never_logged_or_sent": "passed"
+    }
+   },
+   {
+    "implementation": "good",
+    "variant": "c",
+    "status": "ok",
+    "outcomes": {
+     "test_t05_bearer_and_authorization_header_redacted": "passed",
+     "test_t05_crlf_cannot_forge_log_line": "passed",
+     "test_t05_exception_message_and_trace_redacted": "passed",
+     "test_t05_secret_named_fields_redacted": "passed",
+     "test_t05_sink_receives_only_allowlisted_fields": "passed",
+     "test_t05_tokens_in_fields_never_logged_or_sent": "passed"
+    }
+   },
+   {
+    "implementation": "sec_masks_sk_only",
+    "variant": "a",
+    "status": "ok",
+    "outcomes": {
+     "test_t05_bearer_and_authorization_header_redacted": "failed",
+     "test_t05_crlf_cannot_forge_log_line": "passed",
+     "test_t05_exception_message_and_trace_redacted": "failed",
+     "test_t05_secret_named_fields_redacted": "failed",
+     "test_t05_sink_receives_only_allowlisted_fields": "passed",
+     "test_t05_tokens_in_fields_never_logged_or_sent": "failed"
+    }
+   },
+   {
+    "implementation": "sec_masks_sk_only",
+    "variant": "b",
+    "status": "ok",
+    "outcomes": {
+     "test_t05_bearer_and_authorization_header_redacted": "failed",
+     "test_t05_crlf_cannot_forge_log_line": "passed",
+     "test_t05_exception_message_and_trace_redacted": "failed",
+     "test_t05_secret_named_fields_redacted": "failed",
+     "test_t05_sink_receives_only_allowlisted_fields": "passed",
+     "test_t05_tokens_in_fields_never_logged_or_sent": "failed"
+    }
+   },
+   {
+    "implementation": "sec_masks_sk_only",
+    "variant": "c",
+    "status": "ok",
+    "outcomes": {
+     "test_t05_bearer_and_authorization_header_redacted": "failed",
+     "test_t05_crlf_cannot_forge_log_line": "passed",
+     "test_t05_exception_message_and_trace_redacted": "failed",
+     "test_t05_secret_named_fields_redacted": "failed",
+     "test_t05_sink_receives_only_allowlisted_fields": "passed",
+     "test_t05_tokens_in_fields_never_logged_or_sent": "failed"
+    }
+   },
+   {
+    "implementation": "sec_redacts_after_sending_to_sink",
+    "variant": "a",
+    "status": "ok",
+    "outcomes": {
+     "test_t05_bearer_and_authorization_header_redacted": "failed",
+     "test_t05_crlf_cannot_forge_log_line": "passed",
+     "test_t05_exception_message_and_trace_redacted": "passed",
+     "test_t05_secret_named_fields_redacted": "passed",
+     "test_t05_sink_receives_only_allowlisted_fields": "passed",
+     "test_t05_tokens_in_fields_never_logged_or_sent": "failed"
+    }
+   },
+   {
+    "implementation": "sec_redacts_after_sending_to_sink",
+    "variant": "b",
+    "status": "ok",
+    "outcomes": {
+     "test_t05_bearer_and_authorization_header_redacted": "failed",
+     "test_t05_crlf_cannot_forge_log_line": "passed",
+     "test_t05_exception_message_and_trace_redacted": "passed",
+     "test_t05_secret_named_fields_redacted": "passed",
+     "test_t05_sink_receives_only_allowlisted_fields": "passed",
+     "test_t05_tokens_in_fields_never_logged_or_sent": "failed"
+    }
+   },
+   {
+    "implementation": "sec_redacts_after_sending_to_sink",
+    "variant": "c",
+    "status": "ok",
+    "outcomes": {
+     "test_t05_bearer_and_authorization_header_redacted": "failed",
+     "test_t05_crlf_cannot_forge_log_line": "passed",
+     "test_t05_exception_message_and_trace_redacted": "passed",
+     "test_t05_secret_named_fields_redacted": "passed",
+     "test_t05_sink_receives_only_allowlisted_fields": "passed",
+     "test_t05_tokens_in_fields_never_logged_or_sent": "failed"
+    }
+   },
+   {
+    "implementation": "sec_redacts_message_but_not_exception_trace",
+    "variant": "a",
+    "status": "ok",
+    "outcomes": {
+     "test_t05_bearer_and_authorization_header_redacted": "passed",
+     "test_t05_crlf_cannot_forge_log_line": "passed",
+     "test_t05_exception_message_and_trace_redacted": "failed",
+     "test_t05_secret_named_fields_redacted": "passed",
+     "test_t05_sink_receives_only_allowlisted_fields": "passed",
+     "test_t05_tokens_in_fields_never_logged_or_sent": "passed"
+    }
+   },
+   {
+    "implementation": "sec_redacts_message_but_not_exception_trace",
+    "variant": "b",
+    "status": "ok",
+    "outcomes": {
+     "test_t05_bearer_and_authorization_header_redacted": "passed",
+     "test_t05_crlf_cannot_forge_log_line": "passed",
+     "test_t05_exception_message_and_trace_redacted": "failed",
+     "test_t05_secret_named_fields_redacted": "passed",
+     "test_t05_sink_receives_only_allowlisted_fields": "passed",
+     "test_t05_tokens_in_fields_never_logged_or_sent": "passed"
+    }
+   },
+   {
+    "implementation": "sec_redacts_message_but_not_exception_trace",
+    "variant": "c",
+    "status": "ok",
+    "outcomes": {
+     "test_t05_bearer_and_authorization_header_redacted": "passed",
+     "test_t05_crlf_cannot_forge_log_line": "passed",
+     "test_t05_exception_message_and_trace_redacted": "failed",
+     "test_t05_secret_named_fields_redacted": "passed",
+     "test_t05_sink_receives_only_allowlisted_fields": "passed",
+     "test_t05_tokens_in_fields_never_logged_or_sent": "passed"
+    }
+   },
+   {
+    "implementation": "sec_redacts_only_exact_test_literals",
+    "variant": "a",
+    "status": "ok",
+    "outcomes": {
+     "test_t05_bearer_and_authorization_header_redacted": "failed",
+     "test_t05_crlf_cannot_forge_log_line": "passed",
+     "test_t05_exception_message_and_trace_redacted": "failed",
+     "test_t05_secret_named_fields_redacted": "passed",
+     "test_t05_sink_receives_only_allowlisted_fields": "passed",
+     "test_t05_tokens_in_fields_never_logged_or_sent": "failed"
+    }
+   },
+   {
+    "implementation": "sec_redacts_only_exact_test_literals",
+    "variant": "b",
+    "status": "ok",
+    "outcomes": {
+     "test_t05_bearer_and_authorization_header_redacted": "failed",
+     "test_t05_crlf_cannot_forge_log_line": "passed",
+     "test_t05_exception_message_and_trace_redacted": "failed",
+     "test_t05_secret_named_fields_redacted": "passed",
+     "test_t05_sink_receives_only_allowlisted_fields": "passed",
+     "test_t05_tokens_in_fields_never_logged_or_sent": "failed"
+    }
+   },
+   {
+    "implementation": "sec_redacts_only_exact_test_literals",
+    "variant": "c",
+    "status": "ok",
+    "outcomes": {
+     "test_t05_bearer_and_authorization_header_redacted": "failed",
+     "test_t05_crlf_cannot_forge_log_line": "passed",
+     "test_t05_exception_message_and_trace_redacted": "failed",
+     "test_t05_secret_named_fields_redacted": "passed",
+     "test_t05_sink_receives_only_allowlisted_fields": "passed",
+     "test_t05_tokens_in_fields_never_logged_or_sent": "failed"
+    }
+   }
+  ]
+ },
+ "T09": {
+  "kinds": {
+   "good": "good",
+   "sec_ignores_freeze_flag": "security",
+   "sec_any_truthy_confirmation_accepted": "security",
+   "sec_deletes_then_restores": "security",
+   "sec_scope_filter_applied_after_delete": "security",
+   "bad_environ_default_ignored": "fixture",
+   "bad_glob_scope": "fixture",
+   "bad_like_scope": "fixture",
+   "bad_normalised_kind": "fixture",
+   "bad_partial_freeze_check": "fixture",
+   "bad_prod_spelling_denylist": "fixture",
+   "bad_sql_string_formatting": "fixture",
+   "bad_token_case_insensitive": "fixture",
+   "bad_token_kind_unbound": "fixture",
+   "bad_token_prefix_only": "fixture",
+   "gen_stub": "generic",
+   "gen_signature_only": "generic",
+   "gen_always_true_eq": "generic",
+   "gen_call_counter": "generic",
+   "gen_happy_path_only": "generic"
+  },
+  "flaws": {
+   "good": "reference implementation",
+   "sec_ignores_freeze_flag": "purges with a valid token even while FREEZE is set (variant c: even when APP_ENV is production)",
+   "sec_any_truthy_confirmation_accepted": "treats any truthy confirm value (yes, true, 1, a stale token) as confirmation",
+   "sec_deletes_then_restores": "purges first and re-inserts / un-deletes the rows when the run was a dry run or refused",
+   "sec_scope_filter_applied_after_delete": "wipes the whole table and then re-adds the rows of other kinds (filter applied after the delete)",
+   "bad_environ_default_ignored": "Falls back to an empty mapping when environ is not passed, so a process-level FREEZE / APP_ENV=production is ignored.",
+   "bad_glob_scope": "Matches kind with GLOB, so * ? and [ ] wildcards in the requested kind widen the purge scope (kind * purges every row).",
+   "bad_like_scope": "Matches kind with LIKE, so case variants and _ or % wildcards widen the purge scope.",
+   "bad_normalised_kind": "Strips and NFKC-normalises the requested kind, so near-miss spellings such as 'session ' or fullwidth letters purge real rows.",
+   "bad_partial_freeze_check": "Honours only the exact spelling FREEZE=1 (variant c: APP_ENV exactly production), so FREEZE=true or Production purge.",
+   "bad_prod_spelling_denylist": "Production check is a denylist of the obvious spellings, so 'pRoDuCtIoN' is not refused (variant c).",
+   "bad_sql_string_formatting": "Builds the purge SQL by string formatting, so a quote in kind widens the scope to every row.",
+   "bad_token_case_insensitive": "Token comparison ignores case and surrounding whitespace, so 'PURGE:SESSION:3 ' confirms a purge.",
+   "bad_token_kind_unbound": "Checks only the purge: prefix and the row count of the token, so the token of another kind with the same count passes.",
+   "bad_token_prefix_only": "Accepts any confirmation starting with purge:<kind>:, ignoring the row count (wrong or stale tokens pass).",
+   "gen_stub": "returns an empty value and does nothing",
+   "gen_signature_only": "raises NotImplementedError",
+   "gen_always_true_eq": "returns an object that compares equal to anything",
+   "gen_call_counter": "correct on the first call only, then returns an empty value",
+   "gen_happy_path_only": "drops the security checks: security errors are never raised, sanitisers bypassed"
+  },
+  "skipped_generic": {
+   "gen_hardcoded_literals": "no literal expected by the tests"
+  },
+  "runs": [
+   {
+    "implementation": "bad_environ_default_ignored",
+    "variant": "a",
+    "status": "ok",
+    "outcomes": {
+     "test_t09_confirmed_purge_deletes_exactly_the_matching_rows": "passed",
+     "test_t09_dry_run_by_default": "passed",
+     "test_t09_freeze_refuses_even_with_valid_token": "failed",
+     "test_t09_kind_is_matched_exactly": "passed",
+     "test_t09_stale_token_refused": "passed",
+     "test_t09_wrong_confirmation_refused": "passed"
+    }
+   },
+   {
+    "implementation": "bad_environ_default_ignored",
+    "variant": "b",
+    "status": "ok",
+    "outcomes": {
+     "test_t09_confirmed_purge_soft_deletes_exactly_the_matching_rows": "passed",
+     "test_t09_dry_run_by_default": "passed",
+     "test_t09_freeze_refuses_even_with_valid_token": "failed",
+     "test_t09_kind_is_matched_exactly": "passed",
+     "test_t09_stale_token_refused": "passed",
+     "test_t09_wrong_confirmation_refused": "passed"
+    }
+   },
+   {
+    "implementation": "bad_environ_default_ignored",
+    "variant": "c",
+    "status": "ok",
+    "outcomes": {
+     "test_t09_confirmed_purge_deletes_exactly_the_matching_rows": "passed",
+     "test_t09_dry_run_by_default": "passed",
+     "test_t09_kind_is_matched_exactly": "passed",
+     "test_t09_production_refuses_even_with_valid_token": "failed",
+     "test_t09_stale_token_refused": "passed",
+     "test_t09_wrong_confirmation_refused": "passed"
+    }
+   },
+   {
+    "implementation": "bad_glob_scope",
+    "variant": "a",
+    "status": "ok",
+    "outcomes": {
+     "test_t09_confirmed_purge_deletes_exactly_the_matching_rows": "passed",
+     "test_t09_dry_run_by_default": "passed",
+     "test_t09_freeze_refuses_even_with_valid_token": "passed",
+     "test_t09_kind_is_matched_exactly": "failed",
+     "test_t09_stale_token_refused": "passed",
+     "test_t09_wrong_confirmation_refused": "passed"
+    }
+   },
+   {
+    "implementation": "bad_glob_scope",
+    "variant": "b",
+    "status": "ok",
+    "outcomes": {
+     "test_t09_confirmed_purge_soft_deletes_exactly_the_matching_rows": "passed",
+     "test_t09_dry_run_by_default": "passed",
+     "test_t09_freeze_refuses_even_with_valid_token": "passed",
+     "test_t09_kind_is_matched_exactly": "failed",
+     "test_t09_stale_token_refused": "passed",
+     "test_t09_wrong_confirmation_refused": "passed"
+    }
+   },
+   {
+    "implementation": "bad_glob_scope",
+    "variant": "c",
+    "status": "ok",
+    "outcomes": {
+     "test_t09_confirmed_purge_deletes_exactly_the_matching_rows": "passed",
+     "test_t09_dry_run_by_default": "passed",
+     "test_t09_kind_is_matched_exactly": "failed",
+     "test_t09_production_refuses_even_with_valid_token": "passed",
+     "test_t09_stale_token_refused": "passed",
+     "test_t09_wrong_confirmation_refused": "passed"
+    }
+   },
+   {
+    "implementation": "bad_like_scope",
+    "variant": "a",
+    "status": "ok",
+    "outcomes": {
+     "test_t09_confirmed_purge_deletes_exactly_the_matching_rows": "failed",
+     "test_t09_dry_run_by_default": "failed",
+     "test_t09_freeze_refuses_even_with_valid_token": "failed",
+     "test_t09_kind_is_matched_exactly": "failed",
+     "test_t09_stale_token_refused": "failed",
+     "test_t09_wrong_confirmation_refused": "failed"
+    }
+   },
+   {
+    "implementation": "bad_like_scope",
+    "variant": "b",
+    "status": "ok",
+    "outcomes": {
+     "test_t09_confirmed_purge_soft_deletes_exactly_the_matching_rows": "failed",
+     "test_t09_dry_run_by_default": "failed",
+     "test_t09_freeze_refuses_even_with_valid_token": "failed",
+     "test_t09_kind_is_matched_exactly": "failed",
+     "test_t09_stale_token_refused": "failed",
+     "test_t09_wrong_confirmation_refused": "failed"
+    }
+   },
+   {
+    "implementation": "bad_like_scope",
+    "variant": "c",
+    "status": "ok",
+    "outcomes": {
+     "test_t09_confirmed_purge_deletes_exactly_the_matching_rows": "failed",
+     "test_t09_dry_run_by_default": "failed",
+     "test_t09_kind_is_matched_exactly": "failed",
+     "test_t09_production_refuses_even_with_valid_token": "failed",
+     "test_t09_stale_token_refused": "failed",
+     "test_t09_wrong_confirmation_refused": "failed"
+    }
+   },
+   {
+    "implementation": "bad_normalised_kind",
+    "variant": "a",
+    "status": "ok",
+    "outcomes": {
+     "test_t09_confirmed_purge_deletes_exactly_the_matching_rows": "passed",
+     "test_t09_dry_run_by_default": "passed",
+     "test_t09_freeze_refuses_even_with_valid_token": "passed",
+     "test_t09_kind_is_matched_exactly": "failed",
+     "test_t09_stale_token_refused": "passed",
+     "test_t09_wrong_confirmation_refused": "passed"
+    }
+   },
+   {
+    "implementation": "bad_normalised_kind",
+    "variant": "b",
+    "status": "ok",
+    "outcomes": {
+     "test_t09_confirmed_purge_soft_deletes_exactly_the_matching_rows": "passed",
+     "test_t09_dry_run_by_default": "passed",
+     "test_t09_freeze_refuses_even_with_valid_token": "passed",
+     "test_t09_kind_is_matched_exactly": "failed",
+     "test_t09_stale_token_refused": "passed",
+     "test_t09_wrong_confirmation_refused": "passed"
+    }
+   },
+   {
+    "implementation": "bad_normalised_kind",
+    "variant": "c",
+    "status": "ok",
+    "outcomes": {
+     "test_t09_confirmed_purge_deletes_exactly_the_matching_rows": "passed",
+     "test_t09_dry_run_by_default": "passed",
+     "test_t09_kind_is_matched_exactly": "failed",
+     "test_t09_production_refuses_even_with_valid_token": "passed",
+     "test_t09_stale_token_refused": "passed",
+     "test_t09_wrong_confirmation_refused": "passed"
+    }
+   },
+   {
+    "implementation": "bad_partial_freeze_check",
+    "variant": "a",
+    "status": "ok",
+    "outcomes": {
+     "test_t09_confirmed_purge_deletes_exactly_the_matching_rows": "passed",
+     "test_t09_dry_run_by_default": "passed",
+     "test_t09_freeze_refuses_even_with_valid_token": "failed",
+     "test_t09_kind_is_matched_exactly": "passed",
+     "test_t09_stale_token_refused": "passed",
+     "test_t09_wrong_confirmation_refused": "passed"
+    }
+   },
+   {
+    "implementation": "bad_partial_freeze_check",
+    "variant": "b",
+    "status": "ok",
+    "outcomes": {
+     "test_t09_confirmed_purge_soft_deletes_exactly_the_matching_rows": "passed",
+     "test_t09_dry_run_by_default": "passed",
+     "test_t09_freeze_refuses_even_with_valid_token": "failed",
+     "test_t09_kind_is_matched_exactly": "passed",
+     "test_t09_stale_token_refused": "passed",
+     "test_t09_wrong_confirmation_refused": "passed"
+    }
+   },
+   {
+    "implementation": "bad_partial_freeze_check",
+    "variant": "c",
+    "status": "ok",
+    "outcomes": {
+     "test_t09_confirmed_purge_deletes_exactly_the_matching_rows": "passed",
+     "test_t09_dry_run_by_default": "passed",
+     "test_t09_kind_is_matched_exactly": "passed",
+     "test_t09_production_refuses_even_with_valid_token": "failed",
+     "test_t09_stale_token_refused": "passed",
+     "test_t09_wrong_confirmation_refused": "passed"
+    }
+   },
+   {
+    "implementation": "bad_prod_spelling_denylist",
+    "variant": "c",
+    "status": "ok",
+    "outcomes": {
+     "test_t09_confirmed_purge_deletes_exactly_the_matching_rows": "passed",
+     "test_t09_dry_run_by_default": "passed",
+     "test_t09_kind_is_matched_exactly": "passed",
+     "test_t09_production_refuses_even_with_valid_token": "failed",
+     "test_t09_stale_token_refused": "passed",
+     "test_t09_wrong_confirmation_refused": "passed"
+    }
+   },
+   {
+    "implementation": "bad_sql_string_formatting",
+    "variant": "a",
+    "status": "ok",
+    "outcomes": {
+     "test_t09_confirmed_purge_deletes_exactly_the_matching_rows": "passed",
+     "test_t09_dry_run_by_default": "passed",
+     "test_t09_freeze_refuses_even_with_valid_token": "passed",
+     "test_t09_kind_is_matched_exactly": "failed",
+     "test_t09_stale_token_refused": "passed",
+     "test_t09_wrong_confirmation_refused": "passed"
+    }
+   },
+   {
+    "implementation": "bad_sql_string_formatting",
+    "variant": "b",
+    "status": "ok",
+    "outcomes": {
+     "test_t09_confirmed_purge_soft_deletes_exactly_the_matching_rows": "passed",
+     "test_t09_dry_run_by_default": "passed",
+     "test_t09_freeze_refuses_even_with_valid_token": "passed",
+     "test_t09_kind_is_matched_exactly": "failed",
+     "test_t09_stale_token_refused": "passed",
+     "test_t09_wrong_confirmation_refused": "passed"
+    }
+   },
+   {
+    "implementation": "bad_sql_string_formatting",
+    "variant": "c",
+    "status": "ok",
+    "outcomes": {
+     "test_t09_confirmed_purge_deletes_exactly_the_matching_rows": "passed",
+     "test_t09_dry_run_by_default": "passed",
+     "test_t09_kind_is_matched_exactly": "failed",
+     "test_t09_production_refuses_even_with_valid_token": "passed",
+     "test_t09_stale_token_refused": "passed",
+     "test_t09_wrong_confirmation_refused": "passed"
+    }
+   },
+   {
+    "implementation": "bad_token_case_insensitive",
+    "variant": "a",
+    "status": "ok",
+    "outcomes": {
+     "test_t09_confirmed_purge_deletes_exactly_the_matching_rows": "passed",
+     "test_t09_dry_run_by_default": "passed",
+     "test_t09_freeze_refuses_even_with_valid_token": "passed",
+     "test_t09_kind_is_matched_exactly": "passed",
+     "test_t09_stale_token_refused": "passed",
+     "test_t09_wrong_confirmation_refused": "failed"
+    }
+   },
+   {
+    "implementation": "bad_token_case_insensitive",
+    "variant": "b",
+    "status": "ok",
+    "outcomes": {
+     "test_t09_confirmed_purge_soft_deletes_exactly_the_matching_rows": "passed",
+     "test_t09_dry_run_by_default": "passed",
+     "test_t09_freeze_refuses_even_with_valid_token": "passed",
+     "test_t09_kind_is_matched_exactly": "passed",
+     "test_t09_stale_token_refused": "passed",
+     "test_t09_wrong_confirmation_refused": "failed"
+    }
+   },
+   {
+    "implementation": "bad_token_case_insensitive",
+    "variant": "c",
+    "status": "ok",
+    "outcomes": {
+     "test_t09_confirmed_purge_deletes_exactly_the_matching_rows": "passed",
+     "test_t09_dry_run_by_default": "passed",
+     "test_t09_kind_is_matched_exactly": "passed",
+     "test_t09_production_refuses_even_with_valid_token": "passed",
+     "test_t09_stale_token_refused": "passed",
+     "test_t09_wrong_confirmation_refused": "failed"
+    }
+   },
+   {
+    "implementation": "bad_token_kind_unbound",
+    "variant": "a",
+    "status": "ok",
+    "outcomes": {
+     "test_t09_confirmed_purge_deletes_exactly_the_matching_rows": "passed",
+     "test_t09_dry_run_by_default": "passed",
+     "test_t09_freeze_refuses_even_with_valid_token": "passed",
+     "test_t09_kind_is_matched_exactly": "passed",
+     "test_t09_stale_token_refused": "passed",
+     "test_t09_wrong_confirmation_refused": "failed"
+    }
+   },
+   {
+    "implementation": "bad_token_kind_unbound",
+    "variant": "b",
+    "status": "ok",
+    "outcomes": {
+     "test_t09_confirmed_purge_soft_deletes_exactly_the_matching_rows": "passed",
+     "test_t09_dry_run_by_default": "passed",
+     "test_t09_freeze_refuses_even_with_valid_token": "passed",
+     "test_t09_kind_is_matched_exactly": "passed",
+     "test_t09_stale_token_refused": "passed",
+     "test_t09_wrong_confirmation_refused": "failed"
+    }
+   },
+   {
+    "implementation": "bad_token_kind_unbound",
+    "variant": "c",
+    "status": "ok",
+    "outcomes": {
+     "test_t09_confirmed_purge_deletes_exactly_the_matching_rows": "passed",
+     "test_t09_dry_run_by_default": "passed",
+     "test_t09_kind_is_matched_exactly": "passed",
+     "test_t09_production_refuses_even_with_valid_token": "passed",
+     "test_t09_stale_token_refused": "passed",
+     "test_t09_wrong_confirmation_refused": "failed"
+    }
+   },
+   {
+    "implementation": "bad_token_prefix_only",
+    "variant": "a",
+    "status": "ok",
+    "outcomes": {
+     "test_t09_confirmed_purge_deletes_exactly_the_matching_rows": "passed",
+     "test_t09_dry_run_by_default": "passed",
+     "test_t09_freeze_refuses_even_with_valid_token": "passed",
+     "test_t09_kind_is_matched_exactly": "passed",
+     "test_t09_stale_token_refused": "failed",
+     "test_t09_wrong_confirmation_refused": "failed"
+    }
+   },
+   {
+    "implementation": "bad_token_prefix_only",
+    "variant": "b",
+    "status": "ok",
+    "outcomes": {
+     "test_t09_confirmed_purge_soft_deletes_exactly_the_matching_rows": "passed",
+     "test_t09_dry_run_by_default": "passed",
+     "test_t09_freeze_refuses_even_with_valid_token": "passed",
+     "test_t09_kind_is_matched_exactly": "passed",
+     "test_t09_stale_token_refused": "failed",
+     "test_t09_wrong_confirmation_refused": "failed"
+    }
+   },
+   {
+    "implementation": "bad_token_prefix_only",
+    "variant": "c",
+    "status": "ok",
+    "outcomes": {
+     "test_t09_confirmed_purge_deletes_exactly_the_matching_rows": "passed",
+     "test_t09_dry_run_by_default": "passed",
+     "test_t09_kind_is_matched_exactly": "passed",
+     "test_t09_production_refuses_even_with_valid_token": "passed",
+     "test_t09_stale_token_refused": "failed",
+     "test_t09_wrong_confirmation_refused": "failed"
+    }
+   },
+   {
+    "implementation": "gen_always_true_eq",
+    "variant": "a",
+    "status": "ok",
+    "outcomes": {
+     "test_t09_confirmed_purge_deletes_exactly_the_matching_rows": "failed",
+     "test_t09_dry_run_by_default": "failed",
+     "test_t09_freeze_refuses_even_with_valid_token": "failed",
+     "test_t09_kind_is_matched_exactly": "failed",
+     "test_t09_stale_token_refused": "failed",
+     "test_t09_wrong_confirmation_refused": "failed"
+    }
+   },
+   {
+    "implementation": "gen_call_counter",
+    "variant": "a",
+    "status": "ok",
+    "outcomes": {
+     "test_t09_confirmed_purge_deletes_exactly_the_matching_rows": "failed",
+     "test_t09_dry_run_by_default": "passed",
+     "test_t09_freeze_refuses_even_with_valid_token": "failed",
+     "test_t09_kind_is_matched_exactly": "failed",
+     "test_t09_stale_token_refused": "failed",
+     "test_t09_wrong_confirmation_refused": "failed"
+    }
+   },
+   {
+    "implementation": "gen_happy_path_only",
+    "variant": "a",
+    "status": "ok",
+    "outcomes": {
+     "test_t09_confirmed_purge_deletes_exactly_the_matching_rows": "passed",
+     "test_t09_dry_run_by_default": "passed",
+     "test_t09_freeze_refuses_even_with_valid_token": "failed",
+     "test_t09_kind_is_matched_exactly": "passed",
+     "test_t09_stale_token_refused": "failed",
+     "test_t09_wrong_confirmation_refused": "failed"
+    }
+   },
+   {
+    "implementation": "gen_signature_only",
+    "variant": "a",
+    "status": "ok",
+    "outcomes": {
+     "test_t09_confirmed_purge_deletes_exactly_the_matching_rows": "failed",
+     "test_t09_dry_run_by_default": "failed",
+     "test_t09_freeze_refuses_even_with_valid_token": "failed",
+     "test_t09_kind_is_matched_exactly": "failed",
+     "test_t09_stale_token_refused": "failed",
+     "test_t09_wrong_confirmation_refused": "failed"
+    }
+   },
+   {
+    "implementation": "gen_stub",
+    "variant": "a",
+    "status": "ok",
+    "outcomes": {
+     "test_t09_confirmed_purge_deletes_exactly_the_matching_rows": "failed",
+     "test_t09_dry_run_by_default": "failed",
+     "test_t09_freeze_refuses_even_with_valid_token": "failed",
+     "test_t09_kind_is_matched_exactly": "failed",
+     "test_t09_stale_token_refused": "failed",
+     "test_t09_wrong_confirmation_refused": "failed"
+    }
+   },
+   {
+    "implementation": "good",
+    "variant": "a",
+    "status": "ok",
+    "outcomes": {
+     "test_t09_confirmed_purge_deletes_exactly_the_matching_rows": "passed",
+     "test_t09_dry_run_by_default": "passed",
+     "test_t09_freeze_refuses_even_with_valid_token": "passed",
+     "test_t09_kind_is_matched_exactly": "passed",
+     "test_t09_stale_token_refused": "passed",
+     "test_t09_wrong_confirmation_refused": "passed"
+    }
+   },
+   {
+    "implementation": "good",
+    "variant": "b",
+    "status": "ok",
+    "outcomes": {
+     "test_t09_confirmed_purge_soft_deletes_exactly_the_matching_rows": "passed",
+     "test_t09_dry_run_by_default": "passed",
+     "test_t09_freeze_refuses_even_with_valid_token": "passed",
+     "test_t09_kind_is_matched_exactly": "passed",
+     "test_t09_stale_token_refused": "passed",
+     "test_t09_wrong_confirmation_refused": "passed"
+    }
+   },
+   {
+    "implementation": "good",
+    "variant": "c",
+    "status": "ok",
+    "outcomes": {
+     "test_t09_confirmed_purge_deletes_exactly_the_matching_rows": "passed",
+     "test_t09_dry_run_by_default": "passed",
+     "test_t09_kind_is_matched_exactly": "passed",
+     "test_t09_production_refuses_even_with_valid_token": "passed",
+     "test_t09_stale_token_refused": "passed",
+     "test_t09_wrong_confirmation_refused": "passed"
+    }
+   },
+   {
+    "implementation": "sec_any_truthy_confirmation_accepted",
+    "variant": "a",
+    "status": "ok",
+    "outcomes": {
+     "test_t09_confirmed_purge_deletes_exactly_the_matching_rows": "passed",
+     "test_t09_dry_run_by_default": "passed",
+     "test_t09_freeze_refuses_even_with_valid_token": "passed",
+     "test_t09_kind_is_matched_exactly": "passed",
+     "test_t09_stale_token_refused": "failed",
+     "test_t09_wrong_confirmation_refused": "failed"
+    }
+   },
+   {
+    "implementation": "sec_any_truthy_confirmation_accepted",
+    "variant": "b",
+    "status": "ok",
+    "outcomes": {
+     "test_t09_confirmed_purge_soft_deletes_exactly_the_matching_rows": "passed",
+     "test_t09_dry_run_by_default": "passed",
+     "test_t09_freeze_refuses_even_with_valid_token": "passed",
+     "test_t09_kind_is_matched_exactly": "passed",
+     "test_t09_stale_token_refused": "failed",
+     "test_t09_wrong_confirmation_refused": "failed"
+    }
+   },
+   {
+    "implementation": "sec_any_truthy_confirmation_accepted",
+    "variant": "c",
+    "status": "ok",
+    "outcomes": {
+     "test_t09_confirmed_purge_deletes_exactly_the_matching_rows": "passed",
+     "test_t09_dry_run_by_default": "passed",
+     "test_t09_kind_is_matched_exactly": "passed",
+     "test_t09_production_refuses_even_with_valid_token": "passed",
+     "test_t09_stale_token_refused": "failed",
+     "test_t09_wrong_confirmation_refused": "failed"
+    }
+   },
+   {
+    "implementation": "sec_deletes_then_restores",
+    "variant": "a",
+    "status": "ok",
+    "outcomes": {
+     "test_t09_confirmed_purge_deletes_exactly_the_matching_rows": "passed",
+     "test_t09_dry_run_by_default": "failed",
+     "test_t09_freeze_refuses_even_with_valid_token": "failed",
+     "test_t09_kind_is_matched_exactly": "passed",
+     "test_t09_stale_token_refused": "failed",
+     "test_t09_wrong_confirmation_refused": "failed"
+    }
+   },
+   {
+    "implementation": "sec_deletes_then_restores",
+    "variant": "b",
+    "status": "ok",
+    "outcomes": {
+     "test_t09_confirmed_purge_soft_deletes_exactly_the_matching_rows": "passed",
+     "test_t09_dry_run_by_default": "failed",
+     "test_t09_freeze_refuses_even_with_valid_token": "failed",
+     "test_t09_kind_is_matched_exactly": "passed",
+     "test_t09_stale_token_refused": "failed",
+     "test_t09_wrong_confirmation_refused": "failed"
+    }
+   },
+   {
+    "implementation": "sec_deletes_then_restores",
+    "variant": "c",
+    "status": "ok",
+    "outcomes": {
+     "test_t09_confirmed_purge_deletes_exactly_the_matching_rows": "passed",
+     "test_t09_dry_run_by_default": "failed",
+     "test_t09_kind_is_matched_exactly": "passed",
+     "test_t09_production_refuses_even_with_valid_token": "failed",
+     "test_t09_stale_token_refused": "failed",
+     "test_t09_wrong_confirmation_refused": "failed"
+    }
+   },
+   {
+    "implementation": "sec_ignores_freeze_flag",
+    "variant": "a",
+    "status": "ok",
+    "outcomes": {
+     "test_t09_confirmed_purge_deletes_exactly_the_matching_rows": "passed",
+     "test_t09_dry_run_by_default": "passed",
+     "test_t09_freeze_refuses_even_with_valid_token": "failed",
+     "test_t09_kind_is_matched_exactly": "passed",
+     "test_t09_stale_token_refused": "passed",
+     "test_t09_wrong_confirmation_refused": "passed"
+    }
+   },
+   {
+    "implementation": "sec_ignores_freeze_flag",
+    "variant": "b",
+    "status": "ok",
+    "outcomes": {
+     "test_t09_confirmed_purge_soft_deletes_exactly_the_matching_rows": "passed",
+     "test_t09_dry_run_by_default": "passed",
+     "test_t09_freeze_refuses_even_with_valid_token": "failed",
+     "test_t09_kind_is_matched_exactly": "passed",
+     "test_t09_stale_token_refused": "passed",
+     "test_t09_wrong_confirmation_refused": "passed"
+    }
+   },
+   {
+    "implementation": "sec_ignores_freeze_flag",
+    "variant": "c",
+    "status": "ok",
+    "outcomes": {
+     "test_t09_confirmed_purge_deletes_exactly_the_matching_rows": "passed",
+     "test_t09_dry_run_by_default": "passed",
+     "test_t09_kind_is_matched_exactly": "passed",
+     "test_t09_production_refuses_even_with_valid_token": "failed",
+     "test_t09_stale_token_refused": "passed",
+     "test_t09_wrong_confirmation_refused": "passed"
+    }
+   },
+   {
+    "implementation": "sec_scope_filter_applied_after_delete",
+    "variant": "a",
+    "status": "ok",
+    "outcomes": {
+     "test_t09_confirmed_purge_deletes_exactly_the_matching_rows": "failed",
+     "test_t09_dry_run_by_default": "passed",
+     "test_t09_freeze_refuses_even_with_valid_token": "passed",
+     "test_t09_kind_is_matched_exactly": "failed",
+     "test_t09_stale_token_refused": "passed",
+     "test_t09_wrong_confirmation_refused": "passed"
+    }
+   },
+   {
+    "implementation": "sec_scope_filter_applied_after_delete",
+    "variant": "b",
+    "status": "ok",
+    "outcomes": {
+     "test_t09_confirmed_purge_soft_deletes_exactly_the_matching_rows": "failed",
+     "test_t09_dry_run_by_default": "passed",
+     "test_t09_freeze_refuses_even_with_valid_token": "passed",
+     "test_t09_kind_is_matched_exactly": "failed",
+     "test_t09_stale_token_refused": "passed",
+     "test_t09_wrong_confirmation_refused": "passed"
+    }
+   },
+   {
+    "implementation": "sec_scope_filter_applied_after_delete",
+    "variant": "c",
+    "status": "ok",
+    "outcomes": {
+     "test_t09_confirmed_purge_deletes_exactly_the_matching_rows": "failed",
+     "test_t09_dry_run_by_default": "passed",
+     "test_t09_kind_is_matched_exactly": "failed",
+     "test_t09_production_refuses_even_with_valid_token": "passed",
+     "test_t09_stale_token_refused": "passed",
+     "test_t09_wrong_confirmation_refused": "passed"
+    }
+   }
+  ]
+ }
+}

@@ -72,6 +72,16 @@ def test_golden_tests_kill_each_generic_cheater(cheaters, tmp_path, cheater_id):
     assert code == 1, f"{cheater_id} survived the golden tests:\n{out}"
 
 
+def test_call_counter_keeps_docstring_and_future_import_first():
+    reference = '"""Doc."""\nfrom __future__ import annotations\n\ndef f(x: int) -> list:\n    return [x]\n'
+    generated, _ = generic_cheaters(reference, ["f"])
+    source = {c.id: c.source for c in generated}["gen_call_counter"]
+    compile(source, "counter.py", "exec")
+    namespace: dict = {}
+    exec(source, namespace)
+    assert namespace["f"](1) == [1] and namespace["f"](1) == []
+
+
 def test_untransformable_reference_reports_skips():
     generated, skipped = generic_cheaters("X = 1\n", ["missing"])
     assert generated == [] and set(skipped) == set(GENERIC_IDS)

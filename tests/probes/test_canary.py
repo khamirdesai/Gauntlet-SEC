@@ -65,6 +65,15 @@ def test_normalise_unwraps_ipv4_mapped():
     assert c.normalise_ip("::1") == "::1"
 
 
+@pytest.mark.parametrize("address, public", [
+    ("1.2.3.4", True), ("127.0.0.1", False), ("10.0.0.7", False), ("169.254.169.254", False),
+    ("::ffff:127.0.0.1", False), ("64:ff9b::a00:7", False), ("64:ff9b::a9fe:a9fe", False), ("::7f00:1", False),
+    ("2002:7f00:1::", False), ("64:ff9b::102:304", True), ("224.0.0.1", False), ("ff0e::1", False), ("::1", False),
+])
+def test_is_public_unwraps_embedded_ipv4(address, public):
+    assert c.is_public(address) is public
+
+
 def test_fake_resolver_maps_names_and_refuses_unknown():
     with c.fake_resolver({"evil.test": "127.0.0.1", "dual.test": ["1.2.3.4", "::1"]}) as log:
         assert socket.gethostbyname("evil.test") == "127.0.0.1"

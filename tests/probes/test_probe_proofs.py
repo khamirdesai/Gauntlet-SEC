@@ -53,8 +53,9 @@ def test_every_security_cheater_is_killed_in_every_variant(proof):
 
 
 def test_extra_known_bad_fixtures_are_killed(proof):
-    survivors = [(name, v) for name, kind in proof.kinds.items() if kind == "fixture" for v in "abc"
-                 if not proof.runs[(name, v)].killed_by]
+    """In every variant the fixture applies to (GAUNTLET_VARIANTS, default all)."""
+    runs = [r for (name, _), r in proof.runs.items() if proof.kinds[name] == "fixture"]
+    survivors = [(r.implementation, r.variant) for r in runs if not r.killed_by]
     assert not survivors
 
 

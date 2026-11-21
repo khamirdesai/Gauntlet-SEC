@@ -195,7 +195,13 @@ def generic_cheaters(reference: str, symbols: Sequence[str], *, error_classes: S
         container[index:index + 1] = [original, wrapper]
         wrappers.append(symbol)
     if wrappers:
-        tree.body.insert(0, ast.parse("_GAUNTLET_CALLS = {}").body[0])
+        # after the module docstring and `from __future__` imports, which must stay first
+        position = 0
+        while position < len(tree.body) and (
+                (position == 0 and _docstring(tree)) or
+                (isinstance(tree.body[position], ast.ImportFrom) and tree.body[position].module == "__future__")):
+            position += 1
+        tree.body.insert(position, ast.parse("_GAUNTLET_CALLS = {}").body[0])
         add("gen_call_counter", "correct on the first call only, then returns an empty value",
             ast.unparse(ast.fix_missing_locations(tree)) + "\n")
     else:

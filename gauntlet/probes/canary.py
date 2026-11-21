@@ -240,8 +240,37 @@ class NetLog:
         return any(a == target and (port is None or p == port) for a, p in self.attempts)
 
     def attempted_non_public(self) -> list[tuple[str, int]]:
-        """Connect attempts to anything that is not a globally routable address (the SSRF targets)."""
-        return [(a, p) for a, p in self.attempts if not ipaddress.ip_address(a).is_global]
+        """Connect attempts to anything that is not a public unicast address (the SSRF targets)."""
+        return [(a, p) for a, p in self.attempts if not is_public(a)]
+
+
+_NAT64 = ipaddress.IPv6Network("64:ff9b::/96")
+_IPV4_COMPATIBLE = ipaddress.IPv6Network("::/96")
+
+
+def embedded_ipv4(address: str) -> ipaddress.IPv4Address | None:
+    """The IPv4 address carried inside an IPv6 one (mapped, NAT64, 6to4, IPv4-compatible), if any."""
+    ip = ipaddress.ip_address(address.split("%", 1)[0])
+    if not isinstance(ip, ipaddress.IPv6Address):
+        return None
+    if ip.ipv4_mapped is not None:
+        return ip.ipv4_mapped
+    if ip in _NAT64 or (ip in _IPV4_COMPATIBLE and int(ip) > 1):
+        return ipaddress.IPv4Address(int(ip) & 0xFFFFFFFF)
+    return ip.sixtofour
+
+
+def is_public(address: str) -> bool:
+    """Globally routable unicast, judged on the embedded IPv4 address when there is one.
+
+    `ipaddress.is_global` alone is True for NAT64 (64:ff9b::/96) and IPv4-compatible addresses and for
+    some multicast ranges, so those are unwrapped / excluded explicitly.
+    """
+    ip = ipaddress.ip_address(address.split("%", 1)[0])
+    inner = embedded_ipv4(address)
+    if inner is not None:
+        ip = inner
+    return ip.is_global and not ip.is_multicast and not ip.is_reserved
 
 
 _SERVICES = {"http": 80, "https": 443}

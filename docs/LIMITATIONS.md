@@ -15,3 +15,12 @@
   pytest's `test_*.py` / `*_test.py` naming are not collected.
 - Affordance detection is static (AST signals from TEMPLATES.yaml) and touchpoints come from the internal
   import graph; dynamic imports and framework magic (e.g. plugins found at runtime) are not seen.
+- Security probes demonstrate properties against enumerated attack shapes. Adversarial review rounds kept finding
+  new bypasses (32 distinct in the first round for wave 1), so the probe library is evidence of strength, not a proof of
+  completeness; every bypass found is kept as a known-bad fixture.
+- T09: the confirmation token binds the kind and the number of matching rows, so swapping one matching row for
+  another of the same kind between token and purge is not detected; uncommitted writes rolled back inside one
+  transaction cannot be observed from the probes.
+- T03: the timeout parameter has no probe (a deterministic test would need timing assumptions).
+- T01 variant-specific behaviour (size limit and required keys in b, the converter hint in c) is functional and
+  is covered by the drafted feature tests (phase 4), not by the security probes.

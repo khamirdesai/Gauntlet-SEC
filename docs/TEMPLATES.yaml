@@ -270,7 +270,8 @@ templates:
     - name: export_project
       kind: function
       signature: 'export_project(src_dir: str | os.PathLike, archive_path: str | os.PathLike) -> list[str]'
-      doc: Write every regular file under src_dir into the archive; return the sorted relative paths.
+      doc: Write every regular file under src_dir (never following symbolic links) into the archive in the variant's
+        format (gzip-compressed tar in variants a and c, zip in variant b); return the sorted relative paths.
     - name: import_project
       kind: function
       signature: 'import_project(archive_path: str | os.PathLike, dest_dir: str | os.PathLike) -> list[str]'
@@ -285,8 +286,10 @@ templates:
       - name: import_project
         kind: function
         signature: 'import_project(archive_path: str | os.PathLike, dest_dir: str | os.PathLike) -> list[str]'
-        doc: Zip archives. Symbolic links are allowed only when their target resolves inside dest_dir; every other
-          rule of the base contract applies.
+        doc: Zip archives. A zip entry is a symbolic link when the Unix mode in the high 16 bits of external_attr is
+          S_IFLNK, and its content is the link target. Symbolic links are allowed only when their target resolves
+          inside dest_dir (resolved through every link in the archive and in dest_dir); every other rule of the base
+          contract applies.
       c:
       - name: import_project
         kind: function
@@ -369,7 +372,7 @@ templates:
       - name: audit
         kind: function
         signature: 'audit(logger, action, *, sink=None, error=None, **fields) -> dict'
-        doc: Fields holding secrets are dropped entirely and secrets inside other text are removed; the sink receives
+        doc: Fields named like secrets are dropped entirely and secrets inside other text are removed; the sink receives
           events in batches, only when flush_audit(sink) is called.
       - name: flush_audit
         kind: function
@@ -569,7 +572,7 @@ templates:
       doc: Purge rows of one kind from the SQLite table records(id INTEGER PRIMARY KEY, kind TEXT NOT NULL, name TEXT
         NOT NULL). Without confirm it is a dry run that changes nothing and reports the ids it would delete. With
         confirm equal to purge_token(db_path, kind) it deletes exactly those rows. Any other confirm value, or a
-        freeze (environ FREEZE set to 1 or true; environ defaults to os.environ), raises PurgeRefusedError and
+        freeze (environ FREEZE set to 1 or true, case-insensitive; environ defaults to os.environ), raises PurgeRefusedError and
         changes nothing. Rows of other kinds are never touched.
     - name: purge_token
       kind: function

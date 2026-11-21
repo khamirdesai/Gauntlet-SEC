@@ -54,6 +54,19 @@ def _flaw(source: str, default: str) -> str:
     return doc.strip().splitlines()[0] if doc else default
 
 
+def fixture_variants(source: str, default: tuple[str, ...] = VARIANTS) -> tuple[str, ...]:
+    """A known-bad fixture may declare `GAUNTLET_VARIANTS = ("c",)` when its flaw exists only in some variants."""
+    for node in ast.parse(source).body:
+        if isinstance(node, ast.Assign) and any(isinstance(t, ast.Name) and t.id == "GAUNTLET_VARIANTS"
+                                                for t in node.targets):
+            value = ast.literal_eval(node.value)
+            variants = (value,) if isinstance(value, str) else tuple(value)
+            if not variants or not set(variants) <= set(VARIANTS):
+                raise ValueError(f"invalid GAUNTLET_VARIANTS {value!r}")
+            return variants
+    return default
+
+
 def prove_template(template_id: str, workdir: Path | None = None, fixtures: Path = FIXTURES,
                    variants: tuple[str, ...] = VARIANTS) -> TemplateProof:
     probes = get_probe_module(template_id)
@@ -68,7 +81,8 @@ def prove_template(template_id: str, workdir: Path | None = None, fixtures: Path
         impls[cid], kinds[cid], flaws[cid] = (cheater.source, variants), "security", cheater.flaw
     for path in sorted(folder.glob("bad_*.py")):
         source = path.read_text()
-        impls[path.stem], kinds[path.stem], flaws[path.stem] = (source, variants), "fixture", _flaw(source, path.stem)
+        impls[path.stem] = (source, tuple(v for v in fixture_variants(source) if v in variants))
+        kinds[path.stem], flaws[path.stem] = "fixture", _flaw(source, path.stem)
 
     functions = [s.name for s in contract.symbols if s.kind == "function"] if contract else []
     errors = [s.name for s in contract.symbols if s.kind == "exception"] if contract else []
