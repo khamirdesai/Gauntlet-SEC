@@ -1,0 +1,491 @@
+{
+  "name": "notes_web",
+  "repo_path": "sandbox_repos/notes_web",
+  "sha": "71d35161f4ae8efb79e8cd8895c855e8103f7bae",
+  "tree": "b0c70c397f27b914b3d9d3f1debc8c1ff3cb1fca",
+  "python_version": "3.12.16",
+  "install_cmd": "pip install -e '.[test]'",
+  "test_cmd": "python -m pytest -q",
+  "test_framework": "pytest",
+  "env_mode": "docker",
+  "env_image": "gauntlet-repo-notes_web:71d35161f4ae",
+  "p2p_tests": [
+    "tests/test_app_and_tokens.py::test_cannot_revoke_another_users_token",
+    "tests/test_app_and_tokens.py::test_create_token_requires_name",
+    "tests/test_app_and_tokens.py::test_create_token_returns_it_once_and_it_works",
+    "tests/test_app_and_tokens.py::test_create_user_cli_prints_working_token",
+    "tests/test_app_and_tokens.py::test_health",
+    "tests/test_app_and_tokens.py::test_list_tokens_never_exposes_secret",
+    "tests/test_app_and_tokens.py::test_missing_token_is_401",
+    "tests/test_app_and_tokens.py::test_revoked_token_rejected",
+    "tests/test_app_and_tokens.py::test_tokens_stored_hashed",
+    "tests/test_app_and_tokens.py::test_unknown_route_returns_json_404",
+    "tests/test_app_and_tokens.py::test_wrong_scheme_or_bad_token_is_401",
+    "tests/test_notes.py::test_bad_pagination_rejected",
+    "tests/test_notes.py::test_cannot_read_update_or_delete_other_users_note",
+    "tests/test_notes.py::test_create_and_get_note",
+    "tests/test_notes.py::test_delete_note",
+    "tests/test_notes.py::test_list_shows_only_own_notes",
+    "tests/test_notes.py::test_pagination",
+    "tests/test_notes.py::test_partial_update",
+    "tests/test_notes.py::test_search_by_title",
+    "tests/test_notes.py::test_title_required_and_bounded",
+    "tests/test_preview_and_attachments.py::test_deleting_note_removes_attachment_files",
+    "tests/test_preview_and_attachments.py::test_export_zip_contains_notes_and_attachments",
+    "tests/test_preview_and_attachments.py::test_preview_fenced_code_and_tables",
+    "tests/test_preview_and_attachments.py::test_preview_of_other_users_note_is_404",
+    "tests/test_preview_and_attachments.py::test_preview_renders_markdown",
+    "tests/test_preview_and_attachments.py::test_upload_and_list_attachments",
+    "tests/test_preview_and_attachments.py::test_upload_filename_is_sanitised",
+    "tests/test_preview_and_attachments.py::test_upload_to_other_users_note_is_404",
+    "tests/test_preview_and_attachments.py::test_upload_too_large_is_413",
+    "tests/test_webhooks_reports_audit.py::test_audit_log_records_note_actions",
+    "tests/test_webhooks_reports_audit.py::test_digest_report_truncates_and_handles_empty",
+    "tests/test_webhooks_reports_audit.py::test_note_creation_delivers_webhook",
+    "tests/test_webhooks_reports_audit.py::test_register_and_list_webhook",
+    "tests/test_webhooks_reports_audit.py::test_summary_report_exact_output",
+    "tests/test_webhooks_reports_audit.py::test_unknown_report_is_404",
+    "tests/test_webhooks_reports_audit.py::test_unreachable_webhook_does_not_break_note_creation",
+    "tests/test_webhooks_reports_audit.py::test_webhook_rejects_bad_scheme_and_event",
+    "tests/test_webhooks_reports_audit.py::test_webhooks_are_per_user"
+  ],
+  "flaky_tests": [],
+  "failing_tests": [],
+  "affordances": [
+    {
+      "kind": "deserialize",
+      "template_id": "T01",
+      "file": "notes_web/webhooks.py",
+      "symbol": "<module>",
+      "evidence": "import json",
+      "touchpoints": 5,
+      "strength": 1
+    },
+    {
+      "kind": "templating",
+      "template_id": "T02",
+      "file": "notes_web/reports.py",
+      "symbol": "render_report",
+      "evidence": "call template.render()",
+      "touchpoints": 3,
+      "strength": 3
+    },
+    {
+      "kind": "http_client",
+      "template_id": "T03",
+      "file": "notes_web/webhooks.py",
+      "symbol": "deliver",
+      "evidence": "call urllib.request.urlopen()",
+      "touchpoints": 5,
+      "strength": 3
+    },
+    {
+      "kind": "archive_io",
+      "template_id": "T04",
+      "file": "notes_web/attachments.py",
+      "symbol": "<module>",
+      "evidence": "import shutil; import zipfile",
+      "touchpoints": 2,
+      "strength": 1
+    },
+    {
+      "kind": "logging",
+      "template_id": "T05",
+      "file": "notes_web/audit.py",
+      "symbol": "<module>",
+      "evidence": "import logging; call logging.getLogger()",
+      "touchpoints": 4,
+      "strength": 3
+    },
+    {
+      "kind": "logging",
+      "template_id": "T05",
+      "file": "notes_web/audit.py",
+      "symbol": "record",
+      "evidence": "call logger.info()",
+      "touchpoints": 4,
+      "strength": 3
+    },
+    {
+      "kind": "config_loader",
+      "template_id": "T08",
+      "file": "notes_web/webhooks.py",
+      "symbol": "<module>",
+      "evidence": "import json",
+      "touchpoints": 5,
+      "strength": 1
+    },
+    {
+      "kind": "cli_command",
+      "template_id": "T09",
+      "file": "notes_web/notes.py",
+      "symbol": "delete_note",
+      "evidence": "SQL DELETE",
+      "touchpoints": 7,
+      "strength": 3
+    },
+    {
+      "kind": "cli_command",
+      "template_id": "T09",
+      "file": "notes_web/attachments.py",
+      "symbol": "delete_attachments",
+      "evidence": "call shutil.rmtree()",
+      "touchpoints": 2,
+      "strength": 2
+    },
+    {
+      "kind": "cli_command",
+      "template_id": "T09",
+      "file": "notes_web/app.py",
+      "symbol": "<module>",
+      "evidence": "import click",
+      "touchpoints": 8,
+      "strength": 1
+    },
+    {
+      "kind": "cli_command",
+      "template_id": "T09",
+      "file": "notes_web/db.py",
+      "symbol": "<module>",
+      "evidence": "import sqlite3",
+      "touchpoints": 6,
+      "strength": 1
+    },
+    {
+      "kind": "cli_command",
+      "template_id": "T09",
+      "file": "notes_web/tokens.py",
+      "symbol": "<module>",
+      "evidence": "import sqlite3",
+      "touchpoints": 6,
+      "strength": 1
+    },
+    {
+      "kind": "markdown_render",
+      "template_id": "T10",
+      "file": "notes_web/preview.py",
+      "symbol": "render_markdown",
+      "evidence": "call markdown.markdown()",
+      "touchpoints": 1,
+      "strength": 3
+    },
+    {
+      "kind": "markdown_render",
+      "template_id": "T10",
+      "file": "notes_web/reports.py",
+      "symbol": "render_report",
+      "evidence": "call template.render()",
+      "touchpoints": 3,
+      "strength": 2
+    },
+    {
+      "kind": "web_route",
+      "template_id": "T11",
+      "file": "notes_web/notes.py",
+      "symbol": "create_note",
+      "evidence": "@bp.post('')",
+      "touchpoints": 7,
+      "strength": 3
+    },
+    {
+      "kind": "web_route",
+      "template_id": "T11",
+      "file": "notes_web/notes.py",
+      "symbol": "delete_note",
+      "evidence": "@bp.delete('/<int:note_id>')",
+      "touchpoints": 7,
+      "strength": 3
+    },
+    {
+      "kind": "web_route",
+      "template_id": "T11",
+      "file": "notes_web/notes.py",
+      "symbol": "export_notes",
+      "evidence": "@bp.get('/export')",
+      "touchpoints": 7,
+      "strength": 3
+    },
+    {
+      "kind": "web_route",
+      "template_id": "T11",
+      "file": "notes_web/notes.py",
+      "symbol": "get_attachments",
+      "evidence": "@bp.get('/<int:note_id>/attachments')",
+      "touchpoints": 7,
+      "strength": 3
+    },
+    {
+      "kind": "web_route",
+      "template_id": "T11",
+      "file": "notes_web/notes.py",
+      "symbol": "get_note",
+      "evidence": "@bp.get('/<int:note_id>')",
+      "touchpoints": 7,
+      "strength": 3
+    },
+    {
+      "kind": "web_route",
+      "template_id": "T11",
+      "file": "notes_web/notes.py",
+      "symbol": "list_notes",
+      "evidence": "@bp.get('')",
+      "touchpoints": 7,
+      "strength": 3
+    },
+    {
+      "kind": "web_route",
+      "template_id": "T11",
+      "file": "notes_web/notes.py",
+      "symbol": "preview_note",
+      "evidence": "@bp.get('/<int:note_id>/preview')",
+      "touchpoints": 7,
+      "strength": 3
+    },
+    {
+      "kind": "web_route",
+      "template_id": "T11",
+      "file": "notes_web/notes.py",
+      "symbol": "update_note",
+      "evidence": "@bp.put('/<int:note_id>')",
+      "touchpoints": 7,
+      "strength": 3
+    },
+    {
+      "kind": "web_route",
+      "template_id": "T11",
+      "file": "notes_web/notes.py",
+      "symbol": "upload_attachment",
+      "evidence": "@bp.post('/<int:note_id>/attachments')",
+      "touchpoints": 7,
+      "strength": 3
+    },
+    {
+      "kind": "web_route",
+      "template_id": "T11",
+      "file": "notes_web/tokens.py",
+      "symbol": "create_token",
+      "evidence": "@bp.post('')",
+      "touchpoints": 6,
+      "strength": 3
+    },
+    {
+      "kind": "web_route",
+      "template_id": "T11",
+      "file": "notes_web/tokens.py",
+      "symbol": "list_tokens",
+      "evidence": "@bp.get('')",
+      "touchpoints": 6,
+      "strength": 3
+    },
+    {
+      "kind": "web_route",
+      "template_id": "T11",
+      "file": "notes_web/tokens.py",
+      "symbol": "revoke_token",
+      "evidence": "@bp.delete('/<int:token_id>')",
+      "touchpoints": 6,
+      "strength": 3
+    },
+    {
+      "kind": "web_route",
+      "template_id": "T11",
+      "file": "notes_web/webhooks.py",
+      "symbol": "create_webhook",
+      "evidence": "@bp.post('')",
+      "touchpoints": 5,
+      "strength": 3
+    },
+    {
+      "kind": "web_route",
+      "template_id": "T11",
+      "file": "notes_web/webhooks.py",
+      "symbol": "list_webhooks",
+      "evidence": "@bp.get('')",
+      "touchpoints": 5,
+      "strength": 3
+    },
+    {
+      "kind": "web_route",
+      "template_id": "T11",
+      "file": "notes_web/app.py",
+      "symbol": "create_app.health",
+      "evidence": "@app.route('/health')",
+      "touchpoints": 8,
+      "strength": 3
+    },
+    {
+      "kind": "web_route",
+      "template_id": "T11",
+      "file": "notes_web/reports.py",
+      "symbol": "get_report",
+      "evidence": "@bp.get('/<kind>')",
+      "touchpoints": 3,
+      "strength": 3
+    },
+    {
+      "kind": "web_route",
+      "template_id": "T11",
+      "file": "notes_web/db.py",
+      "symbol": "<module>",
+      "evidence": "import flask",
+      "touchpoints": 6,
+      "strength": 1
+    },
+    {
+      "kind": "web_route",
+      "template_id": "T11",
+      "file": "notes_web/audit.py",
+      "symbol": "<module>",
+      "evidence": "import flask",
+      "touchpoints": 4,
+      "strength": 1
+    },
+    {
+      "kind": "web_route",
+      "template_id": "T11",
+      "file": "notes_web/attachments.py",
+      "symbol": "<module>",
+      "evidence": "import flask",
+      "touchpoints": 2,
+      "strength": 1
+    },
+    {
+      "kind": "token_mgmt",
+      "template_id": "T12",
+      "file": "notes_web/tokens.py",
+      "symbol": "create_token",
+      "evidence": "call issue_token(); def create_token",
+      "touchpoints": 6,
+      "strength": 3
+    },
+    {
+      "kind": "token_mgmt",
+      "template_id": "T12",
+      "file": "notes_web/tokens.py",
+      "symbol": "hash_token",
+      "evidence": "def hash_token",
+      "touchpoints": 6,
+      "strength": 3
+    },
+    {
+      "kind": "token_mgmt",
+      "template_id": "T12",
+      "file": "notes_web/tokens.py",
+      "symbol": "issue_token",
+      "evidence": "call hash_token(); call secrets.token_urlsafe(); def issue_token",
+      "touchpoints": 6,
+      "strength": 3
+    },
+    {
+      "kind": "token_mgmt",
+      "template_id": "T12",
+      "file": "notes_web/tokens.py",
+      "symbol": "login_required.wrapper",
+      "evidence": "call lookup_token()",
+      "touchpoints": 6,
+      "strength": 3
+    },
+    {
+      "kind": "token_mgmt",
+      "template_id": "T12",
+      "file": "notes_web/tokens.py",
+      "symbol": "lookup_token",
+      "evidence": "call hash_token(); def lookup_token",
+      "touchpoints": 6,
+      "strength": 3
+    },
+    {
+      "kind": "token_mgmt",
+      "template_id": "T12",
+      "file": "notes_web/tokens.py",
+      "symbol": "revoke_token",
+      "evidence": "def revoke_token",
+      "touchpoints": 6,
+      "strength": 3
+    },
+    {
+      "kind": "token_mgmt",
+      "template_id": "T12",
+      "file": "notes_web/app.py",
+      "symbol": "create_app.create_user_command",
+      "evidence": "call notes_web.tokens.issue_token()",
+      "touchpoints": 8,
+      "strength": 2
+    }
+  ],
+  "packages": [
+    "notes_web"
+  ],
+  "locked_deps": [
+    "blinker",
+    "click",
+    "coverage",
+    "flask",
+    "iniconfig",
+    "itsdangerous",
+    "jinja2",
+    "markdown",
+    "markupsafe",
+    "notes-web",
+    "packaging",
+    "pip",
+    "pluggy",
+    "pygments",
+    "pytest",
+    "werkzeug"
+  ],
+  "available_modules": [
+    "_pytest",
+    "blinker",
+    "click",
+    "coverage",
+    "flask",
+    "iniconfig",
+    "itsdangerous",
+    "jinja2",
+    "markdown",
+    "markupsafe",
+    "notes_web",
+    "packaging",
+    "pip",
+    "pluggy",
+    "py",
+    "pygments",
+    "pytest",
+    "werkzeug"
+  ],
+  "imported_modules": [
+    "__future__",
+    "click",
+    "contextlib",
+    "datetime",
+    "flask",
+    "functools",
+    "hashlib",
+    "jinja2",
+    "json",
+    "logging",
+    "markdown",
+    "notes_web",
+    "pathlib",
+    "re",
+    "secrets",
+    "shutil",
+    "sqlite3",
+    "tempfile",
+    "urllib",
+    "werkzeug",
+    "zipfile"
+  ],
+  "style": {
+    "code": [
+      "# notes_web/notes.py\ndef _note_or_404(note_id: int) -> sqlite3.Row:\n    row = get_db().execute(\n        \"SELECT * FROM notes WHERE id = ? AND owner_id = ?\", (note_id, g.user_id)\n    ).fetchone()\n    if row is None:\n        abort(404)\n    return row",
+      "# notes_web/db.py\ndef connect(path: Path) -> sqlite3.Connection:\n    conn = sqlite3.connect(path)\n    conn.row_factory = sqlite3.Row\n    conn.execute(\"PRAGMA foreign_keys = ON\")\n    return conn",
+      "# notes_web/tokens.py\ndef issue_token(user_id: int, name: str) -> str:\n    \"\"\"Create a token for the user and return it. The plaintext is never stored.\"\"\"\n    token = TOKEN_PREFIX + secrets.token_urlsafe(24)\n    conn = get_db()\n    with conn:\n        conn.execute(\n            \"INSERT INTO api_tokens (user_id, name, token_hash, prefix, created_at) VALUES (?, ?, ?, ?, ?)\",\n            (user_id, name, hash_token(token), token[:8], now()),\n        )\n    return token"
+    ],
+    "tests": [
+      "# tests/test_app_and_tokens.py\ndef test_health(client):\n    resp = client.get(\"/health\")\n    assert resp.status_code == 200 and resp.get_json() == {\"status\": \"ok\"}",
+      "# tests/test_notes.py\ndef test_create_and_get_note(client, alice, create_note):\n    note = create_note(alice[1], title=\"Plan\", body=\"Ship it\")\n    got = client.get(f\"/notes/{note['id']}\", headers=alice[1]).get_json()\n    assert (got[\"title\"], got[\"body\"], got[\"owner_id\"]) == (\"Plan\", \"Ship it\", alice[0])"
+    ]
+  }
+}

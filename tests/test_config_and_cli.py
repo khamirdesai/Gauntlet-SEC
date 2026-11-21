@@ -48,7 +48,6 @@ def test_templates_command_reports_bad_catalogue(tmp_path):
 
 
 @pytest.mark.parametrize("args, phase", [
-    (["analyze", "--repo", "."], 1),
     (["generate", "--repo", "."], 4),
     (["validate"], 3),
     (["package"], 6),

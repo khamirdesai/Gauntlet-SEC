@@ -15,20 +15,23 @@ def test_slugify():
 
 
 def test_affordance_kind_is_closed():
-    Affordance(kind="archive_io", file="pkg/io.py", symbol="save", evidence="import tarfile", touchpoints=2)
+    Affordance(kind="archive_io", template_id="T04", file="pkg/io.py", symbol="save", evidence="import tarfile",
+               touchpoints=2)
     with pytest.raises(ValidationError):
-        Affordance(kind="teleport", file="x.py", symbol="f", evidence="", touchpoints=0)
+        Affordance(kind="teleport", template_id="T04", file="x.py", symbol="f", evidence="", touchpoints=0)
     with pytest.raises(ValidationError):
-        Affordance(kind="logging", file="x.py", symbol="f", evidence="", touchpoints=-1)
+        Affordance(kind="logging", template_id="T05", file="x.py", symbol="f", evidence="", touchpoints=-1)
 
 
 def test_repo_profile_round_trips_through_json(tmp_path):
     profile = RepoProfile(
-        repo_path=tmp_path, sha="abc123", python_version="3.12", install_cmd="pip install -e .[test]",
-        test_cmd="pytest -q", test_framework="pytest", p2p_tests=["tests/test_a.py::test_x"], flaky_tests=[],
-        affordances=[Affordance(kind="web_route", file="app.py", symbol="/notes", evidence="@bp.get",
-                                touchpoints=3)],
-        packages=["notes_web"], locked_deps=["flask"], style=StyleSample(code=["def f(): ..."]),
+        name="notes_web", repo_path=tmp_path, sha="abc123", tree="def456", python_version="3.12",
+        install_cmd="pip install -e .[test]", test_cmd="pytest -q", test_framework="pytest", env_mode="docker",
+        env_image="gauntlet-repo-notes_web:abc123", p2p_tests=["tests/test_a.py::test_x"], flaky_tests=[],
+        affordances=[Affordance(kind="web_route", template_id="T11", file="app.py", symbol="health",
+                                evidence="@app.route", touchpoints=3)],
+        packages=["notes_web"], locked_deps=["flask"], available_modules=["flask"],
+        style=StyleSample(code=["def f(): ..."]),
     )
     assert RepoProfile.model_validate_json(profile.model_dump_json()) == profile
 

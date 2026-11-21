@@ -1,0 +1,48 @@
+"""Pytest plugin that records the exact outcome of every test node id.
+
+Loaded with `-p gauntlet_pytest_report` inside the repository's own environment and writes JSON to the
+path in $GAUNTLET_REPORT. Standalone on purpose: it must not import Gauntlet.
+
+Outcome per node id is the worst phase: error (setup/teardown failed) > failed > skipped > passed.
+"""
+import json
+import os
+
+_RANK = {"passed": 0, "skipped": 1, "failed": 2, "error": 3}
+_results = {}
+_collect_errors = []
+
+
+def _record(nodeid, outcome):
+    previous = _results.get(nodeid)
+    if previous is None or _RANK[outcome] > _RANK[previous]:
+        _results[nodeid] = outcome
+
+
+def pytest_runtest_logreport(report):
+    if report.when == "call":
+        if report.passed:
+            _record(report.nodeid, "passed")
+        elif report.skipped:
+            _record(report.nodeid, "skipped")  # includes xfail
+        else:
+            _record(report.nodeid, "failed")
+    elif report.failed:
+        _record(report.nodeid, "error")
+    elif report.skipped and report.when == "setup":
+        _record(report.nodeid, "skipped")
+
+
+def pytest_collectreport(report):
+    if report.failed:
+        _collect_errors.append(f"{report.nodeid}: {str(report.longrepr)[-1500:]}")
+
+
+def pytest_sessionfinish(session, exitstatus):
+    path = os.environ.get("GAUNTLET_REPORT")
+    if not path:
+        return
+    payload = {"exitstatus": int(exitstatus), "tests": dict(sorted(_results.items())),
+               "collect_errors": _collect_errors}
+    with open(path, "w", encoding="utf-8") as fh:
+        json.dump(payload, fh, indent=1)

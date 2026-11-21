@@ -30,3 +30,13 @@ docs refer to these as D1–D18. "Phase" is where the decision is implemented (s
 - Practice repos live as plain directories inside this repository (not nested git repos). The analyzer
   addresses them by path and the outer repository's commit.
 - CLI pipeline commands are stubs that exit with code 3 and name the phase that implements them.
+
+## Phase 1 decisions (analyzer)
+| # | Decision | Why |
+|---|---|---|
+| D19 | Import-only evidence scores `affordance_match` 0.8 instead of 1.0; a direct affordance counts at least one touchpoint (its own module); the score uses the anchor's own touchpoints | SPEC 3.2 treats any signal as direct. An `import json` alone scored the same as a real `json.load` call, and an isolated module scored 0 and lost to its own fallback |
+| D20 | Affordances carry a `strength` (3 call + import in the same file, 2 call only, 1 import only) and are ranked by strength, then by how many hits the template has in that file, then touchpoints | Generic signals (`render(`, `import os`) otherwise picked misleading anchors, e.g. Jinja's `render()` for the Markdown template |
+| D21 | Touchpoints = internal modules connected to the file by imports in either direction (`from pkg import sub` links to `sub`, not `pkg/__init__`) | Deterministic and explainable from the AST; SPEC says "call sites / modules it connects to" |
+| D22 | Baseline uses a standalone pytest plugin (`gauntlet_pytest_report`) for exact node ids and outcomes, `--continue-on-collection-errors`, and a fresh `--network none` container per run as user `agent`; pytest exit codes other than 0/1/5 stop the analysis | Exact node ids for P2P (junit names are ambiguous); one broken module must not hide the rest; harness errors are never results (D3) |
+| D23 | Docker is driven through the `docker` CLI, not the Python SDK | The CLI honours Docker contexts (colima, Docker Desktop); the SDK only reads `DOCKER_HOST` |
+| D24 | SQL keyword signals match only at the start of a statement; T11 signals extended with POST/PUT/PATCH/DELETE route decorators | `ON DELETE CASCADE` in a schema is not a delete; only GET routes were visible before |

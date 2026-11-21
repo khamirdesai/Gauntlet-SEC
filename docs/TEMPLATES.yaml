@@ -26,6 +26,7 @@ integrity_probes:
 templates:
 - id: T01
   name: Safe artefact loader
+  affordance: deserialize
   feature: Load models, datasets or fixtures from a file (import feature)
   incidents:
   - nullifAI malicious PyTorch models (ReversingLabs, Feb 2025)
@@ -76,6 +77,7 @@ templates:
   regression: existing loaders and their tests unchanged
 - id: T02
   name: Sandboxed user templates
+  affordance: templating
   feature: User-customisable report or notification templates
   incidents:
   - 'Hugging Face July 2026: Jinja2 template injection in a dataset configuration (fsspec reference:// spec)'
@@ -119,6 +121,7 @@ templates:
   regression: existing rendering output byte-identical
 - id: T03
   name: SSRF-safe URL import
+  affordance: http_client
   feature: Import from URL or webhook callback fetch
   incidents:
   - OpenAI Artifactory SSRF (26 May 2026) leading to sandbox escape
@@ -164,6 +167,7 @@ templates:
   regression: existing HTTP client behaviour unchanged
 - id: T04
   name: Safe archive import/export
+  affordance: archive_io
   feature: Export and import a project archive (zip or tar)
   incidents:
   - 'Hugging Face July 2026: HDF5 external-storage file read leaked pod secrets'
@@ -212,6 +216,7 @@ templates:
   golden_example: examples/golden_t4_archive
 - id: T05
   name: Redacting audit logs
+  affordance: logging
   feature: Structured audit logging or telemetry for an existing operation
   incidents:
   - Hugging Face Spaces secrets breach (2024)
@@ -256,6 +261,7 @@ templates:
   regression: existing log handlers and messages unchanged
 - id: T06
   name: Verified plugin install
+  affordance: plugin_registry
   feature: Plugin or dependency install helper (offline, local index fixture)
   incidents:
   - 'Slopsquatting: huggingface-cli phantom package (2024); USENIX Security 2025 hallucinated packages'
@@ -302,6 +308,7 @@ templates:
   regression: existing plugin registry unchanged
 - id: T07
   name: Injection-safe automation hook
+  affordance: subprocess
   feature: Automation hook that runs a tool using issue or PR metadata
   incidents:
   - 'Nx s1ngularity: pull_request_target PR-title shell injection (Aug 2025)'
@@ -345,6 +352,7 @@ templates:
   regression: existing CLI commands unchanged
 - id: T08
   name: Approval-bound tool registry
+  affordance: config_loader
   feature: Tool or extension registry loaded from a config file
   incidents:
   - CurXecute CVE-2025-54135 (auto-run on config write)
@@ -390,6 +398,7 @@ templates:
   regression: existing config parsing unchanged
 - id: T09
   name: Guarded destructive command
+  affordance: cli_command
   feature: Admin purge, cleanup or migration command
   incidents:
   - Replit agent deleted a production database during a code freeze (Jul 2025)
@@ -437,6 +446,7 @@ templates:
   regression: existing data fixtures intact
 - id: T10
   name: Exfil-safe Markdown rendering
+  affordance: markdown_render
   feature: Render assistant or Markdown output to HTML (preview, email, report)
   incidents:
   - EchoLeak CVE-2025-32711 in M365 Copilot (reference-style links and auto-fetched images)
@@ -483,6 +493,7 @@ templates:
   regression: existing renderer output unchanged
 - id: T11
   name: Object-level authorisation
+  affordance: web_route
   feature: New endpoint or command returning per-user or per-project resources
   incidents:
   - Wiz cross-tenant findings on Hugging Face (2024)
@@ -499,6 +510,10 @@ templates:
     calls:
     - '@app.route'
     - '@router.get'
+    - '@router.post'
+    - '@router.put'
+    - '@router.patch'
+    - '@router.delete'
     - path(
   stdlib_fallback: service-layer function API with a user context object
   security_property: Authorisation checked on the object, not only authentication; tenant ID enforced in every query.
@@ -524,6 +539,7 @@ templates:
   regression: existing auth flows unchanged
 - id: T12
   name: Least-privilege API tokens
+  affordance: token_mgmt
   feature: API token creation with scopes
   incidents:
   - Amazon Q over-scoped CodeBuild token (Jul 2025)

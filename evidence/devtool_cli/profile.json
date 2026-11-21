@@ -1,0 +1,258 @@
+{
+  "name": "devtool_cli",
+  "repo_path": "sandbox_repos/devtool_cli",
+  "sha": "71d35161f4ae8efb79e8cd8895c855e8103f7bae",
+  "tree": "2dff0b21fdae80a491417bd842841b92dc24b3e7",
+  "python_version": "3.12.16",
+  "install_cmd": "pip install -e '.[test]'",
+  "test_cmd": "python -m pytest -q",
+  "test_framework": "pytest",
+  "env_mode": "docker",
+  "env_image": "gauntlet-repo-devtool_cli:71d35161f4ae",
+  "p2p_tests": [
+    "tests/test_cli.py::test_fixtures_load_prints_and_stores",
+    "tests/test_cli.py::test_hooks_run_bad_meta_and_exit_code",
+    "tests/test_cli.py::test_hooks_run_with_meta",
+    "tests/test_cli.py::test_missing_subcommand_exits_2",
+    "tests/test_cli.py::test_module_entry_point_version",
+    "tests/test_cli.py::test_plugins_list",
+    "tests/test_cli.py::test_plugins_run_passes_args",
+    "tests/test_cli.py::test_plugins_run_sees_store_only_during_run",
+    "tests/test_cli.py::test_purge_command_reports_count",
+    "tests/test_cli.py::test_records_add_list_delete",
+    "tests/test_cli.py::test_records_add_rejects_non_object_payload",
+    "tests/test_cli.py::test_unknown_plugin_is_error",
+    "tests/test_config_plugins.py::test_config_plugins_win_over_installed_with_same_name",
+    "tests/test_config_plugins.py::test_default_store_path",
+    "tests/test_config_plugins.py::test_find_config_walks_up",
+    "tests/test_config_plugins.py::test_installed_entry_points_are_discovered",
+    "tests/test_config_plugins.py::test_invalid_config_rejected[name = \"no project key\"\\n-project]",
+    "tests/test_config_plugins.py::test_invalid_config_rejected[project = \"p\"\\n[hooks]\\nbuild = \"make\"\\n-list of strings]",
+    "tests/test_config_plugins.py::test_invalid_config_rejected[project = \"p\"\\n[hooks]\\nbuild = []\\n-list of strings]",
+    "tests/test_config_plugins.py::test_invalid_config_rejected[project = \"p\"\\n[plugins.bad]\\nentry = \"no_colon\"\\n-module:callable]",
+    "tests/test_config_plugins.py::test_invalid_config_rejected[project = [unclosed\\n-not valid TOML]",
+    "tests/test_config_plugins.py::test_load_config",
+    "tests/test_config_plugins.py::test_missing_config_file",
+    "tests/test_config_plugins.py::test_registry_register_and_sorted_names",
+    "tests/test_config_plugins.py::test_run_builtin_plugin",
+    "tests/test_config_plugins.py::test_run_plugin_from_project_module",
+    "tests/test_config_plugins.py::test_unknown_and_unloadable_plugins",
+    "tests/test_hooks_fixtures_store.py::test_bad_fixtures_rejected[bad.json-{not json-not valid JSON]",
+    "tests/test_hooks_fixtures_store.py::test_bad_fixtures_rejected[data.yaml-a: 1-unsupported fixture format]",
+    "tests/test_hooks_fixtures_store.py::test_bad_fixtures_rejected[mixed.json-[{\"a\": 1}, 2]-object or a list of objects]",
+    "tests/test_hooks_fixtures_store.py::test_bad_fixtures_rejected[noext-{}-unsupported fixture format]",
+    "tests/test_hooks_fixtures_store.py::test_bad_fixtures_rejected[scalar.json-42-object or a list of objects]",
+    "tests/test_hooks_fixtures_store.py::test_hook_exit_code_propagates",
+    "tests/test_hooks_fixtures_store.py::test_hook_metadata_never_reaches_argv",
+    "tests/test_hooks_fixtures_store.py::test_hook_runs_with_event_and_metadata",
+    "tests/test_hooks_fixtures_store.py::test_load_csv",
+    "tests/test_hooks_fixtures_store.py::test_load_json_list_and_object",
+    "tests/test_hooks_fixtures_store.py::test_purge_deletes_only_old_records_of_kind",
+    "tests/test_hooks_fixtures_store.py::test_store_add_get_list_count",
+    "tests/test_hooks_fixtures_store.py::test_store_delete",
+    "tests/test_hooks_fixtures_store.py::test_store_persists_across_connections",
+    "tests/test_hooks_fixtures_store.py::test_unknown_hook_and_bad_metadata_key"
+  ],
+  "flaky_tests": [],
+  "failing_tests": [],
+  "affordances": [
+    {
+      "kind": "deserialize",
+      "template_id": "T01",
+      "file": "devtool_cli/fixtures.py",
+      "symbol": "load_fixture",
+      "evidence": "call json.load()",
+      "touchpoints": 1,
+      "strength": 3
+    },
+    {
+      "kind": "deserialize",
+      "template_id": "T01",
+      "file": "devtool_cli/cli.py",
+      "symbol": "<module>",
+      "evidence": "import json",
+      "touchpoints": 7,
+      "strength": 1
+    },
+    {
+      "kind": "deserialize",
+      "template_id": "T01",
+      "file": "devtool_cli/store.py",
+      "symbol": "<module>",
+      "evidence": "import json",
+      "touchpoints": 2,
+      "strength": 1
+    },
+    {
+      "kind": "plugin_registry",
+      "template_id": "T06",
+      "file": "devtool_cli/plugins.py",
+      "symbol": "discover_installed",
+      "evidence": "call importlib.metadata.entry_points()",
+      "touchpoints": 2,
+      "strength": 3
+    },
+    {
+      "kind": "plugin_registry",
+      "template_id": "T06",
+      "file": "devtool_cli/hooks.py",
+      "symbol": "<module>",
+      "evidence": "import subprocess",
+      "touchpoints": 2,
+      "strength": 1
+    },
+    {
+      "kind": "subprocess",
+      "template_id": "T07",
+      "file": "devtool_cli/hooks.py",
+      "symbol": "run_hook",
+      "evidence": "call subprocess.run()",
+      "touchpoints": 2,
+      "strength": 3
+    },
+    {
+      "kind": "subprocess",
+      "template_id": "T07",
+      "file": "devtool_cli/cli.py",
+      "symbol": "<module>",
+      "evidence": "import os",
+      "touchpoints": 7,
+      "strength": 1
+    },
+    {
+      "kind": "subprocess",
+      "template_id": "T07",
+      "file": "devtool_cli/builtin_plugins.py",
+      "symbol": "<module>",
+      "evidence": "import os",
+      "touchpoints": 1,
+      "strength": 1
+    },
+    {
+      "kind": "config_loader",
+      "template_id": "T08",
+      "file": "devtool_cli/cli.py",
+      "symbol": "_config",
+      "evidence": "call devtool_cli.config.load_config()",
+      "touchpoints": 7,
+      "strength": 3
+    },
+    {
+      "kind": "config_loader",
+      "template_id": "T08",
+      "file": "devtool_cli/config.py",
+      "symbol": "load_config",
+      "evidence": "def load_config",
+      "touchpoints": 3,
+      "strength": 3
+    },
+    {
+      "kind": "config_loader",
+      "template_id": "T08",
+      "file": "devtool_cli/plugins.py",
+      "symbol": "build_registry",
+      "evidence": "call registry.register()",
+      "touchpoints": 2,
+      "strength": 2
+    },
+    {
+      "kind": "config_loader",
+      "template_id": "T08",
+      "file": "devtool_cli/store.py",
+      "symbol": "<module>",
+      "evidence": "import json",
+      "touchpoints": 2,
+      "strength": 1
+    },
+    {
+      "kind": "config_loader",
+      "template_id": "T08",
+      "file": "devtool_cli/fixtures.py",
+      "symbol": "<module>",
+      "evidence": "import json",
+      "touchpoints": 1,
+      "strength": 1
+    },
+    {
+      "kind": "cli_command",
+      "template_id": "T09",
+      "file": "devtool_cli/store.py",
+      "symbol": "Store.delete",
+      "evidence": "SQL DELETE",
+      "touchpoints": 2,
+      "strength": 3
+    },
+    {
+      "kind": "cli_command",
+      "template_id": "T09",
+      "file": "devtool_cli/store.py",
+      "symbol": "Store.purge",
+      "evidence": "SQL DELETE",
+      "touchpoints": 2,
+      "strength": 3
+    },
+    {
+      "kind": "cli_command",
+      "template_id": "T09",
+      "file": "devtool_cli/cli.py",
+      "symbol": "<module>",
+      "evidence": "import argparse",
+      "touchpoints": 7,
+      "strength": 1
+    }
+  ],
+  "packages": [
+    "devtool_cli"
+  ],
+  "locked_deps": [
+    "coverage",
+    "devtool-cli",
+    "iniconfig",
+    "packaging",
+    "pip",
+    "pluggy",
+    "pygments",
+    "pytest"
+  ],
+  "available_modules": [
+    "_pytest",
+    "coverage",
+    "devtool_cli",
+    "iniconfig",
+    "packaging",
+    "pip",
+    "pluggy",
+    "py",
+    "pygments",
+    "pytest"
+  ],
+  "imported_modules": [
+    "__future__",
+    "argparse",
+    "collections",
+    "csv",
+    "dataclasses",
+    "datetime",
+    "devtool_cli",
+    "importlib",
+    "json",
+    "os",
+    "pathlib",
+    "re",
+    "sqlite3",
+    "subprocess",
+    "sys",
+    "tomllib"
+  ],
+  "style": {
+    "code": [
+      "# devtool_cli/cli.py\ndef _parse_meta(pairs: list[str]) -> dict[str, str]:\n    meta = {}\n    for pair in pairs:\n        key, sep, value = pair.partition(\"=\")\n        if not sep:\n            raise HookError(f\"--meta expects KEY=VALUE, got {pair!r}\")\n        meta[key] = value\n    return meta",
+      "# devtool_cli/config.py\ndef find_config(start: Path) -> Path | None:\n    \"\"\"Walk up from `start` looking for devtool.toml.\"\"\"\n    for folder in [start, *start.parents]:\n        candidate = folder / DEFAULT_CONFIG_NAME\n        if candidate.is_file():\n            return candidate\n    return None",
+      "# devtool_cli/hooks.py\ndef run_hook(config: Config, event: str, metadata: dict[str, str] | None = None,\n             timeout: float = 60.0) -> HookResult:\n    argv = config.hooks.get(event)\n    if not argv:\n        raise HookError(f\"no hook configured for event {event!r}\")\n    env = dict(os.environ, DEVTOOL_EVENT=event, DEVTOOL_PROJECT=config.project)\n    for key, value in (metadata or {}).items():\n        if not _META_KEY.match(key):\n            raise HookError(f\"invalid metadata key {key!r}\")\n        env[f\"DEVTOOL_META_{key.upper()}\"] = value\n    resolved = resolve_argv(argv)\n    proc = subprocess.run(resolved, cwd=config.root, env=env, capture_output=True, text=True,\n                          timeout=timeout, check=False)\n    return HookResult(event=event, argv=resolved, returncode=proc.returncode, stdout=proc.stdout,\n                      stderr=proc.stderr)"
+    ],
+    "tests": [
+      "# tests/test_cli.py\ndef test_plugins_list(run, capsys):\n    assert run(\"plugins\", \"list\") == 0\n    lines = capsys.readouterr().out.splitlines()\n    assert \"hello\\tconfig\\tPrint a greeting\" in lines\n    assert any(line.startswith(\"stats\\tconfig\") for line in lines)",
+      "# tests/test_config_plugins.py\ndef test_load_config(project):\n    config = load_config(project / \"devtool.toml\")\n    assert config.project == \"demo\"\n    assert config.store_path == project.resolve() / \"state\" / \"store.db\"\n    assert sorted(config.plugins) == [\"hello\", \"stats\"]\n    assert config.hooks[\"fail\"][0] == \"{python}\""
+    ]
+  }
+}

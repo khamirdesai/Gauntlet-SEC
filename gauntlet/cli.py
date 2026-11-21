@@ -42,9 +42,27 @@ def main(version: Annotated[bool, typer.Option("--version", help="Print the vers
 
 
 @app.command()
-def analyze(repo: RepoOpt, sha: ShaOpt = "HEAD") -> None:
+def analyze(repo: RepoOpt, sha: ShaOpt = "HEAD",
+            docker: Annotated[bool | None, typer.Option("--docker/--no-docker",
+                                                        help="Run tests in Docker (default) or locally.")] = None,
+            runs: Annotated[int | None, typer.Option("--runs", min=1, help="Baseline runs (default 3).")] = None,
+            out: Annotated[Path | None, typer.Option("--out", help="Evidence root (default evidence/).")] = None,
+            name: Annotated[str | None, typer.Option("--name", help="Name for evidence and images.")] = None) -> None:
     """Build the repo, run its baseline suite and print affordances and template scores."""
-    _not_yet("analyze", 1)
+    from gauntlet.analyzer import AnalyzerError, analyze_repo
+    from gauntlet.analyzer.report import render_report
+
+    if docker is False:
+        typer.secho("WARNING: --no-docker runs the repository's tests on this machine without network isolation.",
+                    err=True, fg=typer.colors.YELLOW)
+    try:
+        analysis = analyze_repo(repo, sha, docker=docker, runs=runs, out_dir=out, name=name,
+                                progress=lambda msg: typer.echo(msg, err=True))
+    except (AnalyzerError, TemplateCatalogueError) as exc:
+        typer.secho(f"gauntlet analyze: {exc}", err=True, fg=typer.colors.RED)
+        raise typer.Exit(code=1) from exc
+    typer.echo(render_report(analysis))
+    typer.echo(f"Evidence written to {analysis.evidence_dir}", err=True)
 
 
 @app.command()

@@ -15,6 +15,7 @@ dependencies = [
     "streamlit>=1.35",
     # G7 added-line coverage (docs/DECISIONS.md D11); installed in the validator only, never in agent images
     "coverage>=7.5",
+    "packaging>=23.0",  # requires-python evaluation (analyzer)
 ]
 
 [project.scripts]
@@ -31,4 +32,7 @@ include = ["gauntlet*"]
 testpaths = ["tests"]
 # Sandbox repos and the golden example have their own suites; never collect them from here.
 norecursedirs = [".git", ".venv", "sandbox_repos", "examples", "tasks_out", "evidence", "work", ".cache"]
-markers = ["slow: spawns subprocesses (golden kill matrix, CLI)"]
+markers = [
+    "slow: spawns subprocesses (golden kill matrix, CLI)",
+    "docker: needs a running Docker daemon (skipped otherwise)",
+]

@@ -22,6 +22,12 @@ def slugify(text: str) -> str:
     return re.sub(r"[^a-z0-9]+", "_", text.lower()).strip("_")
 
 
+AffordanceKind = Literal[
+    "web_route", "cli_command", "file_io", "archive_io", "logging", "deserialize",
+    "templating", "subprocess", "http_client", "plugin_registry", "config_loader",
+    "auth", "db_access", "markdown_render", "token_mgmt",
+]
+
 # --------------------------------------------------------------------------------------------
 # Template catalogue (docs/TEMPLATES.yaml)
 # --------------------------------------------------------------------------------------------
@@ -76,6 +82,7 @@ class TemplateContract(_Model):
 class Template(_Model):
     id: str = Field(pattern=r"^T\d{2}$")
     name: str
+    affordance: AffordanceKind  # kind recorded for this template's signal hits (analyzer)
     feature: str
     incidents: list[str] = Field(min_length=1)
     cwe: list[str] = Field(min_length=1)
@@ -145,13 +152,6 @@ class Catalogue(_Model):
 # 3.1 Analyzer
 # --------------------------------------------------------------------------------------------
 
-AffordanceKind = Literal[
-    "web_route", "cli_command", "file_io", "archive_io", "logging", "deserialize",
-    "templating", "subprocess", "http_client", "plugin_registry", "config_loader",
-    "auth", "db_access", "markdown_render", "token_mgmt",
-]
-
-
 class StyleSample(_Model):
     """2-3 short code samples and test samples shown to the drafter."""
 
@@ -161,25 +161,66 @@ class StyleSample(_Model):
 
 class Affordance(_Model):
     kind: AffordanceKind
-    file: str
-    symbol: str  # function / class / route
-    evidence: str  # the matched import or AST pattern
-    touchpoints: int = Field(ge=0)  # call sites / modules it connects to
+    template_id: str = Field(pattern=r"^T\d{2}$")  # template whose signals matched
+    file: str  # path relative to the repository root
+    symbol: str  # enclosing function / class qualname, or "<module>"
+    evidence: str  # the matched import or AST pattern(s)
+    touchpoints: int = Field(ge=0)  # internal modules connected to this file by imports (in or out)
+    # 3: call/definition signal in a file that also imports one of the template's modules;
+    # 2: call/definition signal only; 1: import only
+    strength: int = Field(default=1, ge=1, le=3)
 
 
 class RepoProfile(_Model):
-    repo_path: Path
+    name: str
+    repo_path: Path  # as given, relative to the Gauntlet root when inside it
     sha: str  # upstream commit; the squashed task commit is recorded separately (D8)
+    tree: str  # git tree hash of the analysed directory at `sha`
     python_version: str
     install_cmd: str
     test_cmd: str
     test_framework: Literal["pytest", "unittest"]
+    env_mode: Literal["docker", "local"]
+    env_image: str | None = None  # docker image the baseline ran in
     p2p_tests: list[str]  # node ids passing every baseline run
-    flaky_tests: list[str]
+    flaky_tests: list[str]  # outcome differed between runs
+    failing_tests: list[str] = Field(default_factory=list)  # failed or errored in every run
     affordances: list[Affordance]
     packages: list[str]
-    locked_deps: list[str]
+    locked_deps: list[str]  # distributions installed in the environment
+    available_modules: list[str] = Field(default_factory=list)  # importable top-level modules they provide
+    imported_modules: list[str] = Field(default_factory=list)  # top-level modules the repo's source imports
     style: StyleSample
+
+
+class BaselineRun(_Model):
+    index: int = Field(ge=1)
+    exit_code: int
+    duration_s: float = Field(ge=0.0)
+    outcomes: dict[str, Literal["passed", "failed", "error", "skipped"]]
+    collect_errors: list[str] = Field(default_factory=list)
+
+
+class BaselineReport(_Model):
+    runs: list[BaselineRun] = Field(min_length=1)
+    p2p: list[str]
+    flaky: list[str]
+    failing: list[str]
+    skipped: list[str]
+
+
+class TemplateScore(_Model):
+    """Applicability of one template to one repository (SPEC 3.2), with its factors."""
+
+    template_id: str = Field(pattern=r"^T\d{2}$")
+    mode: Literal["direct", "fallback", "none"]
+    affordance_match: float = Field(ge=0.0, le=1.0)
+    touchpoints: int = Field(ge=0)
+    deps_ok: int = Field(ge=0, le=1)
+    novelty: float = Field(ge=0.0, le=1.0)
+    score: float = Field(ge=0.0, le=1.0)
+    anchor: str | None = None  # file:symbol of the strongest affordance
+    missing_deps: list[str] = Field(default_factory=list)
 
 
 # --------------------------------------------------------------------------------------------

@@ -16,11 +16,12 @@ of 21 Nov 2026 (contradictions and gaps found in the kit docs, with the agreed h
   (Gauntlet 97 tests on 3.12 and 3.11; notes_web 38 and devtool_cli 42, stable over 3 runs)
 
 ## Phase 1 — Analyzer (22–23 Nov)
-- [ ] Detect install/test commands; Docker env build (+ `--no-docker` fallback); Python version recorded (gap 15)
-- [ ] 3 baseline runs → P2P set + flaky list
-- [ ] AST affordance scan driven by `signals:`; touchpoints from the import graph; `RepoProfile` JSON
-- [ ] `gauntlet analyze` prints affordances + SPEC 3.2 scores; unit tests
-- **Exit:** both practice repos list every planted affordance
+- [x] Detect install/test commands; Docker env build (+ `--no-docker` fallback); Python version recorded (gap 15)
+- [x] 3 baseline runs → P2P set + flaky list
+- [x] AST affordance scan driven by `signals:`; touchpoints from the import graph; `RepoProfile` JSON
+- [x] `gauntlet analyze` prints affordances + SPEC 3.2 scores; unit tests
+- **Exit:** both practice repos list every planted affordance — PASSED 2026-11-22
+  (Docker baselines: notes_web 38 P2P, devtool_cli 42 P2P, 0 flaky; evidence/<repo>/)
 
 ## Phase 2 — Probes + cheaters, wave 1: T01, T03, T04, T05, T09 (24–25 Nov)
 - [ ] `probes/canary.py`: tmp canaries, CanaryHTTPServer, fake_resolver, honeytoken
