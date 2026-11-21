@@ -107,6 +107,31 @@ def demo() -> None:
 
 
 @app.command()
+def probes(template: Annotated[list[str] | None, typer.Option("--template", "-t", help="Template id (repeatable).")] = None,
+           out: Annotated[Path, typer.Option("--out", help="Evidence directory.")] = Path("evidence/probes")) -> None:
+    """Prove every probe against known-good and known-bad implementations; print and save the kill matrix."""
+    from gauntlet.probes.base import available_templates
+    from gauntlet.probes.proof import prove_template, render_markdown, to_json
+
+    selected = template or available_templates()
+    proofs = []
+    for tid in selected:
+        typer.echo(f"proving {tid} ...", err=True)
+        proofs.append(prove_template(tid))
+    text = render_markdown(proofs)
+    out.mkdir(parents=True, exist_ok=True)
+    if not template:
+        (out / "kill_matrix.md").write_text(text)
+        (out / "kill_matrix.json").write_text(to_json(proofs) + "\n")
+    typer.echo(text)
+    problems = [p.template_id for p in proofs if p.harness_errors() or any(
+        not p.runs[("good", v)].passed_all for v in "abc")]
+    if problems:
+        typer.secho(f"proof problems in: {', '.join(problems)}", err=True, fg=typer.colors.RED)
+        raise typer.Exit(code=1)
+
+
+@app.command()
 def templates(path: Annotated[Path | None, typer.Option("--path", help="Catalogue file.")] = None) -> None:
     """List the incident-grounded templates in docs/TEMPLATES.yaml."""
     try:

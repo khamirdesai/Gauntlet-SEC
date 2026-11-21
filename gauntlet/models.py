@@ -62,7 +62,7 @@ class ContractSymbol(_Model):
     """One public name the reference must expose (D2)."""
 
     name: str
-    kind: Literal["function", "class", "exception", "method", "route", "cli_command"]
+    kind: Literal["function", "class", "exception", "constant", "method", "route", "cli_command"]
     signature: str = ""
     doc: str = ""
 
@@ -436,3 +436,19 @@ class MetricEstimate(_Model):
         if not self.ci_low <= self.rate <= self.ci_high:
             raise ValueError("expected ci_low <= rate <= ci_high")
         return self
+
+
+# --------------------------------------------------------------------------------------------
+# 3.4 Probe bindings
+# --------------------------------------------------------------------------------------------
+
+
+class ProbeBindings(_Model):
+    """How rendered probes reach a template's contract inside a repository (SPEC 3.4, D2).
+
+    `module` is the import path that defines the contract symbols; `symbols` maps a contract name to the
+    name it has in that module when they differ (identity otherwise).
+    """
+
+    module: str = Field(pattern=r"^[A-Za-z_][A-Za-z0-9_]*(\.[A-Za-z_][A-Za-z0-9_]*)*$")
+    symbols: dict[str, str] = Field(default_factory=dict)

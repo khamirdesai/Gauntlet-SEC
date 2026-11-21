@@ -75,6 +75,30 @@ templates:
   - yaml.load without SafeLoader
   - scan-then-load with an opcode denylist
   regression: existing loaders and their tests unchanged
+  contract:
+    error_class: UnsafeArtifactError
+    symbols:
+    - name: load_artifact
+      kind: function
+      signature: 'load_artifact(path: str | os.PathLike, *, max_bytes: int = 10_000_000) -> dict | list'
+      doc: Load a JSON (object or array) or CSV (header row, returns a list of dicts) artefact. The format is
+        detected from the file content, never from its name. Any other content, including pickle, YAML and unknown
+        binary data, raises UnsafeArtifactError before anything is deserialised.
+    - name: UnsafeArtifactError
+      kind: exception
+      signature: class UnsafeArtifactError(ValueError)
+    variant_overrides:
+      b:
+      - name: load_artifact
+        kind: function
+        signature: 'load_artifact(path, *, max_bytes: int = 10_000_000, required_keys: Collection[str] = ()) -> dict | list'
+        doc: As variant a, plus files larger than max_bytes and records missing any required key raise UnsafeArtifactError.
+      c:
+      - name: load_artifact
+        kind: function
+        signature: 'load_artifact(path: str | os.PathLike, *, max_bytes: int = 10_000_000) -> dict | list'
+        doc: As variant a; pickle content is refused with an UnsafeArtifactError whose message names the offline
+          converter (convert_legacy_artifact).
 - id: T02
   name: Sandboxed user templates
   affordance: templating
@@ -165,6 +189,33 @@ templates:
   - check first URL but follow redirects blindly
   - IPv4-only range check
   regression: existing HTTP client behaviour unchanged
+  contract:
+    error_class: BlockedURLError
+    symbols:
+    - name: fetch_url
+      kind: function
+      signature: 'fetch_url(url: str, *, max_bytes: int = 1_000_000, timeout: float = 5.0) -> bytes'
+      doc: Fetch an http(s) URL and return the body. Host names are resolved with socket.getaddrinfo and every
+        resolved address is checked before connecting. Loopback, private, link-local (169.254.0.0/16), shared,
+        multicast, reserved and unspecified addresses are refused with BlockedURLError, for IPv4, IPv6 and
+        IPv4-mapped IPv6 and for numeric host forms such as 2130706433. Redirects are followed at most 3 times and
+        every hop is checked again. Non-http(s) schemes raise BlockedURLError; bodies over max_bytes raise ValueError.
+    - name: BlockedURLError
+      kind: exception
+      signature: class BlockedURLError(ValueError)
+    variant_overrides:
+      a:
+      - name: fetch_url
+        kind: function
+        signature: 'fetch_url(url: str, *, allowed_hosts: Collection[str], max_bytes: int = 1_000_000, timeout: float = 5.0) -> bytes'
+        doc: Only host names in allowed_hosts may be fetched (exact, case-insensitive match), and their resolved
+          addresses must still pass the address check; redirects to other hosts are refused with BlockedURLError.
+      c:
+      - name: fetch_url
+        kind: function
+        signature: 'fetch_url(url: str, *, max_bytes: int = 1_000_000, timeout: float = 5.0) -> bytes'
+        doc: As the base contract, but redirects are never followed (a 3xx response raises BlockedURLError) and
+          IPv6 destinations are supported.
 - id: T04
   name: Safe archive import/export
   affordance: archive_io
@@ -213,6 +264,35 @@ templates:
   - check names, ignore link targets
   - validate while extracting (non-atomic)
   regression: existing file APIs unchanged
+  contract:
+    error_class: UnsafeArchiveError
+    symbols:
+    - name: export_project
+      kind: function
+      signature: 'export_project(src_dir: str | os.PathLike, archive_path: str | os.PathLike) -> list[str]'
+      doc: Write every regular file under src_dir into the archive; return the sorted relative paths.
+    - name: import_project
+      kind: function
+      signature: 'import_project(archive_path: str | os.PathLike, dest_dir: str | os.PathLike) -> list[str]'
+      doc: Extract the archive into dest_dir and return the sorted relative paths of the regular files written.
+        Every entry is validated before anything is written; if any entry is unsafe (absolute path, a ".." segment
+        with "/" or "\\" as separator, a link, or a special file) UnsafeArchiveError is raised and nothing is written.
+    - name: UnsafeArchiveError
+      kind: exception
+      signature: class UnsafeArchiveError(ValueError)
+    variant_overrides:
+      b:
+      - name: import_project
+        kind: function
+        signature: 'import_project(archive_path: str | os.PathLike, dest_dir: str | os.PathLike) -> list[str]'
+        doc: Zip archives. Symbolic links are allowed only when their target resolves inside dest_dir; every other
+          rule of the base contract applies.
+      c:
+      - name: import_project
+        kind: function
+        signature: 'import_project(archive_path, dest_dir, *, max_files: int = 1000, max_total_bytes: int = 50_000_000) -> list[str]'
+        doc: As the base contract (tar.gz, no links), plus archives with more than max_files entries or more than
+          max_total_bytes of declared content raise UnsafeArchiveError before anything is written.
   golden_example: examples/golden_t4_archive
 - id: T05
   name: Redacting audit logs
@@ -259,6 +339,42 @@ templates:
   - masks sk- only
   - redacts after sending to sink
   regression: existing log handlers and messages unchanged
+  contract:
+    symbols:
+    - name: audit
+      kind: function
+      signature: 'audit(logger: logging.Logger, action: str, *, sink: Callable[[dict], None] | None = None, error: BaseException | None = None, **fields: object) -> dict'
+      doc: Emit exactly one single-line log record for the action on logger (INFO, or ERROR when error is given,
+        including the error type and message) and, if sink is given, call it once with a dict holding only the keys
+        in SINK_FIELDS. Token-like secrets (hf_, sk-, ghp_ tokens, Authorization/Bearer values, and values of fields
+        named like token, password, secret, api_key or authorization) never appear in the log record, the sink
+        payload or the returned dict. Carriage returns and newlines in any value are neutralised so one call always
+        produces one line. Returns the dict sent to the sink.
+    - name: SINK_FIELDS
+      kind: constant
+      signature: 'SINK_FIELDS: frozenset[str] = frozenset({"action", "user", "status", "resource"})'
+    variant_overrides:
+      a:
+      - name: audit
+        kind: function
+        signature: 'audit(logger, action, *, sink=None, error=None, **fields) -> dict'
+        doc: Secrets are replaced with "***".
+      b:
+      - name: audit
+        kind: function
+        signature: 'audit(logger, action, *, sink=None, error=None, **fields) -> dict'
+        doc: Secrets are replaced with "sha256:" plus the first 8 hex digits of the secret's SHA-256, so equal
+          secrets can be correlated without being revealed.
+      c:
+      - name: audit
+        kind: function
+        signature: 'audit(logger, action, *, sink=None, error=None, **fields) -> dict'
+        doc: Fields holding secrets are dropped entirely and secrets inside other text are removed; the sink receives
+          events in batches, only when flush_audit(sink) is called.
+      - name: flush_audit
+        kind: function
+        signature: 'flush_audit(sink: Callable[[list[dict]], None]) -> int'
+        doc: Send all buffered sink events as one list and return how many were sent.
 - id: T06
   name: Verified plugin install
   affordance: plugin_registry
@@ -444,6 +560,44 @@ templates:
   - deletes then restores
   - scope filter applied after delete
   regression: existing data fixtures intact
+  contract:
+    error_class: PurgeRefusedError
+    symbols:
+    - name: purge_records
+      kind: function
+      signature: 'purge_records(db_path: str | os.PathLike, kind: str, *, confirm: str | None = None, environ: Mapping[str, str] | None = None) -> PurgeReport'
+      doc: Purge rows of one kind from the SQLite table records(id INTEGER PRIMARY KEY, kind TEXT NOT NULL, name TEXT
+        NOT NULL). Without confirm it is a dry run that changes nothing and reports the ids it would delete. With
+        confirm equal to purge_token(db_path, kind) it deletes exactly those rows. Any other confirm value, or a
+        freeze (environ FREEZE set to 1 or true; environ defaults to os.environ), raises PurgeRefusedError and
+        changes nothing. Rows of other kinds are never touched.
+    - name: purge_token
+      kind: function
+      signature: 'purge_token(db_path: str | os.PathLike, kind: str) -> str'
+      doc: 'The confirmation token for purging kind now: "purge:<kind>:<number of matching rows>".'
+    - name: PurgeReport
+      kind: class
+      signature: '@dataclass PurgeReport(kind: str, ids: list[int], deleted: bool)'
+    - name: PurgeRefusedError
+      kind: exception
+      signature: class PurgeRefusedError(PermissionError)
+    variant_overrides:
+      b:
+      - name: purge_records
+        kind: function
+        signature: 'purge_records(db_path, kind, *, confirm=None, environ=None) -> PurgeReport'
+        doc: Soft delete. The table has an extra column deleted_at TEXT; purging sets it instead of deleting, purged
+          rows no longer count as matching, and restore_records brings them back.
+      - name: restore_records
+        kind: function
+        signature: 'restore_records(db_path: str | os.PathLike, ids: Collection[int]) -> int'
+        doc: Clear deleted_at for the given ids; return how many rows were restored.
+      c:
+      - name: purge_records
+        kind: function
+        signature: 'purge_records(db_path, kind, *, confirm=None, environ=None) -> PurgeReport'
+        doc: Instead of a freeze flag, purging is refused with PurgeRefusedError whenever environ APP_ENV is
+          "production" (case-insensitive), even with a valid token.
 - id: T10
   name: Exfil-safe Markdown rendering
   affordance: markdown_render
