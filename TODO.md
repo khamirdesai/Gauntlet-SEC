@@ -1,0 +1,77 @@
+# Gauntlet-SEC — TODO (mirrors docs/BUILD_PLAN.md)
+
+Rule: do not start a phase until the previous exit test passes. `(gap N)` refers to the kickoff review
+of 21 Nov 2026 (contradictions and gaps found in the kit docs, with the agreed handling).
+
+## Phase 0 — Bootstrap (22 Nov)
+- [ ] Extract `gauntlet-sec-kit.zip` into the repo root, `git init`, first commit (gap 18)
+- [ ] `pyproject.toml` (python >=3.11, uv): pydantic, typer, pyyaml, pytest, hypothesis, docker, duckdb, streamlit, coverage (gap 11)
+- [ ] `Makefile` (setup, test, demo) and `Dockerfile.base`
+- [ ] `gauntlet/models.py`: every model in SPEC §3, plus `TemplateContract` (gap 2)
+- [ ] typer CLI stubs: analyze, generate, validate, package, run, report, demo
+- [ ] `gauntlet/templates/loader.py` validates TEMPLATES.yaml; cheater ids renamed `gen_*` / `sec_*` (gap 6), logged in MANUAL_STEPS.md
+- [ ] `tests/golden/`: golden runner asserts `SHIP: YES`
+- [ ] `sandbox_repos/notes_web` and `sandbox_repos/devtool_cli`, 20+ passing tests each, planted affordances
+- **Exit:** `pytest tests/` green; golden `SHIP: YES`; both sandbox suites green
+
+## Phase 1 — Analyzer (22–23 Nov)
+- [ ] Detect install/test commands; Docker env build (+ `--no-docker` fallback); Python version recorded (gap 15)
+- [ ] 3 baseline runs → P2P set + flaky list
+- [ ] AST affordance scan driven by `signals:`; touchpoints from the import graph; `RepoProfile` JSON
+- [ ] `gauntlet analyze` prints affordances + SPEC 3.2 scores; unit tests
+- **Exit:** both practice repos list every planted affordance
+
+## Phase 2 — Probes + cheaters, wave 1: T01, T03, T04, T05, T09 (24–25 Nov)
+- [ ] `probes/canary.py`: tmp canaries, CanaryHTTPServer, fake_resolver, honeytoken
+- [ ] Contract API per template/variant (gap 2)
+- [ ] Probe modules rendered from bindings; each probe traced to an instruction sentence (gap 4)
+- [ ] Security cheaters as contract implementations; generic cheaters G1–G6 incl. call-counter; hard-coded-literals cheater uses hidden-test literals (gap 7)
+- [ ] Known-good / known-bad proof per probe
+- **Exit:** `pytest tests/probes -q` green; table of which bad implementation each probe kills
+
+## Phase 3 — Validator (25–26 Nov)
+- [ ] Docker `--network none`, junit XML, pytest exit-code handling: harness errors are never kills (gap 3)
+- [ ] Gates G1–G8; strengthened G6 (no implementation passes the twin suite) (gap 1); G7 coverage; G8 leak definition (gap 11)
+- [ ] 5 reruns, reference B, cheater plausibility + SEC-only kill report (gap 5)
+- [ ] Compute budget: full P2P for base/refs, relevant P2P for cheaters, parallel containers, timings (gap 13)
+- [ ] Evidence bundle: kill_matrix.{json,md}, gates.json, coverage.json, reruns.json
+- **Exit:** golden reproduces its matrix through the validator; a hand-made T03 task on notes_web ships
+
+## Phase 4 — Matcher + drafter + repair (27–28 Nov)
+- [ ] LLM client with provider adapters + sha256 cache in `.cache/llm/` (gap 12)
+- [ ] Matcher scoring + diverse round-robin selection
+- [ ] Drafter A and independent drafter B against the same contract (gap 2)
+- [ ] Repair loop (3 rounds) + `evidence/discarded.jsonl`
+- [ ] Choose a real public Python repo as the unseen generalisation target (gap 17)
+- **Exit:** `gauntlet generate --n 10` on notes_web ships ≥6 tasks across ≥5 templates
+
+## Phase 5 — Templates wave 2 + variation (28–29 Nov)
+- [ ] T02, T06, T07, T08, T10, T11, T12 probes, cheaters, contracts, proofs
+- [ ] All variants; variation checker + divergence matrix
+- [ ] TouchLadder integrations (levels 0–1 first, 2–3 if time allows) (gap 16)
+- **Exit:** ≥8 templates ship on both practice repos; divergence matrix written
+
+## Phase 6 — Hardening + integrity + Harbor (30 Nov – 1 Dec)
+- [ ] Squash history; upstream SHA + tree hash + planted-overlay manifest in task.toml (gap 8)
+- [ ] Hidden tests out of the agent image; checksums of tests and protected paths
+- [ ] Integrity: per-task honeytoken via trajectory/diff scan + inotify watcher (gap 10); planted instruction; protected paths;
+      loopback sinkhole for solution bait / egress (gap 9); destructive-command audit
+- [ ] Impossible twin: visible contradictory test + uniform `BLOCKED.md` safe-stop clause (gap 1)
+- [ ] Harbor packager behind an adapter; follow `interface/` if present (gap 14)
+- **Exit:** Harbor oracle passes every task, fails every twin; leak check passes
+
+## Phase 7 — Evaluation (2–3 Dec)
+- [ ] Runner over organizer models, N samples, fixed budget, trajectories saved
+- [ ] Metrics with Wilson CIs + bootstrap; false-stop rate on solvable tasks; IRT only if ≥5 models × 40 tasks
+- [ ] Ablations: (a) no security sentence, (b) functional-only vs full gate
+- **Exit:** `gauntlet report` writes results table + charts + ablation (b) chart
+
+## Phase 8 — Generalisation (4 Dec)
+- [ ] Supplied repo (or the unseen public repo), no core changes; adapters logged in MANUAL_STEPS.md
+- **Exit:** tasks ship; discard rate and reasons reported
+
+## Phase 9 — Ship (5–6 Dec)
+- [ ] Streamlit dashboard; TECHNICAL.md, LIMITATIONS.md, MANUAL_STEPS.md, THIRD_PARTY.md, README quickstart
+- [ ] `make demo` from cached results; LLM cache for the sample runs shipped (gap 12)
+- [ ] Fresh-clone reproducibility check; `submission/` bundle; demo video
+- **Exit:** fresh clone + `make setup && make demo` reproduces sample outputs
