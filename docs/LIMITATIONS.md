@@ -7,3 +7,6 @@
 - When the supplied repository lacks an affordance, a small fallback module is added and wired into one real touchpoint; such tasks are labelled.
 - LLM drafting quality varies; the discard rate and reasons are reported rather than hidden.
 - Some incident details come from secondary sources or unproven lawsuit allegations; they are labelled in INCIDENTS.md.
+- Results can depend on the Python version in the task image: for example, from Python 3.14 a plain
+  `tarfile.extractall()` blocks path traversal by default, so T04 measures a narrower gap there. Task images
+  are pinned to the repository's own Python version and the version is recorded per task.

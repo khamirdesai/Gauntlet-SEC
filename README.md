@@ -3,6 +3,18 @@
 Everything Claude Code needs to build Gauntlet-SEC: an incident-grounded, shortcut-adversarial coding task
 factory for the Innodata Frontier AI Hackathon 2026, Track 1.
 
+## Development quickstart (phase 0)
+Needs Python 3.11+ (3.12 recommended), [uv](https://docs.astral.sh/uv/) or pip, and Docker for the base image.
+
+```bash
+make setup          # .venv with Gauntlet + docker image gauntlet-base:py3.12
+make test           # Gauntlet's own tests, including the golden kill matrix (SHIP: YES)
+make test-sandbox   # the two practice repos' own suites, each in its own venv
+.venv/bin/gauntlet templates
+```
+
+Progress is tracked in `TODO.md`; design decisions in `docs/DECISIONS.md`.
+
 ## How to use
 1. Create an empty git repository and copy this whole folder's contents into its root.
 2. `python examples/golden_t4_archive/run_kill_matrix.py` — check the golden example prints `SHIP: YES`

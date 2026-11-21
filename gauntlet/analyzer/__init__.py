@@ -1,0 +1,2 @@
+"""Repository analysis: environment build, baseline test runs (P2P set, flaky list) and the
+affordance scan driven by the `signals:` in docs/TEMPLATES.yaml. SPEC 3.1, phase 1."""

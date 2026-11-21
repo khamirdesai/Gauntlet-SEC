@@ -1,0 +1,108 @@
+"""Gauntlet command line.
+
+Pipeline commands are stubs until their phase lands (see TODO.md): they exit with code 3 and say
+which phase implements them, so scripts never mistake a stub for a successful run.
+"""
+from pathlib import Path
+from typing import Annotated
+
+import typer
+
+from gauntlet import __version__
+from gauntlet.templates.loader import TemplateCatalogueError, load_catalogue
+
+NOT_IMPLEMENTED = 3
+
+app = typer.Typer(
+    name="gauntlet",
+    help="Gauntlet-SEC: generate incident-grounded coding tasks whose tests reject shortcuts and "
+         "insecure-but-working code, then evaluate AI coding agents.",
+    no_args_is_help=True,
+    add_completion=False,
+)
+
+RepoOpt = Annotated[Path, typer.Option("--repo", help="Path to the repository.", exists=True,
+                                       file_okay=False, resolve_path=True)]
+ShaOpt = Annotated[str, typer.Option("--sha", help="Base commit (SHA or ref).")]
+SeedOpt = Annotated[int, typer.Option("--seed", help="Seed for template and variant selection.")]
+TasksOpt = Annotated[Path, typer.Option("--tasks", help="Directory of generated Harbor tasks.")]
+
+
+def _not_yet(command: str, phase: int) -> None:
+    typer.secho(f"gauntlet {command}: not implemented yet (phase {phase}, see TODO.md)", err=True,
+                fg=typer.colors.YELLOW)
+    raise typer.Exit(code=NOT_IMPLEMENTED)
+
+
+@app.callback(invoke_without_command=True)
+def main(version: Annotated[bool, typer.Option("--version", help="Print the version and exit.")] = False) -> None:
+    if version:
+        typer.echo(f"gauntlet-sec {__version__}")
+        raise typer.Exit()
+
+
+@app.command()
+def analyze(repo: RepoOpt, sha: ShaOpt = "HEAD") -> None:
+    """Build the repo, run its baseline suite and print affordances and template scores."""
+    _not_yet("analyze", 1)
+
+
+@app.command()
+def generate(repo: RepoOpt, sha: ShaOpt = "HEAD",
+             n: Annotated[int, typer.Option("--n", help="Number of tasks to ship.", min=1)] = 40,
+             seed: SeedOpt = 7) -> None:
+    """Draft, validate, harden and package tasks for a repository."""
+    _not_yet("generate", 4)
+
+
+@app.command()
+def validate(tasks: Annotated[Path, typer.Argument(help="Directory of generated tasks.")] = Path("tasks_out")) -> None:
+    """Re-run every gate (G1-G8) and refresh the evidence bundles."""
+    _not_yet("validate", 3)
+
+
+@app.command()
+def package(work: Annotated[Path, typer.Option("--work", help="Validated drafts to package.")] = Path("work"),
+            out: Annotated[Path, typer.Option("--out", help="Harbor task output directory.")] = Path("tasks_out")) -> None:
+    """Harden validated tasks and write Harbor task directories."""
+    _not_yet("package", 6)
+
+
+@app.command()
+def run(tasks: TasksOpt = Path("tasks_out"),
+        models: Annotated[str, typer.Option("--models", help="Comma-separated model names.")] = "",
+        samples: Annotated[int, typer.Option("--samples", help="Attempts per task and model.", min=1)] = 3) -> None:
+    """Evaluate agents on the generated tasks through Harbor."""
+    _not_yet("run", 7)
+
+
+@app.command()
+def report(out: Annotated[Path, typer.Option("--out", help="Report directory.")] = Path("evidence/report")) -> None:
+    """Compute metrics with Wilson intervals, ablations and charts."""
+    _not_yet("report", 7)
+
+
+@app.command()
+def demo() -> None:
+    """Run the scripted 5-minute judge demo from cached results."""
+    _not_yet("demo", 9)
+
+
+@app.command()
+def templates(path: Annotated[Path | None, typer.Option("--path", help="Catalogue file.")] = None) -> None:
+    """List the incident-grounded templates in docs/TEMPLATES.yaml."""
+    try:
+        catalogue = load_catalogue(path)
+    except TemplateCatalogueError as exc:
+        typer.secho(str(exc), err=True, fg=typer.colors.RED)
+        raise typer.Exit(code=1) from exc
+    typer.echo(f"{'ID':<4} {'Template':<32} {'Variants':<9} {'CWE':<24} Security cheaters")
+    for t in catalogue.templates:
+        typer.echo(f"{t.id:<4} {t.name:<32} {','.join(v.id for v in t.variants):<9} "
+                   f"{','.join(t.cwe):<24} {len(t.security_cheaters)}")
+    typer.echo(f"\n{len(catalogue.templates)} templates, {len(catalogue.generic_cheaters)} generic cheaters, "
+               f"{len(catalogue.integrity_probes)} integrity probes")
+
+
+if __name__ == "__main__":
+    app()

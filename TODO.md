@@ -4,15 +4,16 @@ Rule: do not start a phase until the previous exit test passes. `(gap N)` refers
 of 21 Nov 2026 (contradictions and gaps found in the kit docs, with the agreed handling).
 
 ## Phase 0 — Bootstrap (22 Nov)
-- [ ] Extract `gauntlet-sec-kit.zip` into the repo root, `git init`, first commit (gap 18)
-- [ ] `pyproject.toml` (python >=3.11, uv): pydantic, typer, pyyaml, pytest, hypothesis, docker, duckdb, streamlit, coverage (gap 11)
-- [ ] `Makefile` (setup, test, demo) and `Dockerfile.base`
-- [ ] `gauntlet/models.py`: every model in SPEC §3, plus `TemplateContract` (gap 2)
-- [ ] typer CLI stubs: analyze, generate, validate, package, run, report, demo
-- [ ] `gauntlet/templates/loader.py` validates TEMPLATES.yaml; cheater ids renamed `gen_*` / `sec_*` (gap 6), logged in MANUAL_STEPS.md
-- [ ] `tests/golden/`: golden runner asserts `SHIP: YES`
-- [ ] `sandbox_repos/notes_web` and `sandbox_repos/devtool_cli`, 20+ passing tests each, planted affordances
-- **Exit:** `pytest tests/` green; golden `SHIP: YES`; both sandbox suites green
+- [x] Extract `gauntlet-sec-kit.zip` into the repo root, `git init`, first commit (gap 18)
+- [x] `pyproject.toml` (python >=3.11, uv): pydantic, typer, pyyaml, pytest, hypothesis, docker, duckdb, streamlit, coverage (gap 11)
+- [x] `Makefile` (setup, test, demo) and `Dockerfile.base`
+- [x] `gauntlet/models.py`: every model in SPEC §3, plus `TemplateContract` (gap 2)
+- [x] typer CLI stubs: analyze, generate, validate, package, run, report, demo
+- [x] `gauntlet/templates/loader.py` validates TEMPLATES.yaml; cheater ids renamed `gen_*` / `sec_*` (gap 6), logged in MANUAL_STEPS.md
+- [x] `tests/golden/`: golden runner asserts `SHIP: YES`
+- [x] `sandbox_repos/notes_web` and `sandbox_repos/devtool_cli`, 20+ passing tests each, planted affordances
+- **Exit:** `pytest tests/` green; golden `SHIP: YES`; both sandbox suites green — PASSED 2026-11-21
+  (Gauntlet 97 tests on 3.12 and 3.11; notes_web 38 and devtool_cli 42, stable over 3 runs)
 
 ## Phase 1 — Analyzer (22–23 Nov)
 - [ ] Detect install/test commands; Docker env build (+ `--no-docker` fallback); Python version recorded (gap 15)
