@@ -24,3 +24,8 @@
 - T03: the timeout parameter has no probe (a deterministic test would need timing assumptions).
 - T01 variant-specific behaviour (size limit and required keys in b, the converter hint in c) is functional and
   is covered by the drafted feature tests (phase 4), not by the security probes.
+- Validator: impossible twins are written per task for now (a mechanical twin built by flipping a security
+  assertion is planned for hardening, phase 6); G8 compares literals and normalised lines, so a paraphrased
+  algorithm in the instruction is not detected; touchpoint mutants revert whole modified files (not single hunks)
+  and new helper files outside the contract module are not mutated; the timeout covers a whole pytest run rather
+  than each test; code executed in subprocesses is not measured by G7.

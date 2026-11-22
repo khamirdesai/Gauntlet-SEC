@@ -33,12 +33,13 @@ of 21 Nov 2026 (contradictions and gaps found in the kit docs, with the agreed h
   (351 probe tests on 3.12 and 3.11; 44 probes; evidence/probes/kill_matrix.md)
 
 ## Phase 3 — Validator (25–26 Nov)
-- [ ] Docker `--network none`, junit XML, pytest exit-code handling: harness errors are never kills (gap 3)
-- [ ] Gates G1–G8; strengthened G6 (no implementation passes the twin suite) (gap 1); G7 coverage; G8 leak definition (gap 11)
-- [ ] 5 reruns, reference B, cheater plausibility + SEC-only kill report (gap 5)
-- [ ] Compute budget: full P2P for base/refs, relevant P2P for cheaters, parallel containers, timings (gap 13)
-- [ ] Evidence bundle: kill_matrix.{json,md}, gates.json, coverage.json, reruns.json
-- **Exit:** golden reproduces its matrix through the validator; a hand-made T03 task on notes_web ships
+- [x] Docker `--network none`, junit XML, pytest exit-code handling: harness errors are never kills (gap 3)
+- [x] Gates G1–G8; strengthened G6 (no implementation passes the twin suite) (gap 1); G7 coverage; G8 leak definition (gap 11)
+- [x] 5 reruns, reference B, cheater plausibility + SEC-only kill report (gap 5)
+- [x] Compute budget: full P2P for base/refs, relevant P2P for cheaters, parallel containers, timings (gap 13)
+- [x] Evidence bundle: kill_matrix.{json,md}, gates.json, coverage.json, reruns.json
+- **Exit:** golden reproduces its matrix through the validator; a hand-made T03 task on notes_web ships — PASSED 2026-11-22
+  (golden rows identical to the kit; t03b ships with G1-G8; evidence/golden-t4-archive, evidence/t03b-notes-web-url-import)
 
 ## Phase 4 — Matcher + drafter + repair (27–28 Nov)
 - [ ] LLM client with provider adapters + sha256 cache in `.cache/llm/` (gap 12)

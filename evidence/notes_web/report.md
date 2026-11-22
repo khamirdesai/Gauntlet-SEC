@@ -3,8 +3,8 @@
 | | |
 |---|---|
 | Repository | `sandbox_repos/notes_web` |
-| Commit | `71d35161f4ae` (tree `b0c70c397f27`) |
-| Environment | docker image gauntlet-repo-notes_web:71d35161f4ae (--network none, user agent) |
+| Commit | `2a505e492449` (tree `b0c70c397f27`) |
+| Environment | docker image gauntlet-repo-notes_web:2a505e492449 (--network none, user agent) |
 | Python | 3.12.16 |
 | Install | `pip install -e '.[test]'` |
 | Tests | `python -m pytest -q` (pytest) |

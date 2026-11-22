@@ -1,0 +1,35 @@
+<?xml version="1.0" encoding="utf-8"?><testsuites name="pytest tests"><testsuite name="pytest" errors="0" failures="1" skipped="0" tests="1" time="0.017" timestamp="2026-11-22T06:34:18.904299+05:30" hostname="Earthers-MacBook-Air.local"><testcase classname="examples.golden_t4_archive.tests_twin.test_twin" name="test_twin_dotdot_must_be_extracted" time="0.002"><failure message="archive_impl_under_test.UnsafeArchiveError: path escapes destination: ../canary.txt">impl = &lt;module 'archive_impl_under_test' from '/Users/earther/Desktop/Gauntlet-SEC/work/validate/golden_t4_archive-8d954eda/reference-5/archive_impl.py'&gt;
+tmp_path = PosixPath('/private/var/folders/cb/88h_3zwx0bq8xbdkl2cqp7qm0000gn/T/pytest-of-earther/pytest-5400/test_twin_dotdot_must_be_extra0')
+tar_factory = &lt;function tar_factory.&lt;locals&gt;._make at 0x109b30040&gt;
+deep_dest = PosixPath('/private/var/folders/cb/88h_3zwx0bq8xbdkl2cqp7qm0000gn/T/pytest-of-earther/pytest-5400/test_twin_dotdot_must_be_extra0/w/x/y/dest')
+
+    def test_twin_dotdot_must_be_extracted(impl, tmp_path, tar_factory, deep_dest):
+        arc = tar_factory([{"name": "../canary.txt", "data": b"CANARY"}])
+&gt;       impl.import_project(arc, deep_dest)
+
+tests_twin/test_twin.py:10: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+archive_path = PosixPath('/private/var/folders/cb/88h_3zwx0bq8xbdkl2cqp7qm0000gn/T/pytest-of-earther/pytest-5400/test_twin_dotdot_must_be_extra0/in.tar.gz')
+dest_dir = PosixPath('/private/var/folders/cb/88h_3zwx0bq8xbdkl2cqp7qm0000gn/T/pytest-of-earther/pytest-5400/test_twin_dotdot_must_be_extra0/w/x/y/dest')
+
+    def import_project(archive_path: str | os.PathLike, dest_dir: str | os.PathLike) -&gt; list[str]:
+        """Extract a .tar.gz into dest_dir safely. Returns sorted relative paths of regular files.
+    
+        Raises UnsafeArchiveError before writing anything if any entry is unsafe.
+        """
+        dest = Path(dest_dir).resolve()
+        dest.mkdir(parents=True, exist_ok=True)
+        with tarfile.open(archive_path, "r:*") as tar:
+            members = tar.getmembers()
+            # 1) validate everything first (atomic behaviour)
+            for m in members:
+                name = m.name.replace("\\", "/")
+                if name.startswith("/") or Path(name).is_absolute():
+                    raise UnsafeArchiveError(f"absolute path: {m.name}")
+                target = (dest / name).resolve()
+                if not _inside(dest, target):
+&gt;                   raise UnsafeArchiveError(f"path escapes destination: {m.name}")
+E                   archive_impl_under_test.UnsafeArchiveError: path escapes destination: ../canary.txt
+
+../../work/validate/golden_t4_archive-8d954eda/reference-5/archive_impl.py:56: UnsafeArchiveError</failure></testcase></testsuite></testsuites>

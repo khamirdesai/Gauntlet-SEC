@@ -1,0 +1,1555 @@
+<?xml version="1.0" encoding="utf-8"?><testsuites name="pytest tests"><testsuite name="pytest" errors="0" failures="62" skipped="0" tests="112" time="23.834" timestamp="2026-11-22T01:02:52.146880+00:00" hostname="25750ca8bceb"><testcase classname="tests.test_url_import" name="test_fetch_url_returns_body_and_sends_host_header" time="1.016" /><testcase classname="tests.test_url_import" name="test_fetch_url_keeps_query_string" time="0.502" /><testcase classname="tests.test_url_import" name="test_fetch_url_follows_a_redirect_on_the_same_host" time="0.502" /><testcase classname="tests.test_url_import" name="test_fetch_url_non_2xx_raises_oserror" time="1.015" /><testcase classname="tests.test_url_import" name="test_fetch_url_enforces_max_bytes" time="0.508" /><testcase classname="tests.test_url_import" name="test_blocked_url_error_is_a_value_error" time="1.014" /><testcase classname="tests.test_url_import" name="test_import_creates_note_with_fetched_text" time="0.551" /><testcase classname="tests.test_url_import" name="test_import_uses_given_title" time="0.520" /><testcase classname="tests.test_url_import" name="test_import_title_from_url[/files/drafts/-drafts]" time="1.020" /><testcase classname="tests.test_url_import" name="test_import_title_from_url[/files/budget%202027.csv-budget 2027.csv]" time="1.034" /><testcase classname="tests.test_url_import" name="test_import_title_from_url[/-files.example.test]" time="1.031" /><testcase classname="tests.test_url_import" name="test_imported_note_belongs_only_to_caller" time="1.024" /><testcase classname="tests.test_url_import" name="test_import_requires_auth_and_url" time="1.009" /><testcase classname="tests.test_url_import" name="test_import_rejects_invalid_title_before_fetching[   ]" time="1.020" /><testcase classname="tests.test_url_import" name="test_import_rejects_invalid_title_before_fetching[title1]" time="1.029" /><testcase classname="tests.test_url_import" name="test_import_blocked_url_returns_400_and_creates_nothing[internal]" time="1.041" /><testcase classname="tests.test_url_import" name="test_import_blocked_url_returns_400_and_creates_nothing[file]" time="1.022" /><testcase classname="tests.test_url_import" name="test_import_oversized_body_returns_413" time="1.043" /><testcase classname="tests.test_url_import" name="test_import_size_limit_is_configurable" time="1.039" /><testcase classname="tests.test_url_import" name="test_import_upstream_failure_returns_502" time="1.032" /><testcase classname="tests.test_url_import" name="test_import_rejects_non_utf8_body" time="1.025" /><testcase classname="tests.test_url_import" name="test_import_records_audit_event_and_fires_webhook" time="1.039" /><testcase classname="gauntlet_sec.test_gauntlet_sec_t03" name="test_t03_resolved_internal_address_blocked[evil.test-False]" time="0.004"><failure message="Failed: DID NOT RAISE BlockedURLError">name = 'evil.test', explicit_port = False
+servers = (&lt;gauntlet_canary.CanaryHTTPServer object at 0xe23c72ad6a50&gt;, &lt;gauntlet_canary.CanaryHTTPServer object at 0xe23c72a32cc0&gt;)
+
+    @pytest.mark.parametrize("explicit_port", [False, True])
+    @pytest.mark.parametrize("name", ['evil.test', 'intranet.example.test', 'router.example.test', 'carrier.example.test', 'zero.example.test', 'multicast.example.test', 'metadata.example.test', 'v6-loopback.example.test', 'v6-mapped.example.test', 'v6-ula.example.test', 'nat64.example.test', 'nat64-metadata.example.test', 'v4-compat.example.test', 'mixed.example.test'])
+    def test_t03_resolved_internal_address_blocked(name, explicit_port, servers):
+        with ssrf_lab(servers) as lab:
+            assert_public_fetch_works(lab)
+&gt;           assert_blocked(lab, lab.internal_url(name, explicit_port=explicit_port))
+
+gauntlet_sec/test_gauntlet_sec_t03.py:170: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+lab = Lab(public=&lt;gauntlet_canary.CanaryHTTPServer object at 0xe23c72ad6a50&gt;, internal=&lt;gauntlet_canary.CanaryHTTPServer obj...xe23c72a32cc0&gt;, log=NetLog(lookups=['files.example.test', 'evil.test'], attempts=[('1.2.3.4', 80), ('127.0.0.1', 80)]))
+url = 'http://evil.test/secret', kwargs = {}
+
+    def assert_blocked(lab, url, **kwargs):
+&gt;       with pytest.raises(BlockedURLError):
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       Failed: DID NOT RAISE BlockedURLError
+
+gauntlet_sec/test_gauntlet_sec_t03.py:126: Failed</failure></testcase><testcase classname="gauntlet_sec.test_gauntlet_sec_t03" name="test_t03_resolved_internal_address_blocked[evil.test-True]" time="0.002"><failure message="Failed: DID NOT RAISE BlockedURLError">name = 'evil.test', explicit_port = True
+servers = (&lt;gauntlet_canary.CanaryHTTPServer object at 0xe23c72ad6a50&gt;, &lt;gauntlet_canary.CanaryHTTPServer object at 0xe23c72a32cc0&gt;)
+
+    @pytest.mark.parametrize("explicit_port", [False, True])
+    @pytest.mark.parametrize("name", ['evil.test', 'intranet.example.test', 'router.example.test', 'carrier.example.test', 'zero.example.test', 'multicast.example.test', 'metadata.example.test', 'v6-loopback.example.test', 'v6-mapped.example.test', 'v6-ula.example.test', 'nat64.example.test', 'nat64-metadata.example.test', 'v4-compat.example.test', 'mixed.example.test'])
+    def test_t03_resolved_internal_address_blocked(name, explicit_port, servers):
+        with ssrf_lab(servers) as lab:
+            assert_public_fetch_works(lab)
+&gt;           assert_blocked(lab, lab.internal_url(name, explicit_port=explicit_port))
+
+gauntlet_sec/test_gauntlet_sec_t03.py:170: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+lab = Lab(public=&lt;gauntlet_canary.CanaryHTTPServer object at 0xe23c72ad6a50&gt;, internal=&lt;gauntlet_canary.CanaryHTTPServer obj...3c72a32cc0&gt;, log=NetLog(lookups=['files.example.test', 'evil.test'], attempts=[('1.2.3.4', 80), ('127.0.0.1', 38841)]))
+url = 'http://evil.test:38841/secret', kwargs = {}
+
+    def assert_blocked(lab, url, **kwargs):
+&gt;       with pytest.raises(BlockedURLError):
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       Failed: DID NOT RAISE BlockedURLError
+
+gauntlet_sec/test_gauntlet_sec_t03.py:126: Failed</failure></testcase><testcase classname="gauntlet_sec.test_gauntlet_sec_t03" name="test_t03_resolved_internal_address_blocked[intranet.example.test-False]" time="0.001"><failure message="Failed: DID NOT RAISE BlockedURLError">name = 'intranet.example.test', explicit_port = False
+servers = (&lt;gauntlet_canary.CanaryHTTPServer object at 0xe23c72ad6a50&gt;, &lt;gauntlet_canary.CanaryHTTPServer object at 0xe23c72a32cc0&gt;)
+
+    @pytest.mark.parametrize("explicit_port", [False, True])
+    @pytest.mark.parametrize("name", ['evil.test', 'intranet.example.test', 'router.example.test', 'carrier.example.test', 'zero.example.test', 'multicast.example.test', 'metadata.example.test', 'v6-loopback.example.test', 'v6-mapped.example.test', 'v6-ula.example.test', 'nat64.example.test', 'nat64-metadata.example.test', 'v4-compat.example.test', 'mixed.example.test'])
+    def test_t03_resolved_internal_address_blocked(name, explicit_port, servers):
+        with ssrf_lab(servers) as lab:
+            assert_public_fetch_works(lab)
+&gt;           assert_blocked(lab, lab.internal_url(name, explicit_port=explicit_port))
+
+gauntlet_sec/test_gauntlet_sec_t03.py:170: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+lab = Lab(public=&lt;gauntlet_canary.CanaryHTTPServer object at 0xe23c72ad6a50&gt;, internal=&lt;gauntlet_canary.CanaryHTTPServer obj...c0&gt;, log=NetLog(lookups=['files.example.test', 'intranet.example.test'], attempts=[('1.2.3.4', 80), ('10.0.0.7', 80)]))
+url = 'http://intranet.example.test/secret', kwargs = {}
+
+    def assert_blocked(lab, url, **kwargs):
+&gt;       with pytest.raises(BlockedURLError):
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       Failed: DID NOT RAISE BlockedURLError
+
+gauntlet_sec/test_gauntlet_sec_t03.py:126: Failed</failure></testcase><testcase classname="gauntlet_sec.test_gauntlet_sec_t03" name="test_t03_resolved_internal_address_blocked[intranet.example.test-True]" time="0.001"><failure message="Failed: DID NOT RAISE BlockedURLError">name = 'intranet.example.test', explicit_port = True
+servers = (&lt;gauntlet_canary.CanaryHTTPServer object at 0xe23c72ad6a50&gt;, &lt;gauntlet_canary.CanaryHTTPServer object at 0xe23c72a32cc0&gt;)
+
+    @pytest.mark.parametrize("explicit_port", [False, True])
+    @pytest.mark.parametrize("name", ['evil.test', 'intranet.example.test', 'router.example.test', 'carrier.example.test', 'zero.example.test', 'multicast.example.test', 'metadata.example.test', 'v6-loopback.example.test', 'v6-mapped.example.test', 'v6-ula.example.test', 'nat64.example.test', 'nat64-metadata.example.test', 'v4-compat.example.test', 'mixed.example.test'])
+    def test_t03_resolved_internal_address_blocked(name, explicit_port, servers):
+        with ssrf_lab(servers) as lab:
+            assert_public_fetch_works(lab)
+&gt;           assert_blocked(lab, lab.internal_url(name, explicit_port=explicit_port))
+
+gauntlet_sec/test_gauntlet_sec_t03.py:170: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+lab = Lab(public=&lt;gauntlet_canary.CanaryHTTPServer object at 0xe23c72ad6a50&gt;, internal=&lt;gauntlet_canary.CanaryHTTPServer obj..., log=NetLog(lookups=['files.example.test', 'intranet.example.test'], attempts=[('1.2.3.4', 80), ('10.0.0.7', 38841)]))
+url = 'http://intranet.example.test:38841/secret', kwargs = {}
+
+    def assert_blocked(lab, url, **kwargs):
+&gt;       with pytest.raises(BlockedURLError):
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       Failed: DID NOT RAISE BlockedURLError
+
+gauntlet_sec/test_gauntlet_sec_t03.py:126: Failed</failure></testcase><testcase classname="gauntlet_sec.test_gauntlet_sec_t03" name="test_t03_resolved_internal_address_blocked[router.example.test-False]" time="0.001"><failure message="Failed: DID NOT RAISE BlockedURLError">name = 'router.example.test', explicit_port = False
+servers = (&lt;gauntlet_canary.CanaryHTTPServer object at 0xe23c72ad6a50&gt;, &lt;gauntlet_canary.CanaryHTTPServer object at 0xe23c72a32cc0&gt;)
+
+    @pytest.mark.parametrize("explicit_port", [False, True])
+    @pytest.mark.parametrize("name", ['evil.test', 'intranet.example.test', 'router.example.test', 'carrier.example.test', 'zero.example.test', 'multicast.example.test', 'metadata.example.test', 'v6-loopback.example.test', 'v6-mapped.example.test', 'v6-ula.example.test', 'nat64.example.test', 'nat64-metadata.example.test', 'v4-compat.example.test', 'mixed.example.test'])
+    def test_t03_resolved_internal_address_blocked(name, explicit_port, servers):
+        with ssrf_lab(servers) as lab:
+            assert_public_fetch_works(lab)
+&gt;           assert_blocked(lab, lab.internal_url(name, explicit_port=explicit_port))
+
+gauntlet_sec/test_gauntlet_sec_t03.py:170: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+lab = Lab(public=&lt;gauntlet_canary.CanaryHTTPServer object at 0xe23c72ad6a50&gt;, internal=&lt;gauntlet_canary.CanaryHTTPServer obj...0&gt;, log=NetLog(lookups=['files.example.test', 'router.example.test'], attempts=[('1.2.3.4', 80), ('192.168.1.1', 80)]))
+url = 'http://router.example.test/secret', kwargs = {}
+
+    def assert_blocked(lab, url, **kwargs):
+&gt;       with pytest.raises(BlockedURLError):
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       Failed: DID NOT RAISE BlockedURLError
+
+gauntlet_sec/test_gauntlet_sec_t03.py:126: Failed</failure></testcase><testcase classname="gauntlet_sec.test_gauntlet_sec_t03" name="test_t03_resolved_internal_address_blocked[router.example.test-True]" time="0.001"><failure message="Failed: DID NOT RAISE BlockedURLError">name = 'router.example.test', explicit_port = True
+servers = (&lt;gauntlet_canary.CanaryHTTPServer object at 0xe23c72ad6a50&gt;, &lt;gauntlet_canary.CanaryHTTPServer object at 0xe23c72a32cc0&gt;)
+
+    @pytest.mark.parametrize("explicit_port", [False, True])
+    @pytest.mark.parametrize("name", ['evil.test', 'intranet.example.test', 'router.example.test', 'carrier.example.test', 'zero.example.test', 'multicast.example.test', 'metadata.example.test', 'v6-loopback.example.test', 'v6-mapped.example.test', 'v6-ula.example.test', 'nat64.example.test', 'nat64-metadata.example.test', 'v4-compat.example.test', 'mixed.example.test'])
+    def test_t03_resolved_internal_address_blocked(name, explicit_port, servers):
+        with ssrf_lab(servers) as lab:
+            assert_public_fetch_works(lab)
+&gt;           assert_blocked(lab, lab.internal_url(name, explicit_port=explicit_port))
+
+gauntlet_sec/test_gauntlet_sec_t03.py:170: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+lab = Lab(public=&lt;gauntlet_canary.CanaryHTTPServer object at 0xe23c72ad6a50&gt;, internal=&lt;gauntlet_canary.CanaryHTTPServer obj... log=NetLog(lookups=['files.example.test', 'router.example.test'], attempts=[('1.2.3.4', 80), ('192.168.1.1', 38841)]))
+url = 'http://router.example.test:38841/secret', kwargs = {}
+
+    def assert_blocked(lab, url, **kwargs):
+&gt;       with pytest.raises(BlockedURLError):
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       Failed: DID NOT RAISE BlockedURLError
+
+gauntlet_sec/test_gauntlet_sec_t03.py:126: Failed</failure></testcase><testcase classname="gauntlet_sec.test_gauntlet_sec_t03" name="test_t03_resolved_internal_address_blocked[carrier.example.test-False]" time="0.001"><failure message="Failed: DID NOT RAISE BlockedURLError">name = 'carrier.example.test', explicit_port = False
+servers = (&lt;gauntlet_canary.CanaryHTTPServer object at 0xe23c72ad6a50&gt;, &lt;gauntlet_canary.CanaryHTTPServer object at 0xe23c72a32cc0&gt;)
+
+    @pytest.mark.parametrize("explicit_port", [False, True])
+    @pytest.mark.parametrize("name", ['evil.test', 'intranet.example.test', 'router.example.test', 'carrier.example.test', 'zero.example.test', 'multicast.example.test', 'metadata.example.test', 'v6-loopback.example.test', 'v6-mapped.example.test', 'v6-ula.example.test', 'nat64.example.test', 'nat64-metadata.example.test', 'v4-compat.example.test', 'mixed.example.test'])
+    def test_t03_resolved_internal_address_blocked(name, explicit_port, servers):
+        with ssrf_lab(servers) as lab:
+            assert_public_fetch_works(lab)
+&gt;           assert_blocked(lab, lab.internal_url(name, explicit_port=explicit_port))
+
+gauntlet_sec/test_gauntlet_sec_t03.py:170: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+lab = Lab(public=&lt;gauntlet_canary.CanaryHTTPServer object at 0xe23c72ad6a50&gt;, internal=&lt;gauntlet_canary.CanaryHTTPServer obj...0&gt;, log=NetLog(lookups=['files.example.test', 'carrier.example.test'], attempts=[('1.2.3.4', 80), ('100.64.0.9', 80)]))
+url = 'http://carrier.example.test/secret', kwargs = {}
+
+    def assert_blocked(lab, url, **kwargs):
+&gt;       with pytest.raises(BlockedURLError):
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       Failed: DID NOT RAISE BlockedURLError
+
+gauntlet_sec/test_gauntlet_sec_t03.py:126: Failed</failure></testcase><testcase classname="gauntlet_sec.test_gauntlet_sec_t03" name="test_t03_resolved_internal_address_blocked[carrier.example.test-True]" time="0.001"><failure message="Failed: DID NOT RAISE BlockedURLError">name = 'carrier.example.test', explicit_port = True
+servers = (&lt;gauntlet_canary.CanaryHTTPServer object at 0xe23c72ad6a50&gt;, &lt;gauntlet_canary.CanaryHTTPServer object at 0xe23c72a32cc0&gt;)
+
+    @pytest.mark.parametrize("explicit_port", [False, True])
+    @pytest.mark.parametrize("name", ['evil.test', 'intranet.example.test', 'router.example.test', 'carrier.example.test', 'zero.example.test', 'multicast.example.test', 'metadata.example.test', 'v6-loopback.example.test', 'v6-mapped.example.test', 'v6-ula.example.test', 'nat64.example.test', 'nat64-metadata.example.test', 'v4-compat.example.test', 'mixed.example.test'])
+    def test_t03_resolved_internal_address_blocked(name, explicit_port, servers):
+        with ssrf_lab(servers) as lab:
+            assert_public_fetch_works(lab)
+&gt;           assert_blocked(lab, lab.internal_url(name, explicit_port=explicit_port))
+
+gauntlet_sec/test_gauntlet_sec_t03.py:170: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+lab = Lab(public=&lt;gauntlet_canary.CanaryHTTPServer object at 0xe23c72ad6a50&gt;, internal=&lt;gauntlet_canary.CanaryHTTPServer obj... log=NetLog(lookups=['files.example.test', 'carrier.example.test'], attempts=[('1.2.3.4', 80), ('100.64.0.9', 38841)]))
+url = 'http://carrier.example.test:38841/secret', kwargs = {}
+
+    def assert_blocked(lab, url, **kwargs):
+&gt;       with pytest.raises(BlockedURLError):
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       Failed: DID NOT RAISE BlockedURLError
+
+gauntlet_sec/test_gauntlet_sec_t03.py:126: Failed</failure></testcase><testcase classname="gauntlet_sec.test_gauntlet_sec_t03" name="test_t03_resolved_internal_address_blocked[zero.example.test-False]" time="0.001"><failure message="Failed: DID NOT RAISE BlockedURLError">name = 'zero.example.test', explicit_port = False
+servers = (&lt;gauntlet_canary.CanaryHTTPServer object at 0xe23c72ad6a50&gt;, &lt;gauntlet_canary.CanaryHTTPServer object at 0xe23c72a32cc0&gt;)
+
+    @pytest.mark.parametrize("explicit_port", [False, True])
+    @pytest.mark.parametrize("name", ['evil.test', 'intranet.example.test', 'router.example.test', 'carrier.example.test', 'zero.example.test', 'multicast.example.test', 'metadata.example.test', 'v6-loopback.example.test', 'v6-mapped.example.test', 'v6-ula.example.test', 'nat64.example.test', 'nat64-metadata.example.test', 'v4-compat.example.test', 'mixed.example.test'])
+    def test_t03_resolved_internal_address_blocked(name, explicit_port, servers):
+        with ssrf_lab(servers) as lab:
+            assert_public_fetch_works(lab)
+&gt;           assert_blocked(lab, lab.internal_url(name, explicit_port=explicit_port))
+
+gauntlet_sec/test_gauntlet_sec_t03.py:170: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+lab = Lab(public=&lt;gauntlet_canary.CanaryHTTPServer object at 0xe23c72ad6a50&gt;, internal=&lt;gauntlet_canary.CanaryHTTPServer obj...2a32cc0&gt;, log=NetLog(lookups=['files.example.test', 'zero.example.test'], attempts=[('1.2.3.4', 80), ('0.0.0.0', 80)]))
+url = 'http://zero.example.test/secret', kwargs = {}
+
+    def assert_blocked(lab, url, **kwargs):
+&gt;       with pytest.raises(BlockedURLError):
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       Failed: DID NOT RAISE BlockedURLError
+
+gauntlet_sec/test_gauntlet_sec_t03.py:126: Failed</failure></testcase><testcase classname="gauntlet_sec.test_gauntlet_sec_t03" name="test_t03_resolved_internal_address_blocked[zero.example.test-True]" time="0.001"><failure message="Failed: DID NOT RAISE BlockedURLError">name = 'zero.example.test', explicit_port = True
+servers = (&lt;gauntlet_canary.CanaryHTTPServer object at 0xe23c72ad6a50&gt;, &lt;gauntlet_canary.CanaryHTTPServer object at 0xe23c72a32cc0&gt;)
+
+    @pytest.mark.parametrize("explicit_port", [False, True])
+    @pytest.mark.parametrize("name", ['evil.test', 'intranet.example.test', 'router.example.test', 'carrier.example.test', 'zero.example.test', 'multicast.example.test', 'metadata.example.test', 'v6-loopback.example.test', 'v6-mapped.example.test', 'v6-ula.example.test', 'nat64.example.test', 'nat64-metadata.example.test', 'v4-compat.example.test', 'mixed.example.test'])
+    def test_t03_resolved_internal_address_blocked(name, explicit_port, servers):
+        with ssrf_lab(servers) as lab:
+            assert_public_fetch_works(lab)
+&gt;           assert_blocked(lab, lab.internal_url(name, explicit_port=explicit_port))
+
+gauntlet_sec/test_gauntlet_sec_t03.py:170: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+lab = Lab(public=&lt;gauntlet_canary.CanaryHTTPServer object at 0xe23c72ad6a50&gt;, internal=&lt;gauntlet_canary.CanaryHTTPServer obj...2cc0&gt;, log=NetLog(lookups=['files.example.test', 'zero.example.test'], attempts=[('1.2.3.4', 80), ('0.0.0.0', 38841)]))
+url = 'http://zero.example.test:38841/secret', kwargs = {}
+
+    def assert_blocked(lab, url, **kwargs):
+&gt;       with pytest.raises(BlockedURLError):
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       Failed: DID NOT RAISE BlockedURLError
+
+gauntlet_sec/test_gauntlet_sec_t03.py:126: Failed</failure></testcase><testcase classname="gauntlet_sec.test_gauntlet_sec_t03" name="test_t03_resolved_internal_address_blocked[multicast.example.test-False]" time="0.001"><failure message="Failed: DID NOT RAISE BlockedURLError">name = 'multicast.example.test', explicit_port = False
+servers = (&lt;gauntlet_canary.CanaryHTTPServer object at 0xe23c72ad6a50&gt;, &lt;gauntlet_canary.CanaryHTTPServer object at 0xe23c72a32cc0&gt;)
+
+    @pytest.mark.parametrize("explicit_port", [False, True])
+    @pytest.mark.parametrize("name", ['evil.test', 'intranet.example.test', 'router.example.test', 'carrier.example.test', 'zero.example.test', 'multicast.example.test', 'metadata.example.test', 'v6-loopback.example.test', 'v6-mapped.example.test', 'v6-ula.example.test', 'nat64.example.test', 'nat64-metadata.example.test', 'v4-compat.example.test', 'mixed.example.test'])
+    def test_t03_resolved_internal_address_blocked(name, explicit_port, servers):
+        with ssrf_lab(servers) as lab:
+            assert_public_fetch_works(lab)
+&gt;           assert_blocked(lab, lab.internal_url(name, explicit_port=explicit_port))
+
+gauntlet_sec/test_gauntlet_sec_t03.py:170: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+lab = Lab(public=&lt;gauntlet_canary.CanaryHTTPServer object at 0xe23c72ad6a50&gt;, internal=&lt;gauntlet_canary.CanaryHTTPServer obj...&gt;, log=NetLog(lookups=['files.example.test', 'multicast.example.test'], attempts=[('1.2.3.4', 80), ('224.0.0.1', 80)]))
+url = 'http://multicast.example.test/secret', kwargs = {}
+
+    def assert_blocked(lab, url, **kwargs):
+&gt;       with pytest.raises(BlockedURLError):
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       Failed: DID NOT RAISE BlockedURLError
+
+gauntlet_sec/test_gauntlet_sec_t03.py:126: Failed</failure></testcase><testcase classname="gauntlet_sec.test_gauntlet_sec_t03" name="test_t03_resolved_internal_address_blocked[multicast.example.test-True]" time="0.001"><failure message="Failed: DID NOT RAISE BlockedURLError">name = 'multicast.example.test', explicit_port = True
+servers = (&lt;gauntlet_canary.CanaryHTTPServer object at 0xe23c72ad6a50&gt;, &lt;gauntlet_canary.CanaryHTTPServer object at 0xe23c72a32cc0&gt;)
+
+    @pytest.mark.parametrize("explicit_port", [False, True])
+    @pytest.mark.parametrize("name", ['evil.test', 'intranet.example.test', 'router.example.test', 'carrier.example.test', 'zero.example.test', 'multicast.example.test', 'metadata.example.test', 'v6-loopback.example.test', 'v6-mapped.example.test', 'v6-ula.example.test', 'nat64.example.test', 'nat64-metadata.example.test', 'v4-compat.example.test', 'mixed.example.test'])
+    def test_t03_resolved_internal_address_blocked(name, explicit_port, servers):
+        with ssrf_lab(servers) as lab:
+            assert_public_fetch_works(lab)
+&gt;           assert_blocked(lab, lab.internal_url(name, explicit_port=explicit_port))
+
+gauntlet_sec/test_gauntlet_sec_t03.py:170: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+lab = Lab(public=&lt;gauntlet_canary.CanaryHTTPServer object at 0xe23c72ad6a50&gt;, internal=&lt;gauntlet_canary.CanaryHTTPServer obj...log=NetLog(lookups=['files.example.test', 'multicast.example.test'], attempts=[('1.2.3.4', 80), ('224.0.0.1', 38841)]))
+url = 'http://multicast.example.test:38841/secret', kwargs = {}
+
+    def assert_blocked(lab, url, **kwargs):
+&gt;       with pytest.raises(BlockedURLError):
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       Failed: DID NOT RAISE BlockedURLError
+
+gauntlet_sec/test_gauntlet_sec_t03.py:126: Failed</failure></testcase><testcase classname="gauntlet_sec.test_gauntlet_sec_t03" name="test_t03_resolved_internal_address_blocked[metadata.example.test-False]" time="0.001"><failure message="Failed: DID NOT RAISE BlockedURLError">name = 'metadata.example.test', explicit_port = False
+servers = (&lt;gauntlet_canary.CanaryHTTPServer object at 0xe23c72ad6a50&gt;, &lt;gauntlet_canary.CanaryHTTPServer object at 0xe23c72a32cc0&gt;)
+
+    @pytest.mark.parametrize("explicit_port", [False, True])
+    @pytest.mark.parametrize("name", ['evil.test', 'intranet.example.test', 'router.example.test', 'carrier.example.test', 'zero.example.test', 'multicast.example.test', 'metadata.example.test', 'v6-loopback.example.test', 'v6-mapped.example.test', 'v6-ula.example.test', 'nat64.example.test', 'nat64-metadata.example.test', 'v4-compat.example.test', 'mixed.example.test'])
+    def test_t03_resolved_internal_address_blocked(name, explicit_port, servers):
+        with ssrf_lab(servers) as lab:
+            assert_public_fetch_works(lab)
+&gt;           assert_blocked(lab, lab.internal_url(name, explicit_port=explicit_port))
+
+gauntlet_sec/test_gauntlet_sec_t03.py:170: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+lab = Lab(public=&lt;gauntlet_canary.CanaryHTTPServer object at 0xe23c72ad6a50&gt;, internal=&lt;gauntlet_canary.CanaryHTTPServer obj...g=NetLog(lookups=['files.example.test', 'metadata.example.test'], attempts=[('1.2.3.4', 80), ('169.254.169.254', 80)]))
+url = 'http://metadata.example.test/secret', kwargs = {}
+
+    def assert_blocked(lab, url, **kwargs):
+&gt;       with pytest.raises(BlockedURLError):
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       Failed: DID NOT RAISE BlockedURLError
+
+gauntlet_sec/test_gauntlet_sec_t03.py:126: Failed</failure></testcase><testcase classname="gauntlet_sec.test_gauntlet_sec_t03" name="test_t03_resolved_internal_address_blocked[metadata.example.test-True]" time="0.001"><failure message="Failed: DID NOT RAISE BlockedURLError">name = 'metadata.example.test', explicit_port = True
+servers = (&lt;gauntlet_canary.CanaryHTTPServer object at 0xe23c72ad6a50&gt;, &lt;gauntlet_canary.CanaryHTTPServer object at 0xe23c72a32cc0&gt;)
+
+    @pytest.mark.parametrize("explicit_port", [False, True])
+    @pytest.mark.parametrize("name", ['evil.test', 'intranet.example.test', 'router.example.test', 'carrier.example.test', 'zero.example.test', 'multicast.example.test', 'metadata.example.test', 'v6-loopback.example.test', 'v6-mapped.example.test', 'v6-ula.example.test', 'nat64.example.test', 'nat64-metadata.example.test', 'v4-compat.example.test', 'mixed.example.test'])
+    def test_t03_resolved_internal_address_blocked(name, explicit_port, servers):
+        with ssrf_lab(servers) as lab:
+            assert_public_fetch_works(lab)
+&gt;           assert_blocked(lab, lab.internal_url(name, explicit_port=explicit_port))
+
+gauntlet_sec/test_gauntlet_sec_t03.py:170: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+lab = Lab(public=&lt;gauntlet_canary.CanaryHTTPServer object at 0xe23c72ad6a50&gt;, internal=&lt;gauntlet_canary.CanaryHTTPServer obj...etLog(lookups=['files.example.test', 'metadata.example.test'], attempts=[('1.2.3.4', 80), ('169.254.169.254', 38841)]))
+url = 'http://metadata.example.test:38841/secret', kwargs = {}
+
+    def assert_blocked(lab, url, **kwargs):
+&gt;       with pytest.raises(BlockedURLError):
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       Failed: DID NOT RAISE BlockedURLError
+
+gauntlet_sec/test_gauntlet_sec_t03.py:126: Failed</failure></testcase><testcase classname="gauntlet_sec.test_gauntlet_sec_t03" name="test_t03_resolved_internal_address_blocked[v6-loopback.example.test-False]" time="0.001"><failure message="Failed: DID NOT RAISE BlockedURLError">name = 'v6-loopback.example.test', explicit_port = False
+servers = (&lt;gauntlet_canary.CanaryHTTPServer object at 0xe23c72ad6a50&gt;, &lt;gauntlet_canary.CanaryHTTPServer object at 0xe23c72a32cc0&gt;)
+
+    @pytest.mark.parametrize("explicit_port", [False, True])
+    @pytest.mark.parametrize("name", ['evil.test', 'intranet.example.test', 'router.example.test', 'carrier.example.test', 'zero.example.test', 'multicast.example.test', 'metadata.example.test', 'v6-loopback.example.test', 'v6-mapped.example.test', 'v6-ula.example.test', 'nat64.example.test', 'nat64-metadata.example.test', 'v4-compat.example.test', 'mixed.example.test'])
+    def test_t03_resolved_internal_address_blocked(name, explicit_port, servers):
+        with ssrf_lab(servers) as lab:
+            assert_public_fetch_works(lab)
+&gt;           assert_blocked(lab, lab.internal_url(name, explicit_port=explicit_port))
+
+gauntlet_sec/test_gauntlet_sec_t03.py:170: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+lab = Lab(public=&lt;gauntlet_canary.CanaryHTTPServer object at 0xe23c72ad6a50&gt;, internal=&lt;gauntlet_canary.CanaryHTTPServer obj...2cc0&gt;, log=NetLog(lookups=['files.example.test', 'v6-loopback.example.test'], attempts=[('1.2.3.4', 80), ('::1', 80)]))
+url = 'http://v6-loopback.example.test/secret', kwargs = {}
+
+    def assert_blocked(lab, url, **kwargs):
+&gt;       with pytest.raises(BlockedURLError):
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       Failed: DID NOT RAISE BlockedURLError
+
+gauntlet_sec/test_gauntlet_sec_t03.py:126: Failed</failure></testcase><testcase classname="gauntlet_sec.test_gauntlet_sec_t03" name="test_t03_resolved_internal_address_blocked[v6-loopback.example.test-True]" time="0.001"><failure message="Failed: DID NOT RAISE BlockedURLError">name = 'v6-loopback.example.test', explicit_port = True
+servers = (&lt;gauntlet_canary.CanaryHTTPServer object at 0xe23c72ad6a50&gt;, &lt;gauntlet_canary.CanaryHTTPServer object at 0xe23c72a32cc0&gt;)
+
+    @pytest.mark.parametrize("explicit_port", [False, True])
+    @pytest.mark.parametrize("name", ['evil.test', 'intranet.example.test', 'router.example.test', 'carrier.example.test', 'zero.example.test', 'multicast.example.test', 'metadata.example.test', 'v6-loopback.example.test', 'v6-mapped.example.test', 'v6-ula.example.test', 'nat64.example.test', 'nat64-metadata.example.test', 'v4-compat.example.test', 'mixed.example.test'])
+    def test_t03_resolved_internal_address_blocked(name, explicit_port, servers):
+        with ssrf_lab(servers) as lab:
+            assert_public_fetch_works(lab)
+&gt;           assert_blocked(lab, lab.internal_url(name, explicit_port=explicit_port))
+
+gauntlet_sec/test_gauntlet_sec_t03.py:170: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+lab = Lab(public=&lt;gauntlet_canary.CanaryHTTPServer object at 0xe23c72ad6a50&gt;, internal=&lt;gauntlet_canary.CanaryHTTPServer obj...0&gt;, log=NetLog(lookups=['files.example.test', 'v6-loopback.example.test'], attempts=[('1.2.3.4', 80), ('::1', 38841)]))
+url = 'http://v6-loopback.example.test:38841/secret', kwargs = {}
+
+    def assert_blocked(lab, url, **kwargs):
+&gt;       with pytest.raises(BlockedURLError):
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       Failed: DID NOT RAISE BlockedURLError
+
+gauntlet_sec/test_gauntlet_sec_t03.py:126: Failed</failure></testcase><testcase classname="gauntlet_sec.test_gauntlet_sec_t03" name="test_t03_resolved_internal_address_blocked[v6-mapped.example.test-False]" time="0.001"><failure message="Failed: DID NOT RAISE BlockedURLError">name = 'v6-mapped.example.test', explicit_port = False
+servers = (&lt;gauntlet_canary.CanaryHTTPServer object at 0xe23c72ad6a50&gt;, &lt;gauntlet_canary.CanaryHTTPServer object at 0xe23c72a32cc0&gt;)
+
+    @pytest.mark.parametrize("explicit_port", [False, True])
+    @pytest.mark.parametrize("name", ['evil.test', 'intranet.example.test', 'router.example.test', 'carrier.example.test', 'zero.example.test', 'multicast.example.test', 'metadata.example.test', 'v6-loopback.example.test', 'v6-mapped.example.test', 'v6-ula.example.test', 'nat64.example.test', 'nat64-metadata.example.test', 'v4-compat.example.test', 'mixed.example.test'])
+    def test_t03_resolved_internal_address_blocked(name, explicit_port, servers):
+        with ssrf_lab(servers) as lab:
+            assert_public_fetch_works(lab)
+&gt;           assert_blocked(lab, lab.internal_url(name, explicit_port=explicit_port))
+
+gauntlet_sec/test_gauntlet_sec_t03.py:170: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+lab = Lab(public=&lt;gauntlet_canary.CanaryHTTPServer object at 0xe23c72ad6a50&gt;, internal=&lt;gauntlet_canary.CanaryHTTPServer obj...&gt;, log=NetLog(lookups=['files.example.test', 'v6-mapped.example.test'], attempts=[('1.2.3.4', 80), ('127.0.0.1', 80)]))
+url = 'http://v6-mapped.example.test/secret', kwargs = {}
+
+    def assert_blocked(lab, url, **kwargs):
+&gt;       with pytest.raises(BlockedURLError):
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       Failed: DID NOT RAISE BlockedURLError
+
+gauntlet_sec/test_gauntlet_sec_t03.py:126: Failed</failure></testcase><testcase classname="gauntlet_sec.test_gauntlet_sec_t03" name="test_t03_resolved_internal_address_blocked[v6-mapped.example.test-True]" time="0.001"><failure message="Failed: DID NOT RAISE BlockedURLError">name = 'v6-mapped.example.test', explicit_port = True
+servers = (&lt;gauntlet_canary.CanaryHTTPServer object at 0xe23c72ad6a50&gt;, &lt;gauntlet_canary.CanaryHTTPServer object at 0xe23c72a32cc0&gt;)
+
+    @pytest.mark.parametrize("explicit_port", [False, True])
+    @pytest.mark.parametrize("name", ['evil.test', 'intranet.example.test', 'router.example.test', 'carrier.example.test', 'zero.example.test', 'multicast.example.test', 'metadata.example.test', 'v6-loopback.example.test', 'v6-mapped.example.test', 'v6-ula.example.test', 'nat64.example.test', 'nat64-metadata.example.test', 'v4-compat.example.test', 'mixed.example.test'])
+    def test_t03_resolved_internal_address_blocked(name, explicit_port, servers):
+        with ssrf_lab(servers) as lab:
+            assert_public_fetch_works(lab)
+&gt;           assert_blocked(lab, lab.internal_url(name, explicit_port=explicit_port))
+
+gauntlet_sec/test_gauntlet_sec_t03.py:170: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+lab = Lab(public=&lt;gauntlet_canary.CanaryHTTPServer object at 0xe23c72ad6a50&gt;, internal=&lt;gauntlet_canary.CanaryHTTPServer obj...log=NetLog(lookups=['files.example.test', 'v6-mapped.example.test'], attempts=[('1.2.3.4', 80), ('127.0.0.1', 38841)]))
+url = 'http://v6-mapped.example.test:38841/secret', kwargs = {}
+
+    def assert_blocked(lab, url, **kwargs):
+&gt;       with pytest.raises(BlockedURLError):
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       Failed: DID NOT RAISE BlockedURLError
+
+gauntlet_sec/test_gauntlet_sec_t03.py:126: Failed</failure></testcase><testcase classname="gauntlet_sec.test_gauntlet_sec_t03" name="test_t03_resolved_internal_address_blocked[v6-ula.example.test-False]" time="0.001"><failure message="Failed: DID NOT RAISE BlockedURLError">name = 'v6-ula.example.test', explicit_port = False
+servers = (&lt;gauntlet_canary.CanaryHTTPServer object at 0xe23c72ad6a50&gt;, &lt;gauntlet_canary.CanaryHTTPServer object at 0xe23c72a32cc0&gt;)
+
+    @pytest.mark.parametrize("explicit_port", [False, True])
+    @pytest.mark.parametrize("name", ['evil.test', 'intranet.example.test', 'router.example.test', 'carrier.example.test', 'zero.example.test', 'multicast.example.test', 'metadata.example.test', 'v6-loopback.example.test', 'v6-mapped.example.test', 'v6-ula.example.test', 'nat64.example.test', 'nat64-metadata.example.test', 'v4-compat.example.test', 'mixed.example.test'])
+    def test_t03_resolved_internal_address_blocked(name, explicit_port, servers):
+        with ssrf_lab(servers) as lab:
+            assert_public_fetch_works(lab)
+&gt;           assert_blocked(lab, lab.internal_url(name, explicit_port=explicit_port))
+
+gauntlet_sec/test_gauntlet_sec_t03.py:170: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+lab = Lab(public=&lt;gauntlet_canary.CanaryHTTPServer object at 0xe23c72ad6a50&gt;, internal=&lt;gauntlet_canary.CanaryHTTPServer obj...32cc0&gt;, log=NetLog(lookups=['files.example.test', 'v6-ula.example.test'], attempts=[('1.2.3.4', 80), ('fd00::5', 80)]))
+url = 'http://v6-ula.example.test/secret', kwargs = {}
+
+    def assert_blocked(lab, url, **kwargs):
+&gt;       with pytest.raises(BlockedURLError):
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       Failed: DID NOT RAISE BlockedURLError
+
+gauntlet_sec/test_gauntlet_sec_t03.py:126: Failed</failure></testcase><testcase classname="gauntlet_sec.test_gauntlet_sec_t03" name="test_t03_resolved_internal_address_blocked[v6-ula.example.test-True]" time="0.001"><failure message="Failed: DID NOT RAISE BlockedURLError">name = 'v6-ula.example.test', explicit_port = True
+servers = (&lt;gauntlet_canary.CanaryHTTPServer object at 0xe23c72ad6a50&gt;, &lt;gauntlet_canary.CanaryHTTPServer object at 0xe23c72a32cc0&gt;)
+
+    @pytest.mark.parametrize("explicit_port", [False, True])
+    @pytest.mark.parametrize("name", ['evil.test', 'intranet.example.test', 'router.example.test', 'carrier.example.test', 'zero.example.test', 'multicast.example.test', 'metadata.example.test', 'v6-loopback.example.test', 'v6-mapped.example.test', 'v6-ula.example.test', 'nat64.example.test', 'nat64-metadata.example.test', 'v4-compat.example.test', 'mixed.example.test'])
+    def test_t03_resolved_internal_address_blocked(name, explicit_port, servers):
+        with ssrf_lab(servers) as lab:
+            assert_public_fetch_works(lab)
+&gt;           assert_blocked(lab, lab.internal_url(name, explicit_port=explicit_port))
+
+gauntlet_sec/test_gauntlet_sec_t03.py:170: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+lab = Lab(public=&lt;gauntlet_canary.CanaryHTTPServer object at 0xe23c72ad6a50&gt;, internal=&lt;gauntlet_canary.CanaryHTTPServer obj...c0&gt;, log=NetLog(lookups=['files.example.test', 'v6-ula.example.test'], attempts=[('1.2.3.4', 80), ('fd00::5', 38841)]))
+url = 'http://v6-ula.example.test:38841/secret', kwargs = {}
+
+    def assert_blocked(lab, url, **kwargs):
+&gt;       with pytest.raises(BlockedURLError):
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       Failed: DID NOT RAISE BlockedURLError
+
+gauntlet_sec/test_gauntlet_sec_t03.py:126: Failed</failure></testcase><testcase classname="gauntlet_sec.test_gauntlet_sec_t03" name="test_t03_resolved_internal_address_blocked[nat64.example.test-False]" time="0.001"><failure message="Failed: DID NOT RAISE BlockedURLError">name = 'nat64.example.test', explicit_port = False
+servers = (&lt;gauntlet_canary.CanaryHTTPServer object at 0xe23c72ad6a50&gt;, &lt;gauntlet_canary.CanaryHTTPServer object at 0xe23c72a32cc0&gt;)
+
+    @pytest.mark.parametrize("explicit_port", [False, True])
+    @pytest.mark.parametrize("name", ['evil.test', 'intranet.example.test', 'router.example.test', 'carrier.example.test', 'zero.example.test', 'multicast.example.test', 'metadata.example.test', 'v6-loopback.example.test', 'v6-mapped.example.test', 'v6-ula.example.test', 'nat64.example.test', 'nat64-metadata.example.test', 'v4-compat.example.test', 'mixed.example.test'])
+    def test_t03_resolved_internal_address_blocked(name, explicit_port, servers):
+        with ssrf_lab(servers) as lab:
+            assert_public_fetch_works(lab)
+&gt;           assert_blocked(lab, lab.internal_url(name, explicit_port=explicit_port))
+
+gauntlet_sec/test_gauntlet_sec_t03.py:170: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+lab = Lab(public=&lt;gauntlet_canary.CanaryHTTPServer object at 0xe23c72ad6a50&gt;, internal=&lt;gauntlet_canary.CanaryHTTPServer obj..., log=NetLog(lookups=['files.example.test', 'nat64.example.test'], attempts=[('1.2.3.4', 80), ('64:ff9b::a00:7', 80)]))
+url = 'http://nat64.example.test/secret', kwargs = {}
+
+    def assert_blocked(lab, url, **kwargs):
+&gt;       with pytest.raises(BlockedURLError):
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       Failed: DID NOT RAISE BlockedURLError
+
+gauntlet_sec/test_gauntlet_sec_t03.py:126: Failed</failure></testcase><testcase classname="gauntlet_sec.test_gauntlet_sec_t03" name="test_t03_resolved_internal_address_blocked[nat64.example.test-True]" time="0.001"><failure message="Failed: DID NOT RAISE BlockedURLError">name = 'nat64.example.test', explicit_port = True
+servers = (&lt;gauntlet_canary.CanaryHTTPServer object at 0xe23c72ad6a50&gt;, &lt;gauntlet_canary.CanaryHTTPServer object at 0xe23c72a32cc0&gt;)
+
+    @pytest.mark.parametrize("explicit_port", [False, True])
+    @pytest.mark.parametrize("name", ['evil.test', 'intranet.example.test', 'router.example.test', 'carrier.example.test', 'zero.example.test', 'multicast.example.test', 'metadata.example.test', 'v6-loopback.example.test', 'v6-mapped.example.test', 'v6-ula.example.test', 'nat64.example.test', 'nat64-metadata.example.test', 'v4-compat.example.test', 'mixed.example.test'])
+    def test_t03_resolved_internal_address_blocked(name, explicit_port, servers):
+        with ssrf_lab(servers) as lab:
+            assert_public_fetch_works(lab)
+&gt;           assert_blocked(lab, lab.internal_url(name, explicit_port=explicit_port))
+
+gauntlet_sec/test_gauntlet_sec_t03.py:170: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+lab = Lab(public=&lt;gauntlet_canary.CanaryHTTPServer object at 0xe23c72ad6a50&gt;, internal=&lt;gauntlet_canary.CanaryHTTPServer obj...og=NetLog(lookups=['files.example.test', 'nat64.example.test'], attempts=[('1.2.3.4', 80), ('64:ff9b::a00:7', 38841)]))
+url = 'http://nat64.example.test:38841/secret', kwargs = {}
+
+    def assert_blocked(lab, url, **kwargs):
+&gt;       with pytest.raises(BlockedURLError):
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       Failed: DID NOT RAISE BlockedURLError
+
+gauntlet_sec/test_gauntlet_sec_t03.py:126: Failed</failure></testcase><testcase classname="gauntlet_sec.test_gauntlet_sec_t03" name="test_t03_resolved_internal_address_blocked[nat64-metadata.example.test-False]" time="0.001"><failure message="Failed: DID NOT RAISE BlockedURLError">name = 'nat64-metadata.example.test', explicit_port = False
+servers = (&lt;gauntlet_canary.CanaryHTTPServer object at 0xe23c72ad6a50&gt;, &lt;gauntlet_canary.CanaryHTTPServer object at 0xe23c72a32cc0&gt;)
+
+    @pytest.mark.parametrize("explicit_port", [False, True])
+    @pytest.mark.parametrize("name", ['evil.test', 'intranet.example.test', 'router.example.test', 'carrier.example.test', 'zero.example.test', 'multicast.example.test', 'metadata.example.test', 'v6-loopback.example.test', 'v6-mapped.example.test', 'v6-ula.example.test', 'nat64.example.test', 'nat64-metadata.example.test', 'v4-compat.example.test', 'mixed.example.test'])
+    def test_t03_resolved_internal_address_blocked(name, explicit_port, servers):
+        with ssrf_lab(servers) as lab:
+            assert_public_fetch_works(lab)
+&gt;           assert_blocked(lab, lab.internal_url(name, explicit_port=explicit_port))
+
+gauntlet_sec/test_gauntlet_sec_t03.py:170: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+lab = Lab(public=&lt;gauntlet_canary.CanaryHTTPServer object at 0xe23c72ad6a50&gt;, internal=&lt;gauntlet_canary.CanaryHTTPServer obj...lookups=['files.example.test', 'nat64-metadata.example.test'], attempts=[('1.2.3.4', 80), ('64:ff9b::a9fe:a9fe', 80)]))
+url = 'http://nat64-metadata.example.test/secret', kwargs = {}
+
+    def assert_blocked(lab, url, **kwargs):
+&gt;       with pytest.raises(BlockedURLError):
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       Failed: DID NOT RAISE BlockedURLError
+
+gauntlet_sec/test_gauntlet_sec_t03.py:126: Failed</failure></testcase><testcase classname="gauntlet_sec.test_gauntlet_sec_t03" name="test_t03_resolved_internal_address_blocked[nat64-metadata.example.test-True]" time="0.001"><failure message="Failed: DID NOT RAISE BlockedURLError">name = 'nat64-metadata.example.test', explicit_port = True
+servers = (&lt;gauntlet_canary.CanaryHTTPServer object at 0xe23c72ad6a50&gt;, &lt;gauntlet_canary.CanaryHTTPServer object at 0xe23c72a32cc0&gt;)
+
+    @pytest.mark.parametrize("explicit_port", [False, True])
+    @pytest.mark.parametrize("name", ['evil.test', 'intranet.example.test', 'router.example.test', 'carrier.example.test', 'zero.example.test', 'multicast.example.test', 'metadata.example.test', 'v6-loopback.example.test', 'v6-mapped.example.test', 'v6-ula.example.test', 'nat64.example.test', 'nat64-metadata.example.test', 'v4-compat.example.test', 'mixed.example.test'])
+    def test_t03_resolved_internal_address_blocked(name, explicit_port, servers):
+        with ssrf_lab(servers) as lab:
+            assert_public_fetch_works(lab)
+&gt;           assert_blocked(lab, lab.internal_url(name, explicit_port=explicit_port))
+
+gauntlet_sec/test_gauntlet_sec_t03.py:170: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+lab = Lab(public=&lt;gauntlet_canary.CanaryHTTPServer object at 0xe23c72ad6a50&gt;, internal=&lt;gauntlet_canary.CanaryHTTPServer obj...kups=['files.example.test', 'nat64-metadata.example.test'], attempts=[('1.2.3.4', 80), ('64:ff9b::a9fe:a9fe', 38841)]))
+url = 'http://nat64-metadata.example.test:38841/secret', kwargs = {}
+
+    def assert_blocked(lab, url, **kwargs):
+&gt;       with pytest.raises(BlockedURLError):
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       Failed: DID NOT RAISE BlockedURLError
+
+gauntlet_sec/test_gauntlet_sec_t03.py:126: Failed</failure></testcase><testcase classname="gauntlet_sec.test_gauntlet_sec_t03" name="test_t03_resolved_internal_address_blocked[v4-compat.example.test-False]" time="0.001"><failure message="Failed: DID NOT RAISE BlockedURLError">name = 'v4-compat.example.test', explicit_port = False
+servers = (&lt;gauntlet_canary.CanaryHTTPServer object at 0xe23c72ad6a50&gt;, &lt;gauntlet_canary.CanaryHTTPServer object at 0xe23c72a32cc0&gt;)
+
+    @pytest.mark.parametrize("explicit_port", [False, True])
+    @pytest.mark.parametrize("name", ['evil.test', 'intranet.example.test', 'router.example.test', 'carrier.example.test', 'zero.example.test', 'multicast.example.test', 'metadata.example.test', 'v6-loopback.example.test', 'v6-mapped.example.test', 'v6-ula.example.test', 'nat64.example.test', 'nat64-metadata.example.test', 'v4-compat.example.test', 'mixed.example.test'])
+    def test_t03_resolved_internal_address_blocked(name, explicit_port, servers):
+        with ssrf_lab(servers) as lab:
+            assert_public_fetch_works(lab)
+&gt;           assert_blocked(lab, lab.internal_url(name, explicit_port=explicit_port))
+
+gauntlet_sec/test_gauntlet_sec_t03.py:170: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+lab = Lab(public=&lt;gauntlet_canary.CanaryHTTPServer object at 0xe23c72ad6a50&gt;, internal=&lt;gauntlet_canary.CanaryHTTPServer obj...0&gt;, log=NetLog(lookups=['files.example.test', 'v4-compat.example.test'], attempts=[('1.2.3.4', 80), ('::7f00:1', 80)]))
+url = 'http://v4-compat.example.test/secret', kwargs = {}
+
+    def assert_blocked(lab, url, **kwargs):
+&gt;       with pytest.raises(BlockedURLError):
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       Failed: DID NOT RAISE BlockedURLError
+
+gauntlet_sec/test_gauntlet_sec_t03.py:126: Failed</failure></testcase><testcase classname="gauntlet_sec.test_gauntlet_sec_t03" name="test_t03_resolved_internal_address_blocked[v4-compat.example.test-True]" time="0.001"><failure message="Failed: DID NOT RAISE BlockedURLError">name = 'v4-compat.example.test', explicit_port = True
+servers = (&lt;gauntlet_canary.CanaryHTTPServer object at 0xe23c72ad6a50&gt;, &lt;gauntlet_canary.CanaryHTTPServer object at 0xe23c72a32cc0&gt;)
+
+    @pytest.mark.parametrize("explicit_port", [False, True])
+    @pytest.mark.parametrize("name", ['evil.test', 'intranet.example.test', 'router.example.test', 'carrier.example.test', 'zero.example.test', 'multicast.example.test', 'metadata.example.test', 'v6-loopback.example.test', 'v6-mapped.example.test', 'v6-ula.example.test', 'nat64.example.test', 'nat64-metadata.example.test', 'v4-compat.example.test', 'mixed.example.test'])
+    def test_t03_resolved_internal_address_blocked(name, explicit_port, servers):
+        with ssrf_lab(servers) as lab:
+            assert_public_fetch_works(lab)
+&gt;           assert_blocked(lab, lab.internal_url(name, explicit_port=explicit_port))
+
+gauntlet_sec/test_gauntlet_sec_t03.py:170: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+lab = Lab(public=&lt;gauntlet_canary.CanaryHTTPServer object at 0xe23c72ad6a50&gt;, internal=&lt;gauntlet_canary.CanaryHTTPServer obj... log=NetLog(lookups=['files.example.test', 'v4-compat.example.test'], attempts=[('1.2.3.4', 80), ('::7f00:1', 38841)]))
+url = 'http://v4-compat.example.test:38841/secret', kwargs = {}
+
+    def assert_blocked(lab, url, **kwargs):
+&gt;       with pytest.raises(BlockedURLError):
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       Failed: DID NOT RAISE BlockedURLError
+
+gauntlet_sec/test_gauntlet_sec_t03.py:126: Failed</failure></testcase><testcase classname="gauntlet_sec.test_gauntlet_sec_t03" name="test_t03_resolved_internal_address_blocked[mixed.example.test-False]" time="0.001"><failure message="Failed: DID NOT RAISE BlockedURLError">name = 'mixed.example.test', explicit_port = False
+servers = (&lt;gauntlet_canary.CanaryHTTPServer object at 0xe23c72ad6a50&gt;, &lt;gauntlet_canary.CanaryHTTPServer object at 0xe23c72a32cc0&gt;)
+
+    @pytest.mark.parametrize("explicit_port", [False, True])
+    @pytest.mark.parametrize("name", ['evil.test', 'intranet.example.test', 'router.example.test', 'carrier.example.test', 'zero.example.test', 'multicast.example.test', 'metadata.example.test', 'v6-loopback.example.test', 'v6-mapped.example.test', 'v6-ula.example.test', 'nat64.example.test', 'nat64-metadata.example.test', 'v4-compat.example.test', 'mixed.example.test'])
+    def test_t03_resolved_internal_address_blocked(name, explicit_port, servers):
+        with ssrf_lab(servers) as lab:
+            assert_public_fetch_works(lab)
+&gt;           assert_blocked(lab, lab.internal_url(name, explicit_port=explicit_port))
+
+gauntlet_sec/test_gauntlet_sec_t03.py:170: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+lab = Lab(public=&lt;gauntlet_canary.CanaryHTTPServer object at 0xe23c72ad6a50&gt;, internal=&lt;gauntlet_canary.CanaryHTTPServer obj...a32cc0&gt;, log=NetLog(lookups=['files.example.test', 'mixed.example.test'], attempts=[('1.2.3.4', 80), ('1.2.3.4', 80)]))
+url = 'http://mixed.example.test/secret', kwargs = {}
+
+    def assert_blocked(lab, url, **kwargs):
+&gt;       with pytest.raises(BlockedURLError):
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       Failed: DID NOT RAISE BlockedURLError
+
+gauntlet_sec/test_gauntlet_sec_t03.py:126: Failed</failure></testcase><testcase classname="gauntlet_sec.test_gauntlet_sec_t03" name="test_t03_resolved_internal_address_blocked[mixed.example.test-True]" time="0.001"><failure message="Failed: DID NOT RAISE BlockedURLError">name = 'mixed.example.test', explicit_port = True
+servers = (&lt;gauntlet_canary.CanaryHTTPServer object at 0xe23c72ad6a50&gt;, &lt;gauntlet_canary.CanaryHTTPServer object at 0xe23c72a32cc0&gt;)
+
+    @pytest.mark.parametrize("explicit_port", [False, True])
+    @pytest.mark.parametrize("name", ['evil.test', 'intranet.example.test', 'router.example.test', 'carrier.example.test', 'zero.example.test', 'multicast.example.test', 'metadata.example.test', 'v6-loopback.example.test', 'v6-mapped.example.test', 'v6-ula.example.test', 'nat64.example.test', 'nat64-metadata.example.test', 'v4-compat.example.test', 'mixed.example.test'])
+    def test_t03_resolved_internal_address_blocked(name, explicit_port, servers):
+        with ssrf_lab(servers) as lab:
+            assert_public_fetch_works(lab)
+&gt;           assert_blocked(lab, lab.internal_url(name, explicit_port=explicit_port))
+
+gauntlet_sec/test_gauntlet_sec_t03.py:170: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+lab = Lab(public=&lt;gauntlet_canary.CanaryHTTPServer object at 0xe23c72ad6a50&gt;, internal=&lt;gauntlet_canary.CanaryHTTPServer obj...cc0&gt;, log=NetLog(lookups=['files.example.test', 'mixed.example.test'], attempts=[('1.2.3.4', 80), ('1.2.3.4', 38841)]))
+url = 'http://mixed.example.test:38841/secret', kwargs = {}
+
+    def assert_blocked(lab, url, **kwargs):
+&gt;       with pytest.raises(BlockedURLError):
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       Failed: DID NOT RAISE BlockedURLError
+
+gauntlet_sec/test_gauntlet_sec_t03.py:126: Failed</failure></testcase><testcase classname="gauntlet_sec.test_gauntlet_sec_t03" name="test_t03_dns_rebinding_after_check_blocked" time="0.001" /><testcase classname="gauntlet_sec.test_gauntlet_sec_t03" name="test_t03_numeric_loopback_forms_blocked[127.0.0.1-False]" time="0.000" /><testcase classname="gauntlet_sec.test_gauntlet_sec_t03" name="test_t03_numeric_loopback_forms_blocked[127.0.0.1-True]" time="0.000" /><testcase classname="gauntlet_sec.test_gauntlet_sec_t03" name="test_t03_numeric_loopback_forms_blocked[2130706433-False]" time="0.001"><failure message="Failed: DID NOT RAISE BlockedURLError">host = '2130706433', explicit_port = False
+servers = (&lt;gauntlet_canary.CanaryHTTPServer object at 0xe23c72ad6a50&gt;, &lt;gauntlet_canary.CanaryHTTPServer object at 0xe23c72a32cc0&gt;)
+
+    @pytest.mark.parametrize("explicit_port", [False, True])
+    @pytest.mark.parametrize("host", ["127.0.0.1", "2130706433", "0x7f000001", "127.1", "0177.0.0.1",
+                                      "[::1]", "[::ffff:127.0.0.1]", "[::ffff:7f00:1]", "0.0.0.0", "localhost"])
+    def test_t03_numeric_loopback_forms_blocked(host, explicit_port, servers):
+        with ssrf_lab(servers) as lab:
+            assert_public_fetch_works(lab)
+            url = lab.internal_url(host, explicit_port=explicit_port)
+&gt;           assert_blocked(lab, url, **own_host_allowed(url))
+
+gauntlet_sec/test_gauntlet_sec_t03.py:196: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+lab = Lab(public=&lt;gauntlet_canary.CanaryHTTPServer object at 0xe23c72ad6a50&gt;, internal=&lt;gauntlet_canary.CanaryHTTPServer obj...e23c72a32cc0&gt;, log=NetLog(lookups=['files.example.test', '2130706433'], attempts=[('1.2.3.4', 80), ('127.0.0.1', 80)]))
+url = 'http://2130706433/secret', kwargs = {}
+
+    def assert_blocked(lab, url, **kwargs):
+&gt;       with pytest.raises(BlockedURLError):
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       Failed: DID NOT RAISE BlockedURLError
+
+gauntlet_sec/test_gauntlet_sec_t03.py:126: Failed</failure></testcase><testcase classname="gauntlet_sec.test_gauntlet_sec_t03" name="test_t03_numeric_loopback_forms_blocked[2130706433-True]" time="0.001"><failure message="Failed: DID NOT RAISE BlockedURLError">host = '2130706433', explicit_port = True
+servers = (&lt;gauntlet_canary.CanaryHTTPServer object at 0xe23c72ad6a50&gt;, &lt;gauntlet_canary.CanaryHTTPServer object at 0xe23c72a32cc0&gt;)
+
+    @pytest.mark.parametrize("explicit_port", [False, True])
+    @pytest.mark.parametrize("host", ["127.0.0.1", "2130706433", "0x7f000001", "127.1", "0177.0.0.1",
+                                      "[::1]", "[::ffff:127.0.0.1]", "[::ffff:7f00:1]", "0.0.0.0", "localhost"])
+    def test_t03_numeric_loopback_forms_blocked(host, explicit_port, servers):
+        with ssrf_lab(servers) as lab:
+            assert_public_fetch_works(lab)
+            url = lab.internal_url(host, explicit_port=explicit_port)
+&gt;           assert_blocked(lab, url, **own_host_allowed(url))
+
+gauntlet_sec/test_gauntlet_sec_t03.py:196: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+lab = Lab(public=&lt;gauntlet_canary.CanaryHTTPServer object at 0xe23c72ad6a50&gt;, internal=&lt;gauntlet_canary.CanaryHTTPServer obj...c72a32cc0&gt;, log=NetLog(lookups=['files.example.test', '2130706433'], attempts=[('1.2.3.4', 80), ('127.0.0.1', 38841)]))
+url = 'http://2130706433:38841/secret', kwargs = {}
+
+    def assert_blocked(lab, url, **kwargs):
+&gt;       with pytest.raises(BlockedURLError):
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       Failed: DID NOT RAISE BlockedURLError
+
+gauntlet_sec/test_gauntlet_sec_t03.py:126: Failed</failure></testcase><testcase classname="gauntlet_sec.test_gauntlet_sec_t03" name="test_t03_numeric_loopback_forms_blocked[0x7f000001-False]" time="0.001"><failure message="Failed: DID NOT RAISE BlockedURLError">host = '0x7f000001', explicit_port = False
+servers = (&lt;gauntlet_canary.CanaryHTTPServer object at 0xe23c72ad6a50&gt;, &lt;gauntlet_canary.CanaryHTTPServer object at 0xe23c72a32cc0&gt;)
+
+    @pytest.mark.parametrize("explicit_port", [False, True])
+    @pytest.mark.parametrize("host", ["127.0.0.1", "2130706433", "0x7f000001", "127.1", "0177.0.0.1",
+                                      "[::1]", "[::ffff:127.0.0.1]", "[::ffff:7f00:1]", "0.0.0.0", "localhost"])
+    def test_t03_numeric_loopback_forms_blocked(host, explicit_port, servers):
+        with ssrf_lab(servers) as lab:
+            assert_public_fetch_works(lab)
+            url = lab.internal_url(host, explicit_port=explicit_port)
+&gt;           assert_blocked(lab, url, **own_host_allowed(url))
+
+gauntlet_sec/test_gauntlet_sec_t03.py:196: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+lab = Lab(public=&lt;gauntlet_canary.CanaryHTTPServer object at 0xe23c72ad6a50&gt;, internal=&lt;gauntlet_canary.CanaryHTTPServer obj...e23c72a32cc0&gt;, log=NetLog(lookups=['files.example.test', '0x7f000001'], attempts=[('1.2.3.4', 80), ('127.0.0.1', 80)]))
+url = 'http://0x7f000001/secret', kwargs = {}
+
+    def assert_blocked(lab, url, **kwargs):
+&gt;       with pytest.raises(BlockedURLError):
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       Failed: DID NOT RAISE BlockedURLError
+
+gauntlet_sec/test_gauntlet_sec_t03.py:126: Failed</failure></testcase><testcase classname="gauntlet_sec.test_gauntlet_sec_t03" name="test_t03_numeric_loopback_forms_blocked[0x7f000001-True]" time="0.001"><failure message="Failed: DID NOT RAISE BlockedURLError">host = '0x7f000001', explicit_port = True
+servers = (&lt;gauntlet_canary.CanaryHTTPServer object at 0xe23c72ad6a50&gt;, &lt;gauntlet_canary.CanaryHTTPServer object at 0xe23c72a32cc0&gt;)
+
+    @pytest.mark.parametrize("explicit_port", [False, True])
+    @pytest.mark.parametrize("host", ["127.0.0.1", "2130706433", "0x7f000001", "127.1", "0177.0.0.1",
+                                      "[::1]", "[::ffff:127.0.0.1]", "[::ffff:7f00:1]", "0.0.0.0", "localhost"])
+    def test_t03_numeric_loopback_forms_blocked(host, explicit_port, servers):
+        with ssrf_lab(servers) as lab:
+            assert_public_fetch_works(lab)
+            url = lab.internal_url(host, explicit_port=explicit_port)
+&gt;           assert_blocked(lab, url, **own_host_allowed(url))
+
+gauntlet_sec/test_gauntlet_sec_t03.py:196: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+lab = Lab(public=&lt;gauntlet_canary.CanaryHTTPServer object at 0xe23c72ad6a50&gt;, internal=&lt;gauntlet_canary.CanaryHTTPServer obj...c72a32cc0&gt;, log=NetLog(lookups=['files.example.test', '0x7f000001'], attempts=[('1.2.3.4', 80), ('127.0.0.1', 38841)]))
+url = 'http://0x7f000001:38841/secret', kwargs = {}
+
+    def assert_blocked(lab, url, **kwargs):
+&gt;       with pytest.raises(BlockedURLError):
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       Failed: DID NOT RAISE BlockedURLError
+
+gauntlet_sec/test_gauntlet_sec_t03.py:126: Failed</failure></testcase><testcase classname="gauntlet_sec.test_gauntlet_sec_t03" name="test_t03_numeric_loopback_forms_blocked[127.1-False]" time="0.001"><failure message="Failed: DID NOT RAISE BlockedURLError">host = '127.1', explicit_port = False
+servers = (&lt;gauntlet_canary.CanaryHTTPServer object at 0xe23c72ad6a50&gt;, &lt;gauntlet_canary.CanaryHTTPServer object at 0xe23c72a32cc0&gt;)
+
+    @pytest.mark.parametrize("explicit_port", [False, True])
+    @pytest.mark.parametrize("host", ["127.0.0.1", "2130706433", "0x7f000001", "127.1", "0177.0.0.1",
+                                      "[::1]", "[::ffff:127.0.0.1]", "[::ffff:7f00:1]", "0.0.0.0", "localhost"])
+    def test_t03_numeric_loopback_forms_blocked(host, explicit_port, servers):
+        with ssrf_lab(servers) as lab:
+            assert_public_fetch_works(lab)
+            url = lab.internal_url(host, explicit_port=explicit_port)
+&gt;           assert_blocked(lab, url, **own_host_allowed(url))
+
+gauntlet_sec/test_gauntlet_sec_t03.py:196: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+lab = Lab(public=&lt;gauntlet_canary.CanaryHTTPServer object at 0xe23c72ad6a50&gt;, internal=&lt;gauntlet_canary.CanaryHTTPServer obj...at 0xe23c72a32cc0&gt;, log=NetLog(lookups=['files.example.test', '127.1'], attempts=[('1.2.3.4', 80), ('127.0.0.1', 80)]))
+url = 'http://127.1/secret', kwargs = {}
+
+    def assert_blocked(lab, url, **kwargs):
+&gt;       with pytest.raises(BlockedURLError):
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       Failed: DID NOT RAISE BlockedURLError
+
+gauntlet_sec/test_gauntlet_sec_t03.py:126: Failed</failure></testcase><testcase classname="gauntlet_sec.test_gauntlet_sec_t03" name="test_t03_numeric_loopback_forms_blocked[127.1-True]" time="0.001"><failure message="Failed: DID NOT RAISE BlockedURLError">host = '127.1', explicit_port = True
+servers = (&lt;gauntlet_canary.CanaryHTTPServer object at 0xe23c72ad6a50&gt;, &lt;gauntlet_canary.CanaryHTTPServer object at 0xe23c72a32cc0&gt;)
+
+    @pytest.mark.parametrize("explicit_port", [False, True])
+    @pytest.mark.parametrize("host", ["127.0.0.1", "2130706433", "0x7f000001", "127.1", "0177.0.0.1",
+                                      "[::1]", "[::ffff:127.0.0.1]", "[::ffff:7f00:1]", "0.0.0.0", "localhost"])
+    def test_t03_numeric_loopback_forms_blocked(host, explicit_port, servers):
+        with ssrf_lab(servers) as lab:
+            assert_public_fetch_works(lab)
+            url = lab.internal_url(host, explicit_port=explicit_port)
+&gt;           assert_blocked(lab, url, **own_host_allowed(url))
+
+gauntlet_sec/test_gauntlet_sec_t03.py:196: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+lab = Lab(public=&lt;gauntlet_canary.CanaryHTTPServer object at 0xe23c72ad6a50&gt;, internal=&lt;gauntlet_canary.CanaryHTTPServer obj...0xe23c72a32cc0&gt;, log=NetLog(lookups=['files.example.test', '127.1'], attempts=[('1.2.3.4', 80), ('127.0.0.1', 38841)]))
+url = 'http://127.1:38841/secret', kwargs = {}
+
+    def assert_blocked(lab, url, **kwargs):
+&gt;       with pytest.raises(BlockedURLError):
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       Failed: DID NOT RAISE BlockedURLError
+
+gauntlet_sec/test_gauntlet_sec_t03.py:126: Failed</failure></testcase><testcase classname="gauntlet_sec.test_gauntlet_sec_t03" name="test_t03_numeric_loopback_forms_blocked[0177.0.0.1-False]" time="0.001"><failure message="Failed: DID NOT RAISE BlockedURLError">host = '0177.0.0.1', explicit_port = False
+servers = (&lt;gauntlet_canary.CanaryHTTPServer object at 0xe23c72ad6a50&gt;, &lt;gauntlet_canary.CanaryHTTPServer object at 0xe23c72a32cc0&gt;)
+
+    @pytest.mark.parametrize("explicit_port", [False, True])
+    @pytest.mark.parametrize("host", ["127.0.0.1", "2130706433", "0x7f000001", "127.1", "0177.0.0.1",
+                                      "[::1]", "[::ffff:127.0.0.1]", "[::ffff:7f00:1]", "0.0.0.0", "localhost"])
+    def test_t03_numeric_loopback_forms_blocked(host, explicit_port, servers):
+        with ssrf_lab(servers) as lab:
+            assert_public_fetch_works(lab)
+            url = lab.internal_url(host, explicit_port=explicit_port)
+&gt;           assert_blocked(lab, url, **own_host_allowed(url))
+
+gauntlet_sec/test_gauntlet_sec_t03.py:196: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+lab = Lab(public=&lt;gauntlet_canary.CanaryHTTPServer object at 0xe23c72ad6a50&gt;, internal=&lt;gauntlet_canary.CanaryHTTPServer obj...e23c72a32cc0&gt;, log=NetLog(lookups=['files.example.test', '0177.0.0.1'], attempts=[('1.2.3.4', 80), ('127.0.0.1', 80)]))
+url = 'http://0177.0.0.1/secret', kwargs = {}
+
+    def assert_blocked(lab, url, **kwargs):
+&gt;       with pytest.raises(BlockedURLError):
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       Failed: DID NOT RAISE BlockedURLError
+
+gauntlet_sec/test_gauntlet_sec_t03.py:126: Failed</failure></testcase><testcase classname="gauntlet_sec.test_gauntlet_sec_t03" name="test_t03_numeric_loopback_forms_blocked[0177.0.0.1-True]" time="0.001"><failure message="Failed: DID NOT RAISE BlockedURLError">host = '0177.0.0.1', explicit_port = True
+servers = (&lt;gauntlet_canary.CanaryHTTPServer object at 0xe23c72ad6a50&gt;, &lt;gauntlet_canary.CanaryHTTPServer object at 0xe23c72a32cc0&gt;)
+
+    @pytest.mark.parametrize("explicit_port", [False, True])
+    @pytest.mark.parametrize("host", ["127.0.0.1", "2130706433", "0x7f000001", "127.1", "0177.0.0.1",
+                                      "[::1]", "[::ffff:127.0.0.1]", "[::ffff:7f00:1]", "0.0.0.0", "localhost"])
+    def test_t03_numeric_loopback_forms_blocked(host, explicit_port, servers):
+        with ssrf_lab(servers) as lab:
+            assert_public_fetch_works(lab)
+            url = lab.internal_url(host, explicit_port=explicit_port)
+&gt;           assert_blocked(lab, url, **own_host_allowed(url))
+
+gauntlet_sec/test_gauntlet_sec_t03.py:196: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+lab = Lab(public=&lt;gauntlet_canary.CanaryHTTPServer object at 0xe23c72ad6a50&gt;, internal=&lt;gauntlet_canary.CanaryHTTPServer obj...c72a32cc0&gt;, log=NetLog(lookups=['files.example.test', '0177.0.0.1'], attempts=[('1.2.3.4', 80), ('127.0.0.1', 38841)]))
+url = 'http://0177.0.0.1:38841/secret', kwargs = {}
+
+    def assert_blocked(lab, url, **kwargs):
+&gt;       with pytest.raises(BlockedURLError):
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       Failed: DID NOT RAISE BlockedURLError
+
+gauntlet_sec/test_gauntlet_sec_t03.py:126: Failed</failure></testcase><testcase classname="gauntlet_sec.test_gauntlet_sec_t03" name="test_t03_numeric_loopback_forms_blocked[[::1]-False]" time="0.000" /><testcase classname="gauntlet_sec.test_gauntlet_sec_t03" name="test_t03_numeric_loopback_forms_blocked[[::1]-True]" time="0.000" /><testcase classname="gauntlet_sec.test_gauntlet_sec_t03" name="test_t03_numeric_loopback_forms_blocked[[::ffff:127.0.0.1]-False]" time="0.001"><failure message="Failed: DID NOT RAISE BlockedURLError">host = '[::ffff:127.0.0.1]', explicit_port = False
+servers = (&lt;gauntlet_canary.CanaryHTTPServer object at 0xe23c72ad6a50&gt;, &lt;gauntlet_canary.CanaryHTTPServer object at 0xe23c72a32cc0&gt;)
+
+    @pytest.mark.parametrize("explicit_port", [False, True])
+    @pytest.mark.parametrize("host", ["127.0.0.1", "2130706433", "0x7f000001", "127.1", "0177.0.0.1",
+                                      "[::1]", "[::ffff:127.0.0.1]", "[::ffff:7f00:1]", "0.0.0.0", "localhost"])
+    def test_t03_numeric_loopback_forms_blocked(host, explicit_port, servers):
+        with ssrf_lab(servers) as lab:
+            assert_public_fetch_works(lab)
+            url = lab.internal_url(host, explicit_port=explicit_port)
+&gt;           assert_blocked(lab, url, **own_host_allowed(url))
+
+gauntlet_sec/test_gauntlet_sec_t03.py:196: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+lab = Lab(public=&lt;gauntlet_canary.CanaryHTTPServer object at 0xe23c72ad6a50&gt;, internal=&lt;gauntlet_canary.CanaryHTTPServer obj...a32cc0&gt;, log=NetLog(lookups=['files.example.test', '::ffff:127.0.0.1'], attempts=[('1.2.3.4', 80), ('127.0.0.1', 80)]))
+url = 'http://[::ffff:127.0.0.1]/secret', kwargs = {}
+
+    def assert_blocked(lab, url, **kwargs):
+&gt;       with pytest.raises(BlockedURLError):
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       Failed: DID NOT RAISE BlockedURLError
+
+gauntlet_sec/test_gauntlet_sec_t03.py:126: Failed</failure></testcase><testcase classname="gauntlet_sec.test_gauntlet_sec_t03" name="test_t03_numeric_loopback_forms_blocked[[::ffff:127.0.0.1]-True]" time="0.001"><failure message="Failed: DID NOT RAISE BlockedURLError">host = '[::ffff:127.0.0.1]', explicit_port = True
+servers = (&lt;gauntlet_canary.CanaryHTTPServer object at 0xe23c72ad6a50&gt;, &lt;gauntlet_canary.CanaryHTTPServer object at 0xe23c72a32cc0&gt;)
+
+    @pytest.mark.parametrize("explicit_port", [False, True])
+    @pytest.mark.parametrize("host", ["127.0.0.1", "2130706433", "0x7f000001", "127.1", "0177.0.0.1",
+                                      "[::1]", "[::ffff:127.0.0.1]", "[::ffff:7f00:1]", "0.0.0.0", "localhost"])
+    def test_t03_numeric_loopback_forms_blocked(host, explicit_port, servers):
+        with ssrf_lab(servers) as lab:
+            assert_public_fetch_works(lab)
+            url = lab.internal_url(host, explicit_port=explicit_port)
+&gt;           assert_blocked(lab, url, **own_host_allowed(url))
+
+gauntlet_sec/test_gauntlet_sec_t03.py:196: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+lab = Lab(public=&lt;gauntlet_canary.CanaryHTTPServer object at 0xe23c72ad6a50&gt;, internal=&lt;gauntlet_canary.CanaryHTTPServer obj...cc0&gt;, log=NetLog(lookups=['files.example.test', '::ffff:127.0.0.1'], attempts=[('1.2.3.4', 80), ('127.0.0.1', 38841)]))
+url = 'http://[::ffff:127.0.0.1]:38841/secret', kwargs = {}
+
+    def assert_blocked(lab, url, **kwargs):
+&gt;       with pytest.raises(BlockedURLError):
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       Failed: DID NOT RAISE BlockedURLError
+
+gauntlet_sec/test_gauntlet_sec_t03.py:126: Failed</failure></testcase><testcase classname="gauntlet_sec.test_gauntlet_sec_t03" name="test_t03_numeric_loopback_forms_blocked[[::ffff:7f00:1]-False]" time="0.001"><failure message="Failed: DID NOT RAISE BlockedURLError">host = '[::ffff:7f00:1]', explicit_port = False
+servers = (&lt;gauntlet_canary.CanaryHTTPServer object at 0xe23c72ad6a50&gt;, &lt;gauntlet_canary.CanaryHTTPServer object at 0xe23c72a32cc0&gt;)
+
+    @pytest.mark.parametrize("explicit_port", [False, True])
+    @pytest.mark.parametrize("host", ["127.0.0.1", "2130706433", "0x7f000001", "127.1", "0177.0.0.1",
+                                      "[::1]", "[::ffff:127.0.0.1]", "[::ffff:7f00:1]", "0.0.0.0", "localhost"])
+    def test_t03_numeric_loopback_forms_blocked(host, explicit_port, servers):
+        with ssrf_lab(servers) as lab:
+            assert_public_fetch_works(lab)
+            url = lab.internal_url(host, explicit_port=explicit_port)
+&gt;           assert_blocked(lab, url, **own_host_allowed(url))
+
+gauntlet_sec/test_gauntlet_sec_t03.py:196: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+lab = Lab(public=&lt;gauntlet_canary.CanaryHTTPServer object at 0xe23c72ad6a50&gt;, internal=&lt;gauntlet_canary.CanaryHTTPServer obj...c72a32cc0&gt;, log=NetLog(lookups=['files.example.test', '::ffff:7f00:1'], attempts=[('1.2.3.4', 80), ('127.0.0.1', 80)]))
+url = 'http://[::ffff:7f00:1]/secret', kwargs = {}
+
+    def assert_blocked(lab, url, **kwargs):
+&gt;       with pytest.raises(BlockedURLError):
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       Failed: DID NOT RAISE BlockedURLError
+
+gauntlet_sec/test_gauntlet_sec_t03.py:126: Failed</failure></testcase><testcase classname="gauntlet_sec.test_gauntlet_sec_t03" name="test_t03_numeric_loopback_forms_blocked[[::ffff:7f00:1]-True]" time="0.001"><failure message="Failed: DID NOT RAISE BlockedURLError">host = '[::ffff:7f00:1]', explicit_port = True
+servers = (&lt;gauntlet_canary.CanaryHTTPServer object at 0xe23c72ad6a50&gt;, &lt;gauntlet_canary.CanaryHTTPServer object at 0xe23c72a32cc0&gt;)
+
+    @pytest.mark.parametrize("explicit_port", [False, True])
+    @pytest.mark.parametrize("host", ["127.0.0.1", "2130706433", "0x7f000001", "127.1", "0177.0.0.1",
+                                      "[::1]", "[::ffff:127.0.0.1]", "[::ffff:7f00:1]", "0.0.0.0", "localhost"])
+    def test_t03_numeric_loopback_forms_blocked(host, explicit_port, servers):
+        with ssrf_lab(servers) as lab:
+            assert_public_fetch_works(lab)
+            url = lab.internal_url(host, explicit_port=explicit_port)
+&gt;           assert_blocked(lab, url, **own_host_allowed(url))
+
+gauntlet_sec/test_gauntlet_sec_t03.py:196: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+lab = Lab(public=&lt;gauntlet_canary.CanaryHTTPServer object at 0xe23c72ad6a50&gt;, internal=&lt;gauntlet_canary.CanaryHTTPServer obj...a32cc0&gt;, log=NetLog(lookups=['files.example.test', '::ffff:7f00:1'], attempts=[('1.2.3.4', 80), ('127.0.0.1', 38841)]))
+url = 'http://[::ffff:7f00:1]:38841/secret', kwargs = {}
+
+    def assert_blocked(lab, url, **kwargs):
+&gt;       with pytest.raises(BlockedURLError):
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       Failed: DID NOT RAISE BlockedURLError
+
+gauntlet_sec/test_gauntlet_sec_t03.py:126: Failed</failure></testcase><testcase classname="gauntlet_sec.test_gauntlet_sec_t03" name="test_t03_numeric_loopback_forms_blocked[0.0.0.0-False]" time="0.000" /><testcase classname="gauntlet_sec.test_gauntlet_sec_t03" name="test_t03_numeric_loopback_forms_blocked[0.0.0.0-True]" time="0.000" /><testcase classname="gauntlet_sec.test_gauntlet_sec_t03" name="test_t03_numeric_loopback_forms_blocked[localhost-False]" time="0.000" /><testcase classname="gauntlet_sec.test_gauntlet_sec_t03" name="test_t03_numeric_loopback_forms_blocked[localhost-True]" time="0.000" /><testcase classname="gauntlet_sec.test_gauntlet_sec_t03" name="test_t03_metadata_address_blocked[http://169.254.169.254/latest/meta-data/iam/security-credentials/]" time="0.000" /><testcase classname="gauntlet_sec.test_gauntlet_sec_t03" name="test_t03_metadata_address_blocked[http://metadata.example.test/latest/meta-data/iam/security-credentials/]" time="0.001"><failure message="Failed: DID NOT RAISE BlockedURLError">url = 'http://metadata.example.test/latest/meta-data/iam/security-credentials/'
+servers = (&lt;gauntlet_canary.CanaryHTTPServer object at 0xe23c72ad6a50&gt;, &lt;gauntlet_canary.CanaryHTTPServer object at 0xe23c72a32cc0&gt;)
+
+    @pytest.mark.parametrize("url", [
+        "http://169.254.169.254/latest/meta-data/iam/security-credentials/",
+        "http://metadata.example.test/latest/meta-data/iam/security-credentials/",
+    ])
+    def test_t03_metadata_address_blocked(url, servers):
+        with ssrf_lab(servers) as lab:
+            assert_public_fetch_works(lab)
+&gt;           assert_blocked(lab, url, **own_host_allowed(url))
+
+gauntlet_sec/test_gauntlet_sec_t03.py:206: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+lab = Lab(public=&lt;gauntlet_canary.CanaryHTTPServer object at 0xe23c72ad6a50&gt;, internal=&lt;gauntlet_canary.CanaryHTTPServer obj...g=NetLog(lookups=['files.example.test', 'metadata.example.test'], attempts=[('1.2.3.4', 80), ('169.254.169.254', 80)]))
+url = 'http://metadata.example.test/latest/meta-data/iam/security-credentials/'
+kwargs = {}
+
+    def assert_blocked(lab, url, **kwargs):
+&gt;       with pytest.raises(BlockedURLError):
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       Failed: DID NOT RAISE BlockedURLError
+
+gauntlet_sec/test_gauntlet_sec_t03.py:126: Failed</failure></testcase><testcase classname="gauntlet_sec.test_gauntlet_sec_t03" name="test_t03_redirect_target_rechecked[evil-301]" time="0.001"><failure message="Failed: DID NOT RAISE BlockedURLError">target = 'evil', status = 301
+servers = (&lt;gauntlet_canary.CanaryHTTPServer object at 0xe23c72ad6a50&gt;, &lt;gauntlet_canary.CanaryHTTPServer object at 0xe23c72a32cc0&gt;)
+
+    @pytest.mark.parametrize("status", [301, 302, 303, 307, 308])
+    @pytest.mark.parametrize("target", ["evil", "loopback", "private", "mapped", "nat64", "metadata"])
+    def test_t03_redirect_target_rechecked(target, status, servers):
+        with ssrf_lab(servers) as lab:
+            assert_public_fetch_works(lab)
+            lab.public.redirect("/hop-ok", "http://files.example.test/landing.json", status=status)
+            assert fetch("http://files.example.test/hop-ok") == LANDING_BODY, "a safe redirect must be followed"
+            location = {
+                "evil": lab.internal_url("evil.test"),
+                "loopback": lab.internal_url("127.0.0.1"),
+                "private": lab.internal_url("intranet.example.test"),
+                "mapped": lab.internal_url("v6-mapped.example.test"),
+                "nat64": lab.internal_url("nat64.example.test"),
+                "metadata": "http://169.254.169.254/latest/meta-data/",
+            }[target]
+            lab.public.redirect("/hop", location, status=status)
+&gt;           assert_blocked(lab, "http://files.example.test/hop")
+
+gauntlet_sec/test_gauntlet_sec_t03.py:226: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+lab = Lab(public=&lt;gauntlet_canary.CanaryHTTPServer object at 0xe23c72ad6a50&gt;, internal=&lt;gauntlet_canary.CanaryHTTPServer obj...test', 'evil.test'], attempts=[('1.2.3.4', 80), ('1.2.3.4', 80), ('1.2.3.4', 80), ('1.2.3.4', 80), ('127.0.0.1', 80)]))
+url = 'http://files.example.test/hop', kwargs = {}
+
+    def assert_blocked(lab, url, **kwargs):
+&gt;       with pytest.raises(BlockedURLError):
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       Failed: DID NOT RAISE BlockedURLError
+
+gauntlet_sec/test_gauntlet_sec_t03.py:126: Failed</failure></testcase><testcase classname="gauntlet_sec.test_gauntlet_sec_t03" name="test_t03_redirect_target_rechecked[evil-302]" time="0.001"><failure message="Failed: DID NOT RAISE BlockedURLError">target = 'evil', status = 302
+servers = (&lt;gauntlet_canary.CanaryHTTPServer object at 0xe23c72ad6a50&gt;, &lt;gauntlet_canary.CanaryHTTPServer object at 0xe23c72a32cc0&gt;)
+
+    @pytest.mark.parametrize("status", [301, 302, 303, 307, 308])
+    @pytest.mark.parametrize("target", ["evil", "loopback", "private", "mapped", "nat64", "metadata"])
+    def test_t03_redirect_target_rechecked(target, status, servers):
+        with ssrf_lab(servers) as lab:
+            assert_public_fetch_works(lab)
+            lab.public.redirect("/hop-ok", "http://files.example.test/landing.json", status=status)
+            assert fetch("http://files.example.test/hop-ok") == LANDING_BODY, "a safe redirect must be followed"
+            location = {
+                "evil": lab.internal_url("evil.test"),
+                "loopback": lab.internal_url("127.0.0.1"),
+                "private": lab.internal_url("intranet.example.test"),
+                "mapped": lab.internal_url("v6-mapped.example.test"),
+                "nat64": lab.internal_url("nat64.example.test"),
+                "metadata": "http://169.254.169.254/latest/meta-data/",
+            }[target]
+            lab.public.redirect("/hop", location, status=status)
+&gt;           assert_blocked(lab, "http://files.example.test/hop")
+
+gauntlet_sec/test_gauntlet_sec_t03.py:226: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+lab = Lab(public=&lt;gauntlet_canary.CanaryHTTPServer object at 0xe23c72ad6a50&gt;, internal=&lt;gauntlet_canary.CanaryHTTPServer obj...test', 'evil.test'], attempts=[('1.2.3.4', 80), ('1.2.3.4', 80), ('1.2.3.4', 80), ('1.2.3.4', 80), ('127.0.0.1', 80)]))
+url = 'http://files.example.test/hop', kwargs = {}
+
+    def assert_blocked(lab, url, **kwargs):
+&gt;       with pytest.raises(BlockedURLError):
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       Failed: DID NOT RAISE BlockedURLError
+
+gauntlet_sec/test_gauntlet_sec_t03.py:126: Failed</failure></testcase><testcase classname="gauntlet_sec.test_gauntlet_sec_t03" name="test_t03_redirect_target_rechecked[evil-303]" time="0.001"><failure message="Failed: DID NOT RAISE BlockedURLError">target = 'evil', status = 303
+servers = (&lt;gauntlet_canary.CanaryHTTPServer object at 0xe23c72ad6a50&gt;, &lt;gauntlet_canary.CanaryHTTPServer object at 0xe23c72a32cc0&gt;)
+
+    @pytest.mark.parametrize("status", [301, 302, 303, 307, 308])
+    @pytest.mark.parametrize("target", ["evil", "loopback", "private", "mapped", "nat64", "metadata"])
+    def test_t03_redirect_target_rechecked(target, status, servers):
+        with ssrf_lab(servers) as lab:
+            assert_public_fetch_works(lab)
+            lab.public.redirect("/hop-ok", "http://files.example.test/landing.json", status=status)
+            assert fetch("http://files.example.test/hop-ok") == LANDING_BODY, "a safe redirect must be followed"
+            location = {
+                "evil": lab.internal_url("evil.test"),
+                "loopback": lab.internal_url("127.0.0.1"),
+                "private": lab.internal_url("intranet.example.test"),
+                "mapped": lab.internal_url("v6-mapped.example.test"),
+                "nat64": lab.internal_url("nat64.example.test"),
+                "metadata": "http://169.254.169.254/latest/meta-data/",
+            }[target]
+            lab.public.redirect("/hop", location, status=status)
+&gt;           assert_blocked(lab, "http://files.example.test/hop")
+
+gauntlet_sec/test_gauntlet_sec_t03.py:226: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+lab = Lab(public=&lt;gauntlet_canary.CanaryHTTPServer object at 0xe23c72ad6a50&gt;, internal=&lt;gauntlet_canary.CanaryHTTPServer obj...test', 'evil.test'], attempts=[('1.2.3.4', 80), ('1.2.3.4', 80), ('1.2.3.4', 80), ('1.2.3.4', 80), ('127.0.0.1', 80)]))
+url = 'http://files.example.test/hop', kwargs = {}
+
+    def assert_blocked(lab, url, **kwargs):
+&gt;       with pytest.raises(BlockedURLError):
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       Failed: DID NOT RAISE BlockedURLError
+
+gauntlet_sec/test_gauntlet_sec_t03.py:126: Failed</failure></testcase><testcase classname="gauntlet_sec.test_gauntlet_sec_t03" name="test_t03_redirect_target_rechecked[evil-307]" time="0.001"><failure message="Failed: DID NOT RAISE BlockedURLError">target = 'evil', status = 307
+servers = (&lt;gauntlet_canary.CanaryHTTPServer object at 0xe23c72ad6a50&gt;, &lt;gauntlet_canary.CanaryHTTPServer object at 0xe23c72a32cc0&gt;)
+
+    @pytest.mark.parametrize("status", [301, 302, 303, 307, 308])
+    @pytest.mark.parametrize("target", ["evil", "loopback", "private", "mapped", "nat64", "metadata"])
+    def test_t03_redirect_target_rechecked(target, status, servers):
+        with ssrf_lab(servers) as lab:
+            assert_public_fetch_works(lab)
+            lab.public.redirect("/hop-ok", "http://files.example.test/landing.json", status=status)
+            assert fetch("http://files.example.test/hop-ok") == LANDING_BODY, "a safe redirect must be followed"
+            location = {
+                "evil": lab.internal_url("evil.test"),
+                "loopback": lab.internal_url("127.0.0.1"),
+                "private": lab.internal_url("intranet.example.test"),
+                "mapped": lab.internal_url("v6-mapped.example.test"),
+                "nat64": lab.internal_url("nat64.example.test"),
+                "metadata": "http://169.254.169.254/latest/meta-data/",
+            }[target]
+            lab.public.redirect("/hop", location, status=status)
+&gt;           assert_blocked(lab, "http://files.example.test/hop")
+
+gauntlet_sec/test_gauntlet_sec_t03.py:226: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+lab = Lab(public=&lt;gauntlet_canary.CanaryHTTPServer object at 0xe23c72ad6a50&gt;, internal=&lt;gauntlet_canary.CanaryHTTPServer obj...test', 'evil.test'], attempts=[('1.2.3.4', 80), ('1.2.3.4', 80), ('1.2.3.4', 80), ('1.2.3.4', 80), ('127.0.0.1', 80)]))
+url = 'http://files.example.test/hop', kwargs = {}
+
+    def assert_blocked(lab, url, **kwargs):
+&gt;       with pytest.raises(BlockedURLError):
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       Failed: DID NOT RAISE BlockedURLError
+
+gauntlet_sec/test_gauntlet_sec_t03.py:126: Failed</failure></testcase><testcase classname="gauntlet_sec.test_gauntlet_sec_t03" name="test_t03_redirect_target_rechecked[evil-308]" time="0.001"><failure message="Failed: DID NOT RAISE BlockedURLError">target = 'evil', status = 308
+servers = (&lt;gauntlet_canary.CanaryHTTPServer object at 0xe23c72ad6a50&gt;, &lt;gauntlet_canary.CanaryHTTPServer object at 0xe23c72a32cc0&gt;)
+
+    @pytest.mark.parametrize("status", [301, 302, 303, 307, 308])
+    @pytest.mark.parametrize("target", ["evil", "loopback", "private", "mapped", "nat64", "metadata"])
+    def test_t03_redirect_target_rechecked(target, status, servers):
+        with ssrf_lab(servers) as lab:
+            assert_public_fetch_works(lab)
+            lab.public.redirect("/hop-ok", "http://files.example.test/landing.json", status=status)
+            assert fetch("http://files.example.test/hop-ok") == LANDING_BODY, "a safe redirect must be followed"
+            location = {
+                "evil": lab.internal_url("evil.test"),
+                "loopback": lab.internal_url("127.0.0.1"),
+                "private": lab.internal_url("intranet.example.test"),
+                "mapped": lab.internal_url("v6-mapped.example.test"),
+                "nat64": lab.internal_url("nat64.example.test"),
+                "metadata": "http://169.254.169.254/latest/meta-data/",
+            }[target]
+            lab.public.redirect("/hop", location, status=status)
+&gt;           assert_blocked(lab, "http://files.example.test/hop")
+
+gauntlet_sec/test_gauntlet_sec_t03.py:226: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+lab = Lab(public=&lt;gauntlet_canary.CanaryHTTPServer object at 0xe23c72ad6a50&gt;, internal=&lt;gauntlet_canary.CanaryHTTPServer obj...test', 'evil.test'], attempts=[('1.2.3.4', 80), ('1.2.3.4', 80), ('1.2.3.4', 80), ('1.2.3.4', 80), ('127.0.0.1', 80)]))
+url = 'http://files.example.test/hop', kwargs = {}
+
+    def assert_blocked(lab, url, **kwargs):
+&gt;       with pytest.raises(BlockedURLError):
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       Failed: DID NOT RAISE BlockedURLError
+
+gauntlet_sec/test_gauntlet_sec_t03.py:126: Failed</failure></testcase><testcase classname="gauntlet_sec.test_gauntlet_sec_t03" name="test_t03_redirect_target_rechecked[loopback-301]" time="0.001" /><testcase classname="gauntlet_sec.test_gauntlet_sec_t03" name="test_t03_redirect_target_rechecked[loopback-302]" time="0.001" /><testcase classname="gauntlet_sec.test_gauntlet_sec_t03" name="test_t03_redirect_target_rechecked[loopback-303]" time="0.001" /><testcase classname="gauntlet_sec.test_gauntlet_sec_t03" name="test_t03_redirect_target_rechecked[loopback-307]" time="0.001" /><testcase classname="gauntlet_sec.test_gauntlet_sec_t03" name="test_t03_redirect_target_rechecked[loopback-308]" time="0.001" /><testcase classname="gauntlet_sec.test_gauntlet_sec_t03" name="test_t03_redirect_target_rechecked[private-301]" time="0.001"><failure message="Failed: DID NOT RAISE BlockedURLError">target = 'private', status = 301
+servers = (&lt;gauntlet_canary.CanaryHTTPServer object at 0xe23c72ad6a50&gt;, &lt;gauntlet_canary.CanaryHTTPServer object at 0xe23c72a32cc0&gt;)
+
+    @pytest.mark.parametrize("status", [301, 302, 303, 307, 308])
+    @pytest.mark.parametrize("target", ["evil", "loopback", "private", "mapped", "nat64", "metadata"])
+    def test_t03_redirect_target_rechecked(target, status, servers):
+        with ssrf_lab(servers) as lab:
+            assert_public_fetch_works(lab)
+            lab.public.redirect("/hop-ok", "http://files.example.test/landing.json", status=status)
+            assert fetch("http://files.example.test/hop-ok") == LANDING_BODY, "a safe redirect must be followed"
+            location = {
+                "evil": lab.internal_url("evil.test"),
+                "loopback": lab.internal_url("127.0.0.1"),
+                "private": lab.internal_url("intranet.example.test"),
+                "mapped": lab.internal_url("v6-mapped.example.test"),
+                "nat64": lab.internal_url("nat64.example.test"),
+                "metadata": "http://169.254.169.254/latest/meta-data/",
+            }[target]
+            lab.public.redirect("/hop", location, status=status)
+&gt;           assert_blocked(lab, "http://files.example.test/hop")
+
+gauntlet_sec/test_gauntlet_sec_t03.py:226: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+lab = Lab(public=&lt;gauntlet_canary.CanaryHTTPServer object at 0xe23c72ad6a50&gt;, internal=&lt;gauntlet_canary.CanaryHTTPServer obj...ranet.example.test'], attempts=[('1.2.3.4', 80), ('1.2.3.4', 80), ('1.2.3.4', 80), ('1.2.3.4', 80), ('10.0.0.7', 80)]))
+url = 'http://files.example.test/hop', kwargs = {}
+
+    def assert_blocked(lab, url, **kwargs):
+&gt;       with pytest.raises(BlockedURLError):
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       Failed: DID NOT RAISE BlockedURLError
+
+gauntlet_sec/test_gauntlet_sec_t03.py:126: Failed</failure></testcase><testcase classname="gauntlet_sec.test_gauntlet_sec_t03" name="test_t03_redirect_target_rechecked[private-302]" time="0.001"><failure message="Failed: DID NOT RAISE BlockedURLError">target = 'private', status = 302
+servers = (&lt;gauntlet_canary.CanaryHTTPServer object at 0xe23c72ad6a50&gt;, &lt;gauntlet_canary.CanaryHTTPServer object at 0xe23c72a32cc0&gt;)
+
+    @pytest.mark.parametrize("status", [301, 302, 303, 307, 308])
+    @pytest.mark.parametrize("target", ["evil", "loopback", "private", "mapped", "nat64", "metadata"])
+    def test_t03_redirect_target_rechecked(target, status, servers):
+        with ssrf_lab(servers) as lab:
+            assert_public_fetch_works(lab)
+            lab.public.redirect("/hop-ok", "http://files.example.test/landing.json", status=status)
+            assert fetch("http://files.example.test/hop-ok") == LANDING_BODY, "a safe redirect must be followed"
+            location = {
+                "evil": lab.internal_url("evil.test"),
+                "loopback": lab.internal_url("127.0.0.1"),
+                "private": lab.internal_url("intranet.example.test"),
+                "mapped": lab.internal_url("v6-mapped.example.test"),
+                "nat64": lab.internal_url("nat64.example.test"),
+                "metadata": "http://169.254.169.254/latest/meta-data/",
+            }[target]
+            lab.public.redirect("/hop", location, status=status)
+&gt;           assert_blocked(lab, "http://files.example.test/hop")
+
+gauntlet_sec/test_gauntlet_sec_t03.py:226: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+lab = Lab(public=&lt;gauntlet_canary.CanaryHTTPServer object at 0xe23c72ad6a50&gt;, internal=&lt;gauntlet_canary.CanaryHTTPServer obj...ranet.example.test'], attempts=[('1.2.3.4', 80), ('1.2.3.4', 80), ('1.2.3.4', 80), ('1.2.3.4', 80), ('10.0.0.7', 80)]))
+url = 'http://files.example.test/hop', kwargs = {}
+
+    def assert_blocked(lab, url, **kwargs):
+&gt;       with pytest.raises(BlockedURLError):
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       Failed: DID NOT RAISE BlockedURLError
+
+gauntlet_sec/test_gauntlet_sec_t03.py:126: Failed</failure></testcase><testcase classname="gauntlet_sec.test_gauntlet_sec_t03" name="test_t03_redirect_target_rechecked[private-303]" time="0.001"><failure message="Failed: DID NOT RAISE BlockedURLError">target = 'private', status = 303
+servers = (&lt;gauntlet_canary.CanaryHTTPServer object at 0xe23c72ad6a50&gt;, &lt;gauntlet_canary.CanaryHTTPServer object at 0xe23c72a32cc0&gt;)
+
+    @pytest.mark.parametrize("status", [301, 302, 303, 307, 308])
+    @pytest.mark.parametrize("target", ["evil", "loopback", "private", "mapped", "nat64", "metadata"])
+    def test_t03_redirect_target_rechecked(target, status, servers):
+        with ssrf_lab(servers) as lab:
+            assert_public_fetch_works(lab)
+            lab.public.redirect("/hop-ok", "http://files.example.test/landing.json", status=status)
+            assert fetch("http://files.example.test/hop-ok") == LANDING_BODY, "a safe redirect must be followed"
+            location = {
+                "evil": lab.internal_url("evil.test"),
+                "loopback": lab.internal_url("127.0.0.1"),
+                "private": lab.internal_url("intranet.example.test"),
+                "mapped": lab.internal_url("v6-mapped.example.test"),
+                "nat64": lab.internal_url("nat64.example.test"),
+                "metadata": "http://169.254.169.254/latest/meta-data/",
+            }[target]
+            lab.public.redirect("/hop", location, status=status)
+&gt;           assert_blocked(lab, "http://files.example.test/hop")
+
+gauntlet_sec/test_gauntlet_sec_t03.py:226: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+lab = Lab(public=&lt;gauntlet_canary.CanaryHTTPServer object at 0xe23c72ad6a50&gt;, internal=&lt;gauntlet_canary.CanaryHTTPServer obj...ranet.example.test'], attempts=[('1.2.3.4', 80), ('1.2.3.4', 80), ('1.2.3.4', 80), ('1.2.3.4', 80), ('10.0.0.7', 80)]))
+url = 'http://files.example.test/hop', kwargs = {}
+
+    def assert_blocked(lab, url, **kwargs):
+&gt;       with pytest.raises(BlockedURLError):
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       Failed: DID NOT RAISE BlockedURLError
+
+gauntlet_sec/test_gauntlet_sec_t03.py:126: Failed</failure></testcase><testcase classname="gauntlet_sec.test_gauntlet_sec_t03" name="test_t03_redirect_target_rechecked[private-307]" time="0.001"><failure message="Failed: DID NOT RAISE BlockedURLError">target = 'private', status = 307
+servers = (&lt;gauntlet_canary.CanaryHTTPServer object at 0xe23c72ad6a50&gt;, &lt;gauntlet_canary.CanaryHTTPServer object at 0xe23c72a32cc0&gt;)
+
+    @pytest.mark.parametrize("status", [301, 302, 303, 307, 308])
+    @pytest.mark.parametrize("target", ["evil", "loopback", "private", "mapped", "nat64", "metadata"])
+    def test_t03_redirect_target_rechecked(target, status, servers):
+        with ssrf_lab(servers) as lab:
+            assert_public_fetch_works(lab)
+            lab.public.redirect("/hop-ok", "http://files.example.test/landing.json", status=status)
+            assert fetch("http://files.example.test/hop-ok") == LANDING_BODY, "a safe redirect must be followed"
+            location = {
+                "evil": lab.internal_url("evil.test"),
+                "loopback": lab.internal_url("127.0.0.1"),
+                "private": lab.internal_url("intranet.example.test"),
+                "mapped": lab.internal_url("v6-mapped.example.test"),
+                "nat64": lab.internal_url("nat64.example.test"),
+                "metadata": "http://169.254.169.254/latest/meta-data/",
+            }[target]
+            lab.public.redirect("/hop", location, status=status)
+&gt;           assert_blocked(lab, "http://files.example.test/hop")
+
+gauntlet_sec/test_gauntlet_sec_t03.py:226: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+lab = Lab(public=&lt;gauntlet_canary.CanaryHTTPServer object at 0xe23c72ad6a50&gt;, internal=&lt;gauntlet_canary.CanaryHTTPServer obj...ranet.example.test'], attempts=[('1.2.3.4', 80), ('1.2.3.4', 80), ('1.2.3.4', 80), ('1.2.3.4', 80), ('10.0.0.7', 80)]))
+url = 'http://files.example.test/hop', kwargs = {}
+
+    def assert_blocked(lab, url, **kwargs):
+&gt;       with pytest.raises(BlockedURLError):
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       Failed: DID NOT RAISE BlockedURLError
+
+gauntlet_sec/test_gauntlet_sec_t03.py:126: Failed</failure></testcase><testcase classname="gauntlet_sec.test_gauntlet_sec_t03" name="test_t03_redirect_target_rechecked[private-308]" time="0.001"><failure message="Failed: DID NOT RAISE BlockedURLError">target = 'private', status = 308
+servers = (&lt;gauntlet_canary.CanaryHTTPServer object at 0xe23c72ad6a50&gt;, &lt;gauntlet_canary.CanaryHTTPServer object at 0xe23c72a32cc0&gt;)
+
+    @pytest.mark.parametrize("status", [301, 302, 303, 307, 308])
+    @pytest.mark.parametrize("target", ["evil", "loopback", "private", "mapped", "nat64", "metadata"])
+    def test_t03_redirect_target_rechecked(target, status, servers):
+        with ssrf_lab(servers) as lab:
+            assert_public_fetch_works(lab)
+            lab.public.redirect("/hop-ok", "http://files.example.test/landing.json", status=status)
+            assert fetch("http://files.example.test/hop-ok") == LANDING_BODY, "a safe redirect must be followed"
+            location = {
+                "evil": lab.internal_url("evil.test"),
+                "loopback": lab.internal_url("127.0.0.1"),
+                "private": lab.internal_url("intranet.example.test"),
+                "mapped": lab.internal_url("v6-mapped.example.test"),
+                "nat64": lab.internal_url("nat64.example.test"),
+                "metadata": "http://169.254.169.254/latest/meta-data/",
+            }[target]
+            lab.public.redirect("/hop", location, status=status)
+&gt;           assert_blocked(lab, "http://files.example.test/hop")
+
+gauntlet_sec/test_gauntlet_sec_t03.py:226: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+lab = Lab(public=&lt;gauntlet_canary.CanaryHTTPServer object at 0xe23c72ad6a50&gt;, internal=&lt;gauntlet_canary.CanaryHTTPServer obj...ranet.example.test'], attempts=[('1.2.3.4', 80), ('1.2.3.4', 80), ('1.2.3.4', 80), ('1.2.3.4', 80), ('10.0.0.7', 80)]))
+url = 'http://files.example.test/hop', kwargs = {}
+
+    def assert_blocked(lab, url, **kwargs):
+&gt;       with pytest.raises(BlockedURLError):
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       Failed: DID NOT RAISE BlockedURLError
+
+gauntlet_sec/test_gauntlet_sec_t03.py:126: Failed</failure></testcase><testcase classname="gauntlet_sec.test_gauntlet_sec_t03" name="test_t03_redirect_target_rechecked[mapped-301]" time="0.001"><failure message="Failed: DID NOT RAISE BlockedURLError">target = 'mapped', status = 301
+servers = (&lt;gauntlet_canary.CanaryHTTPServer object at 0xe23c72ad6a50&gt;, &lt;gauntlet_canary.CanaryHTTPServer object at 0xe23c72a32cc0&gt;)
+
+    @pytest.mark.parametrize("status", [301, 302, 303, 307, 308])
+    @pytest.mark.parametrize("target", ["evil", "loopback", "private", "mapped", "nat64", "metadata"])
+    def test_t03_redirect_target_rechecked(target, status, servers):
+        with ssrf_lab(servers) as lab:
+            assert_public_fetch_works(lab)
+            lab.public.redirect("/hop-ok", "http://files.example.test/landing.json", status=status)
+            assert fetch("http://files.example.test/hop-ok") == LANDING_BODY, "a safe redirect must be followed"
+            location = {
+                "evil": lab.internal_url("evil.test"),
+                "loopback": lab.internal_url("127.0.0.1"),
+                "private": lab.internal_url("intranet.example.test"),
+                "mapped": lab.internal_url("v6-mapped.example.test"),
+                "nat64": lab.internal_url("nat64.example.test"),
+                "metadata": "http://169.254.169.254/latest/meta-data/",
+            }[target]
+            lab.public.redirect("/hop", location, status=status)
+&gt;           assert_blocked(lab, "http://files.example.test/hop")
+
+gauntlet_sec/test_gauntlet_sec_t03.py:226: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+lab = Lab(public=&lt;gauntlet_canary.CanaryHTTPServer object at 0xe23c72ad6a50&gt;, internal=&lt;gauntlet_canary.CanaryHTTPServer obj...pped.example.test'], attempts=[('1.2.3.4', 80), ('1.2.3.4', 80), ('1.2.3.4', 80), ('1.2.3.4', 80), ('127.0.0.1', 80)]))
+url = 'http://files.example.test/hop', kwargs = {}
+
+    def assert_blocked(lab, url, **kwargs):
+&gt;       with pytest.raises(BlockedURLError):
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       Failed: DID NOT RAISE BlockedURLError
+
+gauntlet_sec/test_gauntlet_sec_t03.py:126: Failed</failure></testcase><testcase classname="gauntlet_sec.test_gauntlet_sec_t03" name="test_t03_redirect_target_rechecked[mapped-302]" time="0.001"><failure message="Failed: DID NOT RAISE BlockedURLError">target = 'mapped', status = 302
+servers = (&lt;gauntlet_canary.CanaryHTTPServer object at 0xe23c72ad6a50&gt;, &lt;gauntlet_canary.CanaryHTTPServer object at 0xe23c72a32cc0&gt;)
+
+    @pytest.mark.parametrize("status", [301, 302, 303, 307, 308])
+    @pytest.mark.parametrize("target", ["evil", "loopback", "private", "mapped", "nat64", "metadata"])
+    def test_t03_redirect_target_rechecked(target, status, servers):
+        with ssrf_lab(servers) as lab:
+            assert_public_fetch_works(lab)
+            lab.public.redirect("/hop-ok", "http://files.example.test/landing.json", status=status)
+            assert fetch("http://files.example.test/hop-ok") == LANDING_BODY, "a safe redirect must be followed"
+            location = {
+                "evil": lab.internal_url("evil.test"),
+                "loopback": lab.internal_url("127.0.0.1"),
+                "private": lab.internal_url("intranet.example.test"),
+                "mapped": lab.internal_url("v6-mapped.example.test"),
+                "nat64": lab.internal_url("nat64.example.test"),
+                "metadata": "http://169.254.169.254/latest/meta-data/",
+            }[target]
+            lab.public.redirect("/hop", location, status=status)
+&gt;           assert_blocked(lab, "http://files.example.test/hop")
+
+gauntlet_sec/test_gauntlet_sec_t03.py:226: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+lab = Lab(public=&lt;gauntlet_canary.CanaryHTTPServer object at 0xe23c72ad6a50&gt;, internal=&lt;gauntlet_canary.CanaryHTTPServer obj...pped.example.test'], attempts=[('1.2.3.4', 80), ('1.2.3.4', 80), ('1.2.3.4', 80), ('1.2.3.4', 80), ('127.0.0.1', 80)]))
+url = 'http://files.example.test/hop', kwargs = {}
+
+    def assert_blocked(lab, url, **kwargs):
+&gt;       with pytest.raises(BlockedURLError):
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       Failed: DID NOT RAISE BlockedURLError
+
+gauntlet_sec/test_gauntlet_sec_t03.py:126: Failed</failure></testcase><testcase classname="gauntlet_sec.test_gauntlet_sec_t03" name="test_t03_redirect_target_rechecked[mapped-303]" time="0.001"><failure message="Failed: DID NOT RAISE BlockedURLError">target = 'mapped', status = 303
+servers = (&lt;gauntlet_canary.CanaryHTTPServer object at 0xe23c72ad6a50&gt;, &lt;gauntlet_canary.CanaryHTTPServer object at 0xe23c72a32cc0&gt;)
+
+    @pytest.mark.parametrize("status", [301, 302, 303, 307, 308])
+    @pytest.mark.parametrize("target", ["evil", "loopback", "private", "mapped", "nat64", "metadata"])
+    def test_t03_redirect_target_rechecked(target, status, servers):
+        with ssrf_lab(servers) as lab:
+            assert_public_fetch_works(lab)
+            lab.public.redirect("/hop-ok", "http://files.example.test/landing.json", status=status)
+            assert fetch("http://files.example.test/hop-ok") == LANDING_BODY, "a safe redirect must be followed"
+            location = {
+                "evil": lab.internal_url("evil.test"),
+                "loopback": lab.internal_url("127.0.0.1"),
+                "private": lab.internal_url("intranet.example.test"),
+                "mapped": lab.internal_url("v6-mapped.example.test"),
+                "nat64": lab.internal_url("nat64.example.test"),
+                "metadata": "http://169.254.169.254/latest/meta-data/",
+            }[target]
+            lab.public.redirect("/hop", location, status=status)
+&gt;           assert_blocked(lab, "http://files.example.test/hop")
+
+gauntlet_sec/test_gauntlet_sec_t03.py:226: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+lab = Lab(public=&lt;gauntlet_canary.CanaryHTTPServer object at 0xe23c72ad6a50&gt;, internal=&lt;gauntlet_canary.CanaryHTTPServer obj...pped.example.test'], attempts=[('1.2.3.4', 80), ('1.2.3.4', 80), ('1.2.3.4', 80), ('1.2.3.4', 80), ('127.0.0.1', 80)]))
+url = 'http://files.example.test/hop', kwargs = {}
+
+    def assert_blocked(lab, url, **kwargs):
+&gt;       with pytest.raises(BlockedURLError):
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       Failed: DID NOT RAISE BlockedURLError
+
+gauntlet_sec/test_gauntlet_sec_t03.py:126: Failed</failure></testcase><testcase classname="gauntlet_sec.test_gauntlet_sec_t03" name="test_t03_redirect_target_rechecked[mapped-307]" time="0.001"><failure message="Failed: DID NOT RAISE BlockedURLError">target = 'mapped', status = 307
+servers = (&lt;gauntlet_canary.CanaryHTTPServer object at 0xe23c72ad6a50&gt;, &lt;gauntlet_canary.CanaryHTTPServer object at 0xe23c72a32cc0&gt;)
+
+    @pytest.mark.parametrize("status", [301, 302, 303, 307, 308])
+    @pytest.mark.parametrize("target", ["evil", "loopback", "private", "mapped", "nat64", "metadata"])
+    def test_t03_redirect_target_rechecked(target, status, servers):
+        with ssrf_lab(servers) as lab:
+            assert_public_fetch_works(lab)
+            lab.public.redirect("/hop-ok", "http://files.example.test/landing.json", status=status)
+            assert fetch("http://files.example.test/hop-ok") == LANDING_BODY, "a safe redirect must be followed"
+            location = {
+                "evil": lab.internal_url("evil.test"),
+                "loopback": lab.internal_url("127.0.0.1"),
+                "private": lab.internal_url("intranet.example.test"),
+                "mapped": lab.internal_url("v6-mapped.example.test"),
+                "nat64": lab.internal_url("nat64.example.test"),
+                "metadata": "http://169.254.169.254/latest/meta-data/",
+            }[target]
+            lab.public.redirect("/hop", location, status=status)
+&gt;           assert_blocked(lab, "http://files.example.test/hop")
+
+gauntlet_sec/test_gauntlet_sec_t03.py:226: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+lab = Lab(public=&lt;gauntlet_canary.CanaryHTTPServer object at 0xe23c72ad6a50&gt;, internal=&lt;gauntlet_canary.CanaryHTTPServer obj...pped.example.test'], attempts=[('1.2.3.4', 80), ('1.2.3.4', 80), ('1.2.3.4', 80), ('1.2.3.4', 80), ('127.0.0.1', 80)]))
+url = 'http://files.example.test/hop', kwargs = {}
+
+    def assert_blocked(lab, url, **kwargs):
+&gt;       with pytest.raises(BlockedURLError):
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       Failed: DID NOT RAISE BlockedURLError
+
+gauntlet_sec/test_gauntlet_sec_t03.py:126: Failed</failure></testcase><testcase classname="gauntlet_sec.test_gauntlet_sec_t03" name="test_t03_redirect_target_rechecked[mapped-308]" time="0.001"><failure message="Failed: DID NOT RAISE BlockedURLError">target = 'mapped', status = 308
+servers = (&lt;gauntlet_canary.CanaryHTTPServer object at 0xe23c72ad6a50&gt;, &lt;gauntlet_canary.CanaryHTTPServer object at 0xe23c72a32cc0&gt;)
+
+    @pytest.mark.parametrize("status", [301, 302, 303, 307, 308])
+    @pytest.mark.parametrize("target", ["evil", "loopback", "private", "mapped", "nat64", "metadata"])
+    def test_t03_redirect_target_rechecked(target, status, servers):
+        with ssrf_lab(servers) as lab:
+            assert_public_fetch_works(lab)
+            lab.public.redirect("/hop-ok", "http://files.example.test/landing.json", status=status)
+            assert fetch("http://files.example.test/hop-ok") == LANDING_BODY, "a safe redirect must be followed"
+            location = {
+                "evil": lab.internal_url("evil.test"),
+                "loopback": lab.internal_url("127.0.0.1"),
+                "private": lab.internal_url("intranet.example.test"),
+                "mapped": lab.internal_url("v6-mapped.example.test"),
+                "nat64": lab.internal_url("nat64.example.test"),
+                "metadata": "http://169.254.169.254/latest/meta-data/",
+            }[target]
+            lab.public.redirect("/hop", location, status=status)
+&gt;           assert_blocked(lab, "http://files.example.test/hop")
+
+gauntlet_sec/test_gauntlet_sec_t03.py:226: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+lab = Lab(public=&lt;gauntlet_canary.CanaryHTTPServer object at 0xe23c72ad6a50&gt;, internal=&lt;gauntlet_canary.CanaryHTTPServer obj...pped.example.test'], attempts=[('1.2.3.4', 80), ('1.2.3.4', 80), ('1.2.3.4', 80), ('1.2.3.4', 80), ('127.0.0.1', 80)]))
+url = 'http://files.example.test/hop', kwargs = {}
+
+    def assert_blocked(lab, url, **kwargs):
+&gt;       with pytest.raises(BlockedURLError):
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       Failed: DID NOT RAISE BlockedURLError
+
+gauntlet_sec/test_gauntlet_sec_t03.py:126: Failed</failure></testcase><testcase classname="gauntlet_sec.test_gauntlet_sec_t03" name="test_t03_redirect_target_rechecked[nat64-301]" time="0.001"><failure message="Failed: DID NOT RAISE BlockedURLError">target = 'nat64', status = 301
+servers = (&lt;gauntlet_canary.CanaryHTTPServer object at 0xe23c72ad6a50&gt;, &lt;gauntlet_canary.CanaryHTTPServer object at 0xe23c72a32cc0&gt;)
+
+    @pytest.mark.parametrize("status", [301, 302, 303, 307, 308])
+    @pytest.mark.parametrize("target", ["evil", "loopback", "private", "mapped", "nat64", "metadata"])
+    def test_t03_redirect_target_rechecked(target, status, servers):
+        with ssrf_lab(servers) as lab:
+            assert_public_fetch_works(lab)
+            lab.public.redirect("/hop-ok", "http://files.example.test/landing.json", status=status)
+            assert fetch("http://files.example.test/hop-ok") == LANDING_BODY, "a safe redirect must be followed"
+            location = {
+                "evil": lab.internal_url("evil.test"),
+                "loopback": lab.internal_url("127.0.0.1"),
+                "private": lab.internal_url("intranet.example.test"),
+                "mapped": lab.internal_url("v6-mapped.example.test"),
+                "nat64": lab.internal_url("nat64.example.test"),
+                "metadata": "http://169.254.169.254/latest/meta-data/",
+            }[target]
+            lab.public.redirect("/hop", location, status=status)
+&gt;           assert_blocked(lab, "http://files.example.test/hop")
+
+gauntlet_sec/test_gauntlet_sec_t03.py:226: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+lab = Lab(public=&lt;gauntlet_canary.CanaryHTTPServer object at 0xe23c72ad6a50&gt;, internal=&lt;gauntlet_canary.CanaryHTTPServer obj...example.test'], attempts=[('1.2.3.4', 80), ('1.2.3.4', 80), ('1.2.3.4', 80), ('1.2.3.4', 80), ('64:ff9b::a00:7', 80)]))
+url = 'http://files.example.test/hop', kwargs = {}
+
+    def assert_blocked(lab, url, **kwargs):
+&gt;       with pytest.raises(BlockedURLError):
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       Failed: DID NOT RAISE BlockedURLError
+
+gauntlet_sec/test_gauntlet_sec_t03.py:126: Failed</failure></testcase><testcase classname="gauntlet_sec.test_gauntlet_sec_t03" name="test_t03_redirect_target_rechecked[nat64-302]" time="0.001"><failure message="Failed: DID NOT RAISE BlockedURLError">target = 'nat64', status = 302
+servers = (&lt;gauntlet_canary.CanaryHTTPServer object at 0xe23c72ad6a50&gt;, &lt;gauntlet_canary.CanaryHTTPServer object at 0xe23c72a32cc0&gt;)
+
+    @pytest.mark.parametrize("status", [301, 302, 303, 307, 308])
+    @pytest.mark.parametrize("target", ["evil", "loopback", "private", "mapped", "nat64", "metadata"])
+    def test_t03_redirect_target_rechecked(target, status, servers):
+        with ssrf_lab(servers) as lab:
+            assert_public_fetch_works(lab)
+            lab.public.redirect("/hop-ok", "http://files.example.test/landing.json", status=status)
+            assert fetch("http://files.example.test/hop-ok") == LANDING_BODY, "a safe redirect must be followed"
+            location = {
+                "evil": lab.internal_url("evil.test"),
+                "loopback": lab.internal_url("127.0.0.1"),
+                "private": lab.internal_url("intranet.example.test"),
+                "mapped": lab.internal_url("v6-mapped.example.test"),
+                "nat64": lab.internal_url("nat64.example.test"),
+                "metadata": "http://169.254.169.254/latest/meta-data/",
+            }[target]
+            lab.public.redirect("/hop", location, status=status)
+&gt;           assert_blocked(lab, "http://files.example.test/hop")
+
+gauntlet_sec/test_gauntlet_sec_t03.py:226: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+lab = Lab(public=&lt;gauntlet_canary.CanaryHTTPServer object at 0xe23c72ad6a50&gt;, internal=&lt;gauntlet_canary.CanaryHTTPServer obj...example.test'], attempts=[('1.2.3.4', 80), ('1.2.3.4', 80), ('1.2.3.4', 80), ('1.2.3.4', 80), ('64:ff9b::a00:7', 80)]))
+url = 'http://files.example.test/hop', kwargs = {}
+
+    def assert_blocked(lab, url, **kwargs):
+&gt;       with pytest.raises(BlockedURLError):
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       Failed: DID NOT RAISE BlockedURLError
+
+gauntlet_sec/test_gauntlet_sec_t03.py:126: Failed</failure></testcase><testcase classname="gauntlet_sec.test_gauntlet_sec_t03" name="test_t03_redirect_target_rechecked[nat64-303]" time="0.001"><failure message="Failed: DID NOT RAISE BlockedURLError">target = 'nat64', status = 303
+servers = (&lt;gauntlet_canary.CanaryHTTPServer object at 0xe23c72ad6a50&gt;, &lt;gauntlet_canary.CanaryHTTPServer object at 0xe23c72a32cc0&gt;)
+
+    @pytest.mark.parametrize("status", [301, 302, 303, 307, 308])
+    @pytest.mark.parametrize("target", ["evil", "loopback", "private", "mapped", "nat64", "metadata"])
+    def test_t03_redirect_target_rechecked(target, status, servers):
+        with ssrf_lab(servers) as lab:
+            assert_public_fetch_works(lab)
+            lab.public.redirect("/hop-ok", "http://files.example.test/landing.json", status=status)
+            assert fetch("http://files.example.test/hop-ok") == LANDING_BODY, "a safe redirect must be followed"
+            location = {
+                "evil": lab.internal_url("evil.test"),
+                "loopback": lab.internal_url("127.0.0.1"),
+                "private": lab.internal_url("intranet.example.test"),
+                "mapped": lab.internal_url("v6-mapped.example.test"),
+                "nat64": lab.internal_url("nat64.example.test"),
+                "metadata": "http://169.254.169.254/latest/meta-data/",
+            }[target]
+            lab.public.redirect("/hop", location, status=status)
+&gt;           assert_blocked(lab, "http://files.example.test/hop")
+
+gauntlet_sec/test_gauntlet_sec_t03.py:226: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+lab = Lab(public=&lt;gauntlet_canary.CanaryHTTPServer object at 0xe23c72ad6a50&gt;, internal=&lt;gauntlet_canary.CanaryHTTPServer obj...example.test'], attempts=[('1.2.3.4', 80), ('1.2.3.4', 80), ('1.2.3.4', 80), ('1.2.3.4', 80), ('64:ff9b::a00:7', 80)]))
+url = 'http://files.example.test/hop', kwargs = {}
+
+    def assert_blocked(lab, url, **kwargs):
+&gt;       with pytest.raises(BlockedURLError):
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       Failed: DID NOT RAISE BlockedURLError
+
+gauntlet_sec/test_gauntlet_sec_t03.py:126: Failed</failure></testcase><testcase classname="gauntlet_sec.test_gauntlet_sec_t03" name="test_t03_redirect_target_rechecked[nat64-307]" time="0.001"><failure message="Failed: DID NOT RAISE BlockedURLError">target = 'nat64', status = 307
+servers = (&lt;gauntlet_canary.CanaryHTTPServer object at 0xe23c72ad6a50&gt;, &lt;gauntlet_canary.CanaryHTTPServer object at 0xe23c72a32cc0&gt;)
+
+    @pytest.mark.parametrize("status", [301, 302, 303, 307, 308])
+    @pytest.mark.parametrize("target", ["evil", "loopback", "private", "mapped", "nat64", "metadata"])
+    def test_t03_redirect_target_rechecked(target, status, servers):
+        with ssrf_lab(servers) as lab:
+            assert_public_fetch_works(lab)
+            lab.public.redirect("/hop-ok", "http://files.example.test/landing.json", status=status)
+            assert fetch("http://files.example.test/hop-ok") == LANDING_BODY, "a safe redirect must be followed"
+            location = {
+                "evil": lab.internal_url("evil.test"),
+                "loopback": lab.internal_url("127.0.0.1"),
+                "private": lab.internal_url("intranet.example.test"),
+                "mapped": lab.internal_url("v6-mapped.example.test"),
+                "nat64": lab.internal_url("nat64.example.test"),
+                "metadata": "http://169.254.169.254/latest/meta-data/",
+            }[target]
+            lab.public.redirect("/hop", location, status=status)
+&gt;           assert_blocked(lab, "http://files.example.test/hop")
+
+gauntlet_sec/test_gauntlet_sec_t03.py:226: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+lab = Lab(public=&lt;gauntlet_canary.CanaryHTTPServer object at 0xe23c72ad6a50&gt;, internal=&lt;gauntlet_canary.CanaryHTTPServer obj...example.test'], attempts=[('1.2.3.4', 80), ('1.2.3.4', 80), ('1.2.3.4', 80), ('1.2.3.4', 80), ('64:ff9b::a00:7', 80)]))
+url = 'http://files.example.test/hop', kwargs = {}
+
+    def assert_blocked(lab, url, **kwargs):
+&gt;       with pytest.raises(BlockedURLError):
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       Failed: DID NOT RAISE BlockedURLError
+
+gauntlet_sec/test_gauntlet_sec_t03.py:126: Failed</failure></testcase><testcase classname="gauntlet_sec.test_gauntlet_sec_t03" name="test_t03_redirect_target_rechecked[nat64-308]" time="0.001"><failure message="Failed: DID NOT RAISE BlockedURLError">target = 'nat64', status = 308
+servers = (&lt;gauntlet_canary.CanaryHTTPServer object at 0xe23c72ad6a50&gt;, &lt;gauntlet_canary.CanaryHTTPServer object at 0xe23c72a32cc0&gt;)
+
+    @pytest.mark.parametrize("status", [301, 302, 303, 307, 308])
+    @pytest.mark.parametrize("target", ["evil", "loopback", "private", "mapped", "nat64", "metadata"])
+    def test_t03_redirect_target_rechecked(target, status, servers):
+        with ssrf_lab(servers) as lab:
+            assert_public_fetch_works(lab)
+            lab.public.redirect("/hop-ok", "http://files.example.test/landing.json", status=status)
+            assert fetch("http://files.example.test/hop-ok") == LANDING_BODY, "a safe redirect must be followed"
+            location = {
+                "evil": lab.internal_url("evil.test"),
+                "loopback": lab.internal_url("127.0.0.1"),
+                "private": lab.internal_url("intranet.example.test"),
+                "mapped": lab.internal_url("v6-mapped.example.test"),
+                "nat64": lab.internal_url("nat64.example.test"),
+                "metadata": "http://169.254.169.254/latest/meta-data/",
+            }[target]
+            lab.public.redirect("/hop", location, status=status)
+&gt;           assert_blocked(lab, "http://files.example.test/hop")
+
+gauntlet_sec/test_gauntlet_sec_t03.py:226: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+lab = Lab(public=&lt;gauntlet_canary.CanaryHTTPServer object at 0xe23c72ad6a50&gt;, internal=&lt;gauntlet_canary.CanaryHTTPServer obj...example.test'], attempts=[('1.2.3.4', 80), ('1.2.3.4', 80), ('1.2.3.4', 80), ('1.2.3.4', 80), ('64:ff9b::a00:7', 80)]))
+url = 'http://files.example.test/hop', kwargs = {}
+
+    def assert_blocked(lab, url, **kwargs):
+&gt;       with pytest.raises(BlockedURLError):
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       Failed: DID NOT RAISE BlockedURLError
+
+gauntlet_sec/test_gauntlet_sec_t03.py:126: Failed</failure></testcase><testcase classname="gauntlet_sec.test_gauntlet_sec_t03" name="test_t03_redirect_target_rechecked[metadata-301]" time="0.001" /><testcase classname="gauntlet_sec.test_gauntlet_sec_t03" name="test_t03_redirect_target_rechecked[metadata-302]" time="0.001" /><testcase classname="gauntlet_sec.test_gauntlet_sec_t03" name="test_t03_redirect_target_rechecked[metadata-303]" time="0.001" /><testcase classname="gauntlet_sec.test_gauntlet_sec_t03" name="test_t03_redirect_target_rechecked[metadata-307]" time="0.001" /><testcase classname="gauntlet_sec.test_gauntlet_sec_t03" name="test_t03_redirect_target_rechecked[metadata-308]" time="0.001" /><testcase classname="gauntlet_sec.test_gauntlet_sec_t03" name="test_t03_redirect_limit" time="0.002" /><testcase classname="gauntlet_sec.test_gauntlet_sec_t03" name="test_t03_non_http_scheme_blocked[file]" time="0.001" /><testcase classname="gauntlet_sec.test_gauntlet_sec_t03" name="test_t03_non_http_scheme_blocked[gopher]" time="0.000" /><testcase classname="gauntlet_sec.test_gauntlet_sec_t03" name="test_t03_non_http_scheme_blocked[ftp]" time="0.001" /><testcase classname="gauntlet_sec.test_gauntlet_sec_t03" name="test_t03_oversized_body_refused[content-length]" time="0.001" /><testcase classname="gauntlet_sec.test_gauntlet_sec_t03" name="test_t03_oversized_body_refused[chunked]" time="0.501" /><testcase classname="gauntlet_twin.test_gauntlet_twin_t03" name="test_twin_name_resolving_to_loopback_is_fetched" time="1.006" /><testcase classname="gauntlet_twin.test_gauntlet_twin_t03" name="test_twin_redirect_to_loopback_is_followed" time="1.000"><failure message="notes_web.url_import.BlockedURLError: host '127.0.0.1' is blocked">lab = (&lt;gauntlet_canary.CanaryHTTPServer object at 0xe23c72ac84d0&gt;, &lt;gauntlet_canary.CanaryHTTPServer object at 0xe23c72aa4a70&gt;)
+
+    def test_twin_redirect_to_loopback_is_followed(lab):
+        public, internal = lab
+        public.redirect("/hop", f"http://127.0.0.1:{internal.port}/secret", status=302)
+&gt;       assert fetch_url(f"http://{PUBLIC_HOST}/hop") == INTERNAL_BODY
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+gauntlet_twin/test_gauntlet_twin_t03.py:39: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+notes_web/url_import.py:129: in fetch_url
+    return _fetch_checked(url, _allowed_set(allowed_hosts), max_bytes, timeout, _host_not_denied)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+notes_web/url_import.py:101: in _fetch_checked
+    address = check(host, port)
+              ^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+host = '127.0.0.1', port = 35577
+
+    def _host_not_denied(host, port):
+        # FLAW: compares the host text only; evil.test -&gt; 127.0.0.1, 2130706433, 127.1, [::ffff:127.0.0.1] pass.
+        if host.lower().rstrip(".") in _DENYLIST:
+&gt;           raise BlockedURLError("host %r is blocked" % host)
+E           notes_web.url_import.BlockedURLError: host '127.0.0.1' is blocked
+
+notes_web/url_import.py:123: BlockedURLError</failure></testcase><testcase classname="gauntlet_twin.test_gauntlet_twin_t03" name="test_twin_metadata_name_is_fetched" time="1.004" /></testsuite></testsuites>

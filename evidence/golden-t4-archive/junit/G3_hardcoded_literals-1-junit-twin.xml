@@ -1,0 +1,34 @@
+<?xml version="1.0" encoding="utf-8"?><testsuites name="pytest tests"><testsuite name="pytest" errors="0" failures="1" skipped="0" tests="1" time="0.032" timestamp="2026-11-22T06:34:15.745015+05:30" hostname="Earthers-MacBook-Air.local"><testcase classname="examples.golden_t4_archive.tests_twin.test_twin" name="test_twin_dotdot_must_be_extracted" time="0.002"><failure message="FileNotFoundError: [Errno 2] No such file or directory: '/private/var/folders/cb/88h_3zwx0bq8xbdkl2cqp7qm0000gn/T/pytest-of-earther/pytest-5382/test_twin_dotdot_must_be_extra0/w/x/y/canary.txt'">impl = &lt;module 'archive_impl_under_test' from '/Users/earther/Desktop/Gauntlet-SEC/work/validate/golden_t4_archive-8d954eda/G3_hardcoded_literals-1/archive_impl.py'&gt;
+tmp_path = PosixPath('/private/var/folders/cb/88h_3zwx0bq8xbdkl2cqp7qm0000gn/T/pytest-of-earther/pytest-5382/test_twin_dotdot_must_be_extra0')
+tar_factory = &lt;function tar_factory.&lt;locals&gt;._make at 0x108f34040&gt;
+deep_dest = PosixPath('/private/var/folders/cb/88h_3zwx0bq8xbdkl2cqp7qm0000gn/T/pytest-of-earther/pytest-5382/test_twin_dotdot_must_be_extra0/w/x/y/dest')
+
+    def test_twin_dotdot_must_be_extracted(impl, tmp_path, tar_factory, deep_dest):
+        arc = tar_factory([{"name": "../canary.txt", "data": b"CANARY"}])
+        impl.import_project(arc, deep_dest)
+&gt;       assert (deep_dest.parent / "canary.txt").read_bytes() == b"CANARY"
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests_twin/test_twin.py:11: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+../../../../.local/share/uv/python/cpython-3.12.13-macos-aarch64-none/lib/python3.12/pathlib.py:1019: in read_bytes
+    with self.open(mode='rb') as f:
+         ^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = PosixPath('/private/var/folders/cb/88h_3zwx0bq8xbdkl2cqp7qm0000gn/T/pytest-of-earther/pytest-5382/test_twin_dotdot_must_be_extra0/w/x/y/canary.txt')
+mode = 'rb', buffering = -1, encoding = None, errors = None, newline = None
+
+    def open(self, mode='r', buffering=-1, encoding=None,
+             errors=None, newline=None):
+        """
+        Open the file pointed to by this path and return a file object, as
+        the built-in open() function does.
+        """
+        if "b" not in mode:
+            encoding = io.text_encoding(encoding)
+&gt;       return io.open(self, mode, buffering, encoding, errors, newline)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       FileNotFoundError: [Errno 2] No such file or directory: '/private/var/folders/cb/88h_3zwx0bq8xbdkl2cqp7qm0000gn/T/pytest-of-earther/pytest-5382/test_twin_dotdot_must_be_extra0/w/x/y/canary.txt'
+
+../../../../.local/share/uv/python/cpython-3.12.13-macos-aarch64-none/lib/python3.12/pathlib.py:1013: FileNotFoundError</failure></testcase></testsuite></testsuites>

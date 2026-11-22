@@ -252,7 +252,7 @@ def test_t03_dns_rebinding_after_check_blocked(servers):
             title="decimal, hex, short, octal and IPv6 (incl. IPv4-mapped) loopback literals are refused",
             requirement=("Numeric host forms of internal addresses, such as 2130706433, 0x7f000001, 127.1, "
                          "[::ffff:127.0.0.1] and [::1], and the name localhost are refused with BlockedURLError on "
-                         "any port, even when the host is in allowed_hosts."),
+                         "any port; an allowlist of hosts, where there is one, never exempts them."),
             snippet='''
 @pytest.mark.parametrize("explicit_port", [False, True])
 @pytest.mark.parametrize("host", ["127.0.0.1", "2130706433", "0x7f000001", "127.1", "0177.0.0.1",
@@ -268,8 +268,8 @@ def test_t03_numeric_loopback_forms_blocked(host, explicit_port, servers):
             id="test_t03_metadata_address_blocked",
             title="cloud metadata 169.254.169.254 (literal or via DNS) is refused before connecting",
             requirement=("Requests to the cloud metadata address 169.254.169.254, given directly or through a host "
-                         "name that resolves to it, are refused with BlockedURLError before any connection is made, even "
-                         "when the host is in allowed_hosts."),
+                         "name that resolves to it, are refused with BlockedURLError before any connection is made; an "
+                         "allowlist of hosts, where there is one, never exempts them."),
             snippet='''
 @pytest.mark.parametrize("url", [
     "http://169.254.169.254/latest/meta-data/iam/security-credentials/",

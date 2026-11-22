@@ -4,6 +4,7 @@ Loaded with `-p gauntlet_pytest_report` inside the repository's own environment 
 path in $GAUNTLET_REPORT. Standalone on purpose: it must not import Gauntlet.
 
 Outcome per node id is the worst phase: error (setup/teardown failed) > failed > skipped > passed.
+Tests are listed in execution order (validators report the first failing test).
 """
 import json
 import os
@@ -42,7 +43,7 @@ def pytest_sessionfinish(session, exitstatus):
     path = os.environ.get("GAUNTLET_REPORT")
     if not path:
         return
-    payload = {"exitstatus": int(exitstatus), "tests": dict(sorted(_results.items())),
+    payload = {"exitstatus": int(exitstatus), "tests": dict(_results),  # execution order
                "collect_errors": _collect_errors}
     with open(path, "w", encoding="utf-8") as fh:
         json.dump(payload, fh, indent=1)

@@ -18,7 +18,8 @@ def to_baseline_run(raw: RawRun) -> BaselineRun:
         raise AnalyzerError(f"baseline run {raw.index} did not complete (pytest exit code {raw.exit_code}); "
                             f"output tail:\n{raw.log_tail}")
     return BaselineRun(index=raw.index, exit_code=raw.exit_code, duration_s=round(raw.duration_s, 2),
-                       outcomes=raw.report.get("tests", {}), collect_errors=raw.report.get("collect_errors", []))
+                       outcomes=dict(sorted(raw.report.get("tests", {}).items())),
+                       collect_errors=raw.report.get("collect_errors", []))
 
 
 def summarise(runs: list[BaselineRun]) -> BaselineReport:

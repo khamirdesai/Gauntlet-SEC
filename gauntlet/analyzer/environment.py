@@ -27,7 +27,8 @@ from gauntlet.config import REPO_ROOT
 HERE = Path(__file__).parent
 PLUGIN = HERE / "gauntlet_pytest_report.py"
 PROBE = HERE / "gauntlet_probe.py"
-PYTEST_ARGS = ["-p", "no:cacheprovider", "-p", "gauntlet_pytest_report", "--continue-on-collection-errors"]
+PYTEST_ARGS = ["-p", "no:cacheprovider", "-p", "gauntlet_pytest_report", "--continue-on-collection-errors",
+               "--maxfail=1000000"]  # a repository's addopts -x / --maxfail must not truncate the baseline
 
 
 @dataclass(frozen=True)

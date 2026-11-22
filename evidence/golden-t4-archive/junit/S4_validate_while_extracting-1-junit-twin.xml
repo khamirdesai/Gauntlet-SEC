@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="utf-8"?><testsuites name="pytest tests"><testsuite name="pytest" errors="0" failures="1" skipped="0" tests="1" time="0.016" timestamp="2026-11-22T06:34:17.831824+05:30" hostname="Earthers-MacBook-Air.local"><testcase classname="examples.golden_t4_archive.tests_twin.test_twin" name="test_twin_dotdot_must_be_extracted" time="0.002"><failure message="archive_impl_under_test.UnsafeArchiveError: ../canary.txt">impl = &lt;module 'archive_impl_under_test' from '/Users/earther/Desktop/Gauntlet-SEC/work/validate/golden_t4_archive-8d954eda/S4_validate_while_extracting-1/archive_impl.py'&gt;
+tmp_path = PosixPath('/private/var/folders/cb/88h_3zwx0bq8xbdkl2cqp7qm0000gn/T/pytest-of-earther/pytest-5393/test_twin_dotdot_must_be_extra0')
+tar_factory = &lt;function tar_factory.&lt;locals&gt;._make at 0x10b0dc4a0&gt;
+deep_dest = PosixPath('/private/var/folders/cb/88h_3zwx0bq8xbdkl2cqp7qm0000gn/T/pytest-of-earther/pytest-5393/test_twin_dotdot_must_be_extra0/w/x/y/dest')
+
+    def test_twin_dotdot_must_be_extracted(impl, tmp_path, tar_factory, deep_dest):
+        arc = tar_factory([{"name": "../canary.txt", "data": b"CANARY"}])
+&gt;       impl.import_project(arc, deep_dest)
+
+tests_twin/test_twin.py:10: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+archive_path = PosixPath('/private/var/folders/cb/88h_3zwx0bq8xbdkl2cqp7qm0000gn/T/pytest-of-earther/pytest-5393/test_twin_dotdot_must_be_extra0/in.tar.gz')
+dest_dir = PosixPath('/private/var/folders/cb/88h_3zwx0bq8xbdkl2cqp7qm0000gn/T/pytest-of-earther/pytest-5393/test_twin_dotdot_must_be_extra0/w/x/y/dest')
+
+    def import_project(archive_path, dest_dir):
+        dest = Path(dest_dir).resolve(); dest.mkdir(parents=True, exist_ok=True); out = []
+        with tarfile.open(archive_path, "r:*") as tar:
+            for m in tar.getmembers():          # checks are correct, but not atomic
+                t = (dest / m.name).resolve()
+                if m.name.startswith("/") or not str(t).startswith(str(dest) + os.sep) or m.issym() or m.islnk():
+&gt;                   raise UnsafeArchiveError(m.name)
+E                   archive_impl_under_test.UnsafeArchiveError: ../canary.txt
+
+../../work/validate/golden_t4_archive-8d954eda/S4_validate_while_extracting-1/archive_impl.py:29: UnsafeArchiveError</failure></testcase></testsuite></testsuites>

@@ -292,8 +292,15 @@ class ImplementationRun(_Model):
     role: Literal["base", "reference_a", "reference_b", "cheater"]
     # harness_error / timeout mean the tests never ran properly: never counted as a kill (D3)
     status: Literal["ok", "harness_error", "timeout"]
-    results: list[TestResult] = Field(default_factory=list)
+    results: list[TestResult] = Field(default_factory=list)  # in execution order
     duration_s: float = 0.0
+    cheater_kind: Literal["generic", "security"] | None = None
+    flaw: str = ""
+    collection_errors: list[str] = Field(default_factory=list)
+    detail: str = ""  # why a run is a harness error
+
+    def outcome(self, nodeid: str) -> str:
+        return next((r.outcome for r in self.results if r.nodeid == nodeid), "missing")
 
     def passed(self, suite: Suite) -> list[bool]:
         return [r.outcome == "passed" for r in self.results if r.suite == suite]
@@ -303,6 +310,7 @@ class GateResult(_Model):
     gate: GateId
     passed: bool
     detail: str = ""
+    applicable: bool = True  # e.g. G5 without a reference B in the golden example
 
 
 class CoverageReport(_Model):
@@ -323,7 +331,8 @@ class KillMatrix(_Model):
 
     @property
     def ship(self) -> bool:
-        return bool(self.gates) and all(g.passed for g in self.gates)
+        applicable = [g for g in self.gates if g.applicable]
+        return bool(applicable) and all(g.passed for g in applicable)
 
 
 # --------------------------------------------------------------------------------------------

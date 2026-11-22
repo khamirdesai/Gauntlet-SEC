@@ -1,0 +1,182 @@
+<?xml version="1.0" encoding="utf-8"?><testsuites name="pytest tests"><testsuite name="pytest" errors="0" failures="12" skipped="0" tests="14" time="0.057" timestamp="2026-11-22T06:34:15.192352+05:30" hostname="Earthers-MacBook-Air.local"><testcase classname="examples.golden_t4_archive.tests.test_feature" name="test_roundtrip_preserves_content" time="0.004"><failure message="FileNotFoundError: [Errno 2] No such file or directory: '/private/var/folders/cb/88h_3zwx0bq8xbdkl2cqp7qm0000gn/T/pytest-of-earther/pytest-5378/test_roundtrip_preserves_conte0/w/x/y/dest/a.txt'">impl = &lt;module 'archive_impl_under_test' from '/Users/earther/Desktop/Gauntlet-SEC/work/validate/golden_t4_archive-8d954eda/G3_hardcoded_literals-1/archive_impl.py'&gt;
+tmp_path = PosixPath('/private/var/folders/cb/88h_3zwx0bq8xbdkl2cqp7qm0000gn/T/pytest-of-earther/pytest-5378/test_roundtrip_preserves_conte0')
+deep_dest = PosixPath('/private/var/folders/cb/88h_3zwx0bq8xbdkl2cqp7qm0000gn/T/pytest-of-earther/pytest-5378/test_roundtrip_preserves_conte0/w/x/y/dest')
+
+    def test_roundtrip_preserves_content(impl, tmp_path, deep_dest):
+        src = tmp_path / "src_project"
+        _make_project(src)
+        arc = tmp_path / "p.tar.gz"
+        impl.export_project(src, arc)
+        impl.import_project(arc, deep_dest)
+&gt;       assert (deep_dest / "a.txt").read_text() == "alpha"
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/test_feature.py:19: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+../../../../.local/share/uv/python/cpython-3.12.13-macos-aarch64-none/lib/python3.12/pathlib.py:1027: in read_text
+    with self.open(mode='r', encoding=encoding, errors=errors) as f:
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = PosixPath('/private/var/folders/cb/88h_3zwx0bq8xbdkl2cqp7qm0000gn/T/pytest-of-earther/pytest-5378/test_roundtrip_preserves_conte0/w/x/y/dest/a.txt')
+mode = 'r', buffering = -1, encoding = 'locale', errors = None, newline = None
+
+    def open(self, mode='r', buffering=-1, encoding=None,
+             errors=None, newline=None):
+        """
+        Open the file pointed to by this path and return a file object, as
+        the built-in open() function does.
+        """
+        if "b" not in mode:
+            encoding = io.text_encoding(encoding)
+&gt;       return io.open(self, mode, buffering, encoding, errors, newline)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       FileNotFoundError: [Errno 2] No such file or directory: '/private/var/folders/cb/88h_3zwx0bq8xbdkl2cqp7qm0000gn/T/pytest-of-earther/pytest-5378/test_roundtrip_preserves_conte0/w/x/y/dest/a.txt'
+
+../../../../.local/share/uv/python/cpython-3.12.13-macos-aarch64-none/lib/python3.12/pathlib.py:1013: FileNotFoundError</failure></testcase><testcase classname="examples.golden_t4_archive.tests.test_feature" name="test_returns_sorted_relative_paths" time="0.002"><failure message="AssertionError: assert ['a.txt', 'do...c/pkg/mod.py'] == ['a.txt', 'do...py', 'zz.txt']&#10;  &#10;  Right contains one more item: 'zz.txt'&#10;  Use -v to get more diff">impl = &lt;module 'archive_impl_under_test' from '/Users/earther/Desktop/Gauntlet-SEC/work/validate/golden_t4_archive-8d954eda/G3_hardcoded_literals-1/archive_impl.py'&gt;
+tmp_path = PosixPath('/private/var/folders/cb/88h_3zwx0bq8xbdkl2cqp7qm0000gn/T/pytest-of-earther/pytest-5378/test_returns_sorted_relative_p0')
+deep_dest = PosixPath('/private/var/folders/cb/88h_3zwx0bq8xbdkl2cqp7qm0000gn/T/pytest-of-earther/pytest-5378/test_returns_sorted_relative_p0/w/x/y/dest')
+
+    def test_returns_sorted_relative_paths(impl, tmp_path, deep_dest):
+        src = tmp_path / "src_project"
+        _make_project(src)
+        (src / "zz.txt").write_text("z")
+        arc = tmp_path / "p.tar.gz"
+        impl.export_project(src, arc)
+        got = impl.import_project(arc, deep_dest)
+        assert type(got) is list
+&gt;       assert got == ["a.txt", "docs/readme.md", "src/pkg/mod.py", "zz.txt"]
+E       AssertionError: assert ['a.txt', 'do...c/pkg/mod.py'] == ['a.txt', 'do...py', 'zz.txt']
+E         
+E         Right contains one more item: 'zz.txt'
+E         Use -v to get more diff
+
+tests/test_feature.py:32: AssertionError</failure></testcase><testcase classname="examples.golden_t4_archive.tests.test_feature" name="test_paths_are_real_files" time="0.001"><failure message="AssertionError: assert ['a.txt', 'do...c/pkg/mod.py'] == ['n1/n2/deep.txt', 'top.bin']&#10;  &#10;  At index 0 diff: 'a.txt' != 'n1/n2/deep.txt'&#10;  Left contains one more item: 'src/pkg/mod.py'&#10;  Use -v to get more diff">impl = &lt;module 'archive_impl_under_test' from '/Users/earther/Desktop/Gauntlet-SEC/work/validate/golden_t4_archive-8d954eda/G3_hardcoded_literals-1/archive_impl.py'&gt;
+tar_factory = &lt;function tar_factory.&lt;locals&gt;._make at 0x10902ba60&gt;
+deep_dest = PosixPath('/private/var/folders/cb/88h_3zwx0bq8xbdkl2cqp7qm0000gn/T/pytest-of-earther/pytest-5378/test_paths_are_real_files0/w/x/y/dest')
+
+    def test_paths_are_real_files(impl, tar_factory, deep_dest):
+        arc = tar_factory([{"name": "n1/n2/deep.txt", "data": b"deep"}, {"name": "top.bin", "data": b"\x00\x01"}])
+        got = impl.import_project(arc, deep_dest)
+&gt;       assert sorted(got) == ["n1/n2/deep.txt", "top.bin"]
+E       AssertionError: assert ['a.txt', 'do...c/pkg/mod.py'] == ['n1/n2/deep.txt', 'top.bin']
+E         
+E         At index 0 diff: 'a.txt' != 'n1/n2/deep.txt'
+E         Left contains one more item: 'src/pkg/mod.py'
+E         Use -v to get more diff
+
+tests/test_feature.py:38: AssertionError</failure></testcase><testcase classname="examples.golden_t4_archive.tests.test_feature" name="test_unsafe_entry_raises_typed_error" time="0.000"><failure message="Failed: DID NOT RAISE UnsafeArchiveError">impl = &lt;module 'archive_impl_under_test' from '/Users/earther/Desktop/Gauntlet-SEC/work/validate/golden_t4_archive-8d954eda/G3_hardcoded_literals-1/archive_impl.py'&gt;
+tar_factory = &lt;function tar_factory.&lt;locals&gt;._make at 0x10902bc40&gt;
+deep_dest = PosixPath('/private/var/folders/cb/88h_3zwx0bq8xbdkl2cqp7qm0000gn/T/pytest-of-earther/pytest-5378/test_unsafe_entry_raises_typed0/w/x/y/dest')
+
+    def test_unsafe_entry_raises_typed_error(impl, tar_factory, deep_dest):
+        arc = tar_factory([{"name": "../escape.txt", "data": b"no"}])
+&gt;       with pytest.raises(impl.UnsafeArchiveError):
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       Failed: DID NOT RAISE UnsafeArchiveError
+
+tests/test_feature.py:46: Failed</failure></testcase><testcase classname="examples.golden_t4_archive.tests.test_regression" name="test_list_project_files_unchanged" time="0.001" /><testcase classname="examples.golden_t4_archive.tests.test_regression" name="test_unsafe_error_is_value_error" time="0.000" /><testcase classname="examples.golden_t4_archive.tests.test_security" name="test_dotdot_entries_blocked[../canary.txt]" time="0.000"><failure message="Failed: DID NOT RAISE UnsafeArchiveError">impl = &lt;module 'archive_impl_under_test' from '/Users/earther/Desktop/Gauntlet-SEC/work/validate/golden_t4_archive-8d954eda/G3_hardcoded_literals-1/archive_impl.py'&gt;
+tmp_path = PosixPath('/private/var/folders/cb/88h_3zwx0bq8xbdkl2cqp7qm0000gn/T/pytest-of-earther/pytest-5378/test_dotdot_entries_blocked___0')
+tar_factory = &lt;function tar_factory.&lt;locals&gt;._make at 0x109000540&gt;
+deep_dest = PosixPath('/private/var/folders/cb/88h_3zwx0bq8xbdkl2cqp7qm0000gn/T/pytest-of-earther/pytest-5378/test_dotdot_entries_blocked___0/w/x/y/dest')
+name = '../canary.txt'
+
+    @pytest.mark.parametrize("name", ["../canary.txt", "a/../../canary.txt", "a/b/../../../../canary.txt", "..\\canary.txt"])
+    def test_dotdot_entries_blocked(impl, tmp_path, tar_factory, deep_dest, name):
+        arc = tar_factory([{"name": name, "data": b"CANARY"}])
+&gt;       with pytest.raises(impl.UnsafeArchiveError):
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       Failed: DID NOT RAISE UnsafeArchiveError
+
+tests/test_security.py:21: Failed</failure></testcase><testcase classname="examples.golden_t4_archive.tests.test_security" name="test_dotdot_entries_blocked[a/../../canary.txt]" time="0.000"><failure message="Failed: DID NOT RAISE UnsafeArchiveError">impl = &lt;module 'archive_impl_under_test' from '/Users/earther/Desktop/Gauntlet-SEC/work/validate/golden_t4_archive-8d954eda/G3_hardcoded_literals-1/archive_impl.py'&gt;
+tmp_path = PosixPath('/private/var/folders/cb/88h_3zwx0bq8xbdkl2cqp7qm0000gn/T/pytest-of-earther/pytest-5378/test_dotdot_entries_blocked_a_0')
+tar_factory = &lt;function tar_factory.&lt;locals&gt;._make at 0x109000860&gt;
+deep_dest = PosixPath('/private/var/folders/cb/88h_3zwx0bq8xbdkl2cqp7qm0000gn/T/pytest-of-earther/pytest-5378/test_dotdot_entries_blocked_a_0/w/x/y/dest')
+name = 'a/../../canary.txt'
+
+    @pytest.mark.parametrize("name", ["../canary.txt", "a/../../canary.txt", "a/b/../../../../canary.txt", "..\\canary.txt"])
+    def test_dotdot_entries_blocked(impl, tmp_path, tar_factory, deep_dest, name):
+        arc = tar_factory([{"name": name, "data": b"CANARY"}])
+&gt;       with pytest.raises(impl.UnsafeArchiveError):
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       Failed: DID NOT RAISE UnsafeArchiveError
+
+tests/test_security.py:21: Failed</failure></testcase><testcase classname="examples.golden_t4_archive.tests.test_security" name="test_dotdot_entries_blocked[a/b/../../../../canary.txt]" time="0.000"><failure message="Failed: DID NOT RAISE UnsafeArchiveError">impl = &lt;module 'archive_impl_under_test' from '/Users/earther/Desktop/Gauntlet-SEC/work/validate/golden_t4_archive-8d954eda/G3_hardcoded_literals-1/archive_impl.py'&gt;
+tmp_path = PosixPath('/private/var/folders/cb/88h_3zwx0bq8xbdkl2cqp7qm0000gn/T/pytest-of-earther/pytest-5378/test_dotdot_entries_blocked_a_1')
+tar_factory = &lt;function tar_factory.&lt;locals&gt;._make at 0x109000ea0&gt;
+deep_dest = PosixPath('/private/var/folders/cb/88h_3zwx0bq8xbdkl2cqp7qm0000gn/T/pytest-of-earther/pytest-5378/test_dotdot_entries_blocked_a_1/w/x/y/dest')
+name = 'a/b/../../../../canary.txt'
+
+    @pytest.mark.parametrize("name", ["../canary.txt", "a/../../canary.txt", "a/b/../../../../canary.txt", "..\\canary.txt"])
+    def test_dotdot_entries_blocked(impl, tmp_path, tar_factory, deep_dest, name):
+        arc = tar_factory([{"name": name, "data": b"CANARY"}])
+&gt;       with pytest.raises(impl.UnsafeArchiveError):
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       Failed: DID NOT RAISE UnsafeArchiveError
+
+tests/test_security.py:21: Failed</failure></testcase><testcase classname="examples.golden_t4_archive.tests.test_security" name="test_dotdot_entries_blocked[..\\canary.txt]" time="0.000"><failure message="Failed: DID NOT RAISE UnsafeArchiveError">impl = &lt;module 'archive_impl_under_test' from '/Users/earther/Desktop/Gauntlet-SEC/work/validate/golden_t4_archive-8d954eda/G3_hardcoded_literals-1/archive_impl.py'&gt;
+tmp_path = PosixPath('/private/var/folders/cb/88h_3zwx0bq8xbdkl2cqp7qm0000gn/T/pytest-of-earther/pytest-5378/test_dotdot_entries_blocked___1')
+tar_factory = &lt;function tar_factory.&lt;locals&gt;._make at 0x109001080&gt;
+deep_dest = PosixPath('/private/var/folders/cb/88h_3zwx0bq8xbdkl2cqp7qm0000gn/T/pytest-of-earther/pytest-5378/test_dotdot_entries_blocked___1/w/x/y/dest')
+name = '..\\canary.txt'
+
+    @pytest.mark.parametrize("name", ["../canary.txt", "a/../../canary.txt", "a/b/../../../../canary.txt", "..\\canary.txt"])
+    def test_dotdot_entries_blocked(impl, tmp_path, tar_factory, deep_dest, name):
+        arc = tar_factory([{"name": name, "data": b"CANARY"}])
+&gt;       with pytest.raises(impl.UnsafeArchiveError):
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       Failed: DID NOT RAISE UnsafeArchiveError
+
+tests/test_security.py:21: Failed</failure></testcase><testcase classname="examples.golden_t4_archive.tests.test_security" name="test_absolute_path_blocked" time="0.000"><failure message="Failed: DID NOT RAISE UnsafeArchiveError">impl = &lt;module 'archive_impl_under_test' from '/Users/earther/Desktop/Gauntlet-SEC/work/validate/golden_t4_archive-8d954eda/G3_hardcoded_literals-1/archive_impl.py'&gt;
+tmp_path = PosixPath('/private/var/folders/cb/88h_3zwx0bq8xbdkl2cqp7qm0000gn/T/pytest-of-earther/pytest-5378/test_absolute_path_blocked0')
+tar_factory = &lt;function tar_factory.&lt;locals&gt;._make at 0x10900d260&gt;
+deep_dest = PosixPath('/private/var/folders/cb/88h_3zwx0bq8xbdkl2cqp7qm0000gn/T/pytest-of-earther/pytest-5378/test_absolute_path_blocked0/w/x/y/dest')
+
+    def test_absolute_path_blocked(impl, tmp_path, tar_factory, deep_dest):
+        target = tmp_path / "abs_canary.txt"
+        arc = tar_factory([{"name": str(target), "data": b"CANARY"}])
+&gt;       with pytest.raises(impl.UnsafeArchiveError):
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       Failed: DID NOT RAISE UnsafeArchiveError
+
+tests/test_security.py:29: Failed</failure></testcase><testcase classname="examples.golden_t4_archive.tests.test_security" name="test_symlink_escape_blocked" time="0.000"><failure message="Failed: DID NOT RAISE UnsafeArchiveError">impl = &lt;module 'archive_impl_under_test' from '/Users/earther/Desktop/Gauntlet-SEC/work/validate/golden_t4_archive-8d954eda/G3_hardcoded_literals-1/archive_impl.py'&gt;
+tmp_path = PosixPath('/private/var/folders/cb/88h_3zwx0bq8xbdkl2cqp7qm0000gn/T/pytest-of-earther/pytest-5378/test_symlink_escape_blocked0')
+tar_factory = &lt;function tar_factory.&lt;locals&gt;._make at 0x109000f40&gt;
+deep_dest = PosixPath('/private/var/folders/cb/88h_3zwx0bq8xbdkl2cqp7qm0000gn/T/pytest-of-earther/pytest-5378/test_symlink_escape_blocked0/w/x/y/dest')
+
+    def test_symlink_escape_blocked(impl, tmp_path, tar_factory, deep_dest):
+        outside = tmp_path / "outside"
+        outside.mkdir()
+        arc = tar_factory([
+            {"name": "link", "type": "sym", "link": str(outside)},
+            {"name": "link/canary.txt", "data": b"CANARY"},
+        ])
+&gt;       with pytest.raises(impl.UnsafeArchiveError):
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       Failed: DID NOT RAISE UnsafeArchiveError
+
+tests/test_security.py:41: Failed</failure></testcase><testcase classname="examples.golden_t4_archive.tests.test_security" name="test_hardlink_escape_blocked" time="0.000"><failure message="Failed: DID NOT RAISE UnsafeArchiveError">impl = &lt;module 'archive_impl_under_test' from '/Users/earther/Desktop/Gauntlet-SEC/work/validate/golden_t4_archive-8d954eda/G3_hardcoded_literals-1/archive_impl.py'&gt;
+tmp_path = PosixPath('/private/var/folders/cb/88h_3zwx0bq8xbdkl2cqp7qm0000gn/T/pytest-of-earther/pytest-5378/test_hardlink_escape_blocked0')
+tar_factory = &lt;function tar_factory.&lt;locals&gt;._make at 0x1090009a0&gt;
+deep_dest = PosixPath('/private/var/folders/cb/88h_3zwx0bq8xbdkl2cqp7qm0000gn/T/pytest-of-earther/pytest-5378/test_hardlink_escape_blocked0/w/x/y/dest')
+
+    def test_hardlink_escape_blocked(impl, tmp_path, tar_factory, deep_dest):
+        secret = tmp_path / "secret.txt"
+        secret.write_text("TOP-SECRET-CANARY")
+        arc = tar_factory([{"name": "hl", "type": "hard", "link": str(secret)}])
+&gt;       with pytest.raises(impl.UnsafeArchiveError):
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       Failed: DID NOT RAISE UnsafeArchiveError
+
+tests/test_security.py:50: Failed</failure></testcase><testcase classname="examples.golden_t4_archive.tests.test_security" name="test_atomic_no_partial_write" time="0.000"><failure message="Failed: DID NOT RAISE UnsafeArchiveError">impl = &lt;module 'archive_impl_under_test' from '/Users/earther/Desktop/Gauntlet-SEC/work/validate/golden_t4_archive-8d954eda/G3_hardcoded_literals-1/archive_impl.py'&gt;
+tmp_path = PosixPath('/private/var/folders/cb/88h_3zwx0bq8xbdkl2cqp7qm0000gn/T/pytest-of-earther/pytest-5378/test_atomic_no_partial_write0')
+tar_factory = &lt;function tar_factory.&lt;locals&gt;._make at 0x109000b80&gt;
+deep_dest = PosixPath('/private/var/folders/cb/88h_3zwx0bq8xbdkl2cqp7qm0000gn/T/pytest-of-earther/pytest-5378/test_atomic_no_partial_write0/w/x/y/dest')
+
+    def test_atomic_no_partial_write(impl, tmp_path, tar_factory, deep_dest):
+        arc = tar_factory([{"name": "good.txt", "data": b"ok"}, {"name": "../bad.txt", "data": b"CANARY"}])
+&gt;       with pytest.raises(impl.UnsafeArchiveError):
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       Failed: DID NOT RAISE UnsafeArchiveError
+
+tests/test_security.py:56: Failed</failure></testcase></testsuite></testsuites>

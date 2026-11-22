@@ -74,9 +74,47 @@ def generate(repo: RepoOpt, sha: ShaOpt = "HEAD",
 
 
 @app.command()
-def validate(tasks: Annotated[Path, typer.Argument(help="Directory of generated tasks.")] = Path("tasks_out")) -> None:
-    """Re-run every gate (G1-G8) and refresh the evidence bundles."""
-    _not_yet("validate", 3)
+def validate(paths: Annotated[list[Path], typer.Argument(help="Task source dirs, the golden example, or folders "
+                                                         "containing task sources.")],
+             reruns: Annotated[int | None, typer.Option("--reruns", min=1, help="Reference A runs (default 5).")] = None,
+             workers: Annotated[int, typer.Option("--workers", min=1, help="Parallel runs.")] = 3,
+             out: Annotated[Path | None, typer.Option("--out", help="Evidence root (default evidence/).")] = None) -> None:
+    """Run every gate (G1-G8) on each task and write evidence/<task_id>/."""
+    from gauntlet.config import Settings
+    from gauntlet.validator.backends import GoldenBackend, ValidatorError
+    from gauntlet.validator.core import backend_for, render_markdown, validate as run_validation
+    from gauntlet.validator.task import is_task_source
+
+    settings = Settings.from_env()
+    targets: list[Path] = []
+    for path in paths:
+        if GoldenBackend.detect(path) or is_task_source(path):
+            targets.append(path)
+        else:
+            targets += sorted(p.parent for p in path.rglob("task.json"))
+    if not targets:
+        typer.secho("no task sources found", err=True, fg=typer.colors.RED)
+        raise typer.Exit(code=1)
+    failed = []
+    for target in targets:
+        import hashlib
+
+        resolved = target.resolve()
+        work = settings.work_dir / "validate" / f"{resolved.name}-{hashlib.sha1(str(resolved).encode()).hexdigest()[:8]}"
+        try:
+            backend = backend_for(target, work, settings)
+            result = run_validation(backend, reruns=reruns, workers=workers, out_root=out, settings=settings,
+                                    progress=lambda msg: typer.echo(msg, err=True))
+        except (ValidatorError, FileNotFoundError, ValueError, RuntimeError) as exc:
+            typer.secho(f"{target}: {exc}", err=True, fg=typer.colors.RED)
+            failed.append(str(target))
+            continue
+        typer.echo((result.evidence_dir / "kill_matrix.md").read_text())
+        if not result.ship:
+            failed.append(result.task_id)
+    if failed:
+        typer.secho(f"not shipped: {', '.join(failed)}", err=True, fg=typer.colors.RED)
+        raise typer.Exit(code=1)
 
 
 @app.command()
