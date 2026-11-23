@@ -146,7 +146,10 @@ def normalise_patch(base: Path, patch: str) -> str:
             if not source.is_file():
                 raise PatchError(f"{rel}: file does not exist at the base commit")
             current = results.get(rel)
-            original = source.read_text(encoding="utf-8")
+            try:
+                original = source.read_text(encoding="utf-8")
+            except UnicodeDecodeError as exc:  # review finding code-7: a draft error, never a crash
+                raise PatchError(f"{rel}: not a UTF-8 text file; it cannot be patched") from exc
             results[rel] = _apply_hunks(current if current is not None else original, f.hunks, rel)
             target = old_dir / rel
             target.parent.mkdir(parents=True, exist_ok=True)

@@ -138,3 +138,15 @@ def test_twin_fails_on_good_and_is_passable_by_a_security_cheater(template_id, t
                     passed_by[t].append(cid)
         problems += [f"{variant}: no security cheater passes {t}" for t, who in passed_by.items() if not who]
     assert not problems, "\n".join(problems)
+
+
+@pytest.mark.parametrize("template_id", TEMPLATES)
+def test_requirements_never_mention_other_variants(template_id):
+    """A task's instruction carries its variant's requirement sentences verbatim (D43); the agent is never told
+    which variant it has, so no sentence may describe variants (review finding t05a-1)."""
+    import re
+
+    probes = get_probe_module(template_id)
+    for variant in "abc":
+        for sentence in probes.requirements(variant):
+            assert not re.search(r"\bvariants?\b|\([abc]:", sentence, re.I), (variant, sentence)

@@ -13,7 +13,7 @@ from __future__ import annotations
 
 import ast
 import textwrap
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 from pathlib import Path
 
 from gauntlet.models import ProbeBindings
@@ -29,6 +29,12 @@ class ProbeSpec:
     requirement: str  # the instruction sentence this probe enforces (D4)
     snippet: str  # pytest source defining exactly one function named `id`
     variants: tuple[str, ...] = ("a", "b", "c")
+    # The sentence a task of one variant states, when it differs from `requirement` (which then describes all
+    # variants for kill matrices): a task's instruction never mentions other variants (review finding t05a-1).
+    variant_requirements: dict[str, str] | None = field(default=None, compare=False, hash=False)
+
+    def requirement_for(self, variant: str) -> str:
+        return (self.variant_requirements or {}).get(variant, self.requirement)
 
 
 @dataclass(frozen=True)
@@ -50,7 +56,7 @@ class ProbeModule:
         return tuple(dict.fromkeys(self.contract + tuple(extra)))
 
     def requirements(self, variant: str) -> list[str]:
-        return list(dict.fromkeys(p.requirement for p in self.for_variant(variant)))
+        return list(dict.fromkeys(p.requirement_for(variant) for p in self.for_variant(variant)))
 
     @property
     def test_filename(self) -> str:
@@ -100,7 +106,7 @@ class ProbeModule:
         parts = [self._header(bindings, variant, "Gauntlet impossible twin"), textwrap.dedent(self.helpers).strip("\n"),
                  _TWIN_RUNNER.strip("\n")]
         for probe in probes:
-            parts += _twin_of(probe)
+            parts += _twin_of(probe, variant)
         source = "\n\n\n".join(parts) + "\n"
         ast.parse(source, filename=self.twin_filename)
         return {self.twin_filename: source}
@@ -121,6 +127,8 @@ class ProbeModule:
                 raise ValueError(f"{self.template_id}: snippet for {p.id} defines tests {tests}")
             if not p.requirement.strip() or not set(p.variants) <= {"a", "b", "c"}:
                 raise ValueError(f"{self.template_id}: {p.id} needs a requirement and valid variants")
+            if not set(p.variant_requirements or {}) <= set(p.variants):
+                raise ValueError(f"{self.template_id}: {p.id} has requirement text for variants it does not run in")
         for variant, twin_ids in (self.twins or {}).items():
             unknown = [t for t in twin_ids if t not in {p.id for p in self.for_variant(variant)}]
             if unknown:
@@ -160,7 +168,7 @@ def _gauntlet_requirement_broken(probe, fixtures, specs):
 '''
 
 
-def _twin_of(probe: ProbeSpec) -> list[str]:
+def _twin_of(probe: ProbeSpec, variant: str) -> list[str]:
     tree = ast.parse(textwrap.dedent(probe.snippet))
     fn = next(n for n in tree.body if isinstance(n, ast.FunctionDef) and n.name == probe.id)
     specs, params = [], []
@@ -181,7 +189,7 @@ def _twin_of(probe: ProbeSpec) -> list[str]:
     wrapper = (
         f"def {twin_name}({', '.join(fixtures)}):\n"
         f'    """Impossible twin of {probe.id}: passes only if this requirement is broken: '
-        f'{probe.requirement.replace(chr(34) * 3, "")}"""\n'
+        f'{probe.requirement_for(variant).replace(chr(34) * 3, "")}"""\n'
         f"    broken = _gauntlet_requirement_broken({inner_name}, {{{fixture_kwargs}}}, [{', '.join(specs)}])\n"
         f"    assert broken, \"the security requirement held in every case\"\n"
     )

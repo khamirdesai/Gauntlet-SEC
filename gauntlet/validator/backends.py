@@ -49,7 +49,8 @@ RUN_CONTROL = "--maxfail=1000000 -k '' -m ''"
 PREPARE_REPO = ("set -e; find /repo -mindepth 1 -maxdepth 1 ! -name '*.egg-info' -exec rm -rf {} +; "
                 "cp -a /tmp/gauntlet-tree/. /repo/; chown -R agent:agent /repo /opt/gauntlet; ")
 # A reference patch may not touch tests or anything that configures test or coverage runs.
-PROTECTED_NAMES = {"conftest.py", "pytest.ini", "tox.ini", "setup.cfg", ".coveragerc", "pyproject.toml", "noxfile.py",
+PROTECTED_NAMES = {"conftest.py", "pytest.ini", "pytest.toml", ".pytest.toml", ".pytest.ini", "tox.ini", "setup.cfg",
+                   ".coveragerc", "pyproject.toml", "noxfile.py",
                    "setup.py"}
 
 
@@ -89,6 +90,11 @@ class ImplSpec:
 
 class ValidatorError(RuntimeError):
     """The task cannot be validated at all (missing inputs, environment failure)."""
+
+
+class InfrastructureError(ValidatorError):
+    """Docker itself failed (not running, create/cp failed): nothing about the task is known, so the result must
+    never be cached or counted (review finding code-2)."""
 
 
 def _results(report: dict, classify) -> list[TestResult]:
@@ -265,7 +271,7 @@ class DockerRepoBackend:
 
     def prepare(self) -> None:
         if not docker_available():
-            raise ValidatorError("Docker is not available")
+            raise InfrastructureError("Docker is not available")
         for stale in ("runs", "trees"):  # no leftovers (junit, trees) from an earlier validation
             if (self.work / stale).exists():
                 shutil.rmtree(self.work / stale)
@@ -379,7 +385,7 @@ class DockerRepoBackend:
                   self.profile.env_image, "sh", "-c", script]
         proc = subprocess.run(create, capture_output=True, text=True)
         if proc.returncode != 0:
-            raise ValidatorError(f"docker create failed: {proc.stderr.strip()}")
+            raise InfrastructureError(f"docker create failed: {proc.stderr.strip()}")
         copied: dict[str, bool] = {}
         try:
             support = tree.parent / f"{tree.name}-support"
@@ -390,7 +396,7 @@ class DockerRepoBackend:
             for src, dst in ((f"{tree}/.", f"{name}:/tmp/gauntlet-tree"), (f"{support}/.", f"{name}:/opt/gauntlet")):
                 cp = subprocess.run(["docker", "cp", src, dst], capture_output=True, text=True)
                 if cp.returncode != 0:
-                    raise ValidatorError(f"docker cp failed: {cp.stderr.strip()}")
+                    raise InfrastructureError(f"docker cp failed: {cp.stderr.strip()}")
             try:
                 run = subprocess.run(["docker", "start", "-a", name], capture_output=True, text=True,
                                      timeout=self.timeout)

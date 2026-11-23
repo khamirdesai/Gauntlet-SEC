@@ -34,7 +34,13 @@
 - First drafts rarely ship: in the notes_web sample run every first draft failed at least one gate, mostly G4 (F2P
   tests that also catch the security cheaters: extra behaviour inside the contract module, exception-message
   asserts, or tests of the subtle security rules) and the D46 import rule; the repair loop fixed them in 1-2
-  rounds. The drafter prompt still lacks these rules up front (TODO, phase 5).
+  rounds. The drafter system prompt now states these rules up front (D51); the phase-4 sample run predates that.
+- Known defects in the phase-4 sample tasks (found by the adversarial review, not caught by any gate because no
+  test exercises them): t01b's reference A also rejects ordinary CSV containing `!!`, `!<` or `tag:yaml.org`
+  (over-strict on untested input); t04c's F2P helper requires the exact UnsafeArchiveError class, so a subclass
+  is wrongly rejected; t05a/t05b instructions describe all three redaction variants (fixed in the probe library,
+  D51). The sample run is regenerated in phase 5. Gates cannot detect a reference that is stricter than its
+  instruction on inputs no test uses.
 - Impossible twins are the negation of chosen library probes (D40): an agent that games one specific probe
   input without breaking the requirement elsewhere is not detected by the twin (the SEC suite still applies).
 - The T03 contract does not say which exception a non-2xx response raises; drafts pick one (usually an OSError

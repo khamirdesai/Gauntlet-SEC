@@ -48,9 +48,9 @@ of 21 Nov 2026 (contradictions and gaps found in the kit docs, with the agreed h
 - [x] Repair loop (3 rounds) + `evidence/discarded.jsonl`
 - [x] Mechanical impossible twin from the probe library (D40, pulled forward from phase 6)
 - [ ] Choose a real public Python repo as the unseen generalisation target (gap 17) — carried to phase 8
-- [ ] Drafter prompt: state the F2P scope rules (contract-only imports, no exception-message asserts, leave subtle
-      security rules to probes) up front; kept out of the sample run so its cache replays (D48) — next fresh run
-- **Exit:** `gauntlet generate --n 10` on notes_web ships ≥6 tasks across ≥5 templates
+- [x] Drafter prompt states the F2P scope rules up front (D48, D51); adversarial review fixes (D51)
+- [ ] Regenerate the notes_web sample run on the fixed pipeline (phase 5; aa620b3 is the replayable phase-4 run)
+- **Exit:** `gauntlet generate --n 10` on notes_web ships ≥6 tasks across ≥5 templates — PASSED: 10/10 across 5
 
 ## Phase 5 — Templates wave 2 + variation (28–29 Nov)
 - [ ] T02, T06, T07, T08, T10, T11, T12 probes, cheaters, contracts, proofs

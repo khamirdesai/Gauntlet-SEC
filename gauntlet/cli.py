@@ -78,12 +78,13 @@ def generate(repo: RepoOpt, sha: ShaOpt = "HEAD",
     from gauntlet.config import Settings
     from gauntlet.drafter.llm import LLMError
     from gauntlet.pipeline import generate as run_generate
+    from gauntlet.validator.backends import ValidatorError
 
     settings = Settings.from_env().model_copy(update={"seed": seed})
     try:
         result = run_generate(repo, sha, n, seed, settings=settings, workers=workers,
                               say=lambda msg: typer.echo(msg, err=True))
-    except (AnalyzerError, LLMError, TemplateCatalogueError) as exc:
+    except (AnalyzerError, LLMError, TemplateCatalogueError, ValidatorError) as exc:
         typer.secho(f"gauntlet generate: {exc}", err=True, fg=typer.colors.RED)
         raise typer.Exit(code=1) from exc
     typer.echo(result.summary_path.read_text())

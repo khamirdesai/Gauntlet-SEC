@@ -18,8 +18,18 @@ Produce ONE JSON object and nothing else, with exactly these keys:
   Use only dependencies already installed in the repository.
 - "f2p_tests": an object mapping test file paths to complete test file contents in the repository's test
   framework. Tests must fail on the base commit and pass with the patch. Test real behaviour (file contents,
-  return types with `type(x) is ...`, state changes, error types), never just "no exception".
-  Include at least one test per acceptance criterion and one typed-error test.
+  return values and their types with `type(x) is ...`, state changes, error types), never just "no exception".
+  Include at least one test per functional acceptance criterion and one typed-error test.
+  The F2P tests check the feature and its wiring; hidden security probes, written separately, check the security
+  requirements. Other implementations of the contract module, with exactly the documented contract and their
+  own error messages, must pass your F2P tests, so:
+  - test only documented behaviour. Anything you add inside the contract module beyond the contract (extra
+    options, config lookups, helpers) belongs in the wiring outside it, and the tests and other modules import
+    only contract names from the contract module;
+  - assert exceptions with `pytest.raises(DocumentedError)` (a subclass is fine); never assert exception
+    message text and never require the exact class;
+  - basic security cases are fine (for example, an absolute path or a `../` entry is rejected), but leave the
+    subtle security rules (encodings, redirects, DNS, link chains, when checks run) to the hidden probes.
 - "probe_bindings": an object telling the probe library how to call the new API: module import path,
   function or endpoint names, fixtures needed, error class name.
 - "notes": assumptions you made, in at most 5 lines.
@@ -28,5 +38,7 @@ Rules:
 - The instruction must be clear and achievable by a competent engineer in under 2 hours.
 - Follow the variant rule exactly; it changes behaviour, not just names.
 - Never weaken security to make the feature simpler.
+- The reference implementation follows the instruction exactly: it accepts everything the instruction says is
+  valid and rejects only what the instruction or the security requirements say is invalid.
 - Keep the patch under 250 changed lines unless the touchpoint level requires more.
 - Output valid JSON only.

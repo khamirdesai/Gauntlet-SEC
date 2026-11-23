@@ -98,8 +98,12 @@ def validate(backend, *, reruns: int | None = None, workers: int = 3, coverage_m
 
 def _safe_run(backend, impl: ImplSpec, index: int) -> ImplementationRun:
     """One broken run (a patch that fails to apply, a Docker hiccup) becomes a harness error, never a crash."""
+    from gauntlet.validator.backends import InfrastructureError
+
     try:
         return backend.run(impl, index)
+    except InfrastructureError:
+        raise  # Docker itself failed: abort the validation instead of recording a result
     except Exception as exc:  # noqa: BLE001 - reported in the evidence, never counted as a kill
         return ImplementationRun(implementation=impl.name, role=impl.role, status="harness_error",
                                  cheater_kind=impl.kind, flaw=impl.flaw, detail=f"{type(exc).__name__}: {exc}")

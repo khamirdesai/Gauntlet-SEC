@@ -15,6 +15,7 @@ from __future__ import annotations
 
 import hashlib
 import json
+import re
 import shutil
 import subprocess
 import sys
@@ -34,8 +35,12 @@ from gauntlet.probes.base import available_templates, get_probe_module
 from gauntlet.templates.loader import load_catalogue
 
 GATE_ORDER = ["G1", "G2", "G3", "G4", "G5", "G6", "G7", "G8"]
+# Everything that can change a validation result or the repair evidence derived from it (review finding code-3)
 CODE_DIGEST_PATHS = ("gauntlet/validator", "gauntlet/probes", "gauntlet/cheaters",
-                     "gauntlet/analyzer/gauntlet_pytest_report.py")
+                     "gauntlet/analyzer/gauntlet_pytest_report.py", "gauntlet/analyzer/detect.py",
+                     "gauntlet/models.py", "gauntlet/pipeline.py", "docs/TEMPLATES.yaml", "Dockerfile.base")
+_ADDRESS = re.compile(r"\b0x[0-9a-fA-F]{6,}\b")
+_PYTEST_TMP = re.compile(r"/tmp/pytest-of-[^/\s]+/pytest-\d+/")
 
 
 @dataclass
@@ -102,12 +107,22 @@ def _digest_dir(paths: list[Path], root: Path) -> str:
     return h.hexdigest()
 
 
-def validator_digest() -> str:
+def validator_digest(settings: Settings | None = None) -> str:
     files = []
     for rel in CODE_DIGEST_PATHS:
         p = REPO_ROOT / rel
         files += list(p.rglob("*.py")) if p.is_dir() else [p]
-    return _digest_dir(files, REPO_ROOT)
+    digest = _digest_dir(files, REPO_ROOT)
+    if settings is not None:  # validation settings that decide gates
+        knobs = (settings.coverage_min, settings.reference_reruns, settings.test_timeout_s, settings.base_image)
+        digest = hashlib.sha256((digest + repr(knobs)).encode()).hexdigest()
+    return digest
+
+
+def stable_message(text: str) -> str:
+    """Pytest output without per-process noise (object addresses, pytest temp roots), so repair prompts, and with
+    them the LLM cache keys, are the same on every run (review finding code-1)."""
+    return _PYTEST_TMP.sub("/tmp/pytest/", _ADDRESS.sub("0x...", text))
 
 
 def _failing_output(validation, gate: str) -> tuple[str, str]:
@@ -125,12 +140,12 @@ def _failing_output(validation, gate: str) -> tuple[str, str]:
     if impl and impl in runs:
         run = runs[impl]
         if run.status != "ok":
-            lines.append(f"{impl}: {run.status}: {run.detail[-1500:]}")
+            lines.append(f"{impl}: {run.status}: {stable_message(run.detail[-1500:])}")
         wanted = expected["F2P"] + expected["SEC"] + expected["P2P"]
         for r in run.results:
             bad = (r.outcome != "passed") if impl != "base" else (r.outcome == "passed" and r.suite in ("F2P", "SEC"))
             if r.nodeid in wanted and bad:
-                lines.append(f"- {r.nodeid}: {r.outcome}\n{r.message[-700:]}")
+                lines.append(f"- {r.nodeid}: {r.outcome}\n{stable_message(r.message[-700:])}")
             if len(lines) >= 12:
                 break
     if gate in ("G3", "G4"):
@@ -142,7 +157,7 @@ def _failing_output(validation, gate: str) -> tuple[str, str]:
                 survived = not f2p_fail if gate == "G3" else (not sec_fail)
                 if survived or r.status != "ok":
                     survivors.append(f"- {r.implementation} ({r.flaw}): status {r.status}"
-                                     + (f", {r.detail[-300:]}" if r.detail else ""))
+                                     + (f", {stable_message(r.detail[-300:])}" if r.detail else ""))
         impl = ", ".join(s.split(" ", 2)[1] for s in survivors[:4])
         lines += survivors
         if gate == "G4":  # why the security cheaters are not plausible: the F2P tests they fail
@@ -152,7 +167,7 @@ def _failing_output(validation, gate: str) -> tuple[str, str]:
                 failed = [t for t in r.results if t.suite == "F2P" and t.outcome != "passed"]
                 if failed:
                     lines.append(f"- {r.implementation} ({r.flaw}) fails {len(failed)} F2P tests, e.g.:")
-                    lines += [f"    {t.nodeid}: {t.outcome}\n{t.message[-500:]}" for t in failed[:2]]
+                    lines += [f"    {t.nodeid}: {t.outcome}\n{stable_message(t.message[-500:])}" for t in failed[:2]]
     if gate == "G7" and validation.coverage and validation.coverage.uncovered:
         lines.append("Uncovered added lines: " + "; ".join(f"{f}: {v}" for f, v in validation.coverage.uncovered.items()))
     if gate == "G8" and validation.leaks:
@@ -164,11 +179,12 @@ def _failing_output(validation, gate: str) -> tuple[str, str]:
 def run_validation(source_dir: Path, settings: Settings, vcache_root: Path, say: Callable[[str], None],
                    workers: int) -> dict:
     """Validate a task source (cached by its content and the validator code) and return a result summary."""
-    from gauntlet.validator.backends import DockerRepoBackend, ValidatorError
+    from gauntlet.validator.backends import DockerRepoBackend, InfrastructureError, ValidatorError
     from gauntlet.validator.core import validate
     from gauntlet.validator.task import TaskSource
 
-    key = hashlib.sha256((_digest_dir(list(source_dir.rglob("*")), source_dir) + validator_digest()).encode()).hexdigest()
+    key = hashlib.sha256((_digest_dir(list(source_dir.rglob("*")), source_dir)
+                          + validator_digest(settings)).encode()).hexdigest()
     cached = vcache_root / key
     task = TaskSource(source_dir)
     evidence_dir = settings.evidence_dir / task.spec.task_id
@@ -185,6 +201,8 @@ def run_validation(source_dir: Path, settings: Settings, vcache_root: Path, say:
     try:
         backend = DockerRepoBackend(task, work, settings, timeout=settings.test_timeout_s)
         validation = validate(backend, workers=workers, settings=settings, progress=say)
+    except InfrastructureError:
+        raise  # never cached: says nothing about the task (review finding code-2)
     except (ValidatorError, FileNotFoundError, ValueError) as exc:
         result = {"ship": False, "error": str(exc), "gates": [], "failing": ["G1"], "matrix_md": "",
                   "repair": {}, "counts": {}}
@@ -358,7 +376,7 @@ def publish(result: GenerateResult, settings: Settings) -> None:
             record = DiscardRecord(task_plan=o.plan, gate=o.gate if o.gate in GATE_ORDER or o.gate == "draft" else "G1",
                                    reason=o.reason[:2000], rounds=o.rounds, task_id=o.task_id, repo=result.repo,
                                    failing_gates=o.failing_gates,
-                                   evidence=str(o.evidence_dir.relative_to(REPO_ROOT)) if o.evidence_dir else "")
+                                   evidence=_display(o.evidence_dir) if o.evidence_dir else "")
             kept.append(record.model_dump_json())
     discard_path.parent.mkdir(parents=True, exist_ok=True)
     discard_path.write_text("".join(line + "\n" for line in kept))
@@ -375,6 +393,14 @@ def publish(result: GenerateResult, settings: Settings) -> None:
                    "status": o.status, "rounds": o.rounds, "failing_gates": o.failing_gates,
                    "history": o.history, "counts": o.counts} for o in result.outcomes]}, indent=1) + "\n")
     result.summary_path = out / "summary.md"
+
+
+def _display(path: Path) -> str:
+    """Path relative to the Gauntlet root when inside it, else absolute (review finding code-8)."""
+    try:
+        return str(Path(path).resolve().relative_to(REPO_ROOT))
+    except ValueError:
+        return str(Path(path).resolve())
 
 
 def render_summary(result: GenerateResult) -> str:

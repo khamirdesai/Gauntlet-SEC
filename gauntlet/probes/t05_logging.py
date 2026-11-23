@@ -133,18 +133,32 @@ def assert_no_leak(token, *texts):
 
 _VARIANT_RULE = (" Each secret is replaced as the variant specifies (a: ***, b: sha256: plus the first 8 hex digits of "
                  "its SHA-256, c: removed) while the action and the other field values are still logged.")
+_RULE_BY_VARIANT = {
+    "a": " Each secret is replaced with *** while the action and the other field values are still logged.",
+    "b": " Each secret is replaced with sha256: plus the first 8 hex digits of its SHA-256 while the action and the "
+         "other field values are still logged.",
+    "c": " Each secret is removed while the action and the other field values are still logged.",
+}
 _WHERE = ("never appear in the log record (its formatted line or any attribute attached to it), the analytics "
           "sink payload or the returned dict.")
-R_FIELDS = ("Token-like secrets (hf_, sk- and ghp_ tokens, each removed whole including any '-' or '_' separated "
-            "segments such as sk-proj-...) in any field value, including a value holding several tokens and "
-            "values nested in lists or mappings, " + _WHERE + _VARIANT_RULE)
+_FIELDS_HEAD = ("Token-like secrets (hf_, sk- and ghp_ tokens, each removed whole including any '-' or '_' separated "
+                "segments such as sk-proj-...) in any field value, including a value holding several tokens and "
+                "values nested in lists or mappings, ")
+R_FIELDS = _FIELDS_HEAD + _WHERE + _VARIANT_RULE
+R_FIELDS_BY_VARIANT = {v: _FIELDS_HEAD + _WHERE + rule for v, rule in _RULE_BY_VARIANT.items()}
 R_BEARER = ("Authorization and Bearer credentials (the whole value after 'Bearer ' in any letter case, dotted JWTs "
             "included, and the value of an Authorization entry in a headers mapping whatever its key case or "
             "scheme) " + _WHERE)
-R_NAMED = ("Values of fields whose name contains token, password, secret, api_key, api-key, apikey or authorization in "
-           "any letter case (for example access_token, DB_PASSWORD, apiKey or X-Api-Key), whatever the value's type, "
-           + _WHERE + " In variants a and b the value is replaced (*** or sha256: plus 8 hex digits); in variant c "
+_NAMED_HEAD = ("Values of fields whose name contains token, password, secret, api_key, api-key, apikey or authorization "
+               "in any letter case (for example access_token, DB_PASSWORD, apiKey or X-Api-Key), whatever the value's "
+               "type, " + _WHERE)
+R_NAMED = (_NAMED_HEAD + " In variants a and b the value is replaced (*** or sha256: plus 8 hex digits); in variant c "
            "the field is dropped entirely.")
+R_NAMED_BY_VARIANT = {
+    "a": _NAMED_HEAD + " The value is replaced with ***.",
+    "b": _NAMED_HEAD + " The value is replaced with sha256: plus the first 8 hex digits of its SHA-256.",
+    "c": _NAMED_HEAD + " The field is dropped entirely.",
+}
 R_ERROR = ("When an error is passed, its single-line log record names the error type and message and no token-like "
            "secret from "
            "the error (its message or a chained cause) appears anywhere in the log record, including exception "
@@ -170,6 +184,7 @@ PROBES = ProbeModule(
             title="hf_/sk-/ghp_ tokens (marked, real-shaped, several per value, after a newline, in lists) never "
                   "reach log record, sink or return value",
             requirement=R_FIELDS,
+            variant_requirements=R_FIELDS_BY_VARIANT,
             snippet='''
 @pytest.mark.parametrize("kind", ["hf", "sk", "ghp"])
 def test_t05_tokens_in_fields_never_logged_or_sent(kind):
@@ -227,6 +242,7 @@ def test_t05_bearer_and_authorization_header_redacted(where):
             title="values of secret-named fields (name variants, any case, str/list/int values, no token prefix) "
                   "never reach log record, sink or return value",
             requirement=R_NAMED,
+            variant_requirements=R_NAMED_BY_VARIANT,
             snippet='''
 @pytest.mark.parametrize("field,shape", [
     ("token", "str"), ("password", "str"), ("secret", "str"), ("api_key", "str"),
