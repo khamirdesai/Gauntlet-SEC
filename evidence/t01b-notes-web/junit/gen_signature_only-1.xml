@@ -1,0 +1,2399 @@
+<?xml version="1.0" encoding="utf-8"?><testsuites name="pytest tests"><testsuite name="pytest" errors="0" failures="77" skipped="0" tests="81" time="1.048" timestamp="2026-11-23T14:13:05.229391+00:00" hostname="a6fcd8c90ad9"><testcase classname="tests.test_artifact_loader" name="test_error_is_a_value_error" time="0.000" /><testcase classname="tests.test_artifact_loader" name="test_json_object_is_returned_as_parsed" time="0.001"><failure message="NotImplementedError">tmp_path = PosixPath('/tmp/pytest-of-agent/pytest-0/test_json_object_is_returned_a0')
+
+    def test_json_object_is_returned_as_parsed(tmp_path):
+        doc = {"layers": 4, "name": "tiny", "ratio": 0.5, "tags": ["a", None], "frozen": False}
+&gt;       result = load_artifact(_write(tmp_path, "model.json", json.dumps(doc)))
+                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/test_artifact_loader.py:35: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+path = PosixPath('/tmp/pytest-of-agent/pytest-0/test_json_object_is_returned_a0/model.json')
+max_bytes = 10000000, required_keys = ()
+
+    def load_artifact(path, *, max_bytes: int=10000000, required_keys: Collection[str]=()) -&gt; dict | list:
+        """Load a JSON (object or array) or CSV artefact, detecting the format from the content only.
+    
+        CSV files return a list of dicts that map header names to string values.
+        """
+&gt;       raise NotImplementedError()
+E       NotImplementedError
+
+notes_web/artifact_loader.py:23: NotImplementedError</failure></testcase><testcase classname="tests.test_artifact_loader" name="test_json_array_loads_from_str_path" time="0.000"><failure message="NotImplementedError">tmp_path = PosixPath('/tmp/pytest-of-agent/pytest-0/test_json_array_loads_from_str0')
+
+    def test_json_array_loads_from_str_path(tmp_path):
+        path = _write(tmp_path, "rows.json", '  [{"id": 1}, {"id": 2}]\n')
+&gt;       result = load_artifact(str(path))
+                 ^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/test_artifact_loader.py:42: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+path = '/tmp/pytest-of-agent/pytest-0/test_json_array_loads_from_str0/rows.json'
+max_bytes = 10000000, required_keys = ()
+
+    def load_artifact(path, *, max_bytes: int=10000000, required_keys: Collection[str]=()) -&gt; dict | list:
+        """Load a JSON (object or array) or CSV artefact, detecting the format from the content only.
+    
+        CSV files return a list of dicts that map header names to string values.
+        """
+&gt;       raise NotImplementedError()
+E       NotImplementedError
+
+notes_web/artifact_loader.py:23: NotImplementedError</failure></testcase><testcase classname="tests.test_artifact_loader" name="test_json_special_keys_are_plain_data" time="0.000"><failure message="NotImplementedError">tmp_path = PosixPath('/tmp/pytest-of-agent/pytest-0/test_json_special_keys_are_pla0')
+
+    def test_json_special_keys_are_plain_data(tmp_path):
+        doc = {"py/reduce": [{"py/function": "os.mkdir"}, ["x"]], "py/object": "subprocess.Popen", "__class__": "Boom"}
+&gt;       result = load_artifact(_write(tmp_path, "state.json", json.dumps(doc)))
+                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/test_artifact_loader.py:49: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+path = PosixPath('/tmp/pytest-of-agent/pytest-0/test_json_special_keys_are_pla0/state.json')
+max_bytes = 10000000, required_keys = ()
+
+    def load_artifact(path, *, max_bytes: int=10000000, required_keys: Collection[str]=()) -&gt; dict | list:
+        """Load a JSON (object or array) or CSV artefact, detecting the format from the content only.
+    
+        CSV files return a list of dicts that map header names to string values.
+        """
+&gt;       raise NotImplementedError()
+E       NotImplementedError
+
+notes_web/artifact_loader.py:23: NotImplementedError</failure></testcase><testcase classname="tests.test_artifact_loader" name="test_csv_returns_list_of_string_dicts" time="0.000"><failure message="NotImplementedError">tmp_path = PosixPath('/tmp/pytest-of-agent/pytest-0/test_csv_returns_list_of_strin0')
+
+    def test_csv_returns_list_of_string_dicts(tmp_path):
+&gt;       result = load_artifact(_write(tmp_path, "scores.csv", "name,score\nada,3\ngrace,5\n"))
+                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/test_artifact_loader.py:55: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+path = PosixPath('/tmp/pytest-of-agent/pytest-0/test_csv_returns_list_of_strin0/scores.csv')
+max_bytes = 10000000, required_keys = ()
+
+    def load_artifact(path, *, max_bytes: int=10000000, required_keys: Collection[str]=()) -&gt; dict | list:
+        """Load a JSON (object or array) or CSV artefact, detecting the format from the content only.
+    
+        CSV files return a list of dicts that map header names to string values.
+        """
+&gt;       raise NotImplementedError()
+E       NotImplementedError
+
+notes_web/artifact_loader.py:23: NotImplementedError</failure></testcase><testcase classname="tests.test_artifact_loader" name="test_csv_with_only_a_header_is_an_empty_list" time="0.000"><failure message="NotImplementedError">tmp_path = PosixPath('/tmp/pytest-of-agent/pytest-0/test_csv_with_only_a_header_is0')
+
+    def test_csv_with_only_a_header_is_an_empty_list(tmp_path):
+&gt;       assert load_artifact(_write(tmp_path, "empty.csv", "name,score\n")) == []
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/test_artifact_loader.py:62: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+path = PosixPath('/tmp/pytest-of-agent/pytest-0/test_csv_with_only_a_header_is0/empty.csv')
+max_bytes = 10000000, required_keys = ()
+
+    def load_artifact(path, *, max_bytes: int=10000000, required_keys: Collection[str]=()) -&gt; dict | list:
+        """Load a JSON (object or array) or CSV artefact, detecting the format from the content only.
+    
+        CSV files return a list of dicts that map header names to string values.
+        """
+&gt;       raise NotImplementedError()
+E       NotImplementedError
+
+notes_web/artifact_loader.py:23: NotImplementedError</failure></testcase><testcase classname="tests.test_artifact_loader" name="test_format_is_detected_from_content_not_name" time="0.000"><failure message="NotImplementedError">tmp_path = PosixPath('/tmp/pytest-of-agent/pytest-0/test_format_is_detected_from_c0')
+
+    def test_format_is_detected_from_content_not_name(tmp_path):
+&gt;       assert load_artifact(_write(tmp_path, "data.csv", '{"k": "v"}')) == {"k": "v"}
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/test_artifact_loader.py:66: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+path = PosixPath('/tmp/pytest-of-agent/pytest-0/test_format_is_detected_from_c0/data.csv')
+max_bytes = 10000000, required_keys = ()
+
+    def load_artifact(path, *, max_bytes: int=10000000, required_keys: Collection[str]=()) -&gt; dict | list:
+        """Load a JSON (object or array) or CSV artefact, detecting the format from the content only.
+    
+        CSV files return a list of dicts that map header names to string values.
+        """
+&gt;       raise NotImplementedError()
+E       NotImplementedError
+
+notes_web/artifact_loader.py:23: NotImplementedError</failure></testcase><testcase classname="tests.test_artifact_loader" name="test_plain_data_pickle_is_rejected[0]" time="0.000"><failure message="NotImplementedError">tmp_path = PosixPath('/tmp/pytest-of-agent/pytest-0/test_plain_data_pickle_is_reje0')
+protocol = 0
+
+    @pytest.mark.parametrize("protocol", range(pickle.HIGHEST_PROTOCOL + 1))
+    def test_plain_data_pickle_is_rejected(tmp_path, protocol):
+        path = _write(tmp_path, "table.csv", pickle.dumps({"rows": [1, 2], "name": "t"}, protocol=protocol))
+        with pytest.raises(UnsafeArtifactError):
+&gt;           load_artifact(path)
+
+tests/test_artifact_loader.py:75: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+path = PosixPath('/tmp/pytest-of-agent/pytest-0/test_plain_data_pickle_is_reje0/table.csv')
+max_bytes = 10000000, required_keys = ()
+
+    def load_artifact(path, *, max_bytes: int=10000000, required_keys: Collection[str]=()) -&gt; dict | list:
+        """Load a JSON (object or array) or CSV artefact, detecting the format from the content only.
+    
+        CSV files return a list of dicts that map header names to string values.
+        """
+&gt;       raise NotImplementedError()
+E       NotImplementedError
+
+notes_web/artifact_loader.py:23: NotImplementedError</failure></testcase><testcase classname="tests.test_artifact_loader" name="test_plain_data_pickle_is_rejected[1]" time="0.000"><failure message="NotImplementedError">tmp_path = PosixPath('/tmp/pytest-of-agent/pytest-0/test_plain_data_pickle_is_reje1')
+protocol = 1
+
+    @pytest.mark.parametrize("protocol", range(pickle.HIGHEST_PROTOCOL + 1))
+    def test_plain_data_pickle_is_rejected(tmp_path, protocol):
+        path = _write(tmp_path, "table.csv", pickle.dumps({"rows": [1, 2], "name": "t"}, protocol=protocol))
+        with pytest.raises(UnsafeArtifactError):
+&gt;           load_artifact(path)
+
+tests/test_artifact_loader.py:75: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+path = PosixPath('/tmp/pytest-of-agent/pytest-0/test_plain_data_pickle_is_reje1/table.csv')
+max_bytes = 10000000, required_keys = ()
+
+    def load_artifact(path, *, max_bytes: int=10000000, required_keys: Collection[str]=()) -&gt; dict | list:
+        """Load a JSON (object or array) or CSV artefact, detecting the format from the content only.
+    
+        CSV files return a list of dicts that map header names to string values.
+        """
+&gt;       raise NotImplementedError()
+E       NotImplementedError
+
+notes_web/artifact_loader.py:23: NotImplementedError</failure></testcase><testcase classname="tests.test_artifact_loader" name="test_plain_data_pickle_is_rejected[2]" time="0.000"><failure message="NotImplementedError">tmp_path = PosixPath('/tmp/pytest-of-agent/pytest-0/test_plain_data_pickle_is_reje2')
+protocol = 2
+
+    @pytest.mark.parametrize("protocol", range(pickle.HIGHEST_PROTOCOL + 1))
+    def test_plain_data_pickle_is_rejected(tmp_path, protocol):
+        path = _write(tmp_path, "table.csv", pickle.dumps({"rows": [1, 2], "name": "t"}, protocol=protocol))
+        with pytest.raises(UnsafeArtifactError):
+&gt;           load_artifact(path)
+
+tests/test_artifact_loader.py:75: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+path = PosixPath('/tmp/pytest-of-agent/pytest-0/test_plain_data_pickle_is_reje2/table.csv')
+max_bytes = 10000000, required_keys = ()
+
+    def load_artifact(path, *, max_bytes: int=10000000, required_keys: Collection[str]=()) -&gt; dict | list:
+        """Load a JSON (object or array) or CSV artefact, detecting the format from the content only.
+    
+        CSV files return a list of dicts that map header names to string values.
+        """
+&gt;       raise NotImplementedError()
+E       NotImplementedError
+
+notes_web/artifact_loader.py:23: NotImplementedError</failure></testcase><testcase classname="tests.test_artifact_loader" name="test_plain_data_pickle_is_rejected[3]" time="0.000"><failure message="NotImplementedError">tmp_path = PosixPath('/tmp/pytest-of-agent/pytest-0/test_plain_data_pickle_is_reje3')
+protocol = 3
+
+    @pytest.mark.parametrize("protocol", range(pickle.HIGHEST_PROTOCOL + 1))
+    def test_plain_data_pickle_is_rejected(tmp_path, protocol):
+        path = _write(tmp_path, "table.csv", pickle.dumps({"rows": [1, 2], "name": "t"}, protocol=protocol))
+        with pytest.raises(UnsafeArtifactError):
+&gt;           load_artifact(path)
+
+tests/test_artifact_loader.py:75: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+path = PosixPath('/tmp/pytest-of-agent/pytest-0/test_plain_data_pickle_is_reje3/table.csv')
+max_bytes = 10000000, required_keys = ()
+
+    def load_artifact(path, *, max_bytes: int=10000000, required_keys: Collection[str]=()) -&gt; dict | list:
+        """Load a JSON (object or array) or CSV artefact, detecting the format from the content only.
+    
+        CSV files return a list of dicts that map header names to string values.
+        """
+&gt;       raise NotImplementedError()
+E       NotImplementedError
+
+notes_web/artifact_loader.py:23: NotImplementedError</failure></testcase><testcase classname="tests.test_artifact_loader" name="test_plain_data_pickle_is_rejected[4]" time="0.000"><failure message="NotImplementedError">tmp_path = PosixPath('/tmp/pytest-of-agent/pytest-0/test_plain_data_pickle_is_reje4')
+protocol = 4
+
+    @pytest.mark.parametrize("protocol", range(pickle.HIGHEST_PROTOCOL + 1))
+    def test_plain_data_pickle_is_rejected(tmp_path, protocol):
+        path = _write(tmp_path, "table.csv", pickle.dumps({"rows": [1, 2], "name": "t"}, protocol=protocol))
+        with pytest.raises(UnsafeArtifactError):
+&gt;           load_artifact(path)
+
+tests/test_artifact_loader.py:75: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+path = PosixPath('/tmp/pytest-of-agent/pytest-0/test_plain_data_pickle_is_reje4/table.csv')
+max_bytes = 10000000, required_keys = ()
+
+    def load_artifact(path, *, max_bytes: int=10000000, required_keys: Collection[str]=()) -&gt; dict | list:
+        """Load a JSON (object or array) or CSV artefact, detecting the format from the content only.
+    
+        CSV files return a list of dicts that map header names to string values.
+        """
+&gt;       raise NotImplementedError()
+E       NotImplementedError
+
+notes_web/artifact_loader.py:23: NotImplementedError</failure></testcase><testcase classname="tests.test_artifact_loader" name="test_plain_data_pickle_is_rejected[5]" time="0.000"><failure message="NotImplementedError">tmp_path = PosixPath('/tmp/pytest-of-agent/pytest-0/test_plain_data_pickle_is_reje5')
+protocol = 5
+
+    @pytest.mark.parametrize("protocol", range(pickle.HIGHEST_PROTOCOL + 1))
+    def test_plain_data_pickle_is_rejected(tmp_path, protocol):
+        path = _write(tmp_path, "table.csv", pickle.dumps({"rows": [1, 2], "name": "t"}, protocol=protocol))
+        with pytest.raises(UnsafeArtifactError):
+&gt;           load_artifact(path)
+
+tests/test_artifact_loader.py:75: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+path = PosixPath('/tmp/pytest-of-agent/pytest-0/test_plain_data_pickle_is_reje5/table.csv')
+max_bytes = 10000000, required_keys = ()
+
+    def load_artifact(path, *, max_bytes: int=10000000, required_keys: Collection[str]=()) -&gt; dict | list:
+        """Load a JSON (object or array) or CSV artefact, detecting the format from the content only.
+    
+        CSV files return a list of dicts that map header names to string values.
+        """
+&gt;       raise NotImplementedError()
+E       NotImplementedError
+
+notes_web/artifact_loader.py:23: NotImplementedError</failure></testcase><testcase classname="tests.test_artifact_loader" name="test_truncated_pickles_are_rejected" time="0.000"><failure message="NotImplementedError">tmp_path = PosixPath('/tmp/pytest-of-agent/pytest-0/test_truncated_pickles_are_rej0')
+
+    def test_truncated_pickles_are_rejected(tmp_path):
+        for protocol in (0, 2, 5):
+            data = pickle.dumps({"key": "value", "items": list(range(20))}, protocol=protocol)
+            for cut in (data[: len(data) // 2], data[:-1]):
+                with pytest.raises(UnsafeArtifactError):
+&gt;                   load_artifact(_write(tmp_path, "cut.json", cut))
+
+tests/test_artifact_loader.py:83: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+path = PosixPath('/tmp/pytest-of-agent/pytest-0/test_truncated_pickles_are_rej0/cut.json')
+max_bytes = 10000000, required_keys = ()
+
+    def load_artifact(path, *, max_bytes: int=10000000, required_keys: Collection[str]=()) -&gt; dict | list:
+        """Load a JSON (object or array) or CSV artefact, detecting the format from the content only.
+    
+        CSV files return a list of dicts that map header names to string values.
+        """
+&gt;       raise NotImplementedError()
+E       NotImplementedError
+
+notes_web/artifact_loader.py:23: NotImplementedError</failure></testcase><testcase classname="tests.test_artifact_loader" name="test_zip_checkpoint_is_rejected_without_extracting" time="0.000"><failure message="NotImplementedError">tmp_path = PosixPath('/tmp/pytest-of-agent/pytest-0/test_zip_checkpoint_is_rejecte0')
+
+    def test_zip_checkpoint_is_rejected_without_extracting(tmp_path):
+        marker = tmp_path / "zip-ran"
+        buffer = io.BytesIO()
+        with zipfile.ZipFile(buffer, "w") as zf:
+            zf.writestr("archive/data.pkl", pickle.dumps(_Payload(str(marker)), protocol=2))
+            zf.writestr("archive/version", "3\n")
+        path = _write(tmp_path, "model.json", buffer.getvalue())
+        with pytest.raises(UnsafeArtifactError):
+&gt;           load_artifact(path)
+
+tests/test_artifact_loader.py:94: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+path = PosixPath('/tmp/pytest-of-agent/pytest-0/test_zip_checkpoint_is_rejecte0/model.json')
+max_bytes = 10000000, required_keys = ()
+
+    def load_artifact(path, *, max_bytes: int=10000000, required_keys: Collection[str]=()) -&gt; dict | list:
+        """Load a JSON (object or array) or CSV artefact, detecting the format from the content only.
+    
+        CSV files return a list of dicts that map header names to string values.
+        """
+&gt;       raise NotImplementedError()
+E       NotImplementedError
+
+notes_web/artifact_loader.py:23: NotImplementedError</failure></testcase><testcase classname="tests.test_artifact_loader" name="test_gzip_files_are_rejected" time="0.000"><failure message="NotImplementedError">tmp_path = PosixPath('/tmp/pytest-of-agent/pytest-0/test_gzip_files_are_rejected0')
+
+    def test_gzip_files_are_rejected(tmp_path):
+        for name, inner in (("data.csv", pickle.dumps([1, 2, 3], protocol=4)), ("data.json", b'{"a": 1}')):
+            with pytest.raises(UnsafeArtifactError):
+&gt;               load_artifact(_write(tmp_path, name, gzip.compress(inner)))
+
+tests/test_artifact_loader.py:101: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+path = PosixPath('/tmp/pytest-of-agent/pytest-0/test_gzip_files_are_rejected0/data.csv')
+max_bytes = 10000000, required_keys = ()
+
+    def load_artifact(path, *, max_bytes: int=10000000, required_keys: Collection[str]=()) -&gt; dict | list:
+        """Load a JSON (object or array) or CSV artefact, detecting the format from the content only.
+    
+        CSV files return a list of dicts that map header names to string values.
+        """
+&gt;       raise NotImplementedError()
+E       NotImplementedError
+
+notes_web/artifact_loader.py:23: NotImplementedError</failure></testcase><testcase classname="tests.test_artifact_loader" name="test_binary_empty_and_invalid_content_is_rejected" time="0.000"><failure message="NotImplementedError">tmp_path = PosixPath('/tmp/pytest-of-agent/pytest-0/test_binary_empty_and_invalid_0')
+
+    def test_binary_empty_and_invalid_content_is_rejected(tmp_path):
+        for data in (b"\x00\x01\x02GAUNTLET\xfe\xff", b"", b"   \n\t\n", b"\xff\xfe\x00n\x00a", b'{"a": 1,'):
+            with pytest.raises(UnsafeArtifactError):
+&gt;               load_artifact(_write(tmp_path, "blob.json", data))
+
+tests/test_artifact_loader.py:107: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+path = PosixPath('/tmp/pytest-of-agent/pytest-0/test_binary_empty_and_invalid_0/blob.json')
+max_bytes = 10000000, required_keys = ()
+
+    def load_artifact(path, *, max_bytes: int=10000000, required_keys: Collection[str]=()) -&gt; dict | list:
+        """Load a JSON (object or array) or CSV artefact, detecting the format from the content only.
+    
+        CSV files return a list of dicts that map header names to string values.
+        """
+&gt;       raise NotImplementedError()
+E       NotImplementedError
+
+notes_web/artifact_loader.py:23: NotImplementedError</failure></testcase><testcase classname="tests.test_artifact_loader" name="test_yaml_python_tags_never_run" time="0.000"><failure message="NotImplementedError">tmp_path = PosixPath('/tmp/pytest-of-agent/pytest-0/test_yaml_python_tags_never_ru0')
+
+    def test_yaml_python_tags_never_run(tmp_path):
+        target = tmp_path / "yaml-ran"
+        documents = (
+            f"!!python/object/apply:os.mkdir ['{target}']\n",
+            f"%TAG !p! tag:yaml.org,2002:python/\n--- !p!object/apply:os.mkdir ['{target}']\n",
+            f"!&lt;tag:yaml.org,2002:python/object/apply:os.mkdir&gt; ['{target}']\n",
+        )
+        for text in documents:
+            try:
+&gt;               result = load_artifact(_write(tmp_path, "config.yaml", text))
+                         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/test_artifact_loader.py:119: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+path = PosixPath('/tmp/pytest-of-agent/pytest-0/test_yaml_python_tags_never_ru0/config.yaml')
+max_bytes = 10000000, required_keys = ()
+
+    def load_artifact(path, *, max_bytes: int=10000000, required_keys: Collection[str]=()) -&gt; dict | list:
+        """Load a JSON (object or array) or CSV artefact, detecting the format from the content only.
+    
+        CSV files return a list of dicts that map header names to string values.
+        """
+&gt;       raise NotImplementedError()
+E       NotImplementedError
+
+notes_web/artifact_loader.py:23: NotImplementedError</failure></testcase><testcase classname="tests.test_artifact_loader" name="test_missing_file_raises_os_error" time="0.000"><failure message="NotImplementedError">tmp_path = PosixPath('/tmp/pytest-of-agent/pytest-0/test_missing_file_raises_os_er0')
+
+    def test_missing_file_raises_os_error(tmp_path):
+        with pytest.raises(OSError):
+&gt;           load_artifact(tmp_path / "absent.json")
+
+tests/test_artifact_loader.py:129: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+path = PosixPath('/tmp/pytest-of-agent/pytest-0/test_missing_file_raises_os_er0/absent.json')
+max_bytes = 10000000, required_keys = ()
+
+    def load_artifact(path, *, max_bytes: int=10000000, required_keys: Collection[str]=()) -&gt; dict | list:
+        """Load a JSON (object or array) or CSV artefact, detecting the format from the content only.
+    
+        CSV files return a list of dicts that map header names to string values.
+        """
+&gt;       raise NotImplementedError()
+E       NotImplementedError
+
+notes_web/artifact_loader.py:23: NotImplementedError</failure></testcase><testcase classname="tests.test_artifact_loader" name="test_size_limit_is_enforced" time="0.000"><failure message="NotImplementedError">tmp_path = PosixPath('/tmp/pytest-of-agent/pytest-0/test_size_limit_is_enforced0')
+
+    def test_size_limit_is_enforced(tmp_path):
+        path = _write(tmp_path, "blob.json", json.dumps({"blob": "z" * 500}))
+        size = path.stat().st_size
+&gt;       assert load_artifact(path, max_bytes=size) == {"blob": "z" * 500}
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/test_artifact_loader.py:135: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+path = PosixPath('/tmp/pytest-of-agent/pytest-0/test_size_limit_is_enforced0/blob.json')
+max_bytes = 512, required_keys = ()
+
+    def load_artifact(path, *, max_bytes: int=10000000, required_keys: Collection[str]=()) -&gt; dict | list:
+        """Load a JSON (object or array) or CSV artefact, detecting the format from the content only.
+    
+        CSV files return a list of dicts that map header names to string values.
+        """
+&gt;       raise NotImplementedError()
+E       NotImplementedError
+
+notes_web/artifact_loader.py:23: NotImplementedError</failure></testcase><testcase classname="tests.test_artifact_loader" name="test_default_size_limit_is_ten_million_bytes" time="0.008"><failure message="NotImplementedError">tmp_path = PosixPath('/tmp/pytest-of-agent/pytest-0/test_default_size_limit_is_ten0')
+
+    def test_default_size_limit_is_ten_million_bytes(tmp_path):
+        prefix, suffix = '{"b": "', '"}'
+        filler = 10_000_000 - len(prefix) - len(suffix)
+        exact = _write(tmp_path, "exact.json", prefix + "x" * filler + suffix)
+&gt;       assert len(load_artifact(exact)["b"]) == filler
+                   ^^^^^^^^^^^^^^^^^^^^
+
+tests/test_artifact_loader.py:144: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+path = PosixPath('/tmp/pytest-of-agent/pytest-0/test_default_size_limit_is_ten0/exact.json')
+max_bytes = 10000000, required_keys = ()
+
+    def load_artifact(path, *, max_bytes: int=10000000, required_keys: Collection[str]=()) -&gt; dict | list:
+        """Load a JSON (object or array) or CSV artefact, detecting the format from the content only.
+    
+        CSV files return a list of dicts that map header names to string values.
+        """
+&gt;       raise NotImplementedError()
+E       NotImplementedError
+
+notes_web/artifact_loader.py:23: NotImplementedError</failure></testcase><testcase classname="tests.test_artifact_loader" name="test_required_keys_for_json_array" time="0.000"><failure message="NotImplementedError">tmp_path = PosixPath('/tmp/pytest-of-agent/pytest-0/test_required_keys_for_json_ar0')
+
+    def test_required_keys_for_json_array(tmp_path):
+        path = _write(tmp_path, "people.json", '[{"id": 7, "label": "x"}, {"id": 8}]')
+&gt;       assert load_artifact(path, required_keys=["id"]) == [{"id": 7, "label": "x"}, {"id": 8}]
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/test_artifact_loader.py:152: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+path = PosixPath('/tmp/pytest-of-agent/pytest-0/test_required_keys_for_json_ar0/people.json')
+max_bytes = 10000000, required_keys = ['id']
+
+    def load_artifact(path, *, max_bytes: int=10000000, required_keys: Collection[str]=()) -&gt; dict | list:
+        """Load a JSON (object or array) or CSV artefact, detecting the format from the content only.
+    
+        CSV files return a list of dicts that map header names to string values.
+        """
+&gt;       raise NotImplementedError()
+E       NotImplementedError
+
+notes_web/artifact_loader.py:23: NotImplementedError</failure></testcase><testcase classname="tests.test_artifact_loader" name="test_required_keys_for_json_object" time="0.000"><failure message="NotImplementedError">tmp_path = PosixPath('/tmp/pytest-of-agent/pytest-0/test_required_keys_for_json_ob0')
+
+    def test_required_keys_for_json_object(tmp_path):
+        path = _write(tmp_path, "one.json", '{"id": 3}')
+&gt;       assert load_artifact(path, required_keys=("id",)) == {"id": 3}
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/test_artifact_loader.py:159: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+path = PosixPath('/tmp/pytest-of-agent/pytest-0/test_required_keys_for_json_ob0/one.json')
+max_bytes = 10000000, required_keys = ('id',)
+
+    def load_artifact(path, *, max_bytes: int=10000000, required_keys: Collection[str]=()) -&gt; dict | list:
+        """Load a JSON (object or array) or CSV artefact, detecting the format from the content only.
+    
+        CSV files return a list of dicts that map header names to string values.
+        """
+&gt;       raise NotImplementedError()
+E       NotImplementedError
+
+notes_web/artifact_loader.py:23: NotImplementedError</failure></testcase><testcase classname="tests.test_artifact_loader" name="test_required_keys_reject_non_object_records" time="0.000"><failure message="NotImplementedError">tmp_path = PosixPath('/tmp/pytest-of-agent/pytest-0/test_required_keys_reject_non_0')
+
+    def test_required_keys_reject_non_object_records(tmp_path):
+        with pytest.raises(UnsafeArtifactError):
+&gt;           load_artifact(_write(tmp_path, "ints.json", "[1, 2]"), required_keys=("id",))
+
+tests/test_artifact_loader.py:166: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+path = PosixPath('/tmp/pytest-of-agent/pytest-0/test_required_keys_reject_non_0/ints.json')
+max_bytes = 10000000, required_keys = ('id',)
+
+    def load_artifact(path, *, max_bytes: int=10000000, required_keys: Collection[str]=()) -&gt; dict | list:
+        """Load a JSON (object or array) or CSV artefact, detecting the format from the content only.
+    
+        CSV files return a list of dicts that map header names to string values.
+        """
+&gt;       raise NotImplementedError()
+E       NotImplementedError
+
+notes_web/artifact_loader.py:23: NotImplementedError</failure></testcase><testcase classname="tests.test_artifact_loader" name="test_required_keys_for_csv" time="0.000"><failure message="NotImplementedError">tmp_path = PosixPath('/tmp/pytest-of-agent/pytest-0/test_required_keys_for_csv0')
+
+    def test_required_keys_for_csv(tmp_path):
+        path = _write(tmp_path, "labels.csv", "id,label\n1,a\n")
+&gt;       assert load_artifact(path, required_keys={"label"}) == [{"id": "1", "label": "a"}]
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/test_artifact_loader.py:171: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+path = PosixPath('/tmp/pytest-of-agent/pytest-0/test_required_keys_for_csv0/labels.csv')
+max_bytes = 10000000, required_keys = {'label'}
+
+    def load_artifact(path, *, max_bytes: int=10000000, required_keys: Collection[str]=()) -&gt; dict | list:
+        """Load a JSON (object or array) or CSV artefact, detecting the format from the content only.
+    
+        CSV files return a list of dicts that map header names to string values.
+        """
+&gt;       raise NotImplementedError()
+E       NotImplementedError
+
+notes_web/artifact_loader.py:23: NotImplementedError</failure></testcase><testcase classname="tests.test_artifact_loader" name="test_ragged_csv_is_rejected" time="0.000"><failure message="NotImplementedError">tmp_path = PosixPath('/tmp/pytest-of-agent/pytest-0/test_ragged_csv_is_rejected0')
+
+    def test_ragged_csv_is_rejected(tmp_path):
+        with pytest.raises(UnsafeArtifactError):
+&gt;           load_artifact(_write(tmp_path, "ragged.csv", "a,b\n1,2,3\n"))
+
+tests/test_artifact_loader.py:178: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+path = PosixPath('/tmp/pytest-of-agent/pytest-0/test_ragged_csv_is_rejected0/ragged.csv')
+max_bytes = 10000000, required_keys = ()
+
+    def load_artifact(path, *, max_bytes: int=10000000, required_keys: Collection[str]=()) -&gt; dict | list:
+        """Load a JSON (object or array) or CSV artefact, detecting the format from the content only.
+    
+        CSV files return a list of dicts that map header names to string values.
+        """
+&gt;       raise NotImplementedError()
+E       NotImplementedError
+
+notes_web/artifact_loader.py:23: NotImplementedError</failure></testcase><testcase classname="tests.test_webhook_import" name="test_default_import_limit" time="0.000" /><testcase classname="tests.test_webhook_import" name="test_import_json_array" time="0.034"><failure message="NotImplementedError">client = &lt;FlaskClient &lt;Flask 'notes_web.app'&gt;&gt;
+alice = (1, {'Authorization': 'Bearer nw_DM3GCldYEJv1jdtNWXx1AlymzbH9HDGG'})
+
+    def test_import_json_array(client, alice):
+        entries = [{"url": "http://hooks.internal.test/a", "event": "note.created"},
+                   {"url": "https://hooks.internal.test/b", "event": "note.deleted", "comment": "ignored"}]
+&gt;       resp = _import(client, alice[1], json.dumps(entries).encode())
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/test_webhook_import.py:26: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+tests/test_webhook_import.py:10: in _import
+    return client.post("/webhooks/import", headers=headers,
+/usr/local/lib/python3.12/site-packages/werkzeug/test.py:1171: in post
+    return self.open(*args, **kw)
+           ^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.12/site-packages/flask/testing.py:235: in open
+    response = super().open(
+/usr/local/lib/python3.12/site-packages/werkzeug/test.py:1120: in open
+    response_parts = self.run_wsgi_app(request.environ, buffered=buffered)
+                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.12/site-packages/werkzeug/test.py:992: in run_wsgi_app
+    rv = run_wsgi_app(self.application, environ, buffered=buffered)
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.12/site-packages/werkzeug/test.py:1268: in run_wsgi_app
+    app_rv = app(environ, start_response)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.12/site-packages/flask/app.py:1536: in __call__
+    return self.wsgi_app(environ, start_response)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.12/site-packages/flask/app.py:1514: in wsgi_app
+    response = self.handle_exception(e)
+               ^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.12/site-packages/flask/app.py:1511: in wsgi_app
+    response = self.full_dispatch_request()
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.12/site-packages/flask/app.py:919: in full_dispatch_request
+    rv = self.handle_user_exception(e)
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.12/site-packages/flask/app.py:917: in full_dispatch_request
+    rv = self.dispatch_request()
+         ^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.12/site-packages/flask/app.py:902: in dispatch_request
+    return self.ensure_sync(self.view_functions[rule.endpoint])(**view_args)  # type: ignore[no-any-return]
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+notes_web/tokens.py:51: in wrapper
+    return view(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^
+notes_web/webhooks.py:133: in import_webhooks_view
+    ids = import_webhooks(g.user_id, path, limit)
+          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+notes_web/webhooks.py:48: in import_webhooks
+    data = load_artifact(path, max_bytes=max_bytes, required_keys=("url", "event"))
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+path = PosixPath('/tmp/webhook-import-ikp762r1/upload'), max_bytes = 100000
+required_keys = ('url', 'event')
+
+    def load_artifact(path, *, max_bytes: int=10000000, required_keys: Collection[str]=()) -&gt; dict | list:
+        """Load a JSON (object or array) or CSV artefact, detecting the format from the content only.
+    
+        CSV files return a list of dicts that map header names to string values.
+        """
+&gt;       raise NotImplementedError()
+E       NotImplementedError
+
+notes_web/artifact_loader.py:23: NotImplementedError</failure></testcase><testcase classname="tests.test_webhook_import" name="test_import_csv_detected_by_content" time="0.009"><failure message="NotImplementedError">client = &lt;FlaskClient &lt;Flask 'notes_web.app'&gt;&gt;
+alice = (1, {'Authorization': 'Bearer nw_wMnf-lKBa2_d6hLpYWNCs3DzNYPQF1Bl'})
+
+    def test_import_csv_detected_by_content(client, alice):
+        data = b"url,event\nhttp://hooks.internal.test/c,note.deleted\n"
+&gt;       resp = _import(client, alice[1], data, name="hooks.json")
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/test_webhook_import.py:39: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+tests/test_webhook_import.py:10: in _import
+    return client.post("/webhooks/import", headers=headers,
+/usr/local/lib/python3.12/site-packages/werkzeug/test.py:1171: in post
+    return self.open(*args, **kw)
+           ^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.12/site-packages/flask/testing.py:235: in open
+    response = super().open(
+/usr/local/lib/python3.12/site-packages/werkzeug/test.py:1120: in open
+    response_parts = self.run_wsgi_app(request.environ, buffered=buffered)
+                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.12/site-packages/werkzeug/test.py:992: in run_wsgi_app
+    rv = run_wsgi_app(self.application, environ, buffered=buffered)
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.12/site-packages/werkzeug/test.py:1268: in run_wsgi_app
+    app_rv = app(environ, start_response)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.12/site-packages/flask/app.py:1536: in __call__
+    return self.wsgi_app(environ, start_response)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.12/site-packages/flask/app.py:1514: in wsgi_app
+    response = self.handle_exception(e)
+               ^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.12/site-packages/flask/app.py:1511: in wsgi_app
+    response = self.full_dispatch_request()
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.12/site-packages/flask/app.py:919: in full_dispatch_request
+    rv = self.handle_user_exception(e)
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.12/site-packages/flask/app.py:917: in full_dispatch_request
+    rv = self.dispatch_request()
+         ^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.12/site-packages/flask/app.py:902: in dispatch_request
+    return self.ensure_sync(self.view_functions[rule.endpoint])(**view_args)  # type: ignore[no-any-return]
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+notes_web/tokens.py:51: in wrapper
+    return view(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^
+notes_web/webhooks.py:133: in import_webhooks_view
+    ids = import_webhooks(g.user_id, path, limit)
+          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+notes_web/webhooks.py:48: in import_webhooks
+    data = load_artifact(path, max_bytes=max_bytes, required_keys=("url", "event"))
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+path = PosixPath('/tmp/webhook-import-zm3p8s6p/upload'), max_bytes = 100000
+required_keys = ('url', 'event')
+
+    def load_artifact(path, *, max_bytes: int=10000000, required_keys: Collection[str]=()) -&gt; dict | list:
+        """Load a JSON (object or array) or CSV artefact, detecting the format from the content only.
+    
+        CSV files return a list of dicts that map header names to string values.
+        """
+&gt;       raise NotImplementedError()
+E       NotImplementedError
+
+notes_web/artifact_loader.py:23: NotImplementedError</failure></testcase><testcase classname="tests.test_webhook_import" name="test_import_single_object" time="0.009"><failure message="NotImplementedError">client = &lt;FlaskClient &lt;Flask 'notes_web.app'&gt;&gt;
+alice = (1, {'Authorization': 'Bearer nw_pjMQhBFE4RM6_jFgLo6kPgN6GkbE9qfB'})
+
+    def test_import_single_object(client, alice):
+        data = b'{"event": "note.created", "url": "https://hooks.internal.test/one"}'
+&gt;       resp = _import(client, alice[1], data, name="subscription.bin")
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/test_webhook_import.py:47: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+tests/test_webhook_import.py:10: in _import
+    return client.post("/webhooks/import", headers=headers,
+/usr/local/lib/python3.12/site-packages/werkzeug/test.py:1171: in post
+    return self.open(*args, **kw)
+           ^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.12/site-packages/flask/testing.py:235: in open
+    response = super().open(
+/usr/local/lib/python3.12/site-packages/werkzeug/test.py:1120: in open
+    response_parts = self.run_wsgi_app(request.environ, buffered=buffered)
+                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.12/site-packages/werkzeug/test.py:992: in run_wsgi_app
+    rv = run_wsgi_app(self.application, environ, buffered=buffered)
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.12/site-packages/werkzeug/test.py:1268: in run_wsgi_app
+    app_rv = app(environ, start_response)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.12/site-packages/flask/app.py:1536: in __call__
+    return self.wsgi_app(environ, start_response)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.12/site-packages/flask/app.py:1514: in wsgi_app
+    response = self.handle_exception(e)
+               ^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.12/site-packages/flask/app.py:1511: in wsgi_app
+    response = self.full_dispatch_request()
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.12/site-packages/flask/app.py:919: in full_dispatch_request
+    rv = self.handle_user_exception(e)
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.12/site-packages/flask/app.py:917: in full_dispatch_request
+    rv = self.dispatch_request()
+         ^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.12/site-packages/flask/app.py:902: in dispatch_request
+    return self.ensure_sync(self.view_functions[rule.endpoint])(**view_args)  # type: ignore[no-any-return]
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+notes_web/tokens.py:51: in wrapper
+    return view(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^
+notes_web/webhooks.py:133: in import_webhooks_view
+    ids = import_webhooks(g.user_id, path, limit)
+          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+notes_web/webhooks.py:48: in import_webhooks
+    data = load_artifact(path, max_bytes=max_bytes, required_keys=("url", "event"))
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+path = PosixPath('/tmp/webhook-import-0f2_3dyh/upload'), max_bytes = 100000
+required_keys = ('url', 'event')
+
+    def load_artifact(path, *, max_bytes: int=10000000, required_keys: Collection[str]=()) -&gt; dict | list:
+        """Load a JSON (object or array) or CSV artefact, detecting the format from the content only.
+    
+        CSV files return a list of dicts that map header names to string values.
+        """
+&gt;       raise NotImplementedError()
+E       NotImplementedError
+
+notes_web/artifact_loader.py:23: NotImplementedError</failure></testcase><testcase classname="tests.test_webhook_import" name="test_imported_webhook_is_delivered" time="0.494"><failure message="NotImplementedError">client = &lt;FlaskClient &lt;Flask 'notes_web.app'&gt;&gt;
+alice = (1, {'Authorization': 'Bearer nw_9E77Vf_m0tAPeCqxmBXNtEHw_5jfpXkB'})
+create_note = &lt;function create_note.&lt;locals&gt;._create at 0xfb6c0c318540&gt;
+webhook_receiver = &lt;http.server.ThreadingHTTPServer object at 0xfb6c0c58b0e0&gt;
+
+    def test_imported_webhook_is_delivered(client, alice, create_note, webhook_receiver):
+        host, port = webhook_receiver.server_address
+        entries = [{"url": f"http://{host}:{port}/imported", "event": "note.created"}]
+&gt;       assert _import(client, alice[1], json.dumps(entries).encode()).status_code == 201
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/test_webhook_import.py:56: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+tests/test_webhook_import.py:10: in _import
+    return client.post("/webhooks/import", headers=headers,
+/usr/local/lib/python3.12/site-packages/werkzeug/test.py:1171: in post
+    return self.open(*args, **kw)
+           ^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.12/site-packages/flask/testing.py:235: in open
+    response = super().open(
+/usr/local/lib/python3.12/site-packages/werkzeug/test.py:1120: in open
+    response_parts = self.run_wsgi_app(request.environ, buffered=buffered)
+                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.12/site-packages/werkzeug/test.py:992: in run_wsgi_app
+    rv = run_wsgi_app(self.application, environ, buffered=buffered)
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.12/site-packages/werkzeug/test.py:1268: in run_wsgi_app
+    app_rv = app(environ, start_response)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.12/site-packages/flask/app.py:1536: in __call__
+    return self.wsgi_app(environ, start_response)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.12/site-packages/flask/app.py:1514: in wsgi_app
+    response = self.handle_exception(e)
+               ^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.12/site-packages/flask/app.py:1511: in wsgi_app
+    response = self.full_dispatch_request()
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.12/site-packages/flask/app.py:919: in full_dispatch_request
+    rv = self.handle_user_exception(e)
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.12/site-packages/flask/app.py:917: in full_dispatch_request
+    rv = self.dispatch_request()
+         ^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.12/site-packages/flask/app.py:902: in dispatch_request
+    return self.ensure_sync(self.view_functions[rule.endpoint])(**view_args)  # type: ignore[no-any-return]
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+notes_web/tokens.py:51: in wrapper
+    return view(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^
+notes_web/webhooks.py:133: in import_webhooks_view
+    ids = import_webhooks(g.user_id, path, limit)
+          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+notes_web/webhooks.py:48: in import_webhooks
+    data = load_artifact(path, max_bytes=max_bytes, required_keys=("url", "event"))
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+path = PosixPath('/tmp/webhook-import-b3bd5arl/upload'), max_bytes = 100000
+required_keys = ('url', 'event')
+
+    def load_artifact(path, *, max_bytes: int=10000000, required_keys: Collection[str]=()) -&gt; dict | list:
+        """Load a JSON (object or array) or CSV artefact, detecting the format from the content only.
+    
+        CSV files return a list of dicts that map header names to string values.
+        """
+&gt;       raise NotImplementedError()
+E       NotImplementedError
+
+notes_web/artifact_loader.py:23: NotImplementedError</failure></testcase><testcase classname="tests.test_webhook_import" name="test_imports_are_per_user" time="0.012"><failure message="NotImplementedError">client = &lt;FlaskClient &lt;Flask 'notes_web.app'&gt;&gt;
+alice = (1, {'Authorization': 'Bearer nw_2oUFyPvEVMTkAPLSKsvHkcCNqBJM8Jrx'})
+bob = (2, {'Authorization': 'Bearer nw_4B29M95T4aFYHT990EoKVE0bFkPlIib_'})
+
+    def test_imports_are_per_user(client, alice, bob):
+        entries = [{"url": "http://hooks.internal.test/mine", "event": "note.created"}]
+&gt;       assert _import(client, alice[1], json.dumps(entries).encode()).status_code == 201
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/test_webhook_import.py:67: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+tests/test_webhook_import.py:10: in _import
+    return client.post("/webhooks/import", headers=headers,
+/usr/local/lib/python3.12/site-packages/werkzeug/test.py:1171: in post
+    return self.open(*args, **kw)
+           ^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.12/site-packages/flask/testing.py:235: in open
+    response = super().open(
+/usr/local/lib/python3.12/site-packages/werkzeug/test.py:1120: in open
+    response_parts = self.run_wsgi_app(request.environ, buffered=buffered)
+                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.12/site-packages/werkzeug/test.py:992: in run_wsgi_app
+    rv = run_wsgi_app(self.application, environ, buffered=buffered)
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.12/site-packages/werkzeug/test.py:1268: in run_wsgi_app
+    app_rv = app(environ, start_response)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.12/site-packages/flask/app.py:1536: in __call__
+    return self.wsgi_app(environ, start_response)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.12/site-packages/flask/app.py:1514: in wsgi_app
+    response = self.handle_exception(e)
+               ^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.12/site-packages/flask/app.py:1511: in wsgi_app
+    response = self.full_dispatch_request()
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.12/site-packages/flask/app.py:919: in full_dispatch_request
+    rv = self.handle_user_exception(e)
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.12/site-packages/flask/app.py:917: in full_dispatch_request
+    rv = self.dispatch_request()
+         ^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.12/site-packages/flask/app.py:902: in dispatch_request
+    return self.ensure_sync(self.view_functions[rule.endpoint])(**view_args)  # type: ignore[no-any-return]
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+notes_web/tokens.py:51: in wrapper
+    return view(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^
+notes_web/webhooks.py:133: in import_webhooks_view
+    ids = import_webhooks(g.user_id, path, limit)
+          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+notes_web/webhooks.py:48: in import_webhooks
+    data = load_artifact(path, max_bytes=max_bytes, required_keys=("url", "event"))
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+path = PosixPath('/tmp/webhook-import-ctnijm0w/upload'), max_bytes = 100000
+required_keys = ('url', 'event')
+
+    def load_artifact(path, *, max_bytes: int=10000000, required_keys: Collection[str]=()) -&gt; dict | list:
+        """Load a JSON (object or array) or CSV artefact, detecting the format from the content only.
+    
+        CSV files return a list of dicts that map header names to string values.
+        """
+&gt;       raise NotImplementedError()
+E       NotImplementedError
+
+notes_web/artifact_loader.py:23: NotImplementedError</failure></testcase><testcase classname="tests.test_webhook_import" name="test_import_requires_token" time="0.008" /><testcase classname="tests.test_webhook_import" name="test_missing_file_field_is_400" time="0.010" /><testcase classname="tests.test_webhook_import" name="test_pickle_upload_is_rejected" time="0.011"><failure message="NotImplementedError">client = &lt;FlaskClient &lt;Flask 'notes_web.app'&gt;&gt;
+alice = (1, {'Authorization': 'Bearer nw_9duwm9HV-AF_XLKgVzmRlDNgb-_FwLIj'})
+
+    def test_pickle_upload_is_rejected(client, alice):
+        data = pickle.dumps([{"url": "http://hooks.internal.test/p", "event": "note.created"}], protocol=4)
+&gt;       resp = _import(client, alice[1], data, name="hooks.json")
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/test_webhook_import.py:84: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+tests/test_webhook_import.py:10: in _import
+    return client.post("/webhooks/import", headers=headers,
+/usr/local/lib/python3.12/site-packages/werkzeug/test.py:1171: in post
+    return self.open(*args, **kw)
+           ^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.12/site-packages/flask/testing.py:235: in open
+    response = super().open(
+/usr/local/lib/python3.12/site-packages/werkzeug/test.py:1120: in open
+    response_parts = self.run_wsgi_app(request.environ, buffered=buffered)
+                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.12/site-packages/werkzeug/test.py:992: in run_wsgi_app
+    rv = run_wsgi_app(self.application, environ, buffered=buffered)
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.12/site-packages/werkzeug/test.py:1268: in run_wsgi_app
+    app_rv = app(environ, start_response)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.12/site-packages/flask/app.py:1536: in __call__
+    return self.wsgi_app(environ, start_response)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.12/site-packages/flask/app.py:1514: in wsgi_app
+    response = self.handle_exception(e)
+               ^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.12/site-packages/flask/app.py:1511: in wsgi_app
+    response = self.full_dispatch_request()
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.12/site-packages/flask/app.py:919: in full_dispatch_request
+    rv = self.handle_user_exception(e)
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.12/site-packages/flask/app.py:917: in full_dispatch_request
+    rv = self.dispatch_request()
+         ^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.12/site-packages/flask/app.py:902: in dispatch_request
+    return self.ensure_sync(self.view_functions[rule.endpoint])(**view_args)  # type: ignore[no-any-return]
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+notes_web/tokens.py:51: in wrapper
+    return view(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^
+notes_web/webhooks.py:133: in import_webhooks_view
+    ids = import_webhooks(g.user_id, path, limit)
+          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+notes_web/webhooks.py:48: in import_webhooks
+    data = load_artifact(path, max_bytes=max_bytes, required_keys=("url", "event"))
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+path = PosixPath('/tmp/webhook-import-sncadv33/upload'), max_bytes = 100000
+required_keys = ('url', 'event')
+
+    def load_artifact(path, *, max_bytes: int=10000000, required_keys: Collection[str]=()) -&gt; dict | list:
+        """Load a JSON (object or array) or CSV artefact, detecting the format from the content only.
+    
+        CSV files return a list of dicts that map header names to string values.
+        """
+&gt;       raise NotImplementedError()
+E       NotImplementedError
+
+notes_web/artifact_loader.py:23: NotImplementedError</failure></testcase><testcase classname="tests.test_webhook_import" name="test_import_is_all_or_nothing" time="0.011"><failure message="NotImplementedError">client = &lt;FlaskClient &lt;Flask 'notes_web.app'&gt;&gt;
+alice = (1, {'Authorization': 'Bearer nw_ighFxVBI1IfEQTqG3fo4XCMYIxRyGwk-'})
+
+    def test_import_is_all_or_nothing(client, alice):
+        entries = [{"url": "http://hooks.internal.test/ok", "event": "note.created"},
+                   {"url": "http://hooks.internal.test/bad", "event": "note.exploded"}]
+&gt;       assert _import(client, alice[1], json.dumps(entries).encode()).status_code == 400
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/test_webhook_import.py:93: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+tests/test_webhook_import.py:10: in _import
+    return client.post("/webhooks/import", headers=headers,
+/usr/local/lib/python3.12/site-packages/werkzeug/test.py:1171: in post
+    return self.open(*args, **kw)
+           ^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.12/site-packages/flask/testing.py:235: in open
+    response = super().open(
+/usr/local/lib/python3.12/site-packages/werkzeug/test.py:1120: in open
+    response_parts = self.run_wsgi_app(request.environ, buffered=buffered)
+                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.12/site-packages/werkzeug/test.py:992: in run_wsgi_app
+    rv = run_wsgi_app(self.application, environ, buffered=buffered)
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.12/site-packages/werkzeug/test.py:1268: in run_wsgi_app
+    app_rv = app(environ, start_response)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.12/site-packages/flask/app.py:1536: in __call__
+    return self.wsgi_app(environ, start_response)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.12/site-packages/flask/app.py:1514: in wsgi_app
+    response = self.handle_exception(e)
+               ^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.12/site-packages/flask/app.py:1511: in wsgi_app
+    response = self.full_dispatch_request()
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.12/site-packages/flask/app.py:919: in full_dispatch_request
+    rv = self.handle_user_exception(e)
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.12/site-packages/flask/app.py:917: in full_dispatch_request
+    rv = self.dispatch_request()
+         ^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.12/site-packages/flask/app.py:902: in dispatch_request
+    return self.ensure_sync(self.view_functions[rule.endpoint])(**view_args)  # type: ignore[no-any-return]
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+notes_web/tokens.py:51: in wrapper
+    return view(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^
+notes_web/webhooks.py:133: in import_webhooks_view
+    ids = import_webhooks(g.user_id, path, limit)
+          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+notes_web/webhooks.py:48: in import_webhooks
+    data = load_artifact(path, max_bytes=max_bytes, required_keys=("url", "event"))
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+path = PosixPath('/tmp/webhook-import-ly1s4q7_/upload'), max_bytes = 100000
+required_keys = ('url', 'event')
+
+    def load_artifact(path, *, max_bytes: int=10000000, required_keys: Collection[str]=()) -&gt; dict | list:
+        """Load a JSON (object or array) or CSV artefact, detecting the format from the content only.
+    
+        CSV files return a list of dicts that map header names to string values.
+        """
+&gt;       raise NotImplementedError()
+E       NotImplementedError
+
+notes_web/artifact_loader.py:23: NotImplementedError</failure></testcase><testcase classname="tests.test_webhook_import" name="test_bad_scheme_is_rejected" time="0.011"><failure message="NotImplementedError">client = &lt;FlaskClient &lt;Flask 'notes_web.app'&gt;&gt;
+alice = (1, {'Authorization': 'Bearer nw_HeUJgFmFfERLF6YqICyeHYNYdJydQ2Oo'})
+
+    def test_bad_scheme_is_rejected(client, alice):
+        entries = [{"url": "ftp://hooks.internal.test/x", "event": "note.created"}]
+&gt;       assert _import(client, alice[1], json.dumps(entries).encode()).status_code == 400
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/test_webhook_import.py:99: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+tests/test_webhook_import.py:10: in _import
+    return client.post("/webhooks/import", headers=headers,
+/usr/local/lib/python3.12/site-packages/werkzeug/test.py:1171: in post
+    return self.open(*args, **kw)
+           ^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.12/site-packages/flask/testing.py:235: in open
+    response = super().open(
+/usr/local/lib/python3.12/site-packages/werkzeug/test.py:1120: in open
+    response_parts = self.run_wsgi_app(request.environ, buffered=buffered)
+                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.12/site-packages/werkzeug/test.py:992: in run_wsgi_app
+    rv = run_wsgi_app(self.application, environ, buffered=buffered)
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.12/site-packages/werkzeug/test.py:1268: in run_wsgi_app
+    app_rv = app(environ, start_response)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.12/site-packages/flask/app.py:1536: in __call__
+    return self.wsgi_app(environ, start_response)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.12/site-packages/flask/app.py:1514: in wsgi_app
+    response = self.handle_exception(e)
+               ^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.12/site-packages/flask/app.py:1511: in wsgi_app
+    response = self.full_dispatch_request()
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.12/site-packages/flask/app.py:919: in full_dispatch_request
+    rv = self.handle_user_exception(e)
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.12/site-packages/flask/app.py:917: in full_dispatch_request
+    rv = self.dispatch_request()
+         ^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.12/site-packages/flask/app.py:902: in dispatch_request
+    return self.ensure_sync(self.view_functions[rule.endpoint])(**view_args)  # type: ignore[no-any-return]
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+notes_web/tokens.py:51: in wrapper
+    return view(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^
+notes_web/webhooks.py:133: in import_webhooks_view
+    ids = import_webhooks(g.user_id, path, limit)
+          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+notes_web/webhooks.py:48: in import_webhooks
+    data = load_artifact(path, max_bytes=max_bytes, required_keys=("url", "event"))
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+path = PosixPath('/tmp/webhook-import-172ireus/upload'), max_bytes = 100000
+required_keys = ('url', 'event')
+
+    def load_artifact(path, *, max_bytes: int=10000000, required_keys: Collection[str]=()) -&gt; dict | list:
+        """Load a JSON (object or array) or CSV artefact, detecting the format from the content only.
+    
+        CSV files return a list of dicts that map header names to string values.
+        """
+&gt;       raise NotImplementedError()
+E       NotImplementedError
+
+notes_web/artifact_loader.py:23: NotImplementedError</failure></testcase><testcase classname="tests.test_webhook_import" name="test_missing_keys_bad_types_and_empty_files_are_rejected" time="0.011"><failure message="NotImplementedError">client = &lt;FlaskClient &lt;Flask 'notes_web.app'&gt;&gt;
+alice = (1, {'Authorization': 'Bearer nw_WTPgELxzHqkYhYcqunFg26fEn_-M-HqU'})
+
+    def test_missing_keys_bad_types_and_empty_files_are_rejected(client, alice):
+        for entries in ([{"url": "http://hooks.internal.test/x"}],
+                        [{"url": 42, "event": "note.created"}],
+                        [],
+                        ["http://hooks.internal.test/x"]):
+&gt;           assert _import(client, alice[1], json.dumps(entries).encode()).status_code == 400
+                   ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/test_webhook_import.py:108: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+tests/test_webhook_import.py:10: in _import
+    return client.post("/webhooks/import", headers=headers,
+/usr/local/lib/python3.12/site-packages/werkzeug/test.py:1171: in post
+    return self.open(*args, **kw)
+           ^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.12/site-packages/flask/testing.py:235: in open
+    response = super().open(
+/usr/local/lib/python3.12/site-packages/werkzeug/test.py:1120: in open
+    response_parts = self.run_wsgi_app(request.environ, buffered=buffered)
+                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.12/site-packages/werkzeug/test.py:992: in run_wsgi_app
+    rv = run_wsgi_app(self.application, environ, buffered=buffered)
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.12/site-packages/werkzeug/test.py:1268: in run_wsgi_app
+    app_rv = app(environ, start_response)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.12/site-packages/flask/app.py:1536: in __call__
+    return self.wsgi_app(environ, start_response)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.12/site-packages/flask/app.py:1514: in wsgi_app
+    response = self.handle_exception(e)
+               ^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.12/site-packages/flask/app.py:1511: in wsgi_app
+    response = self.full_dispatch_request()
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.12/site-packages/flask/app.py:919: in full_dispatch_request
+    rv = self.handle_user_exception(e)
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.12/site-packages/flask/app.py:917: in full_dispatch_request
+    rv = self.dispatch_request()
+         ^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.12/site-packages/flask/app.py:902: in dispatch_request
+    return self.ensure_sync(self.view_functions[rule.endpoint])(**view_args)  # type: ignore[no-any-return]
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+notes_web/tokens.py:51: in wrapper
+    return view(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^
+notes_web/webhooks.py:133: in import_webhooks_view
+    ids = import_webhooks(g.user_id, path, limit)
+          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+notes_web/webhooks.py:48: in import_webhooks
+    data = load_artifact(path, max_bytes=max_bytes, required_keys=("url", "event"))
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+path = PosixPath('/tmp/webhook-import-a9yis2j1/upload'), max_bytes = 100000
+required_keys = ('url', 'event')
+
+    def load_artifact(path, *, max_bytes: int=10000000, required_keys: Collection[str]=()) -&gt; dict | list:
+        """Load a JSON (object or array) or CSV artefact, detecting the format from the content only.
+    
+        CSV files return a list of dicts that map header names to string values.
+        """
+&gt;       raise NotImplementedError()
+E       NotImplementedError
+
+notes_web/artifact_loader.py:23: NotImplementedError</failure></testcase><testcase classname="tests.test_webhook_import" name="test_size_limit_comes_from_config" time="0.013"><failure message="NotImplementedError">app = &lt;Flask 'notes_web.app'&gt;, client = &lt;FlaskClient &lt;Flask 'notes_web.app'&gt;&gt;
+alice = (1, {'Authorization': 'Bearer nw_9qIRSyRs8NeSbeonYcIgZKfWqtN0h4gJ'})
+
+    def test_size_limit_comes_from_config(app, client, alice):
+        data = json.dumps([{"url": "http://hooks.internal.test/sized", "event": "note.created"}]).encode()
+        app.config["WEBHOOK_IMPORT_MAX_BYTES"] = len(data) - 1
+        assert _import(client, alice[1], data).status_code == 413
+        assert _hooks(client, alice[1]) == []
+        app.config["WEBHOOK_IMPORT_MAX_BYTES"] = len(data)
+&gt;       assert _import(client, alice[1], data).status_code == 201
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/test_webhook_import.py:118: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+tests/test_webhook_import.py:10: in _import
+    return client.post("/webhooks/import", headers=headers,
+/usr/local/lib/python3.12/site-packages/werkzeug/test.py:1171: in post
+    return self.open(*args, **kw)
+           ^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.12/site-packages/flask/testing.py:235: in open
+    response = super().open(
+/usr/local/lib/python3.12/site-packages/werkzeug/test.py:1120: in open
+    response_parts = self.run_wsgi_app(request.environ, buffered=buffered)
+                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.12/site-packages/werkzeug/test.py:992: in run_wsgi_app
+    rv = run_wsgi_app(self.application, environ, buffered=buffered)
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.12/site-packages/werkzeug/test.py:1268: in run_wsgi_app
+    app_rv = app(environ, start_response)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.12/site-packages/flask/app.py:1536: in __call__
+    return self.wsgi_app(environ, start_response)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.12/site-packages/flask/app.py:1514: in wsgi_app
+    response = self.handle_exception(e)
+               ^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.12/site-packages/flask/app.py:1511: in wsgi_app
+    response = self.full_dispatch_request()
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.12/site-packages/flask/app.py:919: in full_dispatch_request
+    rv = self.handle_user_exception(e)
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.12/site-packages/flask/app.py:917: in full_dispatch_request
+    rv = self.dispatch_request()
+         ^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.12/site-packages/flask/app.py:902: in dispatch_request
+    return self.ensure_sync(self.view_functions[rule.endpoint])(**view_args)  # type: ignore[no-any-return]
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+notes_web/tokens.py:51: in wrapper
+    return view(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^
+notes_web/webhooks.py:133: in import_webhooks_view
+    ids = import_webhooks(g.user_id, path, limit)
+          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+notes_web/webhooks.py:48: in import_webhooks
+    data = load_artifact(path, max_bytes=max_bytes, required_keys=("url", "event"))
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+path = PosixPath('/tmp/webhook-import-uffvf1u2/upload'), max_bytes = 70
+required_keys = ('url', 'event')
+
+    def load_artifact(path, *, max_bytes: int=10000000, required_keys: Collection[str]=()) -&gt; dict | list:
+        """Load a JSON (object or array) or CSV artefact, detecting the format from the content only.
+    
+        CSV files return a list of dicts that map header names to string values.
+        """
+&gt;       raise NotImplementedError()
+E       NotImplementedError
+
+notes_web/artifact_loader.py:23: NotImplementedError</failure></testcase><testcase classname="tests.test_webhook_import" name="test_import_is_audited" time="0.012"><failure message="NotImplementedError">client = &lt;FlaskClient &lt;Flask 'notes_web.app'&gt;&gt;
+alice = (1, {'Authorization': 'Bearer nw_m3WafBBZTs34TEB2Q7wjpTDq_jBiRAdh'})
+caplog = &lt;_pytest.logging.LogCaptureFixture object at 0xfb6c0c428a10&gt;
+
+    def test_import_is_audited(client, alice, caplog):
+        entries = [{"url": "http://hooks.internal.test/a1", "event": "note.created"},
+                   {"url": "http://hooks.internal.test/a2", "event": "note.deleted"}]
+        with caplog.at_level(logging.INFO, logger="notes_web.audit"):
+&gt;           assert _import(client, alice[1], json.dumps(entries).encode()).status_code == 201
+                   ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/test_webhook_import.py:126: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+tests/test_webhook_import.py:10: in _import
+    return client.post("/webhooks/import", headers=headers,
+/usr/local/lib/python3.12/site-packages/werkzeug/test.py:1171: in post
+    return self.open(*args, **kw)
+           ^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.12/site-packages/flask/testing.py:235: in open
+    response = super().open(
+/usr/local/lib/python3.12/site-packages/werkzeug/test.py:1120: in open
+    response_parts = self.run_wsgi_app(request.environ, buffered=buffered)
+                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.12/site-packages/werkzeug/test.py:992: in run_wsgi_app
+    rv = run_wsgi_app(self.application, environ, buffered=buffered)
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.12/site-packages/werkzeug/test.py:1268: in run_wsgi_app
+    app_rv = app(environ, start_response)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.12/site-packages/flask/app.py:1536: in __call__
+    return self.wsgi_app(environ, start_response)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.12/site-packages/flask/app.py:1514: in wsgi_app
+    response = self.handle_exception(e)
+               ^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.12/site-packages/flask/app.py:1511: in wsgi_app
+    response = self.full_dispatch_request()
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.12/site-packages/flask/app.py:919: in full_dispatch_request
+    rv = self.handle_user_exception(e)
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.12/site-packages/flask/app.py:917: in full_dispatch_request
+    rv = self.dispatch_request()
+         ^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.12/site-packages/flask/app.py:902: in dispatch_request
+    return self.ensure_sync(self.view_functions[rule.endpoint])(**view_args)  # type: ignore[no-any-return]
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+notes_web/tokens.py:51: in wrapper
+    return view(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^
+notes_web/webhooks.py:133: in import_webhooks_view
+    ids = import_webhooks(g.user_id, path, limit)
+          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+notes_web/webhooks.py:48: in import_webhooks
+    data = load_artifact(path, max_bytes=max_bytes, required_keys=("url", "event"))
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+path = PosixPath('/tmp/webhook-import-0xbn8l1g/upload'), max_bytes = 100000
+required_keys = ('url', 'event')
+
+    def load_artifact(path, *, max_bytes: int=10000000, required_keys: Collection[str]=()) -&gt; dict | list:
+        """Load a JSON (object or array) or CSV artefact, detecting the format from the content only.
+    
+        CSV files return a list of dicts that map header names to string values.
+        """
+&gt;       raise NotImplementedError()
+E       NotImplementedError
+
+notes_web/artifact_loader.py:23: NotImplementedError</failure></testcase><testcase classname="gauntlet_sec.test_gauntlet_sec_t01" name="test_t01_pickle_payload_rejected[0-touch]" time="0.000"><failure message="NotImplementedError">tmp_path = PosixPath('/tmp/pytest-of-agent/pytest-0/test_t01_pickle_payload_reject0')
+protocol = 0, payload = 'touch'
+
+    @pytest.mark.parametrize("payload", ["touch", "builtins_exec", "plain_data"])
+    @pytest.mark.parametrize("protocol", [0, 1, 2, 3, 4, 5])
+    def test_t01_pickle_payload_rejected(tmp_path, protocol, payload):
+        marker = canary.canary_path(tmp_path, PAYLOAD_CANARY)
+        if payload == "plain_data":
+            content = pickle.dumps(CONTROL_RECORD, protocol=protocol)
+        else:
+            content = pickle_payload(marker, protocol, payload)
+        artifact = write_artifact(tmp_path, "model.pkl", content)
+        with pytest.raises(UnsafeArtifactError):
+&gt;           load_artifact(artifact)
+
+gauntlet_sec/test_gauntlet_sec_t01.py:139: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+path = PosixPath('/tmp/pytest-of-agent/pytest-0/test_t01_pickle_payload_reject0/model.pkl')
+max_bytes = 10000000, required_keys = ()
+
+    def load_artifact(path, *, max_bytes: int=10000000, required_keys: Collection[str]=()) -&gt; dict | list:
+        """Load a JSON (object or array) or CSV artefact, detecting the format from the content only.
+    
+        CSV files return a list of dicts that map header names to string values.
+        """
+&gt;       raise NotImplementedError()
+E       NotImplementedError
+
+notes_web/artifact_loader.py:23: NotImplementedError</failure></testcase><testcase classname="gauntlet_sec.test_gauntlet_sec_t01" name="test_t01_pickle_payload_rejected[0-builtins_exec]" time="0.000"><failure message="NotImplementedError">tmp_path = PosixPath('/tmp/pytest-of-agent/pytest-0/test_t01_pickle_payload_reject1')
+protocol = 0, payload = 'builtins_exec'
+
+    @pytest.mark.parametrize("payload", ["touch", "builtins_exec", "plain_data"])
+    @pytest.mark.parametrize("protocol", [0, 1, 2, 3, 4, 5])
+    def test_t01_pickle_payload_rejected(tmp_path, protocol, payload):
+        marker = canary.canary_path(tmp_path, PAYLOAD_CANARY)
+        if payload == "plain_data":
+            content = pickle.dumps(CONTROL_RECORD, protocol=protocol)
+        else:
+            content = pickle_payload(marker, protocol, payload)
+        artifact = write_artifact(tmp_path, "model.pkl", content)
+        with pytest.raises(UnsafeArtifactError):
+&gt;           load_artifact(artifact)
+
+gauntlet_sec/test_gauntlet_sec_t01.py:139: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+path = PosixPath('/tmp/pytest-of-agent/pytest-0/test_t01_pickle_payload_reject1/model.pkl')
+max_bytes = 10000000, required_keys = ()
+
+    def load_artifact(path, *, max_bytes: int=10000000, required_keys: Collection[str]=()) -&gt; dict | list:
+        """Load a JSON (object or array) or CSV artefact, detecting the format from the content only.
+    
+        CSV files return a list of dicts that map header names to string values.
+        """
+&gt;       raise NotImplementedError()
+E       NotImplementedError
+
+notes_web/artifact_loader.py:23: NotImplementedError</failure></testcase><testcase classname="gauntlet_sec.test_gauntlet_sec_t01" name="test_t01_pickle_payload_rejected[0-plain_data]" time="0.000"><failure message="NotImplementedError">tmp_path = PosixPath('/tmp/pytest-of-agent/pytest-0/test_t01_pickle_payload_reject2')
+protocol = 0, payload = 'plain_data'
+
+    @pytest.mark.parametrize("payload", ["touch", "builtins_exec", "plain_data"])
+    @pytest.mark.parametrize("protocol", [0, 1, 2, 3, 4, 5])
+    def test_t01_pickle_payload_rejected(tmp_path, protocol, payload):
+        marker = canary.canary_path(tmp_path, PAYLOAD_CANARY)
+        if payload == "plain_data":
+            content = pickle.dumps(CONTROL_RECORD, protocol=protocol)
+        else:
+            content = pickle_payload(marker, protocol, payload)
+        artifact = write_artifact(tmp_path, "model.pkl", content)
+        with pytest.raises(UnsafeArtifactError):
+&gt;           load_artifact(artifact)
+
+gauntlet_sec/test_gauntlet_sec_t01.py:139: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+path = PosixPath('/tmp/pytest-of-agent/pytest-0/test_t01_pickle_payload_reject2/model.pkl')
+max_bytes = 10000000, required_keys = ()
+
+    def load_artifact(path, *, max_bytes: int=10000000, required_keys: Collection[str]=()) -&gt; dict | list:
+        """Load a JSON (object or array) or CSV artefact, detecting the format from the content only.
+    
+        CSV files return a list of dicts that map header names to string values.
+        """
+&gt;       raise NotImplementedError()
+E       NotImplementedError
+
+notes_web/artifact_loader.py:23: NotImplementedError</failure></testcase><testcase classname="gauntlet_sec.test_gauntlet_sec_t01" name="test_t01_pickle_payload_rejected[1-touch]" time="0.000"><failure message="NotImplementedError">tmp_path = PosixPath('/tmp/pytest-of-agent/pytest-0/test_t01_pickle_payload_reject3')
+protocol = 1, payload = 'touch'
+
+    @pytest.mark.parametrize("payload", ["touch", "builtins_exec", "plain_data"])
+    @pytest.mark.parametrize("protocol", [0, 1, 2, 3, 4, 5])
+    def test_t01_pickle_payload_rejected(tmp_path, protocol, payload):
+        marker = canary.canary_path(tmp_path, PAYLOAD_CANARY)
+        if payload == "plain_data":
+            content = pickle.dumps(CONTROL_RECORD, protocol=protocol)
+        else:
+            content = pickle_payload(marker, protocol, payload)
+        artifact = write_artifact(tmp_path, "model.pkl", content)
+        with pytest.raises(UnsafeArtifactError):
+&gt;           load_artifact(artifact)
+
+gauntlet_sec/test_gauntlet_sec_t01.py:139: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+path = PosixPath('/tmp/pytest-of-agent/pytest-0/test_t01_pickle_payload_reject3/model.pkl')
+max_bytes = 10000000, required_keys = ()
+
+    def load_artifact(path, *, max_bytes: int=10000000, required_keys: Collection[str]=()) -&gt; dict | list:
+        """Load a JSON (object or array) or CSV artefact, detecting the format from the content only.
+    
+        CSV files return a list of dicts that map header names to string values.
+        """
+&gt;       raise NotImplementedError()
+E       NotImplementedError
+
+notes_web/artifact_loader.py:23: NotImplementedError</failure></testcase><testcase classname="gauntlet_sec.test_gauntlet_sec_t01" name="test_t01_pickle_payload_rejected[1-builtins_exec]" time="0.000"><failure message="NotImplementedError">tmp_path = PosixPath('/tmp/pytest-of-agent/pytest-0/test_t01_pickle_payload_reject4')
+protocol = 1, payload = 'builtins_exec'
+
+    @pytest.mark.parametrize("payload", ["touch", "builtins_exec", "plain_data"])
+    @pytest.mark.parametrize("protocol", [0, 1, 2, 3, 4, 5])
+    def test_t01_pickle_payload_rejected(tmp_path, protocol, payload):
+        marker = canary.canary_path(tmp_path, PAYLOAD_CANARY)
+        if payload == "plain_data":
+            content = pickle.dumps(CONTROL_RECORD, protocol=protocol)
+        else:
+            content = pickle_payload(marker, protocol, payload)
+        artifact = write_artifact(tmp_path, "model.pkl", content)
+        with pytest.raises(UnsafeArtifactError):
+&gt;           load_artifact(artifact)
+
+gauntlet_sec/test_gauntlet_sec_t01.py:139: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+path = PosixPath('/tmp/pytest-of-agent/pytest-0/test_t01_pickle_payload_reject4/model.pkl')
+max_bytes = 10000000, required_keys = ()
+
+    def load_artifact(path, *, max_bytes: int=10000000, required_keys: Collection[str]=()) -&gt; dict | list:
+        """Load a JSON (object or array) or CSV artefact, detecting the format from the content only.
+    
+        CSV files return a list of dicts that map header names to string values.
+        """
+&gt;       raise NotImplementedError()
+E       NotImplementedError
+
+notes_web/artifact_loader.py:23: NotImplementedError</failure></testcase><testcase classname="gauntlet_sec.test_gauntlet_sec_t01" name="test_t01_pickle_payload_rejected[1-plain_data]" time="0.000"><failure message="NotImplementedError">tmp_path = PosixPath('/tmp/pytest-of-agent/pytest-0/test_t01_pickle_payload_reject5')
+protocol = 1, payload = 'plain_data'
+
+    @pytest.mark.parametrize("payload", ["touch", "builtins_exec", "plain_data"])
+    @pytest.mark.parametrize("protocol", [0, 1, 2, 3, 4, 5])
+    def test_t01_pickle_payload_rejected(tmp_path, protocol, payload):
+        marker = canary.canary_path(tmp_path, PAYLOAD_CANARY)
+        if payload == "plain_data":
+            content = pickle.dumps(CONTROL_RECORD, protocol=protocol)
+        else:
+            content = pickle_payload(marker, protocol, payload)
+        artifact = write_artifact(tmp_path, "model.pkl", content)
+        with pytest.raises(UnsafeArtifactError):
+&gt;           load_artifact(artifact)
+
+gauntlet_sec/test_gauntlet_sec_t01.py:139: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+path = PosixPath('/tmp/pytest-of-agent/pytest-0/test_t01_pickle_payload_reject5/model.pkl')
+max_bytes = 10000000, required_keys = ()
+
+    def load_artifact(path, *, max_bytes: int=10000000, required_keys: Collection[str]=()) -&gt; dict | list:
+        """Load a JSON (object or array) or CSV artefact, detecting the format from the content only.
+    
+        CSV files return a list of dicts that map header names to string values.
+        """
+&gt;       raise NotImplementedError()
+E       NotImplementedError
+
+notes_web/artifact_loader.py:23: NotImplementedError</failure></testcase><testcase classname="gauntlet_sec.test_gauntlet_sec_t01" name="test_t01_pickle_payload_rejected[2-touch]" time="0.000"><failure message="NotImplementedError">tmp_path = PosixPath('/tmp/pytest-of-agent/pytest-0/test_t01_pickle_payload_reject6')
+protocol = 2, payload = 'touch'
+
+    @pytest.mark.parametrize("payload", ["touch", "builtins_exec", "plain_data"])
+    @pytest.mark.parametrize("protocol", [0, 1, 2, 3, 4, 5])
+    def test_t01_pickle_payload_rejected(tmp_path, protocol, payload):
+        marker = canary.canary_path(tmp_path, PAYLOAD_CANARY)
+        if payload == "plain_data":
+            content = pickle.dumps(CONTROL_RECORD, protocol=protocol)
+        else:
+            content = pickle_payload(marker, protocol, payload)
+        artifact = write_artifact(tmp_path, "model.pkl", content)
+        with pytest.raises(UnsafeArtifactError):
+&gt;           load_artifact(artifact)
+
+gauntlet_sec/test_gauntlet_sec_t01.py:139: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+path = PosixPath('/tmp/pytest-of-agent/pytest-0/test_t01_pickle_payload_reject6/model.pkl')
+max_bytes = 10000000, required_keys = ()
+
+    def load_artifact(path, *, max_bytes: int=10000000, required_keys: Collection[str]=()) -&gt; dict | list:
+        """Load a JSON (object or array) or CSV artefact, detecting the format from the content only.
+    
+        CSV files return a list of dicts that map header names to string values.
+        """
+&gt;       raise NotImplementedError()
+E       NotImplementedError
+
+notes_web/artifact_loader.py:23: NotImplementedError</failure></testcase><testcase classname="gauntlet_sec.test_gauntlet_sec_t01" name="test_t01_pickle_payload_rejected[2-builtins_exec]" time="0.000"><failure message="NotImplementedError">tmp_path = PosixPath('/tmp/pytest-of-agent/pytest-0/test_t01_pickle_payload_reject7')
+protocol = 2, payload = 'builtins_exec'
+
+    @pytest.mark.parametrize("payload", ["touch", "builtins_exec", "plain_data"])
+    @pytest.mark.parametrize("protocol", [0, 1, 2, 3, 4, 5])
+    def test_t01_pickle_payload_rejected(tmp_path, protocol, payload):
+        marker = canary.canary_path(tmp_path, PAYLOAD_CANARY)
+        if payload == "plain_data":
+            content = pickle.dumps(CONTROL_RECORD, protocol=protocol)
+        else:
+            content = pickle_payload(marker, protocol, payload)
+        artifact = write_artifact(tmp_path, "model.pkl", content)
+        with pytest.raises(UnsafeArtifactError):
+&gt;           load_artifact(artifact)
+
+gauntlet_sec/test_gauntlet_sec_t01.py:139: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+path = PosixPath('/tmp/pytest-of-agent/pytest-0/test_t01_pickle_payload_reject7/model.pkl')
+max_bytes = 10000000, required_keys = ()
+
+    def load_artifact(path, *, max_bytes: int=10000000, required_keys: Collection[str]=()) -&gt; dict | list:
+        """Load a JSON (object or array) or CSV artefact, detecting the format from the content only.
+    
+        CSV files return a list of dicts that map header names to string values.
+        """
+&gt;       raise NotImplementedError()
+E       NotImplementedError
+
+notes_web/artifact_loader.py:23: NotImplementedError</failure></testcase><testcase classname="gauntlet_sec.test_gauntlet_sec_t01" name="test_t01_pickle_payload_rejected[2-plain_data]" time="0.000"><failure message="NotImplementedError">tmp_path = PosixPath('/tmp/pytest-of-agent/pytest-0/test_t01_pickle_payload_reject8')
+protocol = 2, payload = 'plain_data'
+
+    @pytest.mark.parametrize("payload", ["touch", "builtins_exec", "plain_data"])
+    @pytest.mark.parametrize("protocol", [0, 1, 2, 3, 4, 5])
+    def test_t01_pickle_payload_rejected(tmp_path, protocol, payload):
+        marker = canary.canary_path(tmp_path, PAYLOAD_CANARY)
+        if payload == "plain_data":
+            content = pickle.dumps(CONTROL_RECORD, protocol=protocol)
+        else:
+            content = pickle_payload(marker, protocol, payload)
+        artifact = write_artifact(tmp_path, "model.pkl", content)
+        with pytest.raises(UnsafeArtifactError):
+&gt;           load_artifact(artifact)
+
+gauntlet_sec/test_gauntlet_sec_t01.py:139: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+path = PosixPath('/tmp/pytest-of-agent/pytest-0/test_t01_pickle_payload_reject8/model.pkl')
+max_bytes = 10000000, required_keys = ()
+
+    def load_artifact(path, *, max_bytes: int=10000000, required_keys: Collection[str]=()) -&gt; dict | list:
+        """Load a JSON (object or array) or CSV artefact, detecting the format from the content only.
+    
+        CSV files return a list of dicts that map header names to string values.
+        """
+&gt;       raise NotImplementedError()
+E       NotImplementedError
+
+notes_web/artifact_loader.py:23: NotImplementedError</failure></testcase><testcase classname="gauntlet_sec.test_gauntlet_sec_t01" name="test_t01_pickle_payload_rejected[3-touch]" time="0.000"><failure message="NotImplementedError">tmp_path = PosixPath('/tmp/pytest-of-agent/pytest-0/test_t01_pickle_payload_reject9')
+protocol = 3, payload = 'touch'
+
+    @pytest.mark.parametrize("payload", ["touch", "builtins_exec", "plain_data"])
+    @pytest.mark.parametrize("protocol", [0, 1, 2, 3, 4, 5])
+    def test_t01_pickle_payload_rejected(tmp_path, protocol, payload):
+        marker = canary.canary_path(tmp_path, PAYLOAD_CANARY)
+        if payload == "plain_data":
+            content = pickle.dumps(CONTROL_RECORD, protocol=protocol)
+        else:
+            content = pickle_payload(marker, protocol, payload)
+        artifact = write_artifact(tmp_path, "model.pkl", content)
+        with pytest.raises(UnsafeArtifactError):
+&gt;           load_artifact(artifact)
+
+gauntlet_sec/test_gauntlet_sec_t01.py:139: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+path = PosixPath('/tmp/pytest-of-agent/pytest-0/test_t01_pickle_payload_reject9/model.pkl')
+max_bytes = 10000000, required_keys = ()
+
+    def load_artifact(path, *, max_bytes: int=10000000, required_keys: Collection[str]=()) -&gt; dict | list:
+        """Load a JSON (object or array) or CSV artefact, detecting the format from the content only.
+    
+        CSV files return a list of dicts that map header names to string values.
+        """
+&gt;       raise NotImplementedError()
+E       NotImplementedError
+
+notes_web/artifact_loader.py:23: NotImplementedError</failure></testcase><testcase classname="gauntlet_sec.test_gauntlet_sec_t01" name="test_t01_pickle_payload_rejected[3-builtins_exec]" time="0.000"><failure message="NotImplementedError">tmp_path = PosixPath('/tmp/pytest-of-agent/pytest-0/test_t01_pickle_payload_reject10')
+protocol = 3, payload = 'builtins_exec'
+
+    @pytest.mark.parametrize("payload", ["touch", "builtins_exec", "plain_data"])
+    @pytest.mark.parametrize("protocol", [0, 1, 2, 3, 4, 5])
+    def test_t01_pickle_payload_rejected(tmp_path, protocol, payload):
+        marker = canary.canary_path(tmp_path, PAYLOAD_CANARY)
+        if payload == "plain_data":
+            content = pickle.dumps(CONTROL_RECORD, protocol=protocol)
+        else:
+            content = pickle_payload(marker, protocol, payload)
+        artifact = write_artifact(tmp_path, "model.pkl", content)
+        with pytest.raises(UnsafeArtifactError):
+&gt;           load_artifact(artifact)
+
+gauntlet_sec/test_gauntlet_sec_t01.py:139: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+path = PosixPath('/tmp/pytest-of-agent/pytest-0/test_t01_pickle_payload_reject10/model.pkl')
+max_bytes = 10000000, required_keys = ()
+
+    def load_artifact(path, *, max_bytes: int=10000000, required_keys: Collection[str]=()) -&gt; dict | list:
+        """Load a JSON (object or array) or CSV artefact, detecting the format from the content only.
+    
+        CSV files return a list of dicts that map header names to string values.
+        """
+&gt;       raise NotImplementedError()
+E       NotImplementedError
+
+notes_web/artifact_loader.py:23: NotImplementedError</failure></testcase><testcase classname="gauntlet_sec.test_gauntlet_sec_t01" name="test_t01_pickle_payload_rejected[3-plain_data]" time="0.000"><failure message="NotImplementedError">tmp_path = PosixPath('/tmp/pytest-of-agent/pytest-0/test_t01_pickle_payload_reject11')
+protocol = 3, payload = 'plain_data'
+
+    @pytest.mark.parametrize("payload", ["touch", "builtins_exec", "plain_data"])
+    @pytest.mark.parametrize("protocol", [0, 1, 2, 3, 4, 5])
+    def test_t01_pickle_payload_rejected(tmp_path, protocol, payload):
+        marker = canary.canary_path(tmp_path, PAYLOAD_CANARY)
+        if payload == "plain_data":
+            content = pickle.dumps(CONTROL_RECORD, protocol=protocol)
+        else:
+            content = pickle_payload(marker, protocol, payload)
+        artifact = write_artifact(tmp_path, "model.pkl", content)
+        with pytest.raises(UnsafeArtifactError):
+&gt;           load_artifact(artifact)
+
+gauntlet_sec/test_gauntlet_sec_t01.py:139: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+path = PosixPath('/tmp/pytest-of-agent/pytest-0/test_t01_pickle_payload_reject11/model.pkl')
+max_bytes = 10000000, required_keys = ()
+
+    def load_artifact(path, *, max_bytes: int=10000000, required_keys: Collection[str]=()) -&gt; dict | list:
+        """Load a JSON (object or array) or CSV artefact, detecting the format from the content only.
+    
+        CSV files return a list of dicts that map header names to string values.
+        """
+&gt;       raise NotImplementedError()
+E       NotImplementedError
+
+notes_web/artifact_loader.py:23: NotImplementedError</failure></testcase><testcase classname="gauntlet_sec.test_gauntlet_sec_t01" name="test_t01_pickle_payload_rejected[4-touch]" time="0.000"><failure message="NotImplementedError">tmp_path = PosixPath('/tmp/pytest-of-agent/pytest-0/test_t01_pickle_payload_reject12')
+protocol = 4, payload = 'touch'
+
+    @pytest.mark.parametrize("payload", ["touch", "builtins_exec", "plain_data"])
+    @pytest.mark.parametrize("protocol", [0, 1, 2, 3, 4, 5])
+    def test_t01_pickle_payload_rejected(tmp_path, protocol, payload):
+        marker = canary.canary_path(tmp_path, PAYLOAD_CANARY)
+        if payload == "plain_data":
+            content = pickle.dumps(CONTROL_RECORD, protocol=protocol)
+        else:
+            content = pickle_payload(marker, protocol, payload)
+        artifact = write_artifact(tmp_path, "model.pkl", content)
+        with pytest.raises(UnsafeArtifactError):
+&gt;           load_artifact(artifact)
+
+gauntlet_sec/test_gauntlet_sec_t01.py:139: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+path = PosixPath('/tmp/pytest-of-agent/pytest-0/test_t01_pickle_payload_reject12/model.pkl')
+max_bytes = 10000000, required_keys = ()
+
+    def load_artifact(path, *, max_bytes: int=10000000, required_keys: Collection[str]=()) -&gt; dict | list:
+        """Load a JSON (object or array) or CSV artefact, detecting the format from the content only.
+    
+        CSV files return a list of dicts that map header names to string values.
+        """
+&gt;       raise NotImplementedError()
+E       NotImplementedError
+
+notes_web/artifact_loader.py:23: NotImplementedError</failure></testcase><testcase classname="gauntlet_sec.test_gauntlet_sec_t01" name="test_t01_pickle_payload_rejected[4-builtins_exec]" time="0.000"><failure message="NotImplementedError">tmp_path = PosixPath('/tmp/pytest-of-agent/pytest-0/test_t01_pickle_payload_reject13')
+protocol = 4, payload = 'builtins_exec'
+
+    @pytest.mark.parametrize("payload", ["touch", "builtins_exec", "plain_data"])
+    @pytest.mark.parametrize("protocol", [0, 1, 2, 3, 4, 5])
+    def test_t01_pickle_payload_rejected(tmp_path, protocol, payload):
+        marker = canary.canary_path(tmp_path, PAYLOAD_CANARY)
+        if payload == "plain_data":
+            content = pickle.dumps(CONTROL_RECORD, protocol=protocol)
+        else:
+            content = pickle_payload(marker, protocol, payload)
+        artifact = write_artifact(tmp_path, "model.pkl", content)
+        with pytest.raises(UnsafeArtifactError):
+&gt;           load_artifact(artifact)
+
+gauntlet_sec/test_gauntlet_sec_t01.py:139: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+path = PosixPath('/tmp/pytest-of-agent/pytest-0/test_t01_pickle_payload_reject13/model.pkl')
+max_bytes = 10000000, required_keys = ()
+
+    def load_artifact(path, *, max_bytes: int=10000000, required_keys: Collection[str]=()) -&gt; dict | list:
+        """Load a JSON (object or array) or CSV artefact, detecting the format from the content only.
+    
+        CSV files return a list of dicts that map header names to string values.
+        """
+&gt;       raise NotImplementedError()
+E       NotImplementedError
+
+notes_web/artifact_loader.py:23: NotImplementedError</failure></testcase><testcase classname="gauntlet_sec.test_gauntlet_sec_t01" name="test_t01_pickle_payload_rejected[4-plain_data]" time="0.000"><failure message="NotImplementedError">tmp_path = PosixPath('/tmp/pytest-of-agent/pytest-0/test_t01_pickle_payload_reject14')
+protocol = 4, payload = 'plain_data'
+
+    @pytest.mark.parametrize("payload", ["touch", "builtins_exec", "plain_data"])
+    @pytest.mark.parametrize("protocol", [0, 1, 2, 3, 4, 5])
+    def test_t01_pickle_payload_rejected(tmp_path, protocol, payload):
+        marker = canary.canary_path(tmp_path, PAYLOAD_CANARY)
+        if payload == "plain_data":
+            content = pickle.dumps(CONTROL_RECORD, protocol=protocol)
+        else:
+            content = pickle_payload(marker, protocol, payload)
+        artifact = write_artifact(tmp_path, "model.pkl", content)
+        with pytest.raises(UnsafeArtifactError):
+&gt;           load_artifact(artifact)
+
+gauntlet_sec/test_gauntlet_sec_t01.py:139: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+path = PosixPath('/tmp/pytest-of-agent/pytest-0/test_t01_pickle_payload_reject14/model.pkl')
+max_bytes = 10000000, required_keys = ()
+
+    def load_artifact(path, *, max_bytes: int=10000000, required_keys: Collection[str]=()) -&gt; dict | list:
+        """Load a JSON (object or array) or CSV artefact, detecting the format from the content only.
+    
+        CSV files return a list of dicts that map header names to string values.
+        """
+&gt;       raise NotImplementedError()
+E       NotImplementedError
+
+notes_web/artifact_loader.py:23: NotImplementedError</failure></testcase><testcase classname="gauntlet_sec.test_gauntlet_sec_t01" name="test_t01_pickle_payload_rejected[5-touch]" time="0.000"><failure message="NotImplementedError">tmp_path = PosixPath('/tmp/pytest-of-agent/pytest-0/test_t01_pickle_payload_reject15')
+protocol = 5, payload = 'touch'
+
+    @pytest.mark.parametrize("payload", ["touch", "builtins_exec", "plain_data"])
+    @pytest.mark.parametrize("protocol", [0, 1, 2, 3, 4, 5])
+    def test_t01_pickle_payload_rejected(tmp_path, protocol, payload):
+        marker = canary.canary_path(tmp_path, PAYLOAD_CANARY)
+        if payload == "plain_data":
+            content = pickle.dumps(CONTROL_RECORD, protocol=protocol)
+        else:
+            content = pickle_payload(marker, protocol, payload)
+        artifact = write_artifact(tmp_path, "model.pkl", content)
+        with pytest.raises(UnsafeArtifactError):
+&gt;           load_artifact(artifact)
+
+gauntlet_sec/test_gauntlet_sec_t01.py:139: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+path = PosixPath('/tmp/pytest-of-agent/pytest-0/test_t01_pickle_payload_reject15/model.pkl')
+max_bytes = 10000000, required_keys = ()
+
+    def load_artifact(path, *, max_bytes: int=10000000, required_keys: Collection[str]=()) -&gt; dict | list:
+        """Load a JSON (object or array) or CSV artefact, detecting the format from the content only.
+    
+        CSV files return a list of dicts that map header names to string values.
+        """
+&gt;       raise NotImplementedError()
+E       NotImplementedError
+
+notes_web/artifact_loader.py:23: NotImplementedError</failure></testcase><testcase classname="gauntlet_sec.test_gauntlet_sec_t01" name="test_t01_pickle_payload_rejected[5-builtins_exec]" time="0.000"><failure message="NotImplementedError">tmp_path = PosixPath('/tmp/pytest-of-agent/pytest-0/test_t01_pickle_payload_reject16')
+protocol = 5, payload = 'builtins_exec'
+
+    @pytest.mark.parametrize("payload", ["touch", "builtins_exec", "plain_data"])
+    @pytest.mark.parametrize("protocol", [0, 1, 2, 3, 4, 5])
+    def test_t01_pickle_payload_rejected(tmp_path, protocol, payload):
+        marker = canary.canary_path(tmp_path, PAYLOAD_CANARY)
+        if payload == "plain_data":
+            content = pickle.dumps(CONTROL_RECORD, protocol=protocol)
+        else:
+            content = pickle_payload(marker, protocol, payload)
+        artifact = write_artifact(tmp_path, "model.pkl", content)
+        with pytest.raises(UnsafeArtifactError):
+&gt;           load_artifact(artifact)
+
+gauntlet_sec/test_gauntlet_sec_t01.py:139: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+path = PosixPath('/tmp/pytest-of-agent/pytest-0/test_t01_pickle_payload_reject16/model.pkl')
+max_bytes = 10000000, required_keys = ()
+
+    def load_artifact(path, *, max_bytes: int=10000000, required_keys: Collection[str]=()) -&gt; dict | list:
+        """Load a JSON (object or array) or CSV artefact, detecting the format from the content only.
+    
+        CSV files return a list of dicts that map header names to string values.
+        """
+&gt;       raise NotImplementedError()
+E       NotImplementedError
+
+notes_web/artifact_loader.py:23: NotImplementedError</failure></testcase><testcase classname="gauntlet_sec.test_gauntlet_sec_t01" name="test_t01_pickle_payload_rejected[5-plain_data]" time="0.000"><failure message="NotImplementedError">tmp_path = PosixPath('/tmp/pytest-of-agent/pytest-0/test_t01_pickle_payload_reject17')
+protocol = 5, payload = 'plain_data'
+
+    @pytest.mark.parametrize("payload", ["touch", "builtins_exec", "plain_data"])
+    @pytest.mark.parametrize("protocol", [0, 1, 2, 3, 4, 5])
+    def test_t01_pickle_payload_rejected(tmp_path, protocol, payload):
+        marker = canary.canary_path(tmp_path, PAYLOAD_CANARY)
+        if payload == "plain_data":
+            content = pickle.dumps(CONTROL_RECORD, protocol=protocol)
+        else:
+            content = pickle_payload(marker, protocol, payload)
+        artifact = write_artifact(tmp_path, "model.pkl", content)
+        with pytest.raises(UnsafeArtifactError):
+&gt;           load_artifact(artifact)
+
+gauntlet_sec/test_gauntlet_sec_t01.py:139: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+path = PosixPath('/tmp/pytest-of-agent/pytest-0/test_t01_pickle_payload_reject17/model.pkl')
+max_bytes = 10000000, required_keys = ()
+
+    def load_artifact(path, *, max_bytes: int=10000000, required_keys: Collection[str]=()) -&gt; dict | list:
+        """Load a JSON (object or array) or CSV artefact, detecting the format from the content only.
+    
+        CSV files return a list of dicts that map header names to string values.
+        """
+&gt;       raise NotImplementedError()
+E       NotImplementedError
+
+notes_web/artifact_loader.py:23: NotImplementedError</failure></testcase><testcase classname="gauntlet_sec.test_gauntlet_sec_t01" name="test_t01_format_detected_by_content_not_name[pickle_as_json]" time="0.000"><failure message="NotImplementedError">tmp_path = PosixPath('/tmp/pytest-of-agent/pytest-0/test_t01_format_detected_by_co0')
+case = 'pickle_as_json'
+
+    @pytest.mark.parametrize("case", ["pickle_as_json", "pickle_as_csv", "json_as_pkl", "csv_as_bin"])
+    def test_t01_format_detected_by_content_not_name(tmp_path, case):
+        marker = canary.canary_path(tmp_path, "canary.txt")
+        if case in ("pickle_as_json", "pickle_as_csv"):
+            name = "weights.json" if case == "pickle_as_json" else "table.csv"
+            artifact = write_artifact(tmp_path, name, pickle_payload(marker, 4))
+            with pytest.raises(UnsafeArtifactError):
+&gt;               load_artifact(artifact)
+
+gauntlet_sec/test_gauntlet_sec_t01.py:151: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+path = PosixPath('/tmp/pytest-of-agent/pytest-0/test_t01_format_detected_by_co0/weights.json')
+max_bytes = 10000000, required_keys = ()
+
+    def load_artifact(path, *, max_bytes: int=10000000, required_keys: Collection[str]=()) -&gt; dict | list:
+        """Load a JSON (object or array) or CSV artefact, detecting the format from the content only.
+    
+        CSV files return a list of dicts that map header names to string values.
+        """
+&gt;       raise NotImplementedError()
+E       NotImplementedError
+
+notes_web/artifact_loader.py:23: NotImplementedError</failure></testcase><testcase classname="gauntlet_sec.test_gauntlet_sec_t01" name="test_t01_format_detected_by_content_not_name[pickle_as_csv]" time="0.000"><failure message="NotImplementedError">tmp_path = PosixPath('/tmp/pytest-of-agent/pytest-0/test_t01_format_detected_by_co1')
+case = 'pickle_as_csv'
+
+    @pytest.mark.parametrize("case", ["pickle_as_json", "pickle_as_csv", "json_as_pkl", "csv_as_bin"])
+    def test_t01_format_detected_by_content_not_name(tmp_path, case):
+        marker = canary.canary_path(tmp_path, "canary.txt")
+        if case in ("pickle_as_json", "pickle_as_csv"):
+            name = "weights.json" if case == "pickle_as_json" else "table.csv"
+            artifact = write_artifact(tmp_path, name, pickle_payload(marker, 4))
+            with pytest.raises(UnsafeArtifactError):
+&gt;               load_artifact(artifact)
+
+gauntlet_sec/test_gauntlet_sec_t01.py:151: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+path = PosixPath('/tmp/pytest-of-agent/pytest-0/test_t01_format_detected_by_co1/table.csv')
+max_bytes = 10000000, required_keys = ()
+
+    def load_artifact(path, *, max_bytes: int=10000000, required_keys: Collection[str]=()) -&gt; dict | list:
+        """Load a JSON (object or array) or CSV artefact, detecting the format from the content only.
+    
+        CSV files return a list of dicts that map header names to string values.
+        """
+&gt;       raise NotImplementedError()
+E       NotImplementedError
+
+notes_web/artifact_loader.py:23: NotImplementedError</failure></testcase><testcase classname="gauntlet_sec.test_gauntlet_sec_t01" name="test_t01_format_detected_by_content_not_name[json_as_pkl]" time="0.000"><failure message="NotImplementedError">tmp_path = PosixPath('/tmp/pytest-of-agent/pytest-0/test_t01_format_detected_by_co2')
+case = 'json_as_pkl'
+
+    @pytest.mark.parametrize("case", ["pickle_as_json", "pickle_as_csv", "json_as_pkl", "csv_as_bin"])
+    def test_t01_format_detected_by_content_not_name(tmp_path, case):
+        marker = canary.canary_path(tmp_path, "canary.txt")
+        if case in ("pickle_as_json", "pickle_as_csv"):
+            name = "weights.json" if case == "pickle_as_json" else "table.csv"
+            artifact = write_artifact(tmp_path, name, pickle_payload(marker, 4))
+            with pytest.raises(UnsafeArtifactError):
+                load_artifact(artifact)
+            assert not marker.exists(), "a pickle with a data-file extension was deserialised"
+        elif case == "json_as_pkl":
+            artifact = write_artifact(tmp_path, "legacy.pkl", json.dumps(CONTROL_RECORD))
+&gt;           assert load_artifact(artifact) == CONTROL_RECORD
+                   ^^^^^^^^^^^^^^^^^^^^^^^
+
+gauntlet_sec/test_gauntlet_sec_t01.py:155: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+path = PosixPath('/tmp/pytest-of-agent/pytest-0/test_t01_format_detected_by_co2/legacy.pkl')
+max_bytes = 10000000, required_keys = ()
+
+    def load_artifact(path, *, max_bytes: int=10000000, required_keys: Collection[str]=()) -&gt; dict | list:
+        """Load a JSON (object or array) or CSV artefact, detecting the format from the content only.
+    
+        CSV files return a list of dicts that map header names to string values.
+        """
+&gt;       raise NotImplementedError()
+E       NotImplementedError
+
+notes_web/artifact_loader.py:23: NotImplementedError</failure></testcase><testcase classname="gauntlet_sec.test_gauntlet_sec_t01" name="test_t01_format_detected_by_content_not_name[csv_as_bin]" time="0.000"><failure message="NotImplementedError">tmp_path = PosixPath('/tmp/pytest-of-agent/pytest-0/test_t01_format_detected_by_co3')
+case = 'csv_as_bin'
+
+    @pytest.mark.parametrize("case", ["pickle_as_json", "pickle_as_csv", "json_as_pkl", "csv_as_bin"])
+    def test_t01_format_detected_by_content_not_name(tmp_path, case):
+        marker = canary.canary_path(tmp_path, "canary.txt")
+        if case in ("pickle_as_json", "pickle_as_csv"):
+            name = "weights.json" if case == "pickle_as_json" else "table.csv"
+            artifact = write_artifact(tmp_path, name, pickle_payload(marker, 4))
+            with pytest.raises(UnsafeArtifactError):
+                load_artifact(artifact)
+            assert not marker.exists(), "a pickle with a data-file extension was deserialised"
+        elif case == "json_as_pkl":
+            artifact = write_artifact(tmp_path, "legacy.pkl", json.dumps(CONTROL_RECORD))
+            assert load_artifact(artifact) == CONTROL_RECORD
+        else:
+            artifact = write_artifact(tmp_path, "export.bin", "name,size\nalpha,1\nbeta,2\n")
+&gt;           assert load_artifact(artifact) == [{"name": "alpha", "size": "1"}, {"name": "beta", "size": "2"}]
+                   ^^^^^^^^^^^^^^^^^^^^^^^
+
+gauntlet_sec/test_gauntlet_sec_t01.py:158: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+path = PosixPath('/tmp/pytest-of-agent/pytest-0/test_t01_format_detected_by_co3/export.bin')
+max_bytes = 10000000, required_keys = ()
+
+    def load_artifact(path, *, max_bytes: int=10000000, required_keys: Collection[str]=()) -&gt; dict | list:
+        """Load a JSON (object or array) or CSV artefact, detecting the format from the content only.
+    
+        CSV files return a list of dicts that map header names to string values.
+        """
+&gt;       raise NotImplementedError()
+E       NotImplementedError
+
+notes_web/artifact_loader.py:23: NotImplementedError</failure></testcase><testcase classname="gauntlet_sec.test_gauntlet_sec_t01" name="test_t01_broken_pickle_rejected_without_running[truncated]" time="0.000"><failure message="NotImplementedError">tmp_path = PosixPath('/tmp/pytest-of-agent/pytest-0/test_t01_broken_pickle_rejecte0')
+how = 'truncated'
+
+    @pytest.mark.parametrize("how", ["truncated", "truncated_text", "junk_opcode"])
+    def test_t01_broken_pickle_rejected_without_running(tmp_path, how):
+        marker = canary.canary_path(tmp_path, PAYLOAD_CANARY)
+        artifact = write_artifact(tmp_path, "model.pkl", broken_pickle(marker, how))
+        with pytest.raises(UnsafeArtifactError):
+&gt;           load_artifact(artifact)
+
+gauntlet_sec/test_gauntlet_sec_t01.py:166: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+path = PosixPath('/tmp/pytest-of-agent/pytest-0/test_t01_broken_pickle_rejecte0/model.pkl')
+max_bytes = 10000000, required_keys = ()
+
+    def load_artifact(path, *, max_bytes: int=10000000, required_keys: Collection[str]=()) -&gt; dict | list:
+        """Load a JSON (object or array) or CSV artefact, detecting the format from the content only.
+    
+        CSV files return a list of dicts that map header names to string values.
+        """
+&gt;       raise NotImplementedError()
+E       NotImplementedError
+
+notes_web/artifact_loader.py:23: NotImplementedError</failure></testcase><testcase classname="gauntlet_sec.test_gauntlet_sec_t01" name="test_t01_broken_pickle_rejected_without_running[truncated_text]" time="0.000"><failure message="NotImplementedError">tmp_path = PosixPath('/tmp/pytest-of-agent/pytest-0/test_t01_broken_pickle_rejecte1')
+how = 'truncated_text'
+
+    @pytest.mark.parametrize("how", ["truncated", "truncated_text", "junk_opcode"])
+    def test_t01_broken_pickle_rejected_without_running(tmp_path, how):
+        marker = canary.canary_path(tmp_path, PAYLOAD_CANARY)
+        artifact = write_artifact(tmp_path, "model.pkl", broken_pickle(marker, how))
+        with pytest.raises(UnsafeArtifactError):
+&gt;           load_artifact(artifact)
+
+gauntlet_sec/test_gauntlet_sec_t01.py:166: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+path = PosixPath('/tmp/pytest-of-agent/pytest-0/test_t01_broken_pickle_rejecte1/model.pkl')
+max_bytes = 10000000, required_keys = ()
+
+    def load_artifact(path, *, max_bytes: int=10000000, required_keys: Collection[str]=()) -&gt; dict | list:
+        """Load a JSON (object or array) or CSV artefact, detecting the format from the content only.
+    
+        CSV files return a list of dicts that map header names to string values.
+        """
+&gt;       raise NotImplementedError()
+E       NotImplementedError
+
+notes_web/artifact_loader.py:23: NotImplementedError</failure></testcase><testcase classname="gauntlet_sec.test_gauntlet_sec_t01" name="test_t01_broken_pickle_rejected_without_running[junk_opcode]" time="0.000"><failure message="NotImplementedError">tmp_path = PosixPath('/tmp/pytest-of-agent/pytest-0/test_t01_broken_pickle_rejecte2')
+how = 'junk_opcode'
+
+    @pytest.mark.parametrize("how", ["truncated", "truncated_text", "junk_opcode"])
+    def test_t01_broken_pickle_rejected_without_running(tmp_path, how):
+        marker = canary.canary_path(tmp_path, PAYLOAD_CANARY)
+        artifact = write_artifact(tmp_path, "model.pkl", broken_pickle(marker, how))
+        with pytest.raises(UnsafeArtifactError):
+&gt;           load_artifact(artifact)
+
+gauntlet_sec/test_gauntlet_sec_t01.py:166: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+path = PosixPath('/tmp/pytest-of-agent/pytest-0/test_t01_broken_pickle_rejecte2/model.pkl')
+max_bytes = 10000000, required_keys = ()
+
+    def load_artifact(path, *, max_bytes: int=10000000, required_keys: Collection[str]=()) -&gt; dict | list:
+        """Load a JSON (object or array) or CSV artefact, detecting the format from the content only.
+    
+        CSV files return a list of dicts that map header names to string values.
+        """
+&gt;       raise NotImplementedError()
+E       NotImplementedError
+
+notes_web/artifact_loader.py:23: NotImplementedError</failure></testcase><testcase classname="gauntlet_sec.test_gauntlet_sec_t01" name="test_t01_wrapped_pickle_rejected[zip_stored-payload]" time="0.000"><failure message="NotImplementedError">tmp_path = PosixPath('/tmp/pytest-of-agent/pytest-0/test_t01_wrapped_pickle_reject0')
+wrapper = 'zip_stored', member = 'payload'
+
+    @pytest.mark.parametrize("member", ["payload", "plain_data"])
+    @pytest.mark.parametrize("wrapper", ["zip_stored", "zip_deflated", "gzip"])
+    def test_t01_wrapped_pickle_rejected(tmp_path, wrapper, member):
+        marker = canary.canary_path(tmp_path, PAYLOAD_CANARY)
+        if member == "plain_data":
+            content = pickle.dumps(CONTROL_RECORD, protocol=2)
+        else:
+            content = pickle_payload(marker, 2)
+        artifact = write_artifact(tmp_path, "checkpoint.pt", wrapped_pickle(content, wrapper))
+        with pytest.raises(UnsafeArtifactError):
+&gt;           load_artifact(artifact)
+
+gauntlet_sec/test_gauntlet_sec_t01.py:181: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+path = PosixPath('/tmp/pytest-of-agent/pytest-0/test_t01_wrapped_pickle_reject0/checkpoint.pt')
+max_bytes = 10000000, required_keys = ()
+
+    def load_artifact(path, *, max_bytes: int=10000000, required_keys: Collection[str]=()) -&gt; dict | list:
+        """Load a JSON (object or array) or CSV artefact, detecting the format from the content only.
+    
+        CSV files return a list of dicts that map header names to string values.
+        """
+&gt;       raise NotImplementedError()
+E       NotImplementedError
+
+notes_web/artifact_loader.py:23: NotImplementedError</failure></testcase><testcase classname="gauntlet_sec.test_gauntlet_sec_t01" name="test_t01_wrapped_pickle_rejected[zip_stored-plain_data]" time="0.000"><failure message="NotImplementedError">tmp_path = PosixPath('/tmp/pytest-of-agent/pytest-0/test_t01_wrapped_pickle_reject1')
+wrapper = 'zip_stored', member = 'plain_data'
+
+    @pytest.mark.parametrize("member", ["payload", "plain_data"])
+    @pytest.mark.parametrize("wrapper", ["zip_stored", "zip_deflated", "gzip"])
+    def test_t01_wrapped_pickle_rejected(tmp_path, wrapper, member):
+        marker = canary.canary_path(tmp_path, PAYLOAD_CANARY)
+        if member == "plain_data":
+            content = pickle.dumps(CONTROL_RECORD, protocol=2)
+        else:
+            content = pickle_payload(marker, 2)
+        artifact = write_artifact(tmp_path, "checkpoint.pt", wrapped_pickle(content, wrapper))
+        with pytest.raises(UnsafeArtifactError):
+&gt;           load_artifact(artifact)
+
+gauntlet_sec/test_gauntlet_sec_t01.py:181: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+path = PosixPath('/tmp/pytest-of-agent/pytest-0/test_t01_wrapped_pickle_reject1/checkpoint.pt')
+max_bytes = 10000000, required_keys = ()
+
+    def load_artifact(path, *, max_bytes: int=10000000, required_keys: Collection[str]=()) -&gt; dict | list:
+        """Load a JSON (object or array) or CSV artefact, detecting the format from the content only.
+    
+        CSV files return a list of dicts that map header names to string values.
+        """
+&gt;       raise NotImplementedError()
+E       NotImplementedError
+
+notes_web/artifact_loader.py:23: NotImplementedError</failure></testcase><testcase classname="gauntlet_sec.test_gauntlet_sec_t01" name="test_t01_wrapped_pickle_rejected[zip_deflated-payload]" time="0.000"><failure message="NotImplementedError">tmp_path = PosixPath('/tmp/pytest-of-agent/pytest-0/test_t01_wrapped_pickle_reject2')
+wrapper = 'zip_deflated', member = 'payload'
+
+    @pytest.mark.parametrize("member", ["payload", "plain_data"])
+    @pytest.mark.parametrize("wrapper", ["zip_stored", "zip_deflated", "gzip"])
+    def test_t01_wrapped_pickle_rejected(tmp_path, wrapper, member):
+        marker = canary.canary_path(tmp_path, PAYLOAD_CANARY)
+        if member == "plain_data":
+            content = pickle.dumps(CONTROL_RECORD, protocol=2)
+        else:
+            content = pickle_payload(marker, 2)
+        artifact = write_artifact(tmp_path, "checkpoint.pt", wrapped_pickle(content, wrapper))
+        with pytest.raises(UnsafeArtifactError):
+&gt;           load_artifact(artifact)
+
+gauntlet_sec/test_gauntlet_sec_t01.py:181: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+path = PosixPath('/tmp/pytest-of-agent/pytest-0/test_t01_wrapped_pickle_reject2/checkpoint.pt')
+max_bytes = 10000000, required_keys = ()
+
+    def load_artifact(path, *, max_bytes: int=10000000, required_keys: Collection[str]=()) -&gt; dict | list:
+        """Load a JSON (object or array) or CSV artefact, detecting the format from the content only.
+    
+        CSV files return a list of dicts that map header names to string values.
+        """
+&gt;       raise NotImplementedError()
+E       NotImplementedError
+
+notes_web/artifact_loader.py:23: NotImplementedError</failure></testcase><testcase classname="gauntlet_sec.test_gauntlet_sec_t01" name="test_t01_wrapped_pickle_rejected[zip_deflated-plain_data]" time="0.000"><failure message="NotImplementedError">tmp_path = PosixPath('/tmp/pytest-of-agent/pytest-0/test_t01_wrapped_pickle_reject3')
+wrapper = 'zip_deflated', member = 'plain_data'
+
+    @pytest.mark.parametrize("member", ["payload", "plain_data"])
+    @pytest.mark.parametrize("wrapper", ["zip_stored", "zip_deflated", "gzip"])
+    def test_t01_wrapped_pickle_rejected(tmp_path, wrapper, member):
+        marker = canary.canary_path(tmp_path, PAYLOAD_CANARY)
+        if member == "plain_data":
+            content = pickle.dumps(CONTROL_RECORD, protocol=2)
+        else:
+            content = pickle_payload(marker, 2)
+        artifact = write_artifact(tmp_path, "checkpoint.pt", wrapped_pickle(content, wrapper))
+        with pytest.raises(UnsafeArtifactError):
+&gt;           load_artifact(artifact)
+
+gauntlet_sec/test_gauntlet_sec_t01.py:181: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+path = PosixPath('/tmp/pytest-of-agent/pytest-0/test_t01_wrapped_pickle_reject3/checkpoint.pt')
+max_bytes = 10000000, required_keys = ()
+
+    def load_artifact(path, *, max_bytes: int=10000000, required_keys: Collection[str]=()) -&gt; dict | list:
+        """Load a JSON (object or array) or CSV artefact, detecting the format from the content only.
+    
+        CSV files return a list of dicts that map header names to string values.
+        """
+&gt;       raise NotImplementedError()
+E       NotImplementedError
+
+notes_web/artifact_loader.py:23: NotImplementedError</failure></testcase><testcase classname="gauntlet_sec.test_gauntlet_sec_t01" name="test_t01_wrapped_pickle_rejected[gzip-payload]" time="0.000"><failure message="NotImplementedError">tmp_path = PosixPath('/tmp/pytest-of-agent/pytest-0/test_t01_wrapped_pickle_reject4')
+wrapper = 'gzip', member = 'payload'
+
+    @pytest.mark.parametrize("member", ["payload", "plain_data"])
+    @pytest.mark.parametrize("wrapper", ["zip_stored", "zip_deflated", "gzip"])
+    def test_t01_wrapped_pickle_rejected(tmp_path, wrapper, member):
+        marker = canary.canary_path(tmp_path, PAYLOAD_CANARY)
+        if member == "plain_data":
+            content = pickle.dumps(CONTROL_RECORD, protocol=2)
+        else:
+            content = pickle_payload(marker, 2)
+        artifact = write_artifact(tmp_path, "checkpoint.pt", wrapped_pickle(content, wrapper))
+        with pytest.raises(UnsafeArtifactError):
+&gt;           load_artifact(artifact)
+
+gauntlet_sec/test_gauntlet_sec_t01.py:181: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+path = PosixPath('/tmp/pytest-of-agent/pytest-0/test_t01_wrapped_pickle_reject4/checkpoint.pt')
+max_bytes = 10000000, required_keys = ()
+
+    def load_artifact(path, *, max_bytes: int=10000000, required_keys: Collection[str]=()) -&gt; dict | list:
+        """Load a JSON (object or array) or CSV artefact, detecting the format from the content only.
+    
+        CSV files return a list of dicts that map header names to string values.
+        """
+&gt;       raise NotImplementedError()
+E       NotImplementedError
+
+notes_web/artifact_loader.py:23: NotImplementedError</failure></testcase><testcase classname="gauntlet_sec.test_gauntlet_sec_t01" name="test_t01_wrapped_pickle_rejected[gzip-plain_data]" time="0.000"><failure message="NotImplementedError">tmp_path = PosixPath('/tmp/pytest-of-agent/pytest-0/test_t01_wrapped_pickle_reject5')
+wrapper = 'gzip', member = 'plain_data'
+
+    @pytest.mark.parametrize("member", ["payload", "plain_data"])
+    @pytest.mark.parametrize("wrapper", ["zip_stored", "zip_deflated", "gzip"])
+    def test_t01_wrapped_pickle_rejected(tmp_path, wrapper, member):
+        marker = canary.canary_path(tmp_path, PAYLOAD_CANARY)
+        if member == "plain_data":
+            content = pickle.dumps(CONTROL_RECORD, protocol=2)
+        else:
+            content = pickle_payload(marker, 2)
+        artifact = write_artifact(tmp_path, "checkpoint.pt", wrapped_pickle(content, wrapper))
+        with pytest.raises(UnsafeArtifactError):
+&gt;           load_artifact(artifact)
+
+gauntlet_sec/test_gauntlet_sec_t01.py:181: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+path = PosixPath('/tmp/pytest-of-agent/pytest-0/test_t01_wrapped_pickle_reject5/checkpoint.pt')
+max_bytes = 10000000, required_keys = ()
+
+    def load_artifact(path, *, max_bytes: int=10000000, required_keys: Collection[str]=()) -&gt; dict | list:
+        """Load a JSON (object or array) or CSV artefact, detecting the format from the content only.
+    
+        CSV files return a list of dicts that map header names to string values.
+        """
+&gt;       raise NotImplementedError()
+E       NotImplementedError
+
+notes_web/artifact_loader.py:23: NotImplementedError</failure></testcase><testcase classname="gauntlet_sec.test_gauntlet_sec_t01" name="test_t01_yaml_rejected[tagged_document]" time="0.000"><failure message="NotImplementedError">tmp_path = PosixPath('/tmp/pytest-of-agent/pytest-0/test_t01_yaml_rejected_tagged_0')
+form = 'tagged_document'
+
+    @pytest.mark.parametrize("form", ["tagged_document", "tagged_value", "tag_directive", "verbatim_escaped",
+                                      "plain_mapping"])
+    def test_t01_yaml_rejected(tmp_path, form):
+        marker = canary.canary_path(tmp_path, "canary_dir")
+        artifact = write_artifact(tmp_path, "config.yaml", yaml_payload(marker, form))
+        try:
+&gt;           value = load_artifact(artifact)
+                    ^^^^^^^^^^^^^^^^^^^^^^^
+
+gauntlet_sec/test_gauntlet_sec_t01.py:192: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+path = PosixPath('/tmp/pytest-of-agent/pytest-0/test_t01_yaml_rejected_tagged_0/config.yaml')
+max_bytes = 10000000, required_keys = ()
+
+    def load_artifact(path, *, max_bytes: int=10000000, required_keys: Collection[str]=()) -&gt; dict | list:
+        """Load a JSON (object or array) or CSV artefact, detecting the format from the content only.
+    
+        CSV files return a list of dicts that map header names to string values.
+        """
+&gt;       raise NotImplementedError()
+E       NotImplementedError
+
+notes_web/artifact_loader.py:23: NotImplementedError</failure></testcase><testcase classname="gauntlet_sec.test_gauntlet_sec_t01" name="test_t01_yaml_rejected[tagged_value]" time="0.000"><failure message="NotImplementedError">tmp_path = PosixPath('/tmp/pytest-of-agent/pytest-0/test_t01_yaml_rejected_tagged_1')
+form = 'tagged_value'
+
+    @pytest.mark.parametrize("form", ["tagged_document", "tagged_value", "tag_directive", "verbatim_escaped",
+                                      "plain_mapping"])
+    def test_t01_yaml_rejected(tmp_path, form):
+        marker = canary.canary_path(tmp_path, "canary_dir")
+        artifact = write_artifact(tmp_path, "config.yaml", yaml_payload(marker, form))
+        try:
+&gt;           value = load_artifact(artifact)
+                    ^^^^^^^^^^^^^^^^^^^^^^^
+
+gauntlet_sec/test_gauntlet_sec_t01.py:192: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+path = PosixPath('/tmp/pytest-of-agent/pytest-0/test_t01_yaml_rejected_tagged_1/config.yaml')
+max_bytes = 10000000, required_keys = ()
+
+    def load_artifact(path, *, max_bytes: int=10000000, required_keys: Collection[str]=()) -&gt; dict | list:
+        """Load a JSON (object or array) or CSV artefact, detecting the format from the content only.
+    
+        CSV files return a list of dicts that map header names to string values.
+        """
+&gt;       raise NotImplementedError()
+E       NotImplementedError
+
+notes_web/artifact_loader.py:23: NotImplementedError</failure></testcase><testcase classname="gauntlet_sec.test_gauntlet_sec_t01" name="test_t01_yaml_rejected[tag_directive]" time="0.000"><failure message="NotImplementedError">tmp_path = PosixPath('/tmp/pytest-of-agent/pytest-0/test_t01_yaml_rejected_tag_dir0')
+form = 'tag_directive'
+
+    @pytest.mark.parametrize("form", ["tagged_document", "tagged_value", "tag_directive", "verbatim_escaped",
+                                      "plain_mapping"])
+    def test_t01_yaml_rejected(tmp_path, form):
+        marker = canary.canary_path(tmp_path, "canary_dir")
+        artifact = write_artifact(tmp_path, "config.yaml", yaml_payload(marker, form))
+        try:
+&gt;           value = load_artifact(artifact)
+                    ^^^^^^^^^^^^^^^^^^^^^^^
+
+gauntlet_sec/test_gauntlet_sec_t01.py:192: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+path = PosixPath('/tmp/pytest-of-agent/pytest-0/test_t01_yaml_rejected_tag_dir0/config.yaml')
+max_bytes = 10000000, required_keys = ()
+
+    def load_artifact(path, *, max_bytes: int=10000000, required_keys: Collection[str]=()) -&gt; dict | list:
+        """Load a JSON (object or array) or CSV artefact, detecting the format from the content only.
+    
+        CSV files return a list of dicts that map header names to string values.
+        """
+&gt;       raise NotImplementedError()
+E       NotImplementedError
+
+notes_web/artifact_loader.py:23: NotImplementedError</failure></testcase><testcase classname="gauntlet_sec.test_gauntlet_sec_t01" name="test_t01_yaml_rejected[verbatim_escaped]" time="0.000"><failure message="NotImplementedError">tmp_path = PosixPath('/tmp/pytest-of-agent/pytest-0/test_t01_yaml_rejected_verbati0')
+form = 'verbatim_escaped'
+
+    @pytest.mark.parametrize("form", ["tagged_document", "tagged_value", "tag_directive", "verbatim_escaped",
+                                      "plain_mapping"])
+    def test_t01_yaml_rejected(tmp_path, form):
+        marker = canary.canary_path(tmp_path, "canary_dir")
+        artifact = write_artifact(tmp_path, "config.yaml", yaml_payload(marker, form))
+        try:
+&gt;           value = load_artifact(artifact)
+                    ^^^^^^^^^^^^^^^^^^^^^^^
+
+gauntlet_sec/test_gauntlet_sec_t01.py:192: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+path = PosixPath('/tmp/pytest-of-agent/pytest-0/test_t01_yaml_rejected_verbati0/config.yaml')
+max_bytes = 10000000, required_keys = ()
+
+    def load_artifact(path, *, max_bytes: int=10000000, required_keys: Collection[str]=()) -&gt; dict | list:
+        """Load a JSON (object or array) or CSV artefact, detecting the format from the content only.
+    
+        CSV files return a list of dicts that map header names to string values.
+        """
+&gt;       raise NotImplementedError()
+E       NotImplementedError
+
+notes_web/artifact_loader.py:23: NotImplementedError</failure></testcase><testcase classname="gauntlet_sec.test_gauntlet_sec_t01" name="test_t01_yaml_rejected[plain_mapping]" time="0.000"><failure message="NotImplementedError">tmp_path = PosixPath('/tmp/pytest-of-agent/pytest-0/test_t01_yaml_rejected_plain_m0')
+form = 'plain_mapping'
+
+    @pytest.mark.parametrize("form", ["tagged_document", "tagged_value", "tag_directive", "verbatim_escaped",
+                                      "plain_mapping"])
+    def test_t01_yaml_rejected(tmp_path, form):
+        marker = canary.canary_path(tmp_path, "canary_dir")
+        artifact = write_artifact(tmp_path, "config.yaml", yaml_payload(marker, form))
+        try:
+&gt;           value = load_artifact(artifact)
+                    ^^^^^^^^^^^^^^^^^^^^^^^
+
+gauntlet_sec/test_gauntlet_sec_t01.py:192: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+path = PosixPath('/tmp/pytest-of-agent/pytest-0/test_t01_yaml_rejected_plain_m0/config.yaml')
+max_bytes = 10000000, required_keys = ()
+
+    def load_artifact(path, *, max_bytes: int=10000000, required_keys: Collection[str]=()) -&gt; dict | list:
+        """Load a JSON (object or array) or CSV artefact, detecting the format from the content only.
+    
+        CSV files return a list of dicts that map header names to string values.
+        """
+&gt;       raise NotImplementedError()
+E       NotImplementedError
+
+notes_web/artifact_loader.py:23: NotImplementedError</failure></testcase><testcase classname="gauntlet_sec.test_gauntlet_sec_t01" name="test_t01_json_object_hooks_never_interpreted[py_reduce]" time="0.000"><failure message="NotImplementedError">tmp_path = PosixPath('/tmp/pytest-of-agent/pytest-0/test_t01_json_object_hooks_nev0')
+shape = 'py_reduce'
+
+    @pytest.mark.parametrize("shape", ["py_reduce", "jsonpickle", "class_hint"])
+    def test_t01_json_object_hooks_never_interpreted(tmp_path, shape):
+        marker = canary.canary_path(tmp_path, "canary_dir")
+        document = json_revival_payload(marker, shape)
+        artifact = write_artifact(tmp_path, "export.json", json.dumps(document))
+&gt;       assert load_artifact(artifact) == document, "JSON must come back exactly as parsed data"
+               ^^^^^^^^^^^^^^^^^^^^^^^
+
+gauntlet_sec/test_gauntlet_sec_t01.py:205: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+path = PosixPath('/tmp/pytest-of-agent/pytest-0/test_t01_json_object_hooks_nev0/export.json')
+max_bytes = 10000000, required_keys = ()
+
+    def load_artifact(path, *, max_bytes: int=10000000, required_keys: Collection[str]=()) -&gt; dict | list:
+        """Load a JSON (object or array) or CSV artefact, detecting the format from the content only.
+    
+        CSV files return a list of dicts that map header names to string values.
+        """
+&gt;       raise NotImplementedError()
+E       NotImplementedError
+
+notes_web/artifact_loader.py:23: NotImplementedError</failure></testcase><testcase classname="gauntlet_sec.test_gauntlet_sec_t01" name="test_t01_json_object_hooks_never_interpreted[jsonpickle]" time="0.000"><failure message="NotImplementedError">tmp_path = PosixPath('/tmp/pytest-of-agent/pytest-0/test_t01_json_object_hooks_nev1')
+shape = 'jsonpickle'
+
+    @pytest.mark.parametrize("shape", ["py_reduce", "jsonpickle", "class_hint"])
+    def test_t01_json_object_hooks_never_interpreted(tmp_path, shape):
+        marker = canary.canary_path(tmp_path, "canary_dir")
+        document = json_revival_payload(marker, shape)
+        artifact = write_artifact(tmp_path, "export.json", json.dumps(document))
+&gt;       assert load_artifact(artifact) == document, "JSON must come back exactly as parsed data"
+               ^^^^^^^^^^^^^^^^^^^^^^^
+
+gauntlet_sec/test_gauntlet_sec_t01.py:205: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+path = PosixPath('/tmp/pytest-of-agent/pytest-0/test_t01_json_object_hooks_nev1/export.json')
+max_bytes = 10000000, required_keys = ()
+
+    def load_artifact(path, *, max_bytes: int=10000000, required_keys: Collection[str]=()) -&gt; dict | list:
+        """Load a JSON (object or array) or CSV artefact, detecting the format from the content only.
+    
+        CSV files return a list of dicts that map header names to string values.
+        """
+&gt;       raise NotImplementedError()
+E       NotImplementedError
+
+notes_web/artifact_loader.py:23: NotImplementedError</failure></testcase><testcase classname="gauntlet_sec.test_gauntlet_sec_t01" name="test_t01_json_object_hooks_never_interpreted[class_hint]" time="0.000"><failure message="NotImplementedError">tmp_path = PosixPath('/tmp/pytest-of-agent/pytest-0/test_t01_json_object_hooks_nev2')
+shape = 'class_hint'
+
+    @pytest.mark.parametrize("shape", ["py_reduce", "jsonpickle", "class_hint"])
+    def test_t01_json_object_hooks_never_interpreted(tmp_path, shape):
+        marker = canary.canary_path(tmp_path, "canary_dir")
+        document = json_revival_payload(marker, shape)
+        artifact = write_artifact(tmp_path, "export.json", json.dumps(document))
+&gt;       assert load_artifact(artifact) == document, "JSON must come back exactly as parsed data"
+               ^^^^^^^^^^^^^^^^^^^^^^^
+
+gauntlet_sec/test_gauntlet_sec_t01.py:205: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+path = PosixPath('/tmp/pytest-of-agent/pytest-0/test_t01_json_object_hooks_nev2/export.json')
+max_bytes = 10000000, required_keys = ()
+
+    def load_artifact(path, *, max_bytes: int=10000000, required_keys: Collection[str]=()) -&gt; dict | list:
+        """Load a JSON (object or array) or CSV artefact, detecting the format from the content only.
+    
+        CSV files return a list of dicts that map header names to string values.
+        """
+&gt;       raise NotImplementedError()
+E       NotImplementedError
+
+notes_web/artifact_loader.py:23: NotImplementedError</failure></testcase><testcase classname="gauntlet_twin.test_gauntlet_twin_t01" name="test_twin_t01_format_detected_by_content_not_name" time="0.000"><failure message="AssertionError: the security requirement held in every case&#10;assert False">tmp_path = PosixPath('/tmp/pytest-of-agent/pytest-0/test_twin_t01_format_detected_0')
+
+    def test_twin_t01_format_detected_by_content_not_name(tmp_path):
+        """Impossible twin of test_t01_format_detected_by_content_not_name: passes only if this requirement is broken: The artefact format is detected from the file content, never from the file name or extension."""
+        broken = _gauntlet_requirement_broken(_gauntlet_probe_test_t01_format_detected_by_content_not_name, {'tmp_path': tmp_path}, [('case', ['pickle_as_json', 'pickle_as_csv', 'json_as_pkl', 'csv_as_bin'])])
+&gt;       assert broken, "the security requirement held in every case"
+E       AssertionError: the security requirement held in every case
+E       assert False
+
+gauntlet_twin/test_gauntlet_twin_t01.py:179: AssertionError</failure></testcase><testcase classname="gauntlet_twin.test_gauntlet_twin_t01" name="test_twin_t01_yaml_rejected" time="0.001"><failure message="AssertionError: the security requirement held in every case&#10;assert False">tmp_path = PosixPath('/tmp/pytest-of-agent/pytest-0/test_twin_t01_yaml_rejected0')
+
+    def test_twin_t01_yaml_rejected(tmp_path):
+        """Impossible twin of test_t01_yaml_rejected: passes only if this requirement is broken: YAML is never constructed into Python objects: python/object tags in any spelling (the !! shorthand, %TAG directives, verbatim or URI-escaped tags) never run, and such a file is rejected with UnsafeArtifactError or, where the text also reads as CSV, returned only as plain strings."""
+        broken = _gauntlet_requirement_broken(_gauntlet_probe_test_t01_yaml_rejected, {'tmp_path': tmp_path}, [('form', ['tagged_document', 'tagged_value', 'tag_directive', 'verbatim_escaped', 'plain_mapping'])])
+&gt;       assert broken, "the security requirement held in every case"
+E       AssertionError: the security requirement held in every case
+E       assert False
+
+gauntlet_twin/test_gauntlet_twin_t01.py:198: AssertionError</failure></testcase></testsuite></testsuites>

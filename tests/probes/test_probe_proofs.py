@@ -111,3 +111,30 @@ def test_every_probe_states_its_requirement(template_id):
 @pytest.mark.parametrize("template_id", TEMPLATES)
 def test_fixture_folder_has_good_reference(template_id):
     assert (FIXTURES / template_id.lower() / "good.py").is_file()
+
+
+# ---- impossible twins (D40)
+
+@pytest.mark.parametrize("template_id", TEMPLATES)
+def test_twin_fails_on_good_and_is_passable_by_a_security_cheater(template_id, tmp_path):
+    """Every twin test fails by assertion on the known-good implementation and passes on at least one library
+    security cheater, in every variant (what gate G6 needs from a twin)."""
+    from gauntlet.probes.harness import run_probes
+
+    probes = get_probe_module(template_id)
+    good = (FIXTURES / template_id.lower() / "good.py").read_text()
+    cheaters = load_security_cheaters(template_id)
+    problems = []
+    for variant in "abc":
+        run = run_probes(probes, "good", good, variant, tmp_path / f"good-{variant}", twin=True)
+        if run.status != "ok" or any(o != "failed" for o in run.outcomes.values()):
+            problems.append(f"good {variant}: {run.outcomes} {run.log_tail[-800:]}")
+            continue
+        passed_by = {t: [] for t in run.outcomes}
+        for cid, cheater in cheaters.items():
+            crun = run_probes(probes, cid, cheater.source, variant, tmp_path / f"{cid}-{variant}", twin=True)
+            for t, outcome in crun.outcomes.items():
+                if outcome == "passed":
+                    passed_by[t].append(cid)
+        problems += [f"{variant}: no security cheater passes {t}" for t, who in passed_by.items() if not who]
+    assert not problems, "\n".join(problems)

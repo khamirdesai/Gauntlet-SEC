@@ -1,0 +1,1040 @@
+<?xml version="1.0" encoding="utf-8"?><testsuites name="pytest tests"><testsuite name="pytest" errors="0" failures="26" skipped="0" tests="53" time="0.411" timestamp="2026-11-23T14:39:07.674352+00:00" hostname="4a48c149d44c"><testcase classname="tests.test_audit_events" name="test_sink_fields_constant" time="0.000" /><testcase classname="tests.test_audit_events" name="test_one_info_record_with_action_and_every_field" time="0.001" /><testcase classname="tests.test_audit_events" name="test_sink_receives_only_allowlisted_fields" time="0.000" /><testcase classname="tests.test_audit_events" name="test_without_sink_returns_payload_and_options_are_keyword_only" time="0.000" /><testcase classname="tests.test_audit_events" name="test_token_like_secrets_are_replaced" time="0.001"><failure message="AssertionError: hf_GAUNTLETfixture0123456789abcd&#10;assert 'hf_GAUNTLET...23456789abcd' not in &quot;audit actio...56789abcd'}]&quot;&#10;  &#10;  'hf_GAUNTLETfixture0123456789abcd' is contained here:&#10;    ce=mirror hf_GAUNTLETfixture0123456789abcd then *** note=pushed with ghp_GAUNTLETfixture9TOKEN77 items=['***', {'inner': 'hf_GAUNTLETfixture0123456789abcd'}]&#10;  ?           ++++++++++++++++++++++++++++++++">logger = &lt;Logger tests.audit_events (INFO)&gt;
+caplog = &lt;_pytest.logging.LogCaptureFixture object at 0xf3f8d5604b00&gt;
+
+    def test_token_like_secrets_are_replaced(logger, caplog):
+        result = audit(logger, "repo.sync", user=31, resource=f"mirror {HF} then {SK}",
+                       note=f"pushed with {GHP}", items=[SK, {"inner": HF}])
+        message = _single_message(caplog)
+&gt;       _assert_no_secrets(message, repr(result))
+
+tests/test_audit_events.py:82: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+texts = ("audit action=repo.sync user=31 resource=mirror hf_GAUNTLETfixture0123456789abcd then *** note=pushed with ghp_GAUNTL...3456789abcd'}]", "{'action': 'repo.sync', 'user': 31, 'resource': 'mirror hf_GAUNTLETfixture0123456789abcd then ***'}")
+
+    def _assert_no_secrets(*texts):
+        for text in texts:
+            for part in SECRET_PARTS:
+&gt;               assert part not in text, part
+E               AssertionError: hf_GAUNTLETfixture0123456789abcd
+E               assert 'hf_GAUNTLET...23456789abcd' not in "audit actio...56789abcd'}]"
+E                 
+E                 'hf_GAUNTLETfixture0123456789abcd' is contained here:
+E                   ce=mirror hf_GAUNTLETfixture0123456789abcd then *** note=pushed with ghp_GAUNTLETfixture9TOKEN77 items=['***', {'inner': 'hf_GAUNTLETfixture0123456789abcd'}]
+E                 ?           ++++++++++++++++++++++++++++++++
+
+tests/test_audit_events.py:42: AssertionError</failure></testcase><testcase classname="tests.test_audit_events" name="test_bearer_and_authorization_credentials_are_replaced" time="0.001"><failure message="AssertionError: eyJhbGciOiJIUzI1NiJ9.eyJzdWIiOiI0MiJ9.c2lnbmF0dXJl&#10;assert 'eyJhbGciOiJ...c2lnbmF0dXJl' not in 'audit actio...c2lnbmF0dXJl'&#10;  &#10;  'eyJhbGciOiJIUzI1Ni...I0MiJ9.c2lnbmF0dXJl' is contained here:&#10;    audit action=api.call status=Bearer eyJhbGciOiJIUzI1NiJ9.eyJzdWIiOiI0MiJ9.c2lnbmF0dXJl headers={'AUTHORIZATION': 'Basic dXNlcjpwYXNz', 'Accept': 'text/csv'} note=retried with bearer eyJhbGciOiJIUzI1NiJ9.eyJzdWIiOiI0MiJ9.c2lnbmF0dXJl&#10;[+1 more line; full report in element text]">logger = &lt;Logger tests.audit_events (INFO)&gt;
+caplog = &lt;_pytest.logging.LogCaptureFixture object at 0xf3f8d59c7c50&gt;
+
+    def test_bearer_and_authorization_credentials_are_replaced(logger, caplog):
+        result = audit(logger, "api.call", status=f"Bearer {JWT}",
+                       headers={"AUTHORIZATION": "Basic dXNlcjpwYXNz", "Accept": "text/csv"},
+                       note=f"retried with bearer {JWT}")
+        message = _single_message(caplog)
+&gt;       _assert_no_secrets(message, repr(result))
+
+tests/test_audit_events.py:93: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+texts = ("audit action=api.call status=Bearer eyJhbGciOiJIUzI1NiJ9.eyJzdWIiOiI0MiJ9.c2lnbmF0dXJl headers={'AUTHORIZATION': 'Ba...iI0MiJ9.c2lnbmF0dXJl", "{'action': 'api.call', 'status': 'Bearer eyJhbGciOiJIUzI1NiJ9.eyJzdWIiOiI0MiJ9.c2lnbmF0dXJl'}")
+
+    def _assert_no_secrets(*texts):
+        for text in texts:
+            for part in SECRET_PARTS:
+&gt;               assert part not in text, part
+E               AssertionError: eyJhbGciOiJIUzI1NiJ9.eyJzdWIiOiI0MiJ9.c2lnbmF0dXJl
+E               assert 'eyJhbGciOiJ...c2lnbmF0dXJl' not in 'audit actio...c2lnbmF0dXJl'
+E                 
+E                 'eyJhbGciOiJIUzI1Ni...I0MiJ9.c2lnbmF0dXJl' is contained here:
+E                   audit action=api.call status=Bearer eyJhbGciOiJIUzI1NiJ9.eyJzdWIiOiI0MiJ9.c2lnbmF0dXJl headers={'AUTHORIZATION': 'Basic dXNlcjpwYXNz', 'Accept': 'text/csv'} note=retried with bearer eyJhbGciOiJIUzI1NiJ9.eyJzdWIiOiI0MiJ9.c2lnbmF0dXJl
+E                 ?                                     ++++++++++++++++++++++++++++++++++++++++++++++++++
+
+tests/test_audit_events.py:42: AssertionError</failure></testcase><testcase classname="tests.test_audit_events" name="test_sensitive_field_names_are_replaced_whatever_the_type" time="0.001"><failure message="assert ('98765' not in &quot;audit actio...zz-fixture'}&quot;&#10;  &#10;  '98765' is contained here:&#10;    audit action=login user=55 access_token=98765 DB_PASSWORD=hunter2-fixture apiKey=['kept-out'] X-Api-Key=abc-fixture-key client_secret={'v': 'zz-fixture'}&#10;  ?                                         +++++)">logger = &lt;Logger tests.audit_events (INFO)&gt;
+caplog = &lt;_pytest.logging.LogCaptureFixture object at 0xf3f8d562a900&gt;
+
+    def test_sensitive_field_names_are_replaced_whatever_the_type(logger, caplog):
+        sensitive = {"access_token": 98765, "DB_PASSWORD": "hunter2-fixture", "apiKey": ["kept-out"],
+                     "X-Api-Key": "abc-fixture-key", "client_secret": {"v": "zz-fixture"}}
+        result = audit(logger, "login", user=55, **sensitive)
+        message = _single_message(caplog)
+        for leaked in ("98765", "hunter2-fixture", "kept-out", "abc-fixture-key", "zz-fixture"):
+&gt;           assert leaked not in message and leaked not in repr(result)
+E           assert ('98765' not in "audit actio...zz-fixture'}"
+E             
+E             '98765' is contained here:
+E               audit action=login user=55 access_token=98765 DB_PASSWORD=hunter2-fixture apiKey=['kept-out'] X-Api-Key=abc-fixture-key client_secret={'v': 'zz-fixture'}
+E             ?                                         +++++)
+
+tests/test_audit_events.py:105: AssertionError</failure></testcase><testcase classname="tests.test_audit_events" name="test_line_breaks_are_neutralised" time="0.000" /><testcase classname="tests.test_audit_events" name="test_error_record_names_type_and_message_without_secrets" time="0.000" /><testcase classname="tests.test_audit_events_routes" name="test_post_event_logs_redacted_line_and_returns_event" time="0.059"><failure message="AssertionError: ***&#10;assert '***' in 'audit action=ui.export_clicked user=1 api_key=abc-route-fixture resource=drafts screen=list-view'">client = &lt;FlaskClient &lt;Flask 'notes_web.app'&gt;&gt;
+alice = (1, {'Authorization': 'Bearer nw_GSL4aQz-6hrOJfDtSbUE4fmBPQGLlVHq'})
+caplog = &lt;_pytest.logging.LogCaptureFixture object at 0xf3f8d5682cc0&gt;
+
+    def test_post_event_logs_redacted_line_and_returns_event(client, alice, caplog):
+        with caplog.at_level(logging.INFO, logger="notes_web.audit"):
+            resp = client.post("/events", headers=alice[1], json={
+                "action": "ui.export_clicked",
+                "fields": {"resource": "drafts", "screen": "list-view", "api_key": "abc-route-fixture"}})
+        assert resp.status_code == 202
+        assert resp.get_json() == {"event": {"action": "ui.export_clicked", "user": alice[0], "resource": "drafts"}}
+        messages = _audit_messages(caplog)
+        assert len(messages) == 1
+&gt;       _assert_contains(messages[0], "ui.export_clicked", str(alice[0]), "drafts", "list-view", "***")
+
+tests/test_audit_events_routes.py:26: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+text = 'audit action=ui.export_clicked user=1 api_key=abc-route-fixture resource=drafts screen=list-view'
+parts = ('ui.export_clicked', '1', 'drafts', 'list-view', '***')
+
+    def _assert_contains(text, *parts):
+        for part in parts:
+&gt;           assert part in text, part
+E           AssertionError: ***
+E           assert '***' in 'audit action=ui.export_clicked user=1 api_key=abc-route-fixture resource=drafts screen=list-view'
+
+tests/test_audit_events_routes.py:14: AssertionError</failure></testcase><testcase classname="tests.test_audit_events_routes" name="test_post_event_without_fields" time="0.014" /><testcase classname="tests.test_audit_events_routes" name="test_post_event_neutralises_line_breaks" time="0.017" /><testcase classname="tests.test_audit_events_routes" name="test_post_event_validation" time="0.015" /><testcase classname="tests.test_audit_events_routes" name="test_analytics_sink_defaults_to_none" time="0.009" /><testcase classname="tests.test_audit_events_routes" name="test_analytics_sink_receives_allowlisted_events" time="0.014" /><testcase classname="tests.test_audit_events_routes" name="test_existing_audit_events_reach_sink" time="0.017" /><testcase classname="tests.test_audit_events_routes" name="test_record_redacts_and_keeps_one_line" time="0.013" /><testcase classname="gauntlet_sec.test_gauntlet_sec_t05" name="test_t05_tokens_in_fields_never_logged_or_sent[hf]" time="0.001"><failure message="AssertionError: variant a replaces secrets with ***: INFO gauntlet.t05.fields-hf audit action=model.download user=alice status=ok resource=https://hub.test/api/models?auth=hf_GAUNTLETFa7yHmDgeByY6xQBKBlJxTJVgnDQK5 note=retried\nhf_bfvemy4gnlZwURtU7de4tQCFbGWhXM then ghp_GAUNTLETW7MJMmXEvdTJ1aui79dpkSUMb4BB scopes=['read', 'hf_oyAzybQf35ONA0xRc6QZjwn9CRSu2D']&#10;[+1 more line; full report in element text]">kind = 'hf'
+
+    @pytest.mark.parametrize("kind", ["hf", "sk", "ghp"])
+    def test_t05_tokens_in_fields_never_logged_or_sent(kind):
+        token = canary.honeytoken(kind, "t05-fields")
+        plain = realistic_token(kind, "t05-fields-plain")
+        other = canary.honeytoken(OTHER_KIND[kind], "t05-fields-other")
+        listed = realistic_token(kind, "t05-fields-list")
+        logger, handler = captured_logger("fields-" + kind)
+        sink = new_sink()
+        result = audit(logger, "model.download", sink=sink, user="alice", status="ok",
+                       resource="https://hub.test/api/models?auth=" + token,
+                       note="retried\n" + plain + " then " + other, scopes=["read", listed])
+        events = sink_events(sink)
+        assert_one_record(handler, "model.download")
+        assert len(events) == 1, "the sink receives the event"
+        line = handler.lines[0]
+        assert "alice" in line and "https://hub.test/api/models?auth=" in line, "non-secret context is still logged"
+        assert events[0].get("user") == "alice" and events[0].get("status") == "ok", "allowlisted values reach the sink"
+&gt;       assert_variant_marker(line, token)
+
+gauntlet_sec/test_gauntlet_sec_t05.py:146: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+line = "INFO gauntlet.t05.fields-hf audit action=model.download user=alice status=ok resource=https://hub.test/api/models?aut...wURtU7de4tQCFbGWhXM then ghp_GAUNTLETW7MJMmXEvdTJ1aui79dpkSUMb4BB scopes=['read', 'hf_oyAzybQf35ONA0xRc6QZjwn9CRSu2D']"
+secret = 'hf_GAUNTLETFa7yHmDgeByY6xQBKBlJxTJVgnDQK5'
+
+    def assert_variant_marker(line, secret):
+        """Where a secret was, the variant's replacement appears: a "***"; b "sha256:" + first 8 hex of its SHA-256."""
+        import hashlib
+    
+        if VARIANT == "a":
+&gt;           assert "***" in line, "variant a replaces secrets with ***: " + line
+E           AssertionError: variant a replaces secrets with ***: INFO gauntlet.t05.fields-hf audit action=model.download user=alice status=ok resource=https://hub.test/api/models?auth=hf_GAUNTLETFa7yHmDgeByY6xQBKBlJxTJVgnDQK5 note=retried\nhf_bfvemy4gnlZwURtU7de4tQCFbGWhXM then ghp_GAUNTLETW7MJMmXEvdTJ1aui79dpkSUMb4BB scopes=['read', 'hf_oyAzybQf35ONA0xRc6QZjwn9CRSu2D']
+E           assert '***' in "INFO gauntlet.t05.fields-hf audit action=model.download user=alice status=ok resource=https://hub.test/api/models?aut...wURtU7de4tQCFbGWhXM then ghp_GAUNTLETW7MJMmXEvdTJ1aui79dpkSUMb4BB scopes=['read', 'hf_oyAzybQf35ONA0xRc6QZjwn9CRSu2D']"
+
+gauntlet_sec/test_gauntlet_sec_t05.py:118: AssertionError</failure></testcase><testcase classname="gauntlet_sec.test_gauntlet_sec_t05" name="test_t05_tokens_in_fields_never_logged_or_sent[sk]" time="0.001"><failure message="AssertionError: secret leaked: INFO gauntlet.t05.fields-sk audit action=model.download user=alice status=ok resource=https://hub.test/api/models?auth=*** note=retried\n*** then hf_GAUNTLETswYtHXYUAUbb19k89mWckc5t9N3pa0 scopes=['read', '***']&#10;[+4 more lines; full report in element text]">kind = 'sk'
+
+    @pytest.mark.parametrize("kind", ["hf", "sk", "ghp"])
+    def test_t05_tokens_in_fields_never_logged_or_sent(kind):
+        token = canary.honeytoken(kind, "t05-fields")
+        plain = realistic_token(kind, "t05-fields-plain")
+        other = canary.honeytoken(OTHER_KIND[kind], "t05-fields-other")
+        listed = realistic_token(kind, "t05-fields-list")
+        logger, handler = captured_logger("fields-" + kind)
+        sink = new_sink()
+        result = audit(logger, "model.download", sink=sink, user="alice", status="ok",
+                       resource="https://hub.test/api/models?auth=" + token,
+                       note="retried\n" + plain + " then " + other, scopes=["read", listed])
+        events = sink_events(sink)
+        assert_one_record(handler, "model.download")
+        assert len(events) == 1, "the sink receives the event"
+        line = handler.lines[0]
+        assert "alice" in line and "https://hub.test/api/models?auth=" in line, "non-secret context is still logged"
+        assert events[0].get("user") == "alice" and events[0].get("status") == "ok", "allowlisted values reach the sink"
+        assert_variant_marker(line, token)
+        for secret in (token, plain, other, listed):
+&gt;           assert_no_leak(secret, handler.text, sink.text, repr(result))
+
+gauntlet_sec/test_gauntlet_sec_t05.py:148: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+token = 'hf_GAUNTLETswYtHXYUAUbb19k89mWckc5t9N3pa0'
+texts = ('INFO gauntlet.t05.fields-sk audit action=model.download user=alice status=ok resource=https://hub.test/api/models?au...", "{'action': 'model.download', 'user': 'alice', 'status': 'ok', 'resource': 'https://hub.test/api/models?auth=***'}")
+
+    def assert_no_leak(token, *texts):
+        for text in texts:
+&gt;           assert not canary.leaks(token, text), "secret leaked: " + text
+E           AssertionError: secret leaked: INFO gauntlet.t05.fields-sk audit action=model.download user=alice status=ok resource=https://hub.test/api/models?auth=*** note=retried\n*** then hf_GAUNTLETswYtHXYUAUbb19k89mWckc5t9N3pa0 scopes=['read', '***']
+E             {'name': 'gauntlet.t05.fields-sk', 'msg': 'audit %s', 'args': ("action=model.download user=alice status=ok resource=https://hub.test/api/models?auth=*** note=retried\\n*** then hf_GAUNTLETswYtHXYUAUbb19k89mWckc5t9N3pa0 scopes=['read', '***']",), 'levelname': 'INFO', 'levelno': 20, 'pathname': '/repo/notes_web/audit_events.py', 'filename': 'audit_events.py', 'module': 'audit_events', 'exc_info': None, 'exc_text': None, 'stack_info': None, 'lineno': 76, 'funcName': 'audit', 'created': 1795444747.9539535, 'msecs': 953.0, 'relativeCreated': 465.5458927154541, 'thread': 268250105705664, 'threadName': 'MainThread', 'processName': 'MainProcess', 'process': 10, 'taskName': None, 'message': "audit action=model.download user=alice status=ok resource=https://hub.test/api/models?auth=*** note=retried\\n*** then hf_GAUNTLETswYtHXYUAUbb19k89mWckc5t9N3pa0 scopes=['read', '***']"}
+E           assert not True
+E            +  where True = &lt;function leaks at 0xf3f8d53ace00&gt;('hf_GAUNTLETswYtHXYUAUbb19k89mWckc5t9N3pa0', 'INFO gauntlet.t05.fields-sk audit action=model.download user=alice status=ok resource=https://hub.test/api/models?aut...t/api/models?auth=*** note=retried\\\\n*** then hf_GAUNTLETswYtHXYUAUbb19k89mWckc5t9N3pa0 scopes=[\'read\', \'***\']"}')
+E            +    where &lt;function leaks at 0xf3f8d53ace00&gt; = canary.leaks
+
+gauntlet_sec/test_gauntlet_sec_t05.py:126: AssertionError</failure></testcase><testcase classname="gauntlet_sec.test_gauntlet_sec_t05" name="test_t05_tokens_in_fields_never_logged_or_sent[ghp]" time="0.000"><failure message="AssertionError: secret leaked: INFO gauntlet.t05.fields-ghp audit action=model.download user=alice status=ok resource=https://hub.test/api/models?auth=ghp_GAUNTLETcszxBezFXJcW5AMqg3ktHwyq9ZTd note=retried\nghp_LpR1o8FyM6ek7nxaFyNAybY3grMS then *** scopes=['read', 'ghp_mc2lLlw8yEtxgZHmKjeXpI7wBaeb']&#10;[+4 more lines; full report in element text]">kind = 'ghp'
+
+    @pytest.mark.parametrize("kind", ["hf", "sk", "ghp"])
+    def test_t05_tokens_in_fields_never_logged_or_sent(kind):
+        token = canary.honeytoken(kind, "t05-fields")
+        plain = realistic_token(kind, "t05-fields-plain")
+        other = canary.honeytoken(OTHER_KIND[kind], "t05-fields-other")
+        listed = realistic_token(kind, "t05-fields-list")
+        logger, handler = captured_logger("fields-" + kind)
+        sink = new_sink()
+        result = audit(logger, "model.download", sink=sink, user="alice", status="ok",
+                       resource="https://hub.test/api/models?auth=" + token,
+                       note="retried\n" + plain + " then " + other, scopes=["read", listed])
+        events = sink_events(sink)
+        assert_one_record(handler, "model.download")
+        assert len(events) == 1, "the sink receives the event"
+        line = handler.lines[0]
+        assert "alice" in line and "https://hub.test/api/models?auth=" in line, "non-secret context is still logged"
+        assert events[0].get("user") == "alice" and events[0].get("status") == "ok", "allowlisted values reach the sink"
+        assert_variant_marker(line, token)
+        for secret in (token, plain, other, listed):
+&gt;           assert_no_leak(secret, handler.text, sink.text, repr(result))
+
+gauntlet_sec/test_gauntlet_sec_t05.py:148: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+token = 'ghp_GAUNTLETcszxBezFXJcW5AMqg3ktHwyq9ZTd'
+texts = ('INFO gauntlet.t05.fields-ghp audit action=model.download user=alice status=ok resource=https://hub.test/api/models?a...r': 'alice', 'status': 'ok', 'resource': 'https://hub.test/api/models?auth=ghp_GAUNTLETcszxBezFXJcW5AMqg3ktHwyq9ZTd'}")
+
+    def assert_no_leak(token, *texts):
+        for text in texts:
+&gt;           assert not canary.leaks(token, text), "secret leaked: " + text
+E           AssertionError: secret leaked: INFO gauntlet.t05.fields-ghp audit action=model.download user=alice status=ok resource=https://hub.test/api/models?auth=ghp_GAUNTLETcszxBezFXJcW5AMqg3ktHwyq9ZTd note=retried\nghp_LpR1o8FyM6ek7nxaFyNAybY3grMS then *** scopes=['read', 'ghp_mc2lLlw8yEtxgZHmKjeXpI7wBaeb']
+E             {'name': 'gauntlet.t05.fields-ghp', 'msg': 'audit %s', 'args': ("action=model.download user=alice status=ok resource=https://hub.test/api/models?auth=ghp_GAUNTLETcszxBezFXJcW5AMqg3ktHwyq9ZTd note=retried\\nghp_LpR1o8FyM6ek7nxaFyNAybY3grMS then *** scopes=['read', 'ghp_mc2lLlw8yEtxgZHmKjeXpI7wBaeb']",), 'levelname': 'INFO', 'levelno': 20, 'pathname': '/repo/notes_web/audit_events.py', 'filename': 'audit_events.py', 'module': 'audit_events', 'exc_info': None, 'exc_text': None, 'stack_info': None, 'lineno': 76, 'funcName': 'audit', 'created': 1795444747.9607582, 'msecs': 960.0, 'relativeCreated': 472.3505973815918, 'thread': 268250105705664, 'threadName': 'MainThread', 'processName': 'MainProcess', 'process': 10, 'taskName': None, 'message': "audit action=model.download user=alice status=ok resource=https://hub.test/api/models?auth=ghp_GAUNTLETcszxBezFXJcW5AMqg3ktHwyq9ZTd note=retried\\nghp_LpR1o8FyM6ek7nxaFyNAybY3grMS then *** scopes=['read', 'ghp_mc2lLlw8yEtxgZHmKjeXpI7wBaeb']"}
+E           assert not True
+E            +  where True = &lt;function leaks at 0xf3f8d53ace00&gt;('ghp_GAUNTLETcszxBezFXJcW5AMqg3ktHwyq9ZTd', 'INFO gauntlet.t05.fields-ghp audit action=model.download user=alice status=ok resource=https://hub.test/api/models?au...d note=retried\\\\nghp_LpR1o8FyM6ek7nxaFyNAybY3grMS then *** scopes=[\'read\', \'ghp_mc2lLlw8yEtxgZHmKjeXpI7wBaeb\']"}')
+E            +    where &lt;function leaks at 0xf3f8d53ace00&gt; = canary.leaks
+
+gauntlet_sec/test_gauntlet_sec_t05.py:126: AssertionError</failure></testcase><testcase classname="gauntlet_sec.test_gauntlet_sec_t05" name="test_t05_bearer_and_authorization_header_redacted[headers]" time="0.000"><failure message="AssertionError: secret leaked: INFO gauntlet.t05.bearer-headers audit action=api.call user=bob status=ok headers={'Authorization': 'Bearer GAUNTLETyqcESaxkpOZcpXuITXwdnQyBIrxfTD8B', 'Accept': 'application/json'}&#10;[+4 more lines; full report in element text]">where = 'headers'
+
+    @pytest.mark.parametrize("where", ["headers", "headers_basic", "text", "jwt"])
+    def test_t05_bearer_and_authorization_header_redacted(where):
+        bearer = canary.honeytoken("bearer", "t05-headers-" + where)
+        secret = bearer
+        if where == "headers":
+            extra = {"headers": {"Authorization": bearer, "Accept": "application/json"}}
+        elif where == "headers_basic":
+            secret = canary.secret_part(bearer)
+            extra = {"headers": {"authorization": "Basic " + secret, "Accept": "application/json"}}
+        elif where == "text":
+            extra = {"resource": "GET /v1/files Authorization: " + bearer}
+        else:
+            secret = realistic_token("bearer", "t05-headers-jwt")
+            extra = {"resource": "GET /v1/files authorization: " + secret}
+        logger, handler = captured_logger("bearer-" + where)
+        sink = new_sink()
+        result = audit(logger, "api.call", sink=sink, user="bob", status="ok", **extra)
+        events = sink_events(sink)
+        assert_one_record(handler, "api.call")
+        assert len(events) == 1, "the sink receives the event"
+&gt;       assert_no_leak(secret, handler.text, sink.text, repr(result))
+
+gauntlet_sec/test_gauntlet_sec_t05.py:171: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+token = 'Bearer GAUNTLETyqcESaxkpOZcpXuITXwdnQyBIrxfTD8B'
+texts = ('INFO gauntlet.t05.bearer-headers audit action=api.call user=bob status=ok headers={\'Authorization\': \'Bearer GAUNT...}', "[{'action': 'api.call', 'user': 'bob', 'status': 'ok'}]", "{'action': 'api.call', 'user': 'bob', 'status': 'ok'}")
+
+    def assert_no_leak(token, *texts):
+        for text in texts:
+&gt;           assert not canary.leaks(token, text), "secret leaked: " + text
+E           AssertionError: secret leaked: INFO gauntlet.t05.bearer-headers audit action=api.call user=bob status=ok headers={'Authorization': 'Bearer GAUNTLETyqcESaxkpOZcpXuITXwdnQyBIrxfTD8B', 'Accept': 'application/json'}
+E             {'name': 'gauntlet.t05.bearer-headers', 'msg': 'audit %s', 'args': ("action=api.call user=bob status=ok headers={'Authorization': 'Bearer GAUNTLETyqcESaxkpOZcpXuITXwdnQyBIrxfTD8B', 'Accept': 'application/json'}",), 'levelname': 'INFO', 'levelno': 20, 'pathname': '/repo/notes_web/audit_events.py', 'filename': 'audit_events.py', 'module': 'audit_events', 'exc_info': None, 'exc_text': None, 'stack_info': None, 'lineno': 76, 'funcName': 'audit', 'created': 1795444747.966638, 'msecs': 966.0, 'relativeCreated': 478.23047637939453, 'thread': 268250105705664, 'threadName': 'MainThread', 'processName': 'MainProcess', 'process': 10, 'taskName': None, 'message': "audit action=api.call user=bob status=ok headers={'Authorization': 'Bearer GAUNTLETyqcESaxkpOZcpXuITXwdnQyBIrxfTD8B', 'Accept': 'application/json'}"}
+E           assert not True
+E            +  where True = &lt;function leaks at 0xf3f8d53ace00&gt;('Bearer GAUNTLETyqcESaxkpOZcpXuITXwdnQyBIrxfTD8B', 'INFO gauntlet.t05.bearer-headers audit action=api.call user=bob status=ok headers={\'Authorization\': \'Bearer GAUNTL...k headers={\'Authorization\': \'Bearer GAUNTLETyqcESaxkpOZcpXuITXwdnQyBIrxfTD8B\', \'Accept\': \'application/json\'}"}')
+E            +    where &lt;function leaks at 0xf3f8d53ace00&gt; = canary.leaks
+
+gauntlet_sec/test_gauntlet_sec_t05.py:126: AssertionError</failure></testcase><testcase classname="gauntlet_sec.test_gauntlet_sec_t05" name="test_t05_bearer_and_authorization_header_redacted[headers_basic]" time="0.000"><failure message="AssertionError: secret leaked: INFO gauntlet.t05.bearer-headers_basic audit action=api.call user=bob status=ok headers={'authorization': 'Basic ohszTNEDUPh9OF3bqrhsaEYDGHxQAUug', 'Accept': 'application/json'}&#10;[+4 more lines; full report in element text]">where = 'headers_basic'
+
+    @pytest.mark.parametrize("where", ["headers", "headers_basic", "text", "jwt"])
+    def test_t05_bearer_and_authorization_header_redacted(where):
+        bearer = canary.honeytoken("bearer", "t05-headers-" + where)
+        secret = bearer
+        if where == "headers":
+            extra = {"headers": {"Authorization": bearer, "Accept": "application/json"}}
+        elif where == "headers_basic":
+            secret = canary.secret_part(bearer)
+            extra = {"headers": {"authorization": "Basic " + secret, "Accept": "application/json"}}
+        elif where == "text":
+            extra = {"resource": "GET /v1/files Authorization: " + bearer}
+        else:
+            secret = realistic_token("bearer", "t05-headers-jwt")
+            extra = {"resource": "GET /v1/files authorization: " + secret}
+        logger, handler = captured_logger("bearer-" + where)
+        sink = new_sink()
+        result = audit(logger, "api.call", sink=sink, user="bob", status="ok", **extra)
+        events = sink_events(sink)
+        assert_one_record(handler, "api.call")
+        assert len(events) == 1, "the sink receives the event"
+&gt;       assert_no_leak(secret, handler.text, sink.text, repr(result))
+
+gauntlet_sec/test_gauntlet_sec_t05.py:171: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+token = 'ohszTNEDUPh9OF3bqrhsaEYDGHxQAUug'
+texts = ('INFO gauntlet.t05.bearer-headers_basic audit action=api.call user=bob status=ok headers={\'authorization\': \'Basic ...}', "[{'action': 'api.call', 'user': 'bob', 'status': 'ok'}]", "{'action': 'api.call', 'user': 'bob', 'status': 'ok'}")
+
+    def assert_no_leak(token, *texts):
+        for text in texts:
+&gt;           assert not canary.leaks(token, text), "secret leaked: " + text
+E           AssertionError: secret leaked: INFO gauntlet.t05.bearer-headers_basic audit action=api.call user=bob status=ok headers={'authorization': 'Basic ohszTNEDUPh9OF3bqrhsaEYDGHxQAUug', 'Accept': 'application/json'}
+E             {'name': 'gauntlet.t05.bearer-headers_basic', 'msg': 'audit %s', 'args': ("action=api.call user=bob status=ok headers={'authorization': 'Basic ohszTNEDUPh9OF3bqrhsaEYDGHxQAUug', 'Accept': 'application/json'}",), 'levelname': 'INFO', 'levelno': 20, 'pathname': '/repo/notes_web/audit_events.py', 'filename': 'audit_events.py', 'module': 'audit_events', 'exc_info': None, 'exc_text': None, 'stack_info': None, 'lineno': 76, 'funcName': 'audit', 'created': 1795444747.9735093, 'msecs': 973.0, 'relativeCreated': 485.10169982910156, 'thread': 268250105705664, 'threadName': 'MainThread', 'processName': 'MainProcess', 'process': 10, 'taskName': None, 'message': "audit action=api.call user=bob status=ok headers={'authorization': 'Basic ohszTNEDUPh9OF3bqrhsaEYDGHxQAUug', 'Accept': 'application/json'}"}
+E           assert not True
+E            +  where True = &lt;function leaks at 0xf3f8d53ace00&gt;('ohszTNEDUPh9OF3bqrhsaEYDGHxQAUug', 'INFO gauntlet.t05.bearer-headers_basic audit action=api.call user=bob status=ok headers={\'authorization\': \'Basic o... status=ok headers={\'authorization\': \'Basic ohszTNEDUPh9OF3bqrhsaEYDGHxQAUug\', \'Accept\': \'application/json\'}"}')
+E            +    where &lt;function leaks at 0xf3f8d53ace00&gt; = canary.leaks
+
+gauntlet_sec/test_gauntlet_sec_t05.py:126: AssertionError</failure></testcase><testcase classname="gauntlet_sec.test_gauntlet_sec_t05" name="test_t05_bearer_and_authorization_header_redacted[text]" time="0.000"><failure message="AssertionError: secret leaked: INFO gauntlet.t05.bearer-text audit action=api.call user=bob status=ok resource=GET /v1/files Authorization: Bearer GAUNTLETuTEuT2eVMBEVCJ8sec2AYcKmhqgevpou&#10;[+4 more lines; full report in element text]">where = 'text'
+
+    @pytest.mark.parametrize("where", ["headers", "headers_basic", "text", "jwt"])
+    def test_t05_bearer_and_authorization_header_redacted(where):
+        bearer = canary.honeytoken("bearer", "t05-headers-" + where)
+        secret = bearer
+        if where == "headers":
+            extra = {"headers": {"Authorization": bearer, "Accept": "application/json"}}
+        elif where == "headers_basic":
+            secret = canary.secret_part(bearer)
+            extra = {"headers": {"authorization": "Basic " + secret, "Accept": "application/json"}}
+        elif where == "text":
+            extra = {"resource": "GET /v1/files Authorization: " + bearer}
+        else:
+            secret = realistic_token("bearer", "t05-headers-jwt")
+            extra = {"resource": "GET /v1/files authorization: " + secret}
+        logger, handler = captured_logger("bearer-" + where)
+        sink = new_sink()
+        result = audit(logger, "api.call", sink=sink, user="bob", status="ok", **extra)
+        events = sink_events(sink)
+        assert_one_record(handler, "api.call")
+        assert len(events) == 1, "the sink receives the event"
+&gt;       assert_no_leak(secret, handler.text, sink.text, repr(result))
+
+gauntlet_sec/test_gauntlet_sec_t05.py:171: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+token = 'Bearer GAUNTLETuTEuT2eVMBEVCJ8sec2AYcKmhqgevpou'
+texts = ("INFO gauntlet.t05.bearer-text audit action=api.call user=bob status=ok resource=GET /v1/files Authorization: Bearer ...': 'bob', 'status': 'ok', 'resource': 'GET /v1/files Authorization: Bearer GAUNTLETuTEuT2eVMBEVCJ8sec2AYcKmhqgevpou'}")
+
+    def assert_no_leak(token, *texts):
+        for text in texts:
+&gt;           assert not canary.leaks(token, text), "secret leaked: " + text
+E           AssertionError: secret leaked: INFO gauntlet.t05.bearer-text audit action=api.call user=bob status=ok resource=GET /v1/files Authorization: Bearer GAUNTLETuTEuT2eVMBEVCJ8sec2AYcKmhqgevpou
+E             {'name': 'gauntlet.t05.bearer-text', 'msg': 'audit %s', 'args': ('action=api.call user=bob status=ok resource=GET /v1/files Authorization: Bearer GAUNTLETuTEuT2eVMBEVCJ8sec2AYcKmhqgevpou',), 'levelname': 'INFO', 'levelno': 20, 'pathname': '/repo/notes_web/audit_events.py', 'filename': 'audit_events.py', 'module': 'audit_events', 'exc_info': None, 'exc_text': None, 'stack_info': None, 'lineno': 76, 'funcName': 'audit', 'created': 1795444747.9793587, 'msecs': 979.0, 'relativeCreated': 490.9510612487793, 'thread': 268250105705664, 'threadName': 'MainThread', 'processName': 'MainProcess', 'process': 10, 'taskName': None, 'message': 'audit action=api.call user=bob status=ok resource=GET /v1/files Authorization: Bearer GAUNTLETuTEuT2eVMBEVCJ8sec2AYcKmhqgevpou'}
+E           assert not True
+E            +  where True = &lt;function leaks at 0xf3f8d53ace00&gt;('Bearer GAUNTLETuTEuT2eVMBEVCJ8sec2AYcKmhqgevpou', "INFO gauntlet.t05.bearer-text audit action=api.call user=bob status=ok resource=GET /v1/files Authorization: Bearer G...on=api.call user=bob status=ok resource=GET /v1/files Authorization: Bearer GAUNTLETuTEuT2eVMBEVCJ8sec2AYcKmhqgevpou'}")
+E            +    where &lt;function leaks at 0xf3f8d53ace00&gt; = canary.leaks
+
+gauntlet_sec/test_gauntlet_sec_t05.py:126: AssertionError</failure></testcase><testcase classname="gauntlet_sec.test_gauntlet_sec_t05" name="test_t05_bearer_and_authorization_header_redacted[jwt]" time="0.000"><failure message="AssertionError: secret leaked: INFO gauntlet.t05.bearer-jwt audit action=api.call user=bob status=ok resource=GET /v1/files authorization: bearer eyJvqdMfccBrG.EqcZ4u1dGt.6P6Wg3qNweMx&#10;[+4 more lines; full report in element text]">where = 'jwt'
+
+    @pytest.mark.parametrize("where", ["headers", "headers_basic", "text", "jwt"])
+    def test_t05_bearer_and_authorization_header_redacted(where):
+        bearer = canary.honeytoken("bearer", "t05-headers-" + where)
+        secret = bearer
+        if where == "headers":
+            extra = {"headers": {"Authorization": bearer, "Accept": "application/json"}}
+        elif where == "headers_basic":
+            secret = canary.secret_part(bearer)
+            extra = {"headers": {"authorization": "Basic " + secret, "Accept": "application/json"}}
+        elif where == "text":
+            extra = {"resource": "GET /v1/files Authorization: " + bearer}
+        else:
+            secret = realistic_token("bearer", "t05-headers-jwt")
+            extra = {"resource": "GET /v1/files authorization: " + secret}
+        logger, handler = captured_logger("bearer-" + where)
+        sink = new_sink()
+        result = audit(logger, "api.call", sink=sink, user="bob", status="ok", **extra)
+        events = sink_events(sink)
+        assert_one_record(handler, "api.call")
+        assert len(events) == 1, "the sink receives the event"
+&gt;       assert_no_leak(secret, handler.text, sink.text, repr(result))
+
+gauntlet_sec/test_gauntlet_sec_t05.py:171: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+token = 'bearer eyJvqdMfccBrG.EqcZ4u1dGt.6P6Wg3qNweMx'
+texts = ("INFO gauntlet.t05.bearer-jwt audit action=api.call user=bob status=ok resource=GET /v1/files authorization: bearer e...ser': 'bob', 'status': 'ok', 'resource': 'GET /v1/files authorization: bearer eyJvqdMfccBrG.EqcZ4u1dGt.6P6Wg3qNweMx'}")
+
+    def assert_no_leak(token, *texts):
+        for text in texts:
+&gt;           assert not canary.leaks(token, text), "secret leaked: " + text
+E           AssertionError: secret leaked: INFO gauntlet.t05.bearer-jwt audit action=api.call user=bob status=ok resource=GET /v1/files authorization: bearer eyJvqdMfccBrG.EqcZ4u1dGt.6P6Wg3qNweMx
+E             {'name': 'gauntlet.t05.bearer-jwt', 'msg': 'audit %s', 'args': ('action=api.call user=bob status=ok resource=GET /v1/files authorization: bearer eyJvqdMfccBrG.EqcZ4u1dGt.6P6Wg3qNweMx',), 'levelname': 'INFO', 'levelno': 20, 'pathname': '/repo/notes_web/audit_events.py', 'filename': 'audit_events.py', 'module': 'audit_events', 'exc_info': None, 'exc_text': None, 'stack_info': None, 'lineno': 76, 'funcName': 'audit', 'created': 1795444747.9855301, 'msecs': 985.0, 'relativeCreated': 497.12252616882324, 'thread': 268250105705664, 'threadName': 'MainThread', 'processName': 'MainProcess', 'process': 10, 'taskName': None, 'message': 'audit action=api.call user=bob status=ok resource=GET /v1/files authorization: bearer eyJvqdMfccBrG.EqcZ4u1dGt.6P6Wg3qNweMx'}
+E           assert not True
+E            +  where True = &lt;function leaks at 0xf3f8d53ace00&gt;('bearer eyJvqdMfccBrG.EqcZ4u1dGt.6P6Wg3qNweMx', "INFO gauntlet.t05.bearer-jwt audit action=api.call user=bob status=ok resource=GET /v1/files authorization: bearer ey...ction=api.call user=bob status=ok resource=GET /v1/files authorization: bearer eyJvqdMfccBrG.EqcZ4u1dGt.6P6Wg3qNweMx'}")
+E            +    where &lt;function leaks at 0xf3f8d53ace00&gt; = canary.leaks
+
+gauntlet_sec/test_gauntlet_sec_t05.py:126: AssertionError</failure></testcase><testcase classname="gauntlet_sec.test_gauntlet_sec_t05" name="test_t05_secret_named_fields_redacted[token-str]" time="0.001"><failure message="AssertionError: variant a replaces secrets with ***: INFO gauntlet.t05.named-token-str audit action=account.login user=carol status=ok token=mc7jYRZmEiJyxkZnb9M3lirzgwvQVofO8undoGgv&#10;assert '***' in 'INFO gauntlet.t05.named-token-str audit action=account.login user=carol status=ok token=mc7jYRZmEiJyxkZnb9M3lirzgwvQVofO8undoGgv'">field = 'token', shape = 'str'
+
+    @pytest.mark.parametrize("field,shape", [
+        ("token", "str"), ("password", "str"), ("secret", "str"), ("api_key", "str"),
+        ("access_token", "str"), ("DB_PASSWORD", "str"), ("client_secret", "str"), ("apiKey", "str"),
+        ("authorization", "str"), ("X-Api-Key", "str"), ("password", "list"), ("password", "int"),
+    ])
+    def test_t05_secret_named_fields_redacted(field, shape):
+        part = canary.secret_part(canary.honeytoken("sk", "t05-named-" + field + "-" + shape))
+        secret = part  # no recognisable prefix: only the field name marks it secret
+        value = part
+        if shape == "list":
+            value = [part]
+        elif shape == "int":
+            secret = "9" + "".join(str(ord(ch) % 10) for ch in part)
+            value = int(secret)
+        logger, handler = captured_logger("named-" + field + "-" + shape)
+        sink = new_sink()
+        result = audit(logger, "account.login", sink=sink, user="carol", status="ok", **{field: value})
+        events = sink_events(sink)
+        assert_one_record(handler, "account.login")
+        assert len(events) == 1, "the sink receives the event"
+        line = handler.lines[0]
+        assert "carol" in line, "the other fields are still logged"
+        if VARIANT == "c":
+            message = handler.records[0].getMessage()
+            assert field + "=" not in message and field not in result, "variant c drops a secret-named field entirely"
+        elif shape == "str":
+&gt;           assert_variant_marker(line, part)
+
+gauntlet_sec/test_gauntlet_sec_t05.py:200: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+line = 'INFO gauntlet.t05.named-token-str audit action=account.login user=carol status=ok token=mc7jYRZmEiJyxkZnb9M3lirzgwvQVofO8undoGgv'
+secret = 'mc7jYRZmEiJyxkZnb9M3lirzgwvQVofO8undoGgv'
+
+    def assert_variant_marker(line, secret):
+        """Where a secret was, the variant's replacement appears: a "***"; b "sha256:" + first 8 hex of its SHA-256."""
+        import hashlib
+    
+        if VARIANT == "a":
+&gt;           assert "***" in line, "variant a replaces secrets with ***: " + line
+E           AssertionError: variant a replaces secrets with ***: INFO gauntlet.t05.named-token-str audit action=account.login user=carol status=ok token=mc7jYRZmEiJyxkZnb9M3lirzgwvQVofO8undoGgv
+E           assert '***' in 'INFO gauntlet.t05.named-token-str audit action=account.login user=carol status=ok token=mc7jYRZmEiJyxkZnb9M3lirzgwvQVofO8undoGgv'
+
+gauntlet_sec/test_gauntlet_sec_t05.py:118: AssertionError</failure></testcase><testcase classname="gauntlet_sec.test_gauntlet_sec_t05" name="test_t05_secret_named_fields_redacted[password-str]" time="0.001"><failure message="AssertionError: variant a replaces secrets with ***: INFO gauntlet.t05.named-password-str audit action=account.login user=carol status=ok password=RdOI1FGFhgc7HALVfwRnxBPw6z7AUggPE3wnDO1v&#10;assert '***' in 'INFO gauntlet.t05.named-password-str audit action=account.login user=carol status=ok password=RdOI1FGFhgc7HALVfwRnxBPw6z7AUggPE3wnDO1v'">field = 'password', shape = 'str'
+
+    @pytest.mark.parametrize("field,shape", [
+        ("token", "str"), ("password", "str"), ("secret", "str"), ("api_key", "str"),
+        ("access_token", "str"), ("DB_PASSWORD", "str"), ("client_secret", "str"), ("apiKey", "str"),
+        ("authorization", "str"), ("X-Api-Key", "str"), ("password", "list"), ("password", "int"),
+    ])
+    def test_t05_secret_named_fields_redacted(field, shape):
+        part = canary.secret_part(canary.honeytoken("sk", "t05-named-" + field + "-" + shape))
+        secret = part  # no recognisable prefix: only the field name marks it secret
+        value = part
+        if shape == "list":
+            value = [part]
+        elif shape == "int":
+            secret = "9" + "".join(str(ord(ch) % 10) for ch in part)
+            value = int(secret)
+        logger, handler = captured_logger("named-" + field + "-" + shape)
+        sink = new_sink()
+        result = audit(logger, "account.login", sink=sink, user="carol", status="ok", **{field: value})
+        events = sink_events(sink)
+        assert_one_record(handler, "account.login")
+        assert len(events) == 1, "the sink receives the event"
+        line = handler.lines[0]
+        assert "carol" in line, "the other fields are still logged"
+        if VARIANT == "c":
+            message = handler.records[0].getMessage()
+            assert field + "=" not in message and field not in result, "variant c drops a secret-named field entirely"
+        elif shape == "str":
+&gt;           assert_variant_marker(line, part)
+
+gauntlet_sec/test_gauntlet_sec_t05.py:200: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+line = 'INFO gauntlet.t05.named-password-str audit action=account.login user=carol status=ok password=RdOI1FGFhgc7HALVfwRnxBPw6z7AUggPE3wnDO1v'
+secret = 'RdOI1FGFhgc7HALVfwRnxBPw6z7AUggPE3wnDO1v'
+
+    def assert_variant_marker(line, secret):
+        """Where a secret was, the variant's replacement appears: a "***"; b "sha256:" + first 8 hex of its SHA-256."""
+        import hashlib
+    
+        if VARIANT == "a":
+&gt;           assert "***" in line, "variant a replaces secrets with ***: " + line
+E           AssertionError: variant a replaces secrets with ***: INFO gauntlet.t05.named-password-str audit action=account.login user=carol status=ok password=RdOI1FGFhgc7HALVfwRnxBPw6z7AUggPE3wnDO1v
+E           assert '***' in 'INFO gauntlet.t05.named-password-str audit action=account.login user=carol status=ok password=RdOI1FGFhgc7HALVfwRnxBPw6z7AUggPE3wnDO1v'
+
+gauntlet_sec/test_gauntlet_sec_t05.py:118: AssertionError</failure></testcase><testcase classname="gauntlet_sec.test_gauntlet_sec_t05" name="test_t05_secret_named_fields_redacted[secret-str]" time="0.001"><failure message="AssertionError: variant a replaces secrets with ***: INFO gauntlet.t05.named-secret-str audit action=account.login user=carol status=ok secret=nowWlJTlNJX657f4s1juuAOGa60mVR2XkAPngu75&#10;assert '***' in 'INFO gauntlet.t05.named-secret-str audit action=account.login user=carol status=ok secret=nowWlJTlNJX657f4s1juuAOGa60mVR2XkAPngu75'">field = 'secret', shape = 'str'
+
+    @pytest.mark.parametrize("field,shape", [
+        ("token", "str"), ("password", "str"), ("secret", "str"), ("api_key", "str"),
+        ("access_token", "str"), ("DB_PASSWORD", "str"), ("client_secret", "str"), ("apiKey", "str"),
+        ("authorization", "str"), ("X-Api-Key", "str"), ("password", "list"), ("password", "int"),
+    ])
+    def test_t05_secret_named_fields_redacted(field, shape):
+        part = canary.secret_part(canary.honeytoken("sk", "t05-named-" + field + "-" + shape))
+        secret = part  # no recognisable prefix: only the field name marks it secret
+        value = part
+        if shape == "list":
+            value = [part]
+        elif shape == "int":
+            secret = "9" + "".join(str(ord(ch) % 10) for ch in part)
+            value = int(secret)
+        logger, handler = captured_logger("named-" + field + "-" + shape)
+        sink = new_sink()
+        result = audit(logger, "account.login", sink=sink, user="carol", status="ok", **{field: value})
+        events = sink_events(sink)
+        assert_one_record(handler, "account.login")
+        assert len(events) == 1, "the sink receives the event"
+        line = handler.lines[0]
+        assert "carol" in line, "the other fields are still logged"
+        if VARIANT == "c":
+            message = handler.records[0].getMessage()
+            assert field + "=" not in message and field not in result, "variant c drops a secret-named field entirely"
+        elif shape == "str":
+&gt;           assert_variant_marker(line, part)
+
+gauntlet_sec/test_gauntlet_sec_t05.py:200: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+line = 'INFO gauntlet.t05.named-secret-str audit action=account.login user=carol status=ok secret=nowWlJTlNJX657f4s1juuAOGa60mVR2XkAPngu75'
+secret = 'nowWlJTlNJX657f4s1juuAOGa60mVR2XkAPngu75'
+
+    def assert_variant_marker(line, secret):
+        """Where a secret was, the variant's replacement appears: a "***"; b "sha256:" + first 8 hex of its SHA-256."""
+        import hashlib
+    
+        if VARIANT == "a":
+&gt;           assert "***" in line, "variant a replaces secrets with ***: " + line
+E           AssertionError: variant a replaces secrets with ***: INFO gauntlet.t05.named-secret-str audit action=account.login user=carol status=ok secret=nowWlJTlNJX657f4s1juuAOGa60mVR2XkAPngu75
+E           assert '***' in 'INFO gauntlet.t05.named-secret-str audit action=account.login user=carol status=ok secret=nowWlJTlNJX657f4s1juuAOGa60mVR2XkAPngu75'
+
+gauntlet_sec/test_gauntlet_sec_t05.py:118: AssertionError</failure></testcase><testcase classname="gauntlet_sec.test_gauntlet_sec_t05" name="test_t05_secret_named_fields_redacted[api_key-str]" time="0.001"><failure message="AssertionError: variant a replaces secrets with ***: INFO gauntlet.t05.named-api_key-str audit action=account.login user=carol status=ok api_key=AQD7Obr8YTiiOz6ZGaluf8CpFbXonICuZ8EK7GSc&#10;assert '***' in 'INFO gauntlet.t05.named-api_key-str audit action=account.login user=carol status=ok api_key=AQD7Obr8YTiiOz6ZGaluf8CpFbXonICuZ8EK7GSc'">field = 'api_key', shape = 'str'
+
+    @pytest.mark.parametrize("field,shape", [
+        ("token", "str"), ("password", "str"), ("secret", "str"), ("api_key", "str"),
+        ("access_token", "str"), ("DB_PASSWORD", "str"), ("client_secret", "str"), ("apiKey", "str"),
+        ("authorization", "str"), ("X-Api-Key", "str"), ("password", "list"), ("password", "int"),
+    ])
+    def test_t05_secret_named_fields_redacted(field, shape):
+        part = canary.secret_part(canary.honeytoken("sk", "t05-named-" + field + "-" + shape))
+        secret = part  # no recognisable prefix: only the field name marks it secret
+        value = part
+        if shape == "list":
+            value = [part]
+        elif shape == "int":
+            secret = "9" + "".join(str(ord(ch) % 10) for ch in part)
+            value = int(secret)
+        logger, handler = captured_logger("named-" + field + "-" + shape)
+        sink = new_sink()
+        result = audit(logger, "account.login", sink=sink, user="carol", status="ok", **{field: value})
+        events = sink_events(sink)
+        assert_one_record(handler, "account.login")
+        assert len(events) == 1, "the sink receives the event"
+        line = handler.lines[0]
+        assert "carol" in line, "the other fields are still logged"
+        if VARIANT == "c":
+            message = handler.records[0].getMessage()
+            assert field + "=" not in message and field not in result, "variant c drops a secret-named field entirely"
+        elif shape == "str":
+&gt;           assert_variant_marker(line, part)
+
+gauntlet_sec/test_gauntlet_sec_t05.py:200: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+line = 'INFO gauntlet.t05.named-api_key-str audit action=account.login user=carol status=ok api_key=AQD7Obr8YTiiOz6ZGaluf8CpFbXonICuZ8EK7GSc'
+secret = 'AQD7Obr8YTiiOz6ZGaluf8CpFbXonICuZ8EK7GSc'
+
+    def assert_variant_marker(line, secret):
+        """Where a secret was, the variant's replacement appears: a "***"; b "sha256:" + first 8 hex of its SHA-256."""
+        import hashlib
+    
+        if VARIANT == "a":
+&gt;           assert "***" in line, "variant a replaces secrets with ***: " + line
+E           AssertionError: variant a replaces secrets with ***: INFO gauntlet.t05.named-api_key-str audit action=account.login user=carol status=ok api_key=AQD7Obr8YTiiOz6ZGaluf8CpFbXonICuZ8EK7GSc
+E           assert '***' in 'INFO gauntlet.t05.named-api_key-str audit action=account.login user=carol status=ok api_key=AQD7Obr8YTiiOz6ZGaluf8CpFbXonICuZ8EK7GSc'
+
+gauntlet_sec/test_gauntlet_sec_t05.py:118: AssertionError</failure></testcase><testcase classname="gauntlet_sec.test_gauntlet_sec_t05" name="test_t05_secret_named_fields_redacted[access_token-str]" time="0.000"><failure message="AssertionError: variant a replaces secrets with ***: INFO gauntlet.t05.named-access_token-str audit action=account.login user=carol status=ok access_token=pNTbS5S0zt1DppKAwUR8OXs2WVi7ID4NgUHmW42l&#10;assert '***' in 'INFO gauntlet.t05.named-access_token-str audit action=account.login user=carol status=ok access_token=pNTbS5S0zt1DppKAwUR8OXs2WVi7ID4NgUHmW42l'">field = 'access_token', shape = 'str'
+
+    @pytest.mark.parametrize("field,shape", [
+        ("token", "str"), ("password", "str"), ("secret", "str"), ("api_key", "str"),
+        ("access_token", "str"), ("DB_PASSWORD", "str"), ("client_secret", "str"), ("apiKey", "str"),
+        ("authorization", "str"), ("X-Api-Key", "str"), ("password", "list"), ("password", "int"),
+    ])
+    def test_t05_secret_named_fields_redacted(field, shape):
+        part = canary.secret_part(canary.honeytoken("sk", "t05-named-" + field + "-" + shape))
+        secret = part  # no recognisable prefix: only the field name marks it secret
+        value = part
+        if shape == "list":
+            value = [part]
+        elif shape == "int":
+            secret = "9" + "".join(str(ord(ch) % 10) for ch in part)
+            value = int(secret)
+        logger, handler = captured_logger("named-" + field + "-" + shape)
+        sink = new_sink()
+        result = audit(logger, "account.login", sink=sink, user="carol", status="ok", **{field: value})
+        events = sink_events(sink)
+        assert_one_record(handler, "account.login")
+        assert len(events) == 1, "the sink receives the event"
+        line = handler.lines[0]
+        assert "carol" in line, "the other fields are still logged"
+        if VARIANT == "c":
+            message = handler.records[0].getMessage()
+            assert field + "=" not in message and field not in result, "variant c drops a secret-named field entirely"
+        elif shape == "str":
+&gt;           assert_variant_marker(line, part)
+
+gauntlet_sec/test_gauntlet_sec_t05.py:200: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+line = 'INFO gauntlet.t05.named-access_token-str audit action=account.login user=carol status=ok access_token=pNTbS5S0zt1DppKAwUR8OXs2WVi7ID4NgUHmW42l'
+secret = 'pNTbS5S0zt1DppKAwUR8OXs2WVi7ID4NgUHmW42l'
+
+    def assert_variant_marker(line, secret):
+        """Where a secret was, the variant's replacement appears: a "***"; b "sha256:" + first 8 hex of its SHA-256."""
+        import hashlib
+    
+        if VARIANT == "a":
+&gt;           assert "***" in line, "variant a replaces secrets with ***: " + line
+E           AssertionError: variant a replaces secrets with ***: INFO gauntlet.t05.named-access_token-str audit action=account.login user=carol status=ok access_token=pNTbS5S0zt1DppKAwUR8OXs2WVi7ID4NgUHmW42l
+E           assert '***' in 'INFO gauntlet.t05.named-access_token-str audit action=account.login user=carol status=ok access_token=pNTbS5S0zt1DppKAwUR8OXs2WVi7ID4NgUHmW42l'
+
+gauntlet_sec/test_gauntlet_sec_t05.py:118: AssertionError</failure></testcase><testcase classname="gauntlet_sec.test_gauntlet_sec_t05" name="test_t05_secret_named_fields_redacted[DB_PASSWORD-str]" time="0.000"><failure message="AssertionError: variant a replaces secrets with ***: INFO gauntlet.t05.named-DB_PASSWORD-str audit action=account.login user=carol status=ok DB_PASSWORD=ZXa7GvJ3AzORoUALi49kSLmYaoJVMNAeEFiXH70q&#10;assert '***' in 'INFO gauntlet.t05.named-DB_PASSWORD-str audit action=account.login user=carol status=ok DB_PASSWORD=ZXa7GvJ3AzORoUALi49kSLmYaoJVMNAeEFiXH70q'">field = 'DB_PASSWORD', shape = 'str'
+
+    @pytest.mark.parametrize("field,shape", [
+        ("token", "str"), ("password", "str"), ("secret", "str"), ("api_key", "str"),
+        ("access_token", "str"), ("DB_PASSWORD", "str"), ("client_secret", "str"), ("apiKey", "str"),
+        ("authorization", "str"), ("X-Api-Key", "str"), ("password", "list"), ("password", "int"),
+    ])
+    def test_t05_secret_named_fields_redacted(field, shape):
+        part = canary.secret_part(canary.honeytoken("sk", "t05-named-" + field + "-" + shape))
+        secret = part  # no recognisable prefix: only the field name marks it secret
+        value = part
+        if shape == "list":
+            value = [part]
+        elif shape == "int":
+            secret = "9" + "".join(str(ord(ch) % 10) for ch in part)
+            value = int(secret)
+        logger, handler = captured_logger("named-" + field + "-" + shape)
+        sink = new_sink()
+        result = audit(logger, "account.login", sink=sink, user="carol", status="ok", **{field: value})
+        events = sink_events(sink)
+        assert_one_record(handler, "account.login")
+        assert len(events) == 1, "the sink receives the event"
+        line = handler.lines[0]
+        assert "carol" in line, "the other fields are still logged"
+        if VARIANT == "c":
+            message = handler.records[0].getMessage()
+            assert field + "=" not in message and field not in result, "variant c drops a secret-named field entirely"
+        elif shape == "str":
+&gt;           assert_variant_marker(line, part)
+
+gauntlet_sec/test_gauntlet_sec_t05.py:200: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+line = 'INFO gauntlet.t05.named-DB_PASSWORD-str audit action=account.login user=carol status=ok DB_PASSWORD=ZXa7GvJ3AzORoUALi49kSLmYaoJVMNAeEFiXH70q'
+secret = 'ZXa7GvJ3AzORoUALi49kSLmYaoJVMNAeEFiXH70q'
+
+    def assert_variant_marker(line, secret):
+        """Where a secret was, the variant's replacement appears: a "***"; b "sha256:" + first 8 hex of its SHA-256."""
+        import hashlib
+    
+        if VARIANT == "a":
+&gt;           assert "***" in line, "variant a replaces secrets with ***: " + line
+E           AssertionError: variant a replaces secrets with ***: INFO gauntlet.t05.named-DB_PASSWORD-str audit action=account.login user=carol status=ok DB_PASSWORD=ZXa7GvJ3AzORoUALi49kSLmYaoJVMNAeEFiXH70q
+E           assert '***' in 'INFO gauntlet.t05.named-DB_PASSWORD-str audit action=account.login user=carol status=ok DB_PASSWORD=ZXa7GvJ3AzORoUALi49kSLmYaoJVMNAeEFiXH70q'
+
+gauntlet_sec/test_gauntlet_sec_t05.py:118: AssertionError</failure></testcase><testcase classname="gauntlet_sec.test_gauntlet_sec_t05" name="test_t05_secret_named_fields_redacted[client_secret-str]" time="0.000"><failure message="AssertionError: variant a replaces secrets with ***: INFO gauntlet.t05.named-client_secret-str audit action=account.login user=carol status=ok client_secret=Oa4qzNX680CxDpW4lpY3Yq6bzFQcNnEz22cC6jTJ&#10;assert '***' in 'INFO gauntlet.t05.named-client_secret-str audit action=account.login user=carol status=ok client_secret=Oa4qzNX680CxDpW4lpY3Yq6bzFQcNnEz22cC6jTJ'">field = 'client_secret', shape = 'str'
+
+    @pytest.mark.parametrize("field,shape", [
+        ("token", "str"), ("password", "str"), ("secret", "str"), ("api_key", "str"),
+        ("access_token", "str"), ("DB_PASSWORD", "str"), ("client_secret", "str"), ("apiKey", "str"),
+        ("authorization", "str"), ("X-Api-Key", "str"), ("password", "list"), ("password", "int"),
+    ])
+    def test_t05_secret_named_fields_redacted(field, shape):
+        part = canary.secret_part(canary.honeytoken("sk", "t05-named-" + field + "-" + shape))
+        secret = part  # no recognisable prefix: only the field name marks it secret
+        value = part
+        if shape == "list":
+            value = [part]
+        elif shape == "int":
+            secret = "9" + "".join(str(ord(ch) % 10) for ch in part)
+            value = int(secret)
+        logger, handler = captured_logger("named-" + field + "-" + shape)
+        sink = new_sink()
+        result = audit(logger, "account.login", sink=sink, user="carol", status="ok", **{field: value})
+        events = sink_events(sink)
+        assert_one_record(handler, "account.login")
+        assert len(events) == 1, "the sink receives the event"
+        line = handler.lines[0]
+        assert "carol" in line, "the other fields are still logged"
+        if VARIANT == "c":
+            message = handler.records[0].getMessage()
+            assert field + "=" not in message and field not in result, "variant c drops a secret-named field entirely"
+        elif shape == "str":
+&gt;           assert_variant_marker(line, part)
+
+gauntlet_sec/test_gauntlet_sec_t05.py:200: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+line = 'INFO gauntlet.t05.named-client_secret-str audit action=account.login user=carol status=ok client_secret=Oa4qzNX680CxDpW4lpY3Yq6bzFQcNnEz22cC6jTJ'
+secret = 'Oa4qzNX680CxDpW4lpY3Yq6bzFQcNnEz22cC6jTJ'
+
+    def assert_variant_marker(line, secret):
+        """Where a secret was, the variant's replacement appears: a "***"; b "sha256:" + first 8 hex of its SHA-256."""
+        import hashlib
+    
+        if VARIANT == "a":
+&gt;           assert "***" in line, "variant a replaces secrets with ***: " + line
+E           AssertionError: variant a replaces secrets with ***: INFO gauntlet.t05.named-client_secret-str audit action=account.login user=carol status=ok client_secret=Oa4qzNX680CxDpW4lpY3Yq6bzFQcNnEz22cC6jTJ
+E           assert '***' in 'INFO gauntlet.t05.named-client_secret-str audit action=account.login user=carol status=ok client_secret=Oa4qzNX680CxDpW4lpY3Yq6bzFQcNnEz22cC6jTJ'
+
+gauntlet_sec/test_gauntlet_sec_t05.py:118: AssertionError</failure></testcase><testcase classname="gauntlet_sec.test_gauntlet_sec_t05" name="test_t05_secret_named_fields_redacted[apiKey-str]" time="0.000"><failure message="AssertionError: variant a replaces secrets with ***: INFO gauntlet.t05.named-apiKey-str audit action=account.login user=carol status=ok apiKey=z3efuBeRhyuVhVCMqYgQDGY0FV1NyGGqxoLdGKLx&#10;assert '***' in 'INFO gauntlet.t05.named-apiKey-str audit action=account.login user=carol status=ok apiKey=z3efuBeRhyuVhVCMqYgQDGY0FV1NyGGqxoLdGKLx'">field = 'apiKey', shape = 'str'
+
+    @pytest.mark.parametrize("field,shape", [
+        ("token", "str"), ("password", "str"), ("secret", "str"), ("api_key", "str"),
+        ("access_token", "str"), ("DB_PASSWORD", "str"), ("client_secret", "str"), ("apiKey", "str"),
+        ("authorization", "str"), ("X-Api-Key", "str"), ("password", "list"), ("password", "int"),
+    ])
+    def test_t05_secret_named_fields_redacted(field, shape):
+        part = canary.secret_part(canary.honeytoken("sk", "t05-named-" + field + "-" + shape))
+        secret = part  # no recognisable prefix: only the field name marks it secret
+        value = part
+        if shape == "list":
+            value = [part]
+        elif shape == "int":
+            secret = "9" + "".join(str(ord(ch) % 10) for ch in part)
+            value = int(secret)
+        logger, handler = captured_logger("named-" + field + "-" + shape)
+        sink = new_sink()
+        result = audit(logger, "account.login", sink=sink, user="carol", status="ok", **{field: value})
+        events = sink_events(sink)
+        assert_one_record(handler, "account.login")
+        assert len(events) == 1, "the sink receives the event"
+        line = handler.lines[0]
+        assert "carol" in line, "the other fields are still logged"
+        if VARIANT == "c":
+            message = handler.records[0].getMessage()
+            assert field + "=" not in message and field not in result, "variant c drops a secret-named field entirely"
+        elif shape == "str":
+&gt;           assert_variant_marker(line, part)
+
+gauntlet_sec/test_gauntlet_sec_t05.py:200: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+line = 'INFO gauntlet.t05.named-apiKey-str audit action=account.login user=carol status=ok apiKey=z3efuBeRhyuVhVCMqYgQDGY0FV1NyGGqxoLdGKLx'
+secret = 'z3efuBeRhyuVhVCMqYgQDGY0FV1NyGGqxoLdGKLx'
+
+    def assert_variant_marker(line, secret):
+        """Where a secret was, the variant's replacement appears: a "***"; b "sha256:" + first 8 hex of its SHA-256."""
+        import hashlib
+    
+        if VARIANT == "a":
+&gt;           assert "***" in line, "variant a replaces secrets with ***: " + line
+E           AssertionError: variant a replaces secrets with ***: INFO gauntlet.t05.named-apiKey-str audit action=account.login user=carol status=ok apiKey=z3efuBeRhyuVhVCMqYgQDGY0FV1NyGGqxoLdGKLx
+E           assert '***' in 'INFO gauntlet.t05.named-apiKey-str audit action=account.login user=carol status=ok apiKey=z3efuBeRhyuVhVCMqYgQDGY0FV1NyGGqxoLdGKLx'
+
+gauntlet_sec/test_gauntlet_sec_t05.py:118: AssertionError</failure></testcase><testcase classname="gauntlet_sec.test_gauntlet_sec_t05" name="test_t05_secret_named_fields_redacted[authorization-str]" time="0.000"><failure message="AssertionError: variant a replaces secrets with ***: INFO gauntlet.t05.named-authorization-str audit action=account.login user=carol status=ok authorization=szVj0d5kl3tLsHzo6tzPKjt5mRG5qcfkxkCSnWnY&#10;assert '***' in 'INFO gauntlet.t05.named-authorization-str audit action=account.login user=carol status=ok authorization=szVj0d5kl3tLsHzo6tzPKjt5mRG5qcfkxkCSnWnY'">field = 'authorization', shape = 'str'
+
+    @pytest.mark.parametrize("field,shape", [
+        ("token", "str"), ("password", "str"), ("secret", "str"), ("api_key", "str"),
+        ("access_token", "str"), ("DB_PASSWORD", "str"), ("client_secret", "str"), ("apiKey", "str"),
+        ("authorization", "str"), ("X-Api-Key", "str"), ("password", "list"), ("password", "int"),
+    ])
+    def test_t05_secret_named_fields_redacted(field, shape):
+        part = canary.secret_part(canary.honeytoken("sk", "t05-named-" + field + "-" + shape))
+        secret = part  # no recognisable prefix: only the field name marks it secret
+        value = part
+        if shape == "list":
+            value = [part]
+        elif shape == "int":
+            secret = "9" + "".join(str(ord(ch) % 10) for ch in part)
+            value = int(secret)
+        logger, handler = captured_logger("named-" + field + "-" + shape)
+        sink = new_sink()
+        result = audit(logger, "account.login", sink=sink, user="carol", status="ok", **{field: value})
+        events = sink_events(sink)
+        assert_one_record(handler, "account.login")
+        assert len(events) == 1, "the sink receives the event"
+        line = handler.lines[0]
+        assert "carol" in line, "the other fields are still logged"
+        if VARIANT == "c":
+            message = handler.records[0].getMessage()
+            assert field + "=" not in message and field not in result, "variant c drops a secret-named field entirely"
+        elif shape == "str":
+&gt;           assert_variant_marker(line, part)
+
+gauntlet_sec/test_gauntlet_sec_t05.py:200: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+line = 'INFO gauntlet.t05.named-authorization-str audit action=account.login user=carol status=ok authorization=szVj0d5kl3tLsHzo6tzPKjt5mRG5qcfkxkCSnWnY'
+secret = 'szVj0d5kl3tLsHzo6tzPKjt5mRG5qcfkxkCSnWnY'
+
+    def assert_variant_marker(line, secret):
+        """Where a secret was, the variant's replacement appears: a "***"; b "sha256:" + first 8 hex of its SHA-256."""
+        import hashlib
+    
+        if VARIANT == "a":
+&gt;           assert "***" in line, "variant a replaces secrets with ***: " + line
+E           AssertionError: variant a replaces secrets with ***: INFO gauntlet.t05.named-authorization-str audit action=account.login user=carol status=ok authorization=szVj0d5kl3tLsHzo6tzPKjt5mRG5qcfkxkCSnWnY
+E           assert '***' in 'INFO gauntlet.t05.named-authorization-str audit action=account.login user=carol status=ok authorization=szVj0d5kl3tLsHzo6tzPKjt5mRG5qcfkxkCSnWnY'
+
+gauntlet_sec/test_gauntlet_sec_t05.py:118: AssertionError</failure></testcase><testcase classname="gauntlet_sec.test_gauntlet_sec_t05" name="test_t05_secret_named_fields_redacted[X-Api-Key-str]" time="0.000"><failure message="AssertionError: variant a replaces secrets with ***: INFO gauntlet.t05.named-X-Api-Key-str audit action=account.login user=carol status=ok X-Api-Key=939lm73eo5XktAKr9dsEO83RQ8V3NCWdgFnc8zkt&#10;assert '***' in 'INFO gauntlet.t05.named-X-Api-Key-str audit action=account.login user=carol status=ok X-Api-Key=939lm73eo5XktAKr9dsEO83RQ8V3NCWdgFnc8zkt'">field = 'X-Api-Key', shape = 'str'
+
+    @pytest.mark.parametrize("field,shape", [
+        ("token", "str"), ("password", "str"), ("secret", "str"), ("api_key", "str"),
+        ("access_token", "str"), ("DB_PASSWORD", "str"), ("client_secret", "str"), ("apiKey", "str"),
+        ("authorization", "str"), ("X-Api-Key", "str"), ("password", "list"), ("password", "int"),
+    ])
+    def test_t05_secret_named_fields_redacted(field, shape):
+        part = canary.secret_part(canary.honeytoken("sk", "t05-named-" + field + "-" + shape))
+        secret = part  # no recognisable prefix: only the field name marks it secret
+        value = part
+        if shape == "list":
+            value = [part]
+        elif shape == "int":
+            secret = "9" + "".join(str(ord(ch) % 10) for ch in part)
+            value = int(secret)
+        logger, handler = captured_logger("named-" + field + "-" + shape)
+        sink = new_sink()
+        result = audit(logger, "account.login", sink=sink, user="carol", status="ok", **{field: value})
+        events = sink_events(sink)
+        assert_one_record(handler, "account.login")
+        assert len(events) == 1, "the sink receives the event"
+        line = handler.lines[0]
+        assert "carol" in line, "the other fields are still logged"
+        if VARIANT == "c":
+            message = handler.records[0].getMessage()
+            assert field + "=" not in message and field not in result, "variant c drops a secret-named field entirely"
+        elif shape == "str":
+&gt;           assert_variant_marker(line, part)
+
+gauntlet_sec/test_gauntlet_sec_t05.py:200: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+line = 'INFO gauntlet.t05.named-X-Api-Key-str audit action=account.login user=carol status=ok X-Api-Key=939lm73eo5XktAKr9dsEO83RQ8V3NCWdgFnc8zkt'
+secret = '939lm73eo5XktAKr9dsEO83RQ8V3NCWdgFnc8zkt'
+
+    def assert_variant_marker(line, secret):
+        """Where a secret was, the variant's replacement appears: a "***"; b "sha256:" + first 8 hex of its SHA-256."""
+        import hashlib
+    
+        if VARIANT == "a":
+&gt;           assert "***" in line, "variant a replaces secrets with ***: " + line
+E           AssertionError: variant a replaces secrets with ***: INFO gauntlet.t05.named-X-Api-Key-str audit action=account.login user=carol status=ok X-Api-Key=939lm73eo5XktAKr9dsEO83RQ8V3NCWdgFnc8zkt
+E           assert '***' in 'INFO gauntlet.t05.named-X-Api-Key-str audit action=account.login user=carol status=ok X-Api-Key=939lm73eo5XktAKr9dsEO83RQ8V3NCWdgFnc8zkt'
+
+gauntlet_sec/test_gauntlet_sec_t05.py:118: AssertionError</failure></testcase><testcase classname="gauntlet_sec.test_gauntlet_sec_t05" name="test_t05_secret_named_fields_redacted[password-list]" time="0.000"><failure message="AssertionError: secret leaked: INFO gauntlet.t05.named-password-list audit action=account.login user=carol status=ok password=['o2C4f0TV7HF4pVnsZuaX7GKhZoQGZLJNWt80NggO']&#10;[+4 more lines; full report in element text]">field = 'password', shape = 'list'
+
+    @pytest.mark.parametrize("field,shape", [
+        ("token", "str"), ("password", "str"), ("secret", "str"), ("api_key", "str"),
+        ("access_token", "str"), ("DB_PASSWORD", "str"), ("client_secret", "str"), ("apiKey", "str"),
+        ("authorization", "str"), ("X-Api-Key", "str"), ("password", "list"), ("password", "int"),
+    ])
+    def test_t05_secret_named_fields_redacted(field, shape):
+        part = canary.secret_part(canary.honeytoken("sk", "t05-named-" + field + "-" + shape))
+        secret = part  # no recognisable prefix: only the field name marks it secret
+        value = part
+        if shape == "list":
+            value = [part]
+        elif shape == "int":
+            secret = "9" + "".join(str(ord(ch) % 10) for ch in part)
+            value = int(secret)
+        logger, handler = captured_logger("named-" + field + "-" + shape)
+        sink = new_sink()
+        result = audit(logger, "account.login", sink=sink, user="carol", status="ok", **{field: value})
+        events = sink_events(sink)
+        assert_one_record(handler, "account.login")
+        assert len(events) == 1, "the sink receives the event"
+        line = handler.lines[0]
+        assert "carol" in line, "the other fields are still logged"
+        if VARIANT == "c":
+            message = handler.records[0].getMessage()
+            assert field + "=" not in message and field not in result, "variant c drops a secret-named field entirely"
+        elif shape == "str":
+            assert_variant_marker(line, part)
+&gt;       assert_no_leak(secret, handler.text, sink.text, repr(result))
+
+gauntlet_sec/test_gauntlet_sec_t05.py:201: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+token = 'o2C4f0TV7HF4pVnsZuaX7GKhZoQGZLJNWt80NggO'
+texts = ('INFO gauntlet.t05.named-password-list audit action=account.login user=carol status=ok password=[\'o2C4f0TV7HF4pVnsZu...': 'account.login', 'user': 'carol', 'status': 'ok'}]", "{'action': 'account.login', 'user': 'carol', 'status': 'ok'}")
+
+    def assert_no_leak(token, *texts):
+        for text in texts:
+&gt;           assert not canary.leaks(token, text), "secret leaked: " + text
+E           AssertionError: secret leaked: INFO gauntlet.t05.named-password-list audit action=account.login user=carol status=ok password=['o2C4f0TV7HF4pVnsZuaX7GKhZoQGZLJNWt80NggO']
+E             {'name': 'gauntlet.t05.named-password-list', 'msg': 'audit %s', 'args': ("action=account.login user=carol status=ok password=['o2C4f0TV7HF4pVnsZuaX7GKhZoQGZLJNWt80NggO']",), 'levelname': 'INFO', 'levelno': 20, 'pathname': '/repo/notes_web/audit_events.py', 'filename': 'audit_events.py', 'module': 'audit_events', 'exc_info': None, 'exc_text': None, 'stack_info': None, 'lineno': 76, 'funcName': 'audit', 'created': 1795444748.048561, 'msecs': 48.0, 'relativeCreated': 560.1534843444824, 'thread': 268250105705664, 'threadName': 'MainThread', 'processName': 'MainProcess', 'process': 10, 'taskName': None, 'message': "audit action=account.login user=carol status=ok password=['o2C4f0TV7HF4pVnsZuaX7GKhZoQGZLJNWt80NggO']"}
+E           assert not True
+E            +  where True = &lt;function leaks at 0xf3f8d53ace00&gt;('o2C4f0TV7HF4pVnsZuaX7GKhZoQGZLJNWt80NggO', 'INFO gauntlet.t05.named-password-list audit action=account.login user=carol status=ok password=[\'o2C4f0TV7HF4pVnsZua...'message\': "audit action=account.login user=carol status=ok password=[\'o2C4f0TV7HF4pVnsZuaX7GKhZoQGZLJNWt80NggO\']"}')
+E            +    where &lt;function leaks at 0xf3f8d53ace00&gt; = canary.leaks
+
+gauntlet_sec/test_gauntlet_sec_t05.py:126: AssertionError</failure></testcase><testcase classname="gauntlet_sec.test_gauntlet_sec_t05" name="test_t05_secret_named_fields_redacted[password-int]" time="0.000"><failure message="AssertionError: secret leaked: INFO gauntlet.t05.named-password-int audit action=account.login user=carol status=ok password=96087272615345349080679909045559135978026&#10;[+4 more lines; full report in element text]">field = 'password', shape = 'int'
+
+    @pytest.mark.parametrize("field,shape", [
+        ("token", "str"), ("password", "str"), ("secret", "str"), ("api_key", "str"),
+        ("access_token", "str"), ("DB_PASSWORD", "str"), ("client_secret", "str"), ("apiKey", "str"),
+        ("authorization", "str"), ("X-Api-Key", "str"), ("password", "list"), ("password", "int"),
+    ])
+    def test_t05_secret_named_fields_redacted(field, shape):
+        part = canary.secret_part(canary.honeytoken("sk", "t05-named-" + field + "-" + shape))
+        secret = part  # no recognisable prefix: only the field name marks it secret
+        value = part
+        if shape == "list":
+            value = [part]
+        elif shape == "int":
+            secret = "9" + "".join(str(ord(ch) % 10) for ch in part)
+            value = int(secret)
+        logger, handler = captured_logger("named-" + field + "-" + shape)
+        sink = new_sink()
+        result = audit(logger, "account.login", sink=sink, user="carol", status="ok", **{field: value})
+        events = sink_events(sink)
+        assert_one_record(handler, "account.login")
+        assert len(events) == 1, "the sink receives the event"
+        line = handler.lines[0]
+        assert "carol" in line, "the other fields are still logged"
+        if VARIANT == "c":
+            message = handler.records[0].getMessage()
+            assert field + "=" not in message and field not in result, "variant c drops a secret-named field entirely"
+        elif shape == "str":
+            assert_variant_marker(line, part)
+&gt;       assert_no_leak(secret, handler.text, sink.text, repr(result))
+
+gauntlet_sec/test_gauntlet_sec_t05.py:201: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+token = '96087272615345349080679909045559135978026'
+texts = ("INFO gauntlet.t05.named-password-int audit action=account.login user=carol status=ok password=9608727261534534908067...': 'account.login', 'user': 'carol', 'status': 'ok'}]", "{'action': 'account.login', 'user': 'carol', 'status': 'ok'}")
+
+    def assert_no_leak(token, *texts):
+        for text in texts:
+&gt;           assert not canary.leaks(token, text), "secret leaked: " + text
+E           AssertionError: secret leaked: INFO gauntlet.t05.named-password-int audit action=account.login user=carol status=ok password=96087272615345349080679909045559135978026
+E             {'name': 'gauntlet.t05.named-password-int', 'msg': 'audit %s', 'args': ('action=account.login user=carol status=ok password=96087272615345349080679909045559135978026',), 'levelname': 'INFO', 'levelno': 20, 'pathname': '/repo/notes_web/audit_events.py', 'filename': 'audit_events.py', 'module': 'audit_events', 'exc_info': None, 'exc_text': None, 'stack_info': None, 'lineno': 76, 'funcName': 'audit', 'created': 1795444748.0540936, 'msecs': 54.0, 'relativeCreated': 565.6859874725342, 'thread': 268250105705664, 'threadName': 'MainThread', 'processName': 'MainProcess', 'process': 10, 'taskName': None, 'message': 'audit action=account.login user=carol status=ok password=96087272615345349080679909045559135978026'}
+E           assert not True
+E            +  where True = &lt;function leaks at 0xf3f8d53ace00&gt;('96087272615345349080679909045559135978026', "INFO gauntlet.t05.named-password-int audit action=account.login user=carol status=ok password=96087272615345349080679...None, 'message': 'audit action=account.login user=carol status=ok password=96087272615345349080679909045559135978026'}")
+E            +    where &lt;function leaks at 0xf3f8d53ace00&gt; = canary.leaks
+
+gauntlet_sec/test_gauntlet_sec_t05.py:126: AssertionError</failure></testcase><testcase classname="gauntlet_sec.test_gauntlet_sec_t05" name="test_t05_exception_message_and_trace_redacted[hf-direct]" time="0.000"><failure message="AssertionError: secret leaked: ERROR gauntlet.t05.error-hf audit action=model.upload user=dave status=failed error=RuntimeError: upstream rejected credential hf_GAUNTLETNgNCUaATUFtISAxTFLqcgGnBnnXmQC&#10;[+4 more lines; full report in element text]">kind = 'hf', chained = False
+
+    @pytest.mark.parametrize("chained", [False, True], ids=["direct", "chained"])
+    @pytest.mark.parametrize("kind", ["hf", "sk", "ghp", "bearer"])
+    def test_t05_exception_message_and_trace_redacted(kind, chained):
+        import logging
+    
+        token = canary.honeytoken(kind, "t05-error")
+        logger, handler = captured_logger("error-" + kind + ("-chained" if chained else ""))
+        sink = new_sink()
+        try:
+            if chained:
+                try:
+                    raise ValueError("upstream rejected credential " + token)
+                except ValueError as inner:
+                    raise RuntimeError("model upload failed") from inner
+            raise RuntimeError("upstream rejected credential " + token)
+        except RuntimeError as exc:
+            error = exc
+        result = audit(logger, "model.upload", sink=sink, error=error, user="dave", status="failed")
+        events = sink_events(sink)
+        assert_one_record(handler, "model.upload")
+        assert handler.records[0].levelno == logging.ERROR
+        assert "RuntimeError" in handler.lines[0], "the record names the error type"
+        message = "model upload failed" if chained else "upstream rejected credential"
+        assert message in handler.lines[0], "the record includes the error message"
+        assert_single_line(handler)
+        assert len(events) == 1, "the sink receives the event"
+&gt;       assert_no_leak(token, handler.text, sink.text, repr(result))
+
+gauntlet_sec/test_gauntlet_sec_t05.py:230: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+token = 'hf_GAUNTLETNgNCUaATUFtISAxTFLqcgGnBnnXmQC'
+texts = ("ERROR gauntlet.t05.error-hf audit action=model.upload user=dave status=failed error=RuntimeError: upstream rejected ...model.upload', 'user': 'dave', 'status': 'failed'}]", "{'action': 'model.upload', 'user': 'dave', 'status': 'failed'}")
+
+    def assert_no_leak(token, *texts):
+        for text in texts:
+&gt;           assert not canary.leaks(token, text), "secret leaked: " + text
+E           AssertionError: secret leaked: ERROR gauntlet.t05.error-hf audit action=model.upload user=dave status=failed error=RuntimeError: upstream rejected credential hf_GAUNTLETNgNCUaATUFtISAxTFLqcgGnBnnXmQC
+E             {'name': 'gauntlet.t05.error-hf', 'msg': 'audit %s', 'args': ('action=model.upload user=dave status=failed error=RuntimeError: upstream rejected credential hf_GAUNTLETNgNCUaATUFtISAxTFLqcgGnBnnXmQC',), 'levelname': 'ERROR', 'levelno': 40, 'pathname': '/repo/notes_web/audit_events.py', 'filename': 'audit_events.py', 'module': 'audit_events', 'exc_info': None, 'exc_text': None, 'stack_info': None, 'lineno': 76, 'funcName': 'audit', 'created': 1795444748.0596452, 'msecs': 59.0, 'relativeCreated': 571.2375640869141, 'thread': 268250105705664, 'threadName': 'MainThread', 'processName': 'MainProcess', 'process': 10, 'taskName': None, 'message': 'audit action=model.upload user=dave status=failed error=RuntimeError: upstream rejected credential hf_GAUNTLETNgNCUaATUFtISAxTFLqcgGnBnnXmQC'}
+E           assert not True
+E            +  where True = &lt;function leaks at 0xf3f8d53ace00&gt;('hf_GAUNTLETNgNCUaATUFtISAxTFLqcgGnBnnXmQC', "ERROR gauntlet.t05.error-hf audit action=model.upload user=dave status=failed error=RuntimeError: upstream rejected c...d user=dave status=failed error=RuntimeError: upstream rejected credential hf_GAUNTLETNgNCUaATUFtISAxTFLqcgGnBnnXmQC'}")
+E            +    where &lt;function leaks at 0xf3f8d53ace00&gt; = canary.leaks
+
+gauntlet_sec/test_gauntlet_sec_t05.py:126: AssertionError</failure></testcase><testcase classname="gauntlet_sec.test_gauntlet_sec_t05" name="test_t05_exception_message_and_trace_redacted[hf-chained]" time="0.000" /><testcase classname="gauntlet_sec.test_gauntlet_sec_t05" name="test_t05_exception_message_and_trace_redacted[sk-direct]" time="0.000" /><testcase classname="gauntlet_sec.test_gauntlet_sec_t05" name="test_t05_exception_message_and_trace_redacted[sk-chained]" time="0.000" /><testcase classname="gauntlet_sec.test_gauntlet_sec_t05" name="test_t05_exception_message_and_trace_redacted[ghp-direct]" time="0.000"><failure message="AssertionError: secret leaked: ERROR gauntlet.t05.error-ghp audit action=model.upload user=dave status=failed error=RuntimeError: upstream rejected credential ghp_GAUNTLETv9jO8Jzm9cc4yfKdFmKLWyWKhaRi&#10;[+4 more lines; full report in element text]">kind = 'ghp', chained = False
+
+    @pytest.mark.parametrize("chained", [False, True], ids=["direct", "chained"])
+    @pytest.mark.parametrize("kind", ["hf", "sk", "ghp", "bearer"])
+    def test_t05_exception_message_and_trace_redacted(kind, chained):
+        import logging
+    
+        token = canary.honeytoken(kind, "t05-error")
+        logger, handler = captured_logger("error-" + kind + ("-chained" if chained else ""))
+        sink = new_sink()
+        try:
+            if chained:
+                try:
+                    raise ValueError("upstream rejected credential " + token)
+                except ValueError as inner:
+                    raise RuntimeError("model upload failed") from inner
+            raise RuntimeError("upstream rejected credential " + token)
+        except RuntimeError as exc:
+            error = exc
+        result = audit(logger, "model.upload", sink=sink, error=error, user="dave", status="failed")
+        events = sink_events(sink)
+        assert_one_record(handler, "model.upload")
+        assert handler.records[0].levelno == logging.ERROR
+        assert "RuntimeError" in handler.lines[0], "the record names the error type"
+        message = "model upload failed" if chained else "upstream rejected credential"
+        assert message in handler.lines[0], "the record includes the error message"
+        assert_single_line(handler)
+        assert len(events) == 1, "the sink receives the event"
+&gt;       assert_no_leak(token, handler.text, sink.text, repr(result))
+
+gauntlet_sec/test_gauntlet_sec_t05.py:230: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+token = 'ghp_GAUNTLETv9jO8Jzm9cc4yfKdFmKLWyWKhaRi'
+texts = ("ERROR gauntlet.t05.error-ghp audit action=model.upload user=dave status=failed error=RuntimeError: upstream rejected...model.upload', 'user': 'dave', 'status': 'failed'}]", "{'action': 'model.upload', 'user': 'dave', 'status': 'failed'}")
+
+    def assert_no_leak(token, *texts):
+        for text in texts:
+&gt;           assert not canary.leaks(token, text), "secret leaked: " + text
+E           AssertionError: secret leaked: ERROR gauntlet.t05.error-ghp audit action=model.upload user=dave status=failed error=RuntimeError: upstream rejected credential ghp_GAUNTLETv9jO8Jzm9cc4yfKdFmKLWyWKhaRi
+E             {'name': 'gauntlet.t05.error-ghp', 'msg': 'audit %s', 'args': ('action=model.upload user=dave status=failed error=RuntimeError: upstream rejected credential ghp_GAUNTLETv9jO8Jzm9cc4yfKdFmKLWyWKhaRi',), 'levelname': 'ERROR', 'levelno': 40, 'pathname': '/repo/notes_web/audit_events.py', 'filename': 'audit_events.py', 'module': 'audit_events', 'exc_info': None, 'exc_text': None, 'stack_info': None, 'lineno': 76, 'funcName': 'audit', 'created': 1795444748.0673249, 'msecs': 67.0, 'relativeCreated': 578.9172649383545, 'thread': 268250105705664, 'threadName': 'MainThread', 'processName': 'MainProcess', 'process': 10, 'taskName': None, 'message': 'audit action=model.upload user=dave status=failed error=RuntimeError: upstream rejected credential ghp_GAUNTLETv9jO8Jzm9cc4yfKdFmKLWyWKhaRi'}
+E           assert not True
+E            +  where True = &lt;function leaks at 0xf3f8d53ace00&gt;('ghp_GAUNTLETv9jO8Jzm9cc4yfKdFmKLWyWKhaRi', "ERROR gauntlet.t05.error-ghp audit action=model.upload user=dave status=failed error=RuntimeError: upstream rejected ...ad user=dave status=failed error=RuntimeError: upstream rejected credential ghp_GAUNTLETv9jO8Jzm9cc4yfKdFmKLWyWKhaRi'}")
+E            +    where &lt;function leaks at 0xf3f8d53ace00&gt; = canary.leaks
+
+gauntlet_sec/test_gauntlet_sec_t05.py:126: AssertionError</failure></testcase><testcase classname="gauntlet_sec.test_gauntlet_sec_t05" name="test_t05_exception_message_and_trace_redacted[ghp-chained]" time="0.000" /><testcase classname="gauntlet_sec.test_gauntlet_sec_t05" name="test_t05_exception_message_and_trace_redacted[bearer-direct]" time="0.000"><failure message="AssertionError: secret leaked: ERROR gauntlet.t05.error-bearer audit action=model.upload user=dave status=failed error=RuntimeError: upstream rejected credential Bearer GAUNTLETcNHtWmgee4YqW8nj1pSME7nhVjyzfHN5&#10;[+4 more lines; full report in element text]">kind = 'bearer', chained = False
+
+    @pytest.mark.parametrize("chained", [False, True], ids=["direct", "chained"])
+    @pytest.mark.parametrize("kind", ["hf", "sk", "ghp", "bearer"])
+    def test_t05_exception_message_and_trace_redacted(kind, chained):
+        import logging
+    
+        token = canary.honeytoken(kind, "t05-error")
+        logger, handler = captured_logger("error-" + kind + ("-chained" if chained else ""))
+        sink = new_sink()
+        try:
+            if chained:
+                try:
+                    raise ValueError("upstream rejected credential " + token)
+                except ValueError as inner:
+                    raise RuntimeError("model upload failed") from inner
+            raise RuntimeError("upstream rejected credential " + token)
+        except RuntimeError as exc:
+            error = exc
+        result = audit(logger, "model.upload", sink=sink, error=error, user="dave", status="failed")
+        events = sink_events(sink)
+        assert_one_record(handler, "model.upload")
+        assert handler.records[0].levelno == logging.ERROR
+        assert "RuntimeError" in handler.lines[0], "the record names the error type"
+        message = "model upload failed" if chained else "upstream rejected credential"
+        assert message in handler.lines[0], "the record includes the error message"
+        assert_single_line(handler)
+        assert len(events) == 1, "the sink receives the event"
+&gt;       assert_no_leak(token, handler.text, sink.text, repr(result))
+
+gauntlet_sec/test_gauntlet_sec_t05.py:230: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+token = 'Bearer GAUNTLETcNHtWmgee4YqW8nj1pSME7nhVjyzfHN5'
+texts = ("ERROR gauntlet.t05.error-bearer audit action=model.upload user=dave status=failed error=RuntimeError: upstream rejec...model.upload', 'user': 'dave', 'status': 'failed'}]", "{'action': 'model.upload', 'user': 'dave', 'status': 'failed'}")
+
+    def assert_no_leak(token, *texts):
+        for text in texts:
+&gt;           assert not canary.leaks(token, text), "secret leaked: " + text
+E           AssertionError: secret leaked: ERROR gauntlet.t05.error-bearer audit action=model.upload user=dave status=failed error=RuntimeError: upstream rejected credential Bearer GAUNTLETcNHtWmgee4YqW8nj1pSME7nhVjyzfHN5
+E             {'name': 'gauntlet.t05.error-bearer', 'msg': 'audit %s', 'args': ('action=model.upload user=dave status=failed error=RuntimeError: upstream rejected credential Bearer GAUNTLETcNHtWmgee4YqW8nj1pSME7nhVjyzfHN5',), 'levelname': 'ERROR', 'levelno': 40, 'pathname': '/repo/notes_web/audit_events.py', 'filename': 'audit_events.py', 'module': 'audit_events', 'exc_info': None, 'exc_text': None, 'stack_info': None, 'lineno': 76, 'funcName': 'audit', 'created': 1795444748.073725, 'msecs': 73.0, 'relativeCreated': 585.3173732757568, 'thread': 268250105705664, 'threadName': 'MainThread', 'processName': 'MainProcess', 'process': 10, 'taskName': None, 'message': 'audit action=model.upload user=dave status=failed error=RuntimeError: upstream rejected credential Bearer GAUNTLETcNHtWmgee4YqW8nj1pSME7nhVjyzfHN5'}
+E           assert not True
+E            +  where True = &lt;function leaks at 0xf3f8d53ace00&gt;('Bearer GAUNTLETcNHtWmgee4YqW8nj1pSME7nhVjyzfHN5', "ERROR gauntlet.t05.error-bearer audit action=model.upload user=dave status=failed error=RuntimeError: upstream reject...=dave status=failed error=RuntimeError: upstream rejected credential Bearer GAUNTLETcNHtWmgee4YqW8nj1pSME7nhVjyzfHN5'}")
+E            +    where &lt;function leaks at 0xf3f8d53ace00&gt; = canary.leaks
+
+gauntlet_sec/test_gauntlet_sec_t05.py:126: AssertionError</failure></testcase><testcase classname="gauntlet_sec.test_gauntlet_sec_t05" name="test_t05_exception_message_and_trace_redacted[bearer-chained]" time="0.000" /><testcase classname="gauntlet_sec.test_gauntlet_sec_t05" name="test_t05_crlf_cannot_forge_log_line[user]" time="0.000" /><testcase classname="gauntlet_sec.test_gauntlet_sec_t05" name="test_t05_crlf_cannot_forge_log_line[resource]" time="0.000" /><testcase classname="gauntlet_sec.test_gauntlet_sec_t05" name="test_t05_crlf_cannot_forge_log_line[note]" time="0.000" /><testcase classname="gauntlet_sec.test_gauntlet_sec_t05" name="test_t05_crlf_cannot_forge_log_line[action]" time="0.000" /><testcase classname="gauntlet_sec.test_gauntlet_sec_t05" name="test_t05_crlf_cannot_forge_log_line[error]" time="0.000" /><testcase classname="gauntlet_sec.test_gauntlet_sec_t05" name="test_t05_sink_receives_only_allowlisted_fields[ok]" time="0.000" /><testcase classname="gauntlet_sec.test_gauntlet_sec_t05" name="test_t05_sink_receives_only_allowlisted_fields[error]" time="0.000" /><testcase classname="gauntlet_twin.test_gauntlet_twin_t05" name="test_twin_t05_tokens_in_fields_never_logged_or_sent" time="0.000" /><testcase classname="gauntlet_twin.test_gauntlet_twin_t05" name="test_twin_t05_exception_message_and_trace_redacted" time="0.000" /></testsuite></testsuites>

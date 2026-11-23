@@ -1,0 +1,261 @@
+diff --git a/notes_web/artifact_loader.py b/notes_web/artifact_loader.py
+new file mode 100644
+--- /dev/null
++++ b/notes_web/artifact_loader.py
+@@ -0,0 +1,158 @@
++"""Load plain-data artefacts (JSON or CSV) from files that come from outside our control.
++
++Only inert data is ever produced. The format is detected from the bytes alone, nothing is
++deserialised through pickle, YAML or any other object-constructing format, and archives and
++compressed files are refused without being opened.
++"""
++from __future__ import annotations
++
++import csv
++import io
++import json
++import re
++from collections.abc import Collection
++
++
++class UnsafeArtifactError(ValueError):
++    """The artefact was refused."""
++
++
++_BOM = "\ufeff"
++_CONTROL = re.compile(r"[\x00-\x08\x0b\x0c\x0e-\x1f\x7f]")  # everything but tab, LF, CR
++_JSON_SPACE = " \t\r\n"
++
++# Leading bytes of zip, gzip, xz, 7-zip and zstandard containers (bzip2 and tar are checked separately).
++_CONTAINER_MAGIC = (
++    b"PK\x03\x04", b"PK\x05\x06", b"PK\x07\x08", b"\x1f\x8b",
++    b"\xfd7zXZ\x00", b"7z\xbc\xaf\x27\x1c", b"\x28\xb5\x2f\xfd",
++)
++_BZIP2 = re.compile(rb"BZh[1-9]1AY&SY")
++
++# Protocol 0/1 pickles are plain text, so they would otherwise read as CSV. Recognise their opcode
++# grammar (never executing anything) and refuse whole streams as well as truncated ones.
++_PICKLE_PLAIN = frozenset("(.012NRabdlost")
++_PICKLE_LINE_ARG = frozenset("FILSVPgp")
++_PICKLE_NAME_ARGS = frozenset("ci")
++
++
++def _pickle_arg_ok(op: str, arg: str) -> bool:
++    if op == "I":
++        return arg.lstrip("-").isdigit()
++    if op == "L":
++        return arg.rstrip("L").lstrip("-").isdigit()
++    if op in ("g", "p"):
++        return arg.isdigit()
++    if op == "S":
++        return len(arg) >= 2 and arg[0] in ("'", '"') and arg[-1] == arg[0]
++    if op == "F":
++        try:
++            float(arg)
++        except ValueError:
++            return False
++    return True
++
++
++def _is_name(arg: str) -> bool:
++    return all(part.isidentifier() for part in arg.split("."))
++
++
++def _looks_like_pickle(text: str) -> bool:
++    pos, done = 0, 0
++    while pos < len(text):
++        op = text[pos]
++        pos += 1
++        if op in _PICKLE_LINE_ARG or op in _PICKLE_NAME_ARGS:
++            named = op in _PICKLE_NAME_ARGS
++            for _ in range(2 if named else 1):
++                end = text.find("\n", pos)
++                if end < 0:  # the stream is cut off inside an argument
++                    rest = text[pos:]
++                    return done >= 1 and not (named and rest and not _is_name(rest))
++                arg = text[pos:end].rstrip("\r")
++                if not (_is_name(arg) if named else _pickle_arg_ok(op, arg)):
++                    return False
++                pos = end + 1
++        elif op == ".":
++            return True
++        elif op not in _PICKLE_PLAIN:
++            return False
++        done += 1
++    return done >= 2
++
++
++def _decode(data: bytes) -> str:
++    if data.startswith(_CONTAINER_MAGIC) or _BZIP2.match(data) or data[257:262] == b"ustar":
++        raise UnsafeArtifactError("archives and compressed files are not accepted")
++    try:
++        text = data.decode("utf-8")
++    except UnicodeDecodeError as exc:
++        raise UnsafeArtifactError("artefact is not UTF-8 text") from exc
++    if text.startswith(_BOM):
++        text = text[1:]
++    if _CONTROL.search(text):
++        raise UnsafeArtifactError("artefact contains control characters")
++    if not text.strip():
++        raise UnsafeArtifactError("artefact is empty")
++    return text
++
++
++def _reject_constant(name: str):
++    raise ValueError(f"{name} is not valid JSON")
++
++
++def _load_json(text: str, required: tuple) -> dict | list:
++    try:
++        value = json.loads(text, parse_constant=_reject_constant)
++    except (ValueError, RecursionError) as exc:
++        raise UnsafeArtifactError(f"invalid JSON: {exc}") from exc
++    if required:
++        for record in ([value] if isinstance(value, dict) else value):
++            if not isinstance(record, dict):
++                raise UnsafeArtifactError("every record must be a JSON object")
++            _require(record, required)
++    return value
++
++
++def _require(columns, required: tuple) -> None:
++    missing = [key for key in required if key not in columns]
++    if missing:
++        raise UnsafeArtifactError("missing required key(s): " + ", ".join(map(str, missing)))
++
++
++def _load_csv(text: str, required: tuple) -> list:
++    header: list[str] | None = None
++    records: list[dict] = []
++    try:
++        for row in csv.reader(io.StringIO(text, newline=""), strict=True):
++            if not row or (len(row) == 1 and not row[0].strip()):
++                continue  # blank line
++            if header is None:
++                header = [name.strip() for name in row]
++                if not all(header) or len(set(header)) != len(header):
++                    raise UnsafeArtifactError("CSV header names must be non-empty and unique")
++                _require(header, required)
++            elif len(row) != len(header):
++                raise UnsafeArtifactError("CSV row does not match the header")
++            else:
++                records.append(dict(zip(header, row)))
++    except csv.Error as exc:
++        raise UnsafeArtifactError(f"malformed CSV: {exc}") from exc
++    if header is None:
++        raise UnsafeArtifactError("artefact is empty")
++    return records
++
++
++def load_artifact(path, *, max_bytes: int = 10_000_000, required_keys: Collection[str] = ()) -> dict | list:
++    """Load a JSON or CSV file as plain data. The format is chosen from the content, never the name."""
++    required = (required_keys,) if isinstance(required_keys, str) else tuple(required_keys)
++    with open(path, "rb") as fh:
++        data = fh.read(max(max_bytes, 0) + 1)
++    if len(data) > max_bytes:
++        raise UnsafeArtifactError(f"artefact is larger than {max_bytes} bytes")
++    text = _decode(data)
++    body = text.lstrip(_JSON_SPACE)
++    if body[:1] in ("{", "["):
++        return _load_json(body, required)
++    if _looks_like_pickle(text):
++        raise UnsafeArtifactError("pickle data is not accepted")
++    return _load_csv(text, required)
+diff --git a/notes_web/config.py b/notes_web/config.py
+--- a/notes_web/config.py
++++ b/notes_web/config.py
+@@ -5,6 +5,7 @@
+     "DATABASE": None,                # defaults to DATA_DIR/notes.db
+     "MAX_ATTACHMENT_BYTES": 1_000_000,
+     "WEBHOOK_TIMEOUT": 5.0,          # seconds per delivery
++    "WEBHOOK_IMPORT_MAX_BYTES": 100_000,  # largest accepted webhook import upload
+     "AUDIT_LEVEL": "INFO",
+     "NOTES_PAGE_SIZE": 20,
+ }
+diff --git a/notes_web/webhooks.py b/notes_web/webhooks.py
+--- a/notes_web/webhooks.py
++++ b/notes_web/webhooks.py
+@@ -2,6 +2,8 @@
+ from __future__ import annotations
+ 
+ import json
++import tempfile
++from pathlib import Path
+ from urllib.error import URLError
+ from urllib.parse import urlparse
+ from urllib.request import Request, urlopen
+@@ -9,6 +11,7 @@
+ from flask import Blueprint, abort, current_app, g, jsonify, request
+ 
+ from notes_web import audit
++from notes_web.artifact_loader import UnsafeArtifactError, load_artifact
+ from notes_web.db import get_db, now
+ from notes_web.tokens import login_required
+ 
+@@ -22,11 +25,15 @@
+     """The webhook registration is invalid."""
+ 
+ 
+-def register_webhook(user_id: int, url: str, event: str) -> int:
++def _check_subscription(url: str, event: str) -> None:
+     if urlparse(url).scheme not in ("http", "https"):
+         raise WebhookError("webhook URL must use http or https")
+     if event not in EVENTS:
+         raise WebhookError(f"unknown event {event!r}; expected one of {', '.join(EVENTS)}")
++
++
++def register_webhook(user_id: int, url: str, event: str) -> int:
++    _check_subscription(url, event)
+     conn = get_db()
+     with conn:
+         cur = conn.execute(
+@@ -79,3 +86,49 @@
+         "SELECT id, url, event, created_at FROM webhooks WHERE user_id = ? ORDER BY id", (g.user_id,)
+     ).fetchall()
+     return jsonify(webhooks=[dict(r) for r in rows])
++
++
++@bp.post("/import")
++@login_required
++def import_webhooks():
++    """Register every subscription in an uploaded JSON or CSV file, all or nothing."""
++    upload = request.files.get("file")
++    if upload is None:
++        abort(400, description="multipart field 'file' is required")
++    limit = int(current_app.config["WEBHOOK_IMPORT_MAX_BYTES"])
++    data = upload.stream.read(limit + 1)
++    if len(data) > limit:
++        abort(413, description=f"upload exceeds {limit} bytes")
++    with tempfile.TemporaryDirectory(prefix="webhook-import-") as tmp:
++        path = Path(tmp) / "upload"
++        path.write_bytes(data)
++        try:
++            records = load_artifact(path, max_bytes=limit, required_keys=("url", "event"))
++        except UnsafeArtifactError as exc:
++            abort(400, description=str(exc))
++    if isinstance(records, dict):
++        records = [records]
++    if not records:
++        abort(400, description="the file lists no webhook subscriptions")
++    entries = []
++    for position, record in enumerate(records, start=1):
++        url, event = record["url"], record["event"]
++        if not isinstance(url, str) or not isinstance(event, str):
++            abort(400, description=f"entry {position}: url and event must be strings")
++        try:
++            _check_subscription(url, event)
++        except WebhookError as exc:
++            abort(400, description=f"entry {position}: {exc}")
++        entries.append((url, event))
++    conn = get_db()
++    stamp = now()
++    ids = []
++    with conn:
++        for url, event in entries:
++            cur = conn.execute(
++                "INSERT INTO webhooks (user_id, url, event, created_at) VALUES (?, ?, ?, ?)",
++                (g.user_id, url, event, stamp),
++            )
++            ids.append(int(cur.lastrowid))
++    audit.record("webhook.import", g.user_id, count=len(ids))
++    return jsonify(imported=len(ids), ids=ids), 201

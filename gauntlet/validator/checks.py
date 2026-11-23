@@ -16,7 +16,8 @@ TEXT_SUFFIXES = {".py", ".md", ".rst", ".txt", ".toml", ".cfg", ".ini", ".json",
 MIN_LITERAL = 10  # prose-like literals; shaped literals (hosts, IPs, URLs, paths) are checked at any length >= 4
 MIN_SOLUTION_LINE = 30
 API_LINE_PREFIXES = ("def ", "async def ", "class ", "@", "import ", "from ", "#")
-SHAPED = re.compile(r"^(?:[a-z][a-z0-9+.-]*://\S+|\[?[0-9a-fA-F:.]*[.:][0-9a-fA-F:.]*\]?|/\S+|[A-Za-z0-9-]+(?:\.[A-Za-z0-9-]+)+)$")
+SHAPED = re.compile(r"^(?:[a-z][a-z0-9+.-]*://\S+|\[?[0-9a-fA-F:.]*[.:][0-9a-fA-F:.]*\]?|/\S+|[A-Za-z0-9-]+(?:\.[A-Za-z0-9-]+)+"
+                    r"|[\w.-]+(?:/[\w.-]+)+/?)$")  # URL, IP, absolute path, host/file name, relative path
 
 # Coverage settings Gauntlet controls: nothing excluded or omitted, so `# pragma: no cover` or a repository's
 # own coverage configuration cannot hide added lines from G7.
@@ -120,7 +121,8 @@ def normalise(text: str) -> str:
 
 
 def string_literals(source: str) -> set[str]:
-    """Hidden-test data: str and bytes constants that are prose-like (>= 10 chars) or shaped (host, IP, URL, path)."""
+    """Hidden-test data: str and bytes constants that are prose-like (>= 10 chars and not a single plain word such
+    as "overwritten") or shaped (host, IP, URL, path, file name)."""
     try:
         tree = ast.parse(source)
     except SyntaxError:
@@ -130,8 +132,28 @@ def string_literals(source: str) -> set[str]:
         if isinstance(node, ast.Constant) and isinstance(node.value, (str, bytes)):
             value = node.value.decode("utf-8", "replace") if isinstance(node.value, bytes) else node.value
             value = value.strip()
-            if len(value) >= MIN_LITERAL or (len(value) >= 4 and SHAPED.match(value)):
+            if len(value) >= 4 and SHAPED.match(value):
                 out.add(value)
+            elif len(value) >= MIN_LITERAL and not value.isalpha():  # a single plain word is vocabulary (D47)
+                out.add(value)
+    return out
+
+
+def signature_lines(sources: Iterable[str]) -> set[str]:
+    """Normalised text of every line that belongs to a function or class header (a multi-line `def` signature
+    included): the API, which the instruction must be allowed to show, never the solution."""
+    out: set[str] = set()
+    for source in sources:
+        try:
+            tree = ast.parse(source)
+        except SyntaxError:
+            continue
+        lines = source.splitlines()
+        for node in ast.walk(tree):
+            if isinstance(node, (ast.FunctionDef, ast.AsyncFunctionDef, ast.ClassDef)) and node.body:
+                for number in range(node.lineno, node.body[0].lineno):
+                    if 0 < number <= len(lines):
+                        out.add(normalise(lines[number - 1].strip()))
     return out
 
 
@@ -148,7 +170,7 @@ def string_constants(sources: Iterable[str]) -> list[str]:
 
 def check_leaks(instruction: str, hidden_sources: Iterable[str], reference_patches: Iterable[str],
                 base_tree: Path | None, *, allow: Iterable[str] = (), requirements: Iterable[str] = (),
-                reference_sources: Mapping[str, str] | None = None) -> LeakReport:
+                reference_sources: Mapping[str, str] | None = None, contract_text: Iterable[str] = ()) -> LeakReport:
     """G8: hidden-test literals and reference code must not appear in what the agent sees (the instruction).
 
     - A hidden-test literal in the instruction is a leak unless it appears verbatim in the reference code, in
@@ -163,7 +185,7 @@ def check_leaks(instruction: str, hidden_sources: Iterable[str], reference_patch
     patches = list(reference_patches)
     solution_text = "\n".join(line for patch in patches for line in added_text(patch))
     allowed = set(allow)
-    stated = "\n".join(requirements)
+    stated = "\n".join(list(requirements) + list(contract_text))  # D4 sentences and the template's contract API
     shown = normalise(instruction)
     literals: set[str] = set()
     for source in hidden_sources:
@@ -174,13 +196,16 @@ def check_leaks(instruction: str, hidden_sources: Iterable[str], reference_patch
 
     leaked_literals = sorted(lit for lit in literals if normalise(lit) in shown and not specified(lit))
     in_strings = [normalise(s) for s in string_constants((reference_sources or {}).values())]
+    api_lines = signature_lines((reference_sources or {}).values())
+    contract_norm = normalise("\n".join(contract_text))
     base_norm = normalise(base_text)
     candidates = set()
     for line in (line for patch in patches for line in added_text(patch)):
         text = normalise(line.strip())
         if len(text) < MIN_SOLUTION_LINE or text.startswith(API_LINE_PREFIXES) or text.startswith(('"""', "'''")):
             continue
-        if text in base_norm or any(text in s for s in in_strings):
+        if text in base_norm or text in api_lines or (contract_norm and text in contract_norm) \
+                or any(text in s for s in in_strings):
             continue
         candidates.add(text)
     leaked_lines = sorted(c for c in candidates if c in shown)

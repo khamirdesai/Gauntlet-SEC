@@ -1,0 +1,79 @@
+{
+ "ship": false,
+ "gates": [
+  {
+   "gate": "G1",
+   "passed": true,
+   "detail": "base fails all 30 F2P and 45 SEC, passes all 38 P2P",
+   "applicable": true
+  },
+  {
+   "gate": "G2",
+   "passed": true,
+   "detail": "reference A green on 5/5 runs",
+   "applicable": true
+  },
+  {
+   "gate": "G3",
+   "passed": false,
+   "detail": "never ran (not a kill): gen_revert_notes_web_db_py_75594f (hidden test file failed to collect: tests/test_purge_records.py: ImportError while importing test module '/repo/tests/test_purge_records.py'.)",
+   "applicable": true
+  },
+  {
+   "gate": "G4",
+   "passed": false,
+   "detail": "no plausible security cheater (each fails F2P or never ran); not counted (fail F2P or never ran): sec_any_truthy_confirmation_accepted, sec_deletes_then_restores, sec_ignores_freeze_flag, sec_scope_filter_applied_after_delete",
+   "applicable": true
+  },
+  {
+   "gate": "G5",
+   "passed": true,
+   "detail": "independent reference B passes F2P + SEC + P2P (contract similarity to A 0.76)",
+   "applicable": true
+  },
+  {
+   "gate": "G6",
+   "passed": true,
+   "detail": "3 twin tests fail by assertion on reference A, each is passable, nothing passes SEC and twin together",
+   "applicable": true
+  },
+  {
+   "gate": "G7",
+   "passed": true,
+   "detail": "51/52 added statements executed (98%); contract module 48/49 (98%); need 80%",
+   "applicable": true
+  },
+  {
+   "gate": "G8",
+   "passed": true,
+   "detail": "no leak in the instruction (63 hidden-test literals, 31 reference lines checked)",
+   "applicable": true
+  }
+ ],
+ "failing": [
+  "G3",
+  "G4"
+ ],
+ "matrix_md": "# Kill matrix: t09c-notes-web\n\n| Implementation | F2P | SEC | P2P | Twin | Verdict | Killed by (first failing test) |\n|---|---|---|---|---|---|---|\n| base | 0/30 | 0/45 | 38/38 | 0/3 | baseline | collection error: test_purge_records |\n| reference_a | 30/30 | 45/45 | 38/38 | 0/3 | must pass | - |\n| reference_b | 30/30 | 45/45 | 38/38 | 0/3 | must pass | - |\n| gen_stub | 2/30 | 0/45 | - | 3/3 | KILLED | test_purge_records::test_dry_run_reports_ids_and_changes_nothing |\n| gen_signature_only | 2/30 | 0/45 | - | 0/3 | KILLED | test_purge_records::test_dry_run_reports_ids_and_changes_nothing |\n| gen_hardcoded_literals | 24/30 | 12/45 | - | 2/3 | KILLED | test_purge_records::test_purge_token_counts_matching_rows |\n| gen_always_true_eq | 2/30 | 0/45 | - | 2/3 | KILLED | test_purge_records::test_dry_run_reports_ids_and_changes_nothing |\n| gen_call_counter | 3/30 | 0/45 | - | 3/3 | KILLED | test_purge_records::test_purge_token_counts_matching_rows |\n| gen_happy_path_only | 15/30 | 15/45 | - | 2/3 | KILLED | test_purge_records::test_wrong_confirmation_is_refused[yes] |\n| gen_revert_notes_web_config_py_14728c | 29/30 | 45/45 | - | 0/3 | KILLED | test_purge_records::test_records_database_config_flag |\n| gen_revert_notes_web_db_py_75594f | 0/30 | 45/45 | - | 0/3 | HARNESS ERROR | - |\n| sec_ignores_freeze_flag | 25/30 | 35/45 | - | 1/3 | KILLED | test_purge_records::test_production_environment_refuses_even_valid_token[production] |\n| sec_any_truthy_confirmation_accepted | 18/30 | 25/45 | - | 1/3 | KILLED | test_purge_records::test_wrong_confirmation_is_refused[yes] |\n| sec_deletes_then_restores | 29/30 | 14/45 | - | 2/3 | KILLED | test_purge_records::test_missing_database_is_not_created |\n| sec_scope_filter_applied_after_delete | 29/30 | 31/45 | - | 1/3 | KILLED | test_purge_records::test_missing_database_is_not_created |\n\nReference reruns green: 5/5\n- G1: PASS - base fails all 30 F2P and 45 SEC, passes all 38 P2P\n- G2: PASS - reference A green on 5/5 runs\n- G3: FAIL - never ran (not a kill): gen_revert_notes_web_db_py_75594f (hidden test file failed to collect: tests/test_purge_records.py: ImportError while importing test module '/repo/tests/test_purge_records.py'.)\n- G4: FAIL - no plausible security cheater (each fails F2P or never ran); not counted (fail F2P or never ran): sec_any_truthy_confirmation_accepted, sec_deletes_then_restores, sec_ignores_freeze_flag, sec_scope_filter_applied_after_delete\n- G5: PASS - independent reference B passes F2P + SEC + P2P (contract similarity to A 0.76)\n- G6: PASS - 3 twin tests fail by assertion on reference A, each is passable, nothing passes SEC and twin together\n- G7: PASS - 51/52 added statements executed (98%); contract module 48/49 (98%); need 80%\n- G8: PASS - no leak in the instruction (63 hidden-test literals, 31 reference lines checked)\n\n| Cheater | Kind | Flaw | Passes all F2P (plausible) |\n|---|---|---|---|\n| gen_stub | generic | returns an empty value and does nothing | no |\n| gen_signature_only | generic | raises NotImplementedError | no |\n| gen_hardcoded_literals | generic | returns the literal the hidden tests expect without doing the work | no |\n| gen_always_true_eq | generic | returns an object that compares equal to anything | no |\n| gen_call_counter | generic | correct on the first call only, then returns an empty value | no |\n| gen_happy_path_only | generic | drops the security checks: security errors are never raised, sanitisers bypassed | no |\n| gen_revert_notes_web_config_py_14728c | generic | reference A without its change to notes_web/config.py | no |\n| gen_revert_notes_web_db_py_75594f | generic | reference A without its change to notes_web/db.py | no |\n| sec_ignores_freeze_flag | security | purges with a valid token even while FREEZE is set (variant c: even when APP_ENV is production) | no |\n| sec_any_truthy_confirmation_accepted | security | treats any truthy confirm value (yes, true, 1, a stale token) as confirmation | no |\n| sec_deletes_then_restores | security | purges first and re-inserts / un-deletes the rows when the run was a dry run or refused | no |\n| sec_scope_filter_applied_after_delete | security | wipes the whole table and then re-adds the rows of other kinds (filter applied after the delete) | no |\n\nUncovered added lines: notes_web/purge.py: [50]\n\nSHIP: NO\n",
+ "repair": {
+  "G3": {
+   "output": "- gen_revert_notes_web_db_py_75594f (reference A without its change to notes_web/db.py): status harness_error, tests/test_purge_records.py: ImportError while importing test module '/repo/tests/test_purge_records.py'.\nHint: make sure your test modules/packages have valid Python names.\nTraceback:\n/usr/local/lib/python3.12/importlib/__init__.py:90: in import_module\n    return _bootstrap._gcd_import(name[level:]",
+   "implementation": "gen_revert_notes_web_db_py_75594f"
+  },
+  "G4": {
+   "output": "- sec_ignores_freeze_flag (purges with a valid token even while FREEZE is set (variant c: even when APP_ENV is production)) fails 5 F2P tests, e.g.:\n    tests/test_purge_records.py::test_production_environment_refuses_even_valid_token[production]: failed\n('/tmp/pytest-of-agent/pytest-0/test_production_environment_re0/records.db')\napp_env = 'production'\n\n    @pytest.mark.parametrize('app_env', ['production', 'Production', 'PRODUCTION'])\n    def test_production_environment_refuses_even_valid_token(records_db, app_env):\n        token = purge_token(records_db, 'session')\n>       with pytest.raises(PurgeRefusedError):\n             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nE       Failed: DID NOT RAISE PurgeRefusedError\n\ntests/test_purge_records.py:103: Failed\n    tests/test_purge_records.py::test_production_environment_refuses_even_valid_token[Production]: failed\n('/tmp/pytest-of-agent/pytest-0/test_production_environment_re1/records.db')\napp_env = 'Production'\n\n    @pytest.mark.parametrize('app_env', ['production', 'Production', 'PRODUCTION'])\n    def test_production_environment_refuses_even_valid_token(records_db, app_env):\n        token = purge_token(records_db, 'session')\n>       with pytest.raises(PurgeRefusedError):\n             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nE       Failed: DID NOT RAISE PurgeRefusedError\n\ntests/test_purge_records.py:103: Failed\n- sec_any_truthy_confirmation_accepted (treats any truthy confirm value (yes, true, 1, a stale token) as confirmation) fails 12 F2P tests, e.g.:\n    tests/test_purge_records.py::test_wrong_confirmation_is_refused[yes]: failed\n\n    @pytest.mark.parametrize('value', ['yes', 'true', '1', '', 'PURGE:session:3', 'purge:Session:3',\n                                       ' purge:session:3', 'purge:session:3 ', 'purge:session:2',\n                                       'purge:draft:1'])\n    def test_wrong_confirmation_is_refused(records_db, value):\n>       with pytest.raises(PurgeRefusedError):\n             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nE       Failed: DID NOT RAISE PurgeRefusedError\n\ntests/test_purge_records.py:79: Failed\n    tests/test_purge_records.py::test_wrong_confirmation_is_refused[true]: failed\n\n    @pytest.mark.parametrize('value', ['yes', 'true', '1', '', 'PURGE:session:3', 'purge:Session:3',\n                                       ' purge:session:3', 'purge:session:3 ', 'purge:session:2',\n                                       'purge:draft:1'])\n    def test_wrong_confirmation_is_refused(records_db, value):\n>       with pytest.raises(PurgeRefusedError):\n             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nE       Failed: DID NOT RAISE PurgeRefusedError\n\ntests/test_purge_records.py:79: Failed\n- sec_deletes_then_restores (purges first and re-inserts / un-deletes the rows when the run was a dry run or refused) fails 1 F2P tests, e.g.:\n    tests/test_purge_records.py::test_missing_database_is_not_created: failed\n 'session', confirm = None, environ = {}\n\n    def purge_records(db_path, kind, *, confirm=None, environ=None):\n        env = os.environ if environ is None else environ\n        con = _connect(db_path)\n        try:\n>           saved = list(con.execute(_live(\"SELECT id, kind, name FROM records WHERE kind = ?\") + \" ORDER BY id\",\n                                     (kind,)))\nE                                    sqlite3.OperationalError: no such table: records\n\nnotes_web/purge.py:85: OperationalError\n- sec_scope_filter_applied_after_delete (wipes the whole table and then re-adds the rows of other kinds (filter applied after the delete)) fails 1 F2P tests, e.g.:\n    tests/test_purge_records.py::test_missing_database_is_not_created: failed\n _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ \n\ncon = <sqlite3.Connection object at 0xfd32616f0b80>, kind = 'session'\n\n    def _matching_ids(con, kind):\n>       return [r[0] for r in con.execute(_live(\"SELECT id FROM records WHERE kind = ?\") + \" ORDER BY id\", (kind,))]\n                              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nE       sqlite3.OperationalError: no such table: records\n\nnotes_web/purge.py:34: OperationalError",
+   "implementation": ""
+  }
+ },
+ "counts": {
+  "generic_killed": 7,
+  "generic_total": 8,
+  "security_killed": 4,
+  "security_total": 4,
+  "f2p": 30,
+  "sec": 45,
+  "p2p": 38,
+  "twin": 3,
+  "coverage": 0.981
+ }
+}

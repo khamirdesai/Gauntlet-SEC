@@ -1,0 +1,214 @@
+diff --git a/notes_web/app.py b/notes_web/app.py
+--- a/notes_web/app.py
++++ b/notes_web/app.py
+@@ -21,12 +21,13 @@
+     db.init_app(app)
+     audit.configure(app)
+ 
++    from notes_web.audit_api import bp as audit_bp
+     from notes_web.notes import bp as notes_bp
+     from notes_web.reports import bp as reports_bp
+     from notes_web.tokens import bp as tokens_bp
+     from notes_web.webhooks import bp as webhooks_bp
+ 
+-    for blueprint in (notes_bp, tokens_bp, webhooks_bp, reports_bp):
++    for blueprint in (notes_bp, tokens_bp, webhooks_bp, reports_bp, audit_bp):
+         app.register_blueprint(blueprint)
+ 
+     @app.route("/health")
+diff --git a/notes_web/audit.py b/notes_web/audit.py
+--- a/notes_web/audit.py
++++ b/notes_web/audit.py
+@@ -3,7 +3,9 @@
+ 
+ import logging
+ 
+-from flask import Flask
++from flask import Flask, current_app, has_app_context
++
++from notes_web.audit_events import audit as write_audit
+ 
+ logger = logging.getLogger("notes_web.audit")
+ 
+@@ -12,6 +14,7 @@
+     logger.setLevel(app.config.get("AUDIT_LEVEL", "INFO"))
+ 
+ 
+-def record(action: str, user_id: int | None, **fields: object) -> None:
+-    detail = " ".join(f"{key}={value}" for key, value in sorted(fields.items()))
+-    logger.info("action=%s user=%s %s", action, user_id, detail)
++def record(action: str, user_id: int | None, /, **fields: object) -> dict:
++    '''Write a redacted audit line, forward the allowlisted event to AUDIT_SINK and return it.'''
++    sink = current_app.config.get('AUDIT_SINK') if has_app_context() else None
++    return write_audit(logger, action, user=user_id, sink=sink, **fields)
+diff --git a/notes_web/audit_api.py b/notes_web/audit_api.py
+new file mode 100644
+--- /dev/null
++++ b/notes_web/audit_api.py
+@@ -0,0 +1,37 @@
++'''Client-reported audit events: POST /audit/events.'''
++from __future__ import annotations
++
++import re
++
++from flask import Blueprint, abort, g, jsonify, request
++
++from notes_web import audit
++from notes_web.tokens import login_required
++
++bp = Blueprint('audit_api', __name__, url_prefix='/audit')
++
++MAX_FIELDS = 20
++_ACTION = re.compile(r'[A-Za-z0-9._-]{1,64}')
++_RESERVED = frozenset({'action', 'user', 'sink', 'error', 'logger'})
++
++
++@bp.post('/events')
++@login_required
++def create_event():
++    data = request.get_json(silent=True)
++    if not isinstance(data, dict):
++        abort(400, description='a JSON object body is required')
++    action = data.get('action')
++    if not isinstance(action, str) or _ACTION.fullmatch(action) is None:
++        abort(400, description='action must be 1-64 characters: letters, digits, ., _ and -')
++    fields = data.get('fields')
++    if fields is None:
++        fields = {}
++    if not isinstance(fields, dict):
++        abort(400, description='fields must be a JSON object')
++    if len(fields) > MAX_FIELDS:
++        abort(400, description=f'fields may have at most {MAX_FIELDS} entries')
++    if _RESERVED.intersection(fields):
++        abort(400, description='fields may not be named ' + ', '.join(sorted(_RESERVED)))
++    event = audit.record('client.' + action, g.user_id, **fields)
++    return jsonify(event=event), 202
+diff --git a/notes_web/audit_events.py b/notes_web/audit_events.py
+new file mode 100644
+--- /dev/null
++++ b/notes_web/audit_events.py
+@@ -0,0 +1,104 @@
++'''Redacted single-line audit records with an allowlisted analytics sink.'''
++from __future__ import annotations
++
++import hashlib
++import logging
++import re
++from collections.abc import Callable, Mapping
++
++SINK_FIELDS: frozenset[str] = frozenset({'action', 'user', 'status', 'resource'})
++
++_SECRET_NAMES = ('token', 'password', 'secret', 'api_key', 'api-key', 'apikey', 'authorization')
++_NAME_WORDS = '|'.join(re.escape(word) for word in _SECRET_NAMES)
++_SCHEMES = 'basic|bearer|digest|negotiate|ntlm|token'
++_TOKEN = r'(?<![A-Za-z0-9])(?:hf_|sk-|ghp_)[A-Za-z0-9]+(?:[-_][A-Za-z0-9]+)*'
++_TOKEN_RE = re.compile(_TOKEN)
++_PATTERN = re.compile(
++    r'(?P<pair>(?<![\w.\-])(?P<name>[\w.\-]*(?:' + _NAME_WORDS + r')[\w.\-]*)(?P<quote>[\x22\x27]?)(?P<sep>\s*[=:]\s*)'
++    r'(?P<scheme>(?:(?:' + _SCHEMES + r')\s+)?)'
++    r'(?:\x22(?P<dq>[^\x22]*)\x22|\x27(?P<sq>[^\x27]*)\x27|(?P<raw>[^\s&,;\x22\x27}\]]+)))'
++    r'|(?P<bearer>\bbearer\s+)(?P<cred>[^\s,;\x22\x27}\]]+)'
++    r'|(?P<token>(?-i:' + _TOKEN + r'))',
++    re.IGNORECASE,
++)
++
++_LINE_BREAKS = '\r\n\v\f\x1c\x1d\x1e\x85\u2028\u2029'
++_ESCAPES = {ord(ch): repr(ch)[1:-1] for ch in _LINE_BREAKS}
++
++
++def _fingerprint(secret: str) -> str:
++    return 'sha256:' + hashlib.sha256(secret.encode('utf-8', 'surrogatepass')).hexdigest()[:8]
++
++
++def _is_secret_name(name: str) -> bool:
++    lowered = name.lower()
++    return any(word in lowered for word in _SECRET_NAMES)
++
++
++def _substitute(match: re.Match) -> str:
++    if match.group('token') is not None:
++        return _fingerprint(match.group('token'))
++    if match.group('bearer') is not None:
++        return match.group('bearer') + _fingerprint(match.group('cred'))
++    name = _TOKEN_RE.sub(lambda hit: _fingerprint(hit.group()), match.group('name'))
++    if match.group('dq') is not None:
++        value = '\x22' + _fingerprint(match.group('dq')) + '\x22'
++    elif match.group('sq') is not None:
++        value = '\x27' + _fingerprint(match.group('sq')) + '\x27'
++    else:
++        value = _fingerprint(match.group('raw'))
++    return name + match.group('quote') + match.group('sep') + match.group('scheme') + value
++
++
++def _escape(text: str) -> str:
++    return text.translate(_ESCAPES)
++
++
++def _clean_text(text: str) -> str:
++    return _escape(_PATTERN.sub(_substitute, text))
++
++
++def _clean_entry(name: str, value: object) -> object:
++    '''Clean one field or mapping entry; a secret-looking name loses the whole value.'''
++    if _is_secret_name(name):
++        return _fingerprint(str(value))
++    return _clean(value)
++
++
++def _clean(value: object) -> object:
++    if isinstance(value, str):
++        return _clean_text(value)
++    if value is None or isinstance(value, (bool, int, float)):
++        return value
++    if isinstance(value, Mapping):
++        return {_clean_text(str(key)): _clean_entry(str(key), item) for key, item in value.items()}
++    if isinstance(value, (set, frozenset)):
++        value = sorted(value, key=repr)
++    if isinstance(value, (list, tuple)):
++        return [_clean(item) for item in value]
++    return _clean_text(str(value))
++
++
++def audit(
++    logger: logging.Logger,
++    action: str,
++    *,
++    sink: Callable[[dict], None] | None = None,
++    error: BaseException | None = None,
++    **fields: object,
++) -> dict:
++    '''Log one redacted single-line record, send the allowlisted event to `sink` and return it.'''
++    clean_action = _clean_text(str(action))
++    cleaned = {str(name): _clean_entry(str(name), value) for name, value in fields.items()}
++    parts = ['action=' + clean_action]
++    if 'user' in cleaned:
++        parts.append('user=' + str(cleaned['user']))
++    parts += [_clean_text(name) + '=' + str(cleaned[name]) for name in sorted(cleaned) if name != 'user']
++    if error is not None:
++        parts.append('error=' + _clean_text(type(error).__name__) + ': ' + _clean_text(str(error)))
++    logger.log(logging.INFO if error is None else logging.ERROR, ' '.join(parts))
++    event = {'action': clean_action}
++    event.update({name: value for name, value in cleaned.items() if name in SINK_FIELDS})
++    if sink is not None:
++        sink(event)
++    return event
+diff --git a/notes_web/config.py b/notes_web/config.py
+--- a/notes_web/config.py
++++ b/notes_web/config.py
+@@ -6,5 +6,6 @@
+     "MAX_ATTACHMENT_BYTES": 1_000_000,
+     "WEBHOOK_TIMEOUT": 5.0,          # seconds per delivery
+     "AUDIT_LEVEL": "INFO",
++    "AUDIT_SINK": None,              # callable receiving every audit event dict
+     "NOTES_PAGE_SIZE": 20,
+ }
+diff --git a/notes_web/tokens.py b/notes_web/tokens.py
+--- a/notes_web/tokens.py
++++ b/notes_web/tokens.py
+@@ -85,5 +85,5 @@
+         )
+     if cur.rowcount == 0:
+         abort(404)
+-    audit.record("token.revoke", g.user_id, token_id=token_id)
++    audit.record("token.revoke", g.user_id, resource=f"api_tokens/{token_id}")
+     return "", 204

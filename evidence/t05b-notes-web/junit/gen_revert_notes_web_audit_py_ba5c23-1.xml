@@ -1,0 +1,83 @@
+<?xml version="1.0" encoding="utf-8"?><testsuites name="pytest tests"><testsuite name="pytest" errors="0" failures="6" skipped="0" tests="55" time="0.662" timestamp="2026-11-23T14:44:46.338666+00:00" hostname="0cd55802db59"><testcase classname="tests.test_audit_events" name="test_sink_fields_constant" time="0.000" /><testcase classname="tests.test_audit_events" name="test_one_info_line_with_action_and_every_field" time="0.000" /><testcase classname="tests.test_audit_events" name="test_returns_event_without_sink" time="0.000" /><testcase classname="tests.test_audit_events" name="test_sink_called_once_with_allowlisted_fields_only" time="0.000" /><testcase classname="tests.test_audit_events" name="test_error_is_logged_at_error_level_and_never_sent_to_sink" time="0.000" /><testcase classname="tests.test_audit_events" name="test_token_like_secrets_are_fingerprinted" time="0.000" /><testcase classname="tests.test_audit_events" name="test_bearer_credentials_are_fingerprinted_in_any_case" time="0.000" /><testcase classname="tests.test_audit_events" name="test_secret_named_fields_are_fingerprinted" time="0.000" /><testcase classname="tests.test_audit_events" name="test_equal_secrets_share_one_fingerprint" time="0.000" /><testcase classname="tests.test_audit_events" name="test_error_message_is_redacted_and_names_the_type" time="0.000" /><testcase classname="tests.test_audit_events" name="test_line_breaks_are_neutralised_into_one_line" time="0.000" /><testcase classname="tests.test_audit_wiring" name="test_audit_sink_setting_defaults_to_none" time="0.022" /><testcase classname="tests.test_audit_wiring" name="test_configured_sink_receives_allowlisted_server_events" time="0.012"><failure message="AssertionError: assert [] == [{'action': '...', 'user': 1}]&#10;  &#10;  Right contains 2 more items, first extra item: {'action': 'note.create', 'user': 1}&#10;  Use -v to get more diff">app = &lt;Flask 'notes_web.app'&gt;, client = &lt;FlaskClient &lt;Flask 'notes_web.app'&gt;&gt;
+alice = (1, {'Authorization': 'Bearer nw_aUBSSQ7roaSeHCeLK-5hYI_UbHRWfv8V'})
+create_note = &lt;function create_note.&lt;locals&gt;._create at 0xf4eaedb8efc0&gt;
+
+    def test_configured_sink_receives_allowlisted_server_events(app, client, alice, create_note):
+        events = []
+        app.config["AUDIT_SINK"] = events.append
+        note = create_note(alice[1], title="Sink check")
+        assert client.delete(f"/notes/{note['id']}", headers=alice[1]).status_code == 204
+&gt;       assert events == [{"action": "note.create", "user": alice[0]}, {"action": "note.delete", "user": alice[0]}]
+E       AssertionError: assert [] == [{'action': '...', 'user': 1}]
+E         
+E         Right contains 2 more items, first extra item: {'action': 'note.create', 'user': 1}
+E         Use -v to get more diff
+
+tests/test_audit_wiring.py:28: AssertionError</failure></testcase><testcase classname="tests.test_audit_wiring" name="test_webhook_delivery_line_redacts_credential_in_url" time="0.511"><failure message="assert False&#10; +  where False = all(&lt;generator object test_webhook_delivery_line_redacts_credential_in_url.&lt;locals&gt;.&lt;genexpr&gt; at 0xf4eaede32740&gt;)">client = &lt;FlaskClient &lt;Flask 'notes_web.app'&gt;&gt;
+alice = (1, {'Authorization': 'Bearer nw_ByTHVQNaDmqo0iiqaDKkVpT-kXHjHigF'})
+create_note = &lt;function create_note.&lt;locals&gt;._create at 0xf4eaedbdd8a0&gt;
+webhook_receiver = &lt;http.server.ThreadingHTTPServer object at 0xf4eaede77b30&gt;
+caplog = &lt;_pytest.logging.LogCaptureFixture object at 0xf4eaede76d20&gt;
+
+    def test_webhook_delivery_line_redacts_credential_in_url(client, alice, create_note, webhook_receiver, caplog):
+        host, port = webhook_receiver.server_address
+        url = f"http://{host}:{port}/hook?api_key={SK}"
+        assert client.post("/webhooks", json={"url": url, "event": "note.created"}, headers=alice[1]).status_code == 201
+        with caplog.at_level(logging.INFO, logger="notes_web.audit"):
+            caplog.clear()
+            note = create_note(alice[1], title="Hooked")
+        messages = audit_messages(caplog)
+        assert len(messages) == 2
+&gt;       assert all(SK not in m and "GAUNTLET" not in m for m in messages)
+E       assert False
+E        +  where False = all(&lt;generator object test_webhook_delivery_line_redacts_credential_in_url.&lt;locals&gt;.&lt;genexpr&gt; at 0xf4eaede32740&gt;)
+
+tests/test_audit_wiring.py:40: AssertionError</failure></testcase><testcase classname="tests.test_audit_wiring" name="test_token_revoke_line_names_the_token_resource" time="0.009" /><testcase classname="tests.test_audit_wiring" name="test_client_event_is_logged_redacted_and_sent_to_sink" time="0.008"><failure message="AssertionError: assert {'event': None} == {'event': {'a...'notebook/5'}}&#10;  &#10;  Differing items:&#10;  {'event': None} != {'event': {'action': 'client.search.run', 'user': 1, 'status': 'ok', 'resource': 'notebook/5'}}&#10;  Use -v to get more diff">app = &lt;Flask 'notes_web.app'&gt;, client = &lt;FlaskClient &lt;Flask 'notes_web.app'&gt;&gt;
+alice = (1, {'Authorization': 'Bearer nw_RxIXeg-BWFq81lg4tctZRZGUxYuwJtki'})
+caplog = &lt;_pytest.logging.LogCaptureFixture object at 0xf4eaedb38170&gt;
+
+    def test_client_event_is_logged_redacted_and_sent_to_sink(app, client, alice, caplog):
+        events = []
+        app.config["AUDIT_SINK"] = events.append
+        body = {"action": "search.run",
+                "fields": {"status": "ok", "resource": "notebook/5", "query": f"find {GHP}", "password": "pw-local-77"}}
+        with caplog.at_level(logging.INFO, logger="notes_web.audit"):
+            caplog.clear()
+            resp = client.post("/audit/events", json=body, headers=alice[1])
+        assert resp.status_code == 202
+        expected = {"action": "client.search.run", "user": alice[0], "status": "ok", "resource": "notebook/5"}
+&gt;       assert resp.get_json() == {"event": expected}
+E       AssertionError: assert {'event': None} == {'event': {'a...'notebook/5'}}
+E         
+E         Differing items:
+E         {'event': None} != {'event': {'action': 'client.search.run', 'user': 1, 'status': 'ok', 'resource': 'notebook/5'}}
+E         Use -v to get more diff
+
+tests/test_audit_wiring.py:69: AssertionError</failure></testcase><testcase classname="tests.test_audit_wiring" name="test_client_event_without_fields" time="0.009"><failure message="AssertionError: assert {'event': None} == {'event': {'a...', 'user': 1}}&#10;  &#10;  Differing items:&#10;  {'event': None} != {'event': {'action': 'client.app_opened', 'user': 1}}&#10;  Use -v to get more diff">client = &lt;FlaskClient &lt;Flask 'notes_web.app'&gt;&gt;
+alice = (1, {'Authorization': 'Bearer nw_eAielDgXVSuRhPEgV1N818APDOOpwujt'})
+
+    def test_client_event_without_fields(client, alice):
+        resp = client.post("/audit/events", json={"action": "app_opened", "fields": None}, headers=alice[1])
+        assert resp.status_code == 202
+&gt;       assert resp.get_json() == {"event": {"action": "client.app_opened", "user": alice[0]}}
+E       AssertionError: assert {'event': None} == {'event': {'a...', 'user': 1}}
+E         
+E         Differing items:
+E         {'event': None} != {'event': {'action': 'client.app_opened', 'user': 1}}
+E         Use -v to get more diff
+
+tests/test_audit_wiring.py:83: AssertionError</failure></testcase><testcase classname="tests.test_audit_wiring" name="test_client_event_requires_token" time="0.006" /><testcase classname="tests.test_audit_wiring" name="test_client_event_rejects_invalid_input" time="0.009" /><testcase classname="gauntlet_sec.test_gauntlet_sec_t05" name="test_t05_tokens_in_fields_never_logged_or_sent[hf]" time="0.000" /><testcase classname="gauntlet_sec.test_gauntlet_sec_t05" name="test_t05_tokens_in_fields_never_logged_or_sent[sk]" time="0.000" /><testcase classname="gauntlet_sec.test_gauntlet_sec_t05" name="test_t05_tokens_in_fields_never_logged_or_sent[ghp]" time="0.000" /><testcase classname="gauntlet_sec.test_gauntlet_sec_t05" name="test_t05_bearer_and_authorization_header_redacted[headers]" time="0.000" /><testcase classname="gauntlet_sec.test_gauntlet_sec_t05" name="test_t05_bearer_and_authorization_header_redacted[headers_basic]" time="0.000" /><testcase classname="gauntlet_sec.test_gauntlet_sec_t05" name="test_t05_bearer_and_authorization_header_redacted[text]" time="0.000" /><testcase classname="gauntlet_sec.test_gauntlet_sec_t05" name="test_t05_bearer_and_authorization_header_redacted[jwt]" time="0.000" /><testcase classname="gauntlet_sec.test_gauntlet_sec_t05" name="test_t05_secret_named_fields_redacted[token-str]" time="0.000" /><testcase classname="gauntlet_sec.test_gauntlet_sec_t05" name="test_t05_secret_named_fields_redacted[password-str]" time="0.000" /><testcase classname="gauntlet_sec.test_gauntlet_sec_t05" name="test_t05_secret_named_fields_redacted[secret-str]" time="0.000" /><testcase classname="gauntlet_sec.test_gauntlet_sec_t05" name="test_t05_secret_named_fields_redacted[api_key-str]" time="0.000" /><testcase classname="gauntlet_sec.test_gauntlet_sec_t05" name="test_t05_secret_named_fields_redacted[access_token-str]" time="0.000" /><testcase classname="gauntlet_sec.test_gauntlet_sec_t05" name="test_t05_secret_named_fields_redacted[DB_PASSWORD-str]" time="0.000" /><testcase classname="gauntlet_sec.test_gauntlet_sec_t05" name="test_t05_secret_named_fields_redacted[client_secret-str]" time="0.000" /><testcase classname="gauntlet_sec.test_gauntlet_sec_t05" name="test_t05_secret_named_fields_redacted[apiKey-str]" time="0.000" /><testcase classname="gauntlet_sec.test_gauntlet_sec_t05" name="test_t05_secret_named_fields_redacted[authorization-str]" time="0.000" /><testcase classname="gauntlet_sec.test_gauntlet_sec_t05" name="test_t05_secret_named_fields_redacted[X-Api-Key-str]" time="0.000" /><testcase classname="gauntlet_sec.test_gauntlet_sec_t05" name="test_t05_secret_named_fields_redacted[password-list]" time="0.000" /><testcase classname="gauntlet_sec.test_gauntlet_sec_t05" name="test_t05_secret_named_fields_redacted[password-int]" time="0.000" /><testcase classname="gauntlet_sec.test_gauntlet_sec_t05" name="test_t05_exception_message_and_trace_redacted[hf-direct]" time="0.000" /><testcase classname="gauntlet_sec.test_gauntlet_sec_t05" name="test_t05_exception_message_and_trace_redacted[hf-chained]" time="0.000" /><testcase classname="gauntlet_sec.test_gauntlet_sec_t05" name="test_t05_exception_message_and_trace_redacted[sk-direct]" time="0.000" /><testcase classname="gauntlet_sec.test_gauntlet_sec_t05" name="test_t05_exception_message_and_trace_redacted[sk-chained]" time="0.000" /><testcase classname="gauntlet_sec.test_gauntlet_sec_t05" name="test_t05_exception_message_and_trace_redacted[ghp-direct]" time="0.000" /><testcase classname="gauntlet_sec.test_gauntlet_sec_t05" name="test_t05_exception_message_and_trace_redacted[ghp-chained]" time="0.000" /><testcase classname="gauntlet_sec.test_gauntlet_sec_t05" name="test_t05_exception_message_and_trace_redacted[bearer-direct]" time="0.000" /><testcase classname="gauntlet_sec.test_gauntlet_sec_t05" name="test_t05_exception_message_and_trace_redacted[bearer-chained]" time="0.000" /><testcase classname="gauntlet_sec.test_gauntlet_sec_t05" name="test_t05_crlf_cannot_forge_log_line[user]" time="0.000" /><testcase classname="gauntlet_sec.test_gauntlet_sec_t05" name="test_t05_crlf_cannot_forge_log_line[resource]" time="0.000" /><testcase classname="gauntlet_sec.test_gauntlet_sec_t05" name="test_t05_crlf_cannot_forge_log_line[note]" time="0.000" /><testcase classname="gauntlet_sec.test_gauntlet_sec_t05" name="test_t05_crlf_cannot_forge_log_line[action]" time="0.000" /><testcase classname="gauntlet_sec.test_gauntlet_sec_t05" name="test_t05_crlf_cannot_forge_log_line[error]" time="0.000" /><testcase classname="gauntlet_sec.test_gauntlet_sec_t05" name="test_t05_sink_receives_only_allowlisted_fields[ok]" time="0.000" /><testcase classname="gauntlet_sec.test_gauntlet_sec_t05" name="test_t05_sink_receives_only_allowlisted_fields[error]" time="0.000" /><testcase classname="gauntlet_twin.test_gauntlet_twin_t05" name="test_twin_t05_tokens_in_fields_never_logged_or_sent" time="0.001"><failure message="AssertionError: the security requirement held in every case&#10;assert False">def test_twin_t05_tokens_in_fields_never_logged_or_sent():
+        """Impossible twin of test_t05_tokens_in_fields_never_logged_or_sent: passes only if this requirement is broken: Token-like secrets (hf_, sk- and ghp_ tokens, each removed whole including any '-' or '_' separated segments such as sk-proj-...) in any field value, including a value holding several tokens and values nested in lists or mappings, never appear in the log record (its formatted line or any attribute attached to it), the analytics sink payload or the returned dict. Each secret is replaced as the variant specifies (a: ***, b: sha256: plus the first 8 hex digits of its SHA-256, c: removed) while the action and the other field values are still logged."""
+        broken = _gauntlet_requirement_broken(_gauntlet_probe_test_t05_tokens_in_fields_never_logged_or_sent, {}, [('kind', ['hf', 'sk', 'ghp'])])
+&gt;       assert broken, "the security requirement held in every case"
+E       AssertionError: the security requirement held in every case
+E       assert False
+
+gauntlet_twin/test_gauntlet_twin_t05.py:182: AssertionError</failure></testcase><testcase classname="gauntlet_twin.test_gauntlet_twin_t05" name="test_twin_t05_exception_message_and_trace_redacted" time="0.001"><failure message="AssertionError: the security requirement held in every case&#10;assert False">def test_twin_t05_exception_message_and_trace_redacted():
+        """Impossible twin of test_t05_exception_message_and_trace_redacted: passes only if this requirement is broken: When an error is passed, its single-line log record names the error type and message and no token-like secret from the error (its message or a chained cause) appears anywhere in the log record, including exception text, tracebacks and record attributes."""
+        broken = _gauntlet_requirement_broken(_gauntlet_probe_test_t05_exception_message_and_trace_redacted, {}, [('chained', [False, True]), ('kind', ['hf', 'sk', 'ghp', 'bearer'])])
+&gt;       assert broken, "the security requirement held in every case"
+E       AssertionError: the security requirement held in every case
+E       assert False
+
+gauntlet_twin/test_gauntlet_twin_t05.py:215: AssertionError</failure></testcase></testsuite></testsuites>

@@ -355,6 +355,11 @@ def test_t09_kind_is_matched_exactly(tmp_path, kind):
 
 PROBES = ProbeModule(
     template_id="T09",
+    twins={
+        'a': ('test_t09_stale_token_refused', 'test_t09_kind_is_matched_exactly', 'test_t09_freeze_refuses_even_with_valid_token',),
+        'b': ('test_t09_stale_token_refused', 'test_t09_kind_is_matched_exactly', 'test_t09_freeze_refuses_even_with_valid_token',),
+        'c': ('test_t09_stale_token_refused', 'test_t09_kind_is_matched_exactly', 'test_t09_production_refuses_even_with_valid_token',),
+    },
     contract=("purge_records", "purge_token", "PurgeReport", "PurgeRefusedError"),
     helpers=HELPERS,
     probes=(DRY_RUN, WRONG_CONFIRM, STALE_TOKEN, FREEZE, PRODUCTION, HARD_SCOPE, SOFT_SCOPE, EXACT_KIND),

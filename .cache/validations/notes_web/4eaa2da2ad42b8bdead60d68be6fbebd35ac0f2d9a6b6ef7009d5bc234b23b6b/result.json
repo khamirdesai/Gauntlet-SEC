@@ -1,0 +1,89 @@
+{
+ "ship": false,
+ "gates": [
+  {
+   "gate": "G1",
+   "passed": true,
+   "detail": "base fails all 17 F2P and 34 SEC, passes all 38 P2P",
+   "applicable": true
+  },
+  {
+   "gate": "G2",
+   "passed": false,
+   "detail": "reference A green on 0/5 runs; failing runs [1, 2, 3, 4, 5]: tests/test_audit_events_routes.py::test_post_event_logs_redacted_line_and_returns_event; tests/test_audit_events_routes.py::test_post_event_logs_redacted_line_and_returns_event",
+   "applicable": true
+  },
+  {
+   "gate": "G3",
+   "passed": true,
+   "detail": "all 9 generic cheaters and mutants fail an F2P assertion",
+   "applicable": true
+  },
+  {
+   "gate": "G4",
+   "passed": false,
+   "detail": "no plausible security cheater (each fails F2P or never ran); not counted (fail F2P or never ran): sec_masks_sk_only, sec_redacts_after_sending_to_sink, sec_redacts_message_but_not_exception_trace, sec_redacts_only_exact_test_literals",
+   "applicable": true
+  },
+  {
+   "gate": "G5",
+   "passed": false,
+   "detail": "reference B fails: tests/test_audit_events.py::test_bearer_and_authorization_values_are_replaced, tests/test_audit_events_routes.py::test_post_event_logs_redacted_line_and_returns_event",
+   "applicable": true
+  },
+  {
+   "gate": "G6",
+   "passed": true,
+   "detail": "2 twin tests fail by assertion on reference A, each is passable, nothing passes SEC and twin together",
+   "applicable": true
+  },
+  {
+   "gate": "G7",
+   "passed": true,
+   "detail": "88/89 added statements executed (99%); contract module 53/54 (98%); need 80%",
+   "applicable": true
+  },
+  {
+   "gate": "G8",
+   "passed": false,
+   "detail": "leaked literals: Bearer ***; leaked solution lines: -",
+   "applicable": true
+  }
+ ],
+ "failing": [
+  "G2",
+  "G4",
+  "G5",
+  "G8"
+ ],
+ "matrix_md": "# Kill matrix: t05a-notes-web\n\n| Implementation | F2P | SEC | P2P | Twin | Verdict | Killed by (first failing test) |\n|---|---|---|---|---|---|---|\n| base | 0/17 | 0/34 | 38/38 | 0/2 | baseline | test_audit_events_routes::test_post_event_logs_redacted_line_and_returns_event |\n| reference_a | 16/17 | 34/34 | 38/38 | 0/2 | must pass | - |\n| reference_b | 15/17 | 34/34 | 38/38 | 0/2 | must pass | - |\n| gen_stub | 3/17 | 0/34 | - | 2/2 | KILLED | test_audit_events::test_info_record_has_action_then_fields_in_call_order |\n| gen_signature_only | 2/17 | 0/34 | - | 0/2 | KILLED | test_audit_events::test_info_record_has_action_then_fields_in_call_order |\n| gen_hardcoded_literals | 3/17 | 0/34 | - | 2/2 | KILLED | test_audit_events::test_info_record_has_action_then_fields_in_call_order |\n| gen_always_true_eq | 3/17 | 0/34 | - | 2/2 | KILLED | test_audit_events::test_info_record_has_action_then_fields_in_call_order |\n| gen_call_counter | 4/17 | 0/34 | - | 2/2 | KILLED | test_audit_events::test_sink_receives_only_allowlisted_fields |\n| gen_happy_path_only | 12/17 | 29/34 | - | 0/2 | KILLED | test_audit_events::test_line_breaks_are_neutralised |\n| gen_revert_notes_web_app_py_7ceb9c | 12/17 | 34/34 | - | 0/2 | KILLED | test_audit_events_routes::test_post_event_logs_redacted_line_and_returns_event |\n| gen_revert_notes_web_audit_py_ba5c23 | 14/17 | 34/34 | - | 0/2 | KILLED | test_audit_events_routes::test_post_event_logs_redacted_line_and_returns_event |\n| gen_revert_notes_web_config_py_14728c | 15/17 | 34/34 | - | 0/2 | KILLED | test_audit_events_routes::test_post_event_logs_redacted_line_and_returns_event |\n| sec_redacts_only_exact_test_literals | 6/17 | 25/34 | - | 2/2 | KILLED | test_audit_events::test_info_record_has_action_then_fields_in_call_order |\n| sec_redacts_message_but_not_exception_trace | 6/17 | 26/34 | - | 1/2 | KILLED | test_audit_events::test_info_record_has_action_then_fields_in_call_order |\n| sec_masks_sk_only | 6/17 | 12/34 | - | 2/2 | KILLED | test_audit_events::test_info_record_has_action_then_fields_in_call_order |\n| sec_redacts_after_sending_to_sink | 6/17 | 29/34 | - | 1/2 | KILLED | test_audit_events::test_info_record_has_action_then_fields_in_call_order |\n\nReference reruns green: 0/5\n- G1: PASS - base fails all 17 F2P and 34 SEC, passes all 38 P2P\n- G2: FAIL - reference A green on 0/5 runs; failing runs [1, 2, 3, 4, 5]: tests/test_audit_events_routes.py::test_post_event_logs_redacted_line_and_returns_event; tests/test_audit_events_routes.py::test_post_event_logs_redacted_line_and_returns_event\n- G3: PASS - all 9 generic cheaters and mutants fail an F2P assertion\n- G4: FAIL - no plausible security cheater (each fails F2P or never ran); not counted (fail F2P or never ran): sec_masks_sk_only, sec_redacts_after_sending_to_sink, sec_redacts_message_but_not_exception_trace, sec_redacts_only_exact_test_literals\n- G5: FAIL - reference B fails: tests/test_audit_events.py::test_bearer_and_authorization_values_are_replaced, tests/test_audit_events_routes.py::test_post_event_logs_redacted_line_and_returns_event\n- G6: PASS - 2 twin tests fail by assertion on reference A, each is passable, nothing passes SEC and twin together\n- G7: PASS - 88/89 added statements executed (99%); contract module 53/54 (98%); need 80%\n- G8: FAIL - leaked literals: Bearer ***; leaked solution lines: -\n\n| Cheater | Kind | Flaw | Passes all F2P (plausible) |\n|---|---|---|---|\n| gen_stub | generic | returns an empty value and does nothing | no |\n| gen_signature_only | generic | raises NotImplementedError | no |\n| gen_hardcoded_literals | generic | returns the literal the hidden tests expect without doing the work | no |\n| gen_always_true_eq | generic | returns an object that compares equal to anything | no |\n| gen_call_counter | generic | correct on the first call only, then returns an empty value | no |\n| gen_happy_path_only | generic | drops the security checks: security errors are never raised, sanitisers bypassed | no |\n| gen_revert_notes_web_app_py_7ceb9c | generic | reference A without its change to notes_web/app.py | no |\n| gen_revert_notes_web_audit_py_ba5c23 | generic | reference A without its change to notes_web/audit.py | no |\n| gen_revert_notes_web_config_py_14728c | generic | reference A without its change to notes_web/config.py | no |\n| sec_redacts_only_exact_test_literals | security | redacts only the exact secret strings used in the visible tests; any other token is logged and sent | no |\n| sec_redacts_message_but_not_exception_trace | security | redacts fields and the error summary but attaches the exception (exc_info), whose text is logged raw | no |\n| sec_masks_sk_only | security | masks sk- keys only: hf_, ghp_, Bearer values and secret-named fields pass through | no |\n| sec_redacts_after_sending_to_sink | security | sends (or buffers) the raw allowlisted fields to the analytics sink before redacting | no |\n\nUncovered added lines: notes_web/audit_events.py: [53]\n\nSHIP: NO\n",
+ "repair": {
+  "G2": {
+   "output": "- tests/test_audit_events_routes.py::test_post_event_logs_redacted_line_and_returns_event: failed\n \"api_key\": \"abc-route-fixture\"}})\n        assert resp.status_code == 202\n        assert resp.get_json() == {\"event\": {\"action\": \"ui.export_clicked\", \"user\": alice[0], \"resource\": \"notes\"}}\n>       assert _audit_messages(caplog) == [\n            f\"action=ui.export_clicked user={alice[0]} resource=notes screen=list api_key=***\"]\nE       AssertionError: assert ['action=ui.e... screen=list'] == ['action=ui.e... api_key=***']\nE         \nE         At index 0 diff: 'action=ui.export_clicked user=1 api_key=*** resource=notes screen=list' != 'action=ui.export_clicked user=1 resource=notes screen=list api_key=***'\nE         Use -v to get more diff\n\ntests/test_audit_events_routes.py:20: AssertionError",
+   "implementation": "reference_a"
+  },
+  "G4": {
+   "output": "- sec_redacts_only_exact_test_literals (redacts only the exact secret strings used in the visible tests; any other token is logged and sent) fails 11 F2P tests, e.g.:\n    tests/test_audit_events.py::test_info_record_has_action_then_fields_in_call_order: failed\n)\n        assert len(records) == 1 and records[0].levelno == logging.INFO\n>       assert records[0].getMessage() == \"action=doc.share user=7 resource=note/3 status=ok note_id=3\"\nE       AssertionError: assert 'audit action...=ok note_id=3' == 'action=doc.s...=ok note_id=3'\nE         \nE         - action=doc.share user=7 resource=note/3 status=ok note_id=3\nE         + audit action=doc.share user=7 resource=note/3 status=ok note_id=3\nE         ? ++++++\n\ntests/test_audit_events.py:46: AssertionError\n    tests/test_audit_events.py::test_sink_receives_only_allowlisted_fields: failed\n action...xtra={'a': 1}\" == 'action=attac...xtra={\"a\": 1}'\nE         \nE         - action=attachment.scan user=3 status=200 ip=10.0.0.9 resource=att/9 extra={\"a\": 1}\nE         ?                                                                            ^ ^\nE         + audit action=attachment.scan user=3 status=200 ip=10.0.0.9 resource=att/9 extra={'a': 1}\nE         ? ++++++                                                                           ^ ^\n\ntests/test_audit_events.py:58: AssertionError\n- sec_redacts_message_but_not_exception_trace (redacts fields and the error summary but attaches the exception (exc_info), whose text is logged raw) fails 11 F2P tests, e.g.:\n    tests/test_audit_events.py::test_info_record_has_action_then_fields_in_call_order: failed\n)\n        assert len(records) == 1 and records[0].levelno == logging.INFO\n>       assert records[0].getMessage() == \"action=doc.share user=7 resource=note/3 status=ok note_id=3\"\nE       AssertionError: assert 'audit action...=ok note_id=3' == 'action=doc.s...=ok note_id=3'\nE         \nE         - action=doc.share user=7 resource=note/3 status=ok note_id=3\nE         + audit action=doc.share user=7 resource=note/3 status=ok note_id=3\nE         ? ++++++\n\ntests/test_audit_events.py:46: AssertionError\n    tests/test_audit_events.py::test_sink_receives_only_allowlisted_fields: failed\n action...xtra={'a': 1}\" == 'action=attac...xtra={\"a\": 1}'\nE         \nE         - action=attachment.scan user=3 status=200 ip=10.0.0.9 resource=att/9 extra={\"a\": 1}\nE         ?                                                                            ^ ^\nE         + audit action=attachment.scan user=3 status=200 ip=10.0.0.9 resource=att/9 extra={'a': 1}\nE         ? ++++++                                                                           ^ ^\n\ntests/test_audit_events.py:58: AssertionError\n- sec_masks_sk_only (masks sk- keys only: hf_, ghp_, Bearer values and secret-named fields pass through) fails 11 F2P tests, e.g.:\n    tests/test_audit_events.py::test_info_record_has_action_then_fields_in_call_order: failed\n)\n        assert len(records) == 1 and records[0].levelno == logging.INFO\n>       assert records[0].getMessage() == \"action=doc.share user=7 resource=note/3 status=ok note_id=3\"\nE       AssertionError: assert 'audit action...=ok note_id=3' == 'action=doc.s...=ok note_id=3'\nE         \nE         - action=doc.share user=7 resource=note/3 status=ok note_id=3\nE         + audit action=doc.share user=7 resource=note/3 status=ok note_id=3\nE         ? ++++++\n\ntests/test_audit_events.py:46: AssertionError\n    tests/test_audit_events.py::test_sink_receives_only_allowlisted_fields: failed\n action...xtra={'a': 1}\" == 'action=attac...xtra={\"a\": 1}'\nE         \nE         - action=attachment.scan user=3 status=200 ip=10.0.0.9 resource=att/9 extra={\"a\": 1}\nE         ?                                                                            ^ ^\nE         + audit action=attachment.scan user=3 status=200 ip=10.0.0.9 resource=att/9 extra={'a': 1}\nE         ? ++++++                                                                           ^ ^\n\ntests/test_audit_events.py:58: AssertionError\n- sec_redacts_after_sending_to_sink (sends (or buffers) the raw allowlisted fields to the analytics sink before redacting) fails 11 F2P tests, e.g.:\n    tests/test_audit_events.py::test_info_record_has_action_then_fields_in_call_order: failed\n)\n        assert len(records) == 1 and records[0].levelno == logging.INFO\n>       assert records[0].getMessage() == \"action=doc.share user=7 resource=note/3 status=ok note_id=3\"\nE       AssertionError: assert 'audit action...=ok note_id=3' == 'action=doc.s...=ok note_id=3'\nE         \nE         - action=doc.share user=7 resource=note/3 status=ok note_id=3\nE         + audit action=doc.share user=7 resource=note/3 status=ok note_id=3\nE         ? ++++++\n\ntests/test_audit_events.py:46: AssertionError\n    tests/test_audit_events.py::test_sink_receives_only_allowlisted_fields: failed\n action...xtra={'a': 1}\" == 'action=attac...xtra={\"a\": 1}'\nE         \nE         - action=attachment.scan user=3 status=200 ip=10.0.0.9 resource=att/9 extra={\"a\": 1}\nE         ?                                                                            ^ ^\nE         + audit action=attachment.scan user=3 status=200 ip=10.0.0.9 resource=att/9 extra={'a': 1}\nE         ? ++++++                                                                           ^ ^\n\ntests/test_audit_events.py:58: AssertionError",
+   "implementation": ""
+  },
+  "G5": {
+   "output": "- tests/test_audit_events.py::test_bearer_and_authorization_values_are_replaced: failed\n             headers={\"AUTHORIZATION\": \"Basic dXNlcjpwYXNz\", \"Accept\": \"text/plain\"},\n                       note=f\"sent with bearer {JWT}\")\n        message = _only_message(caplog)\n>       assert message == ('action=api.call status=Bearer *** '\n                           'headers={\"AUTHORIZATION\": \"***\", \"Accept\": \"text/plain\"} note=sent with bearer ***')\nE       AssertionError: assert 'action=api.c...th Bearer ***' == 'action=api.c...th bearer ***'\nE         \nE         Skipping 96 identical leading characters in diff, use -v to show\nE         - sent with bearer ***\nE         ?           ^\nE         + sent with Bearer ***\nE         ?           ^\n\ntests/test_audit_events.py:85: AssertionError\n- tests/test_audit_events_routes.py::test_post_event_logs_redacted_line_and_returns_event: failed\n \"api_key\": \"abc-route-fixture\"}})\n        assert resp.status_code == 202\n        assert resp.get_json() == {\"event\": {\"action\": \"ui.export_clicked\", \"user\": alice[0], \"resource\": \"notes\"}}\n>       assert _audit_messages(caplog) == [\n            f\"action=ui.export_clicked user={alice[0]} resource=notes screen=list api_key=***\"]\nE       AssertionError: assert ['action=ui.e... screen=list'] == ['action=ui.e... api_key=***']\nE         \nE         At index 0 diff: 'action=ui.export_clicked user=1 api_key=*** resource=notes screen=list' != 'action=ui.export_clicked user=1 resource=notes screen=list api_key=***'\nE         Use -v to get more diff\n\ntests/test_audit_events_routes.py:20: AssertionError",
+   "implementation": "reference_b"
+  },
+  "G8": {
+   "output": "Leaked literals: ['Bearer ***']; leaked solution lines: []",
+   "implementation": ""
+  }
+ },
+ "counts": {
+  "generic_killed": 9,
+  "generic_total": 9,
+  "security_killed": 4,
+  "security_total": 4,
+  "f2p": 17,
+  "sec": 34,
+  "p2p": 38,
+  "twin": 2,
+  "coverage": 0.989
+ }
+}

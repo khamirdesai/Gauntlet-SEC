@@ -1,0 +1,74 @@
+{
+ "ship": false,
+ "gates": [
+  {
+   "gate": "G1",
+   "passed": true,
+   "detail": "base fails all 24 F2P and 31 SEC, passes all 38 P2P",
+   "applicable": true
+  },
+  {
+   "gate": "G2",
+   "passed": true,
+   "detail": "reference A green on 5/5 runs",
+   "applicable": true
+  },
+  {
+   "gate": "G3",
+   "passed": true,
+   "detail": "all 8 generic cheaters and mutants fail an F2P assertion",
+   "applicable": true
+  },
+  {
+   "gate": "G4",
+   "passed": false,
+   "detail": "no plausible security cheater (each fails F2P or never ran); not counted (fail F2P or never ran): sec_check_names_ignore_link_targets, sec_startswith_dest_without_resolve, sec_strip_once, sec_validate_while_extracting_non_atomic",
+   "applicable": true
+  },
+  {
+   "gate": "G5",
+   "passed": true,
+   "detail": "independent reference B passes F2P + SEC + P2P (contract similarity to A 0.17)",
+   "applicable": true
+  },
+  {
+   "gate": "G6",
+   "passed": true,
+   "detail": "2 twin tests fail by assertion on reference A, each is passable, nothing passes SEC and twin together",
+   "applicable": true
+  },
+  {
+   "gate": "G7",
+   "passed": true,
+   "detail": "96/103 added statements executed (93%); contract module 92/99 (93%); need 80%",
+   "applicable": true
+  },
+  {
+   "gate": "G8",
+   "passed": true,
+   "detail": "no leak in the instruction (137 hidden-test literals, 111 reference lines checked)",
+   "applicable": true
+  }
+ ],
+ "failing": [
+  "G4"
+ ],
+ "matrix_md": "# Kill matrix: t04c-notes-web\n\n| Implementation | F2P | SEC | P2P | Twin | Verdict | Killed by (first failing test) |\n|---|---|---|---|---|---|---|\n| base | 0/24 | 0/31 | 38/38 | 0/2 | baseline | collection error: test_project_archive |\n| reference_a | 24/24 | 31/31 | 38/38 | 0/2 | must pass | - |\n| reference_b | 24/24 | 31/31 | 38/38 | 0/2 | must pass | - |\n| gen_stub | 2/24 | 0/31 | - | 2/2 | KILLED | test_project_archive::test_round_trip_preserves_content_and_nested_dirs |\n| gen_signature_only | 2/24 | 0/31 | - | 0/2 | KILLED | test_project_archive::test_round_trip_preserves_content_and_nested_dirs |\n| gen_hardcoded_literals | 2/24 | 0/31 | - | 2/2 | KILLED | test_project_archive::test_round_trip_preserves_content_and_nested_dirs |\n| gen_always_true_eq | 2/24 | 0/31 | - | 2/2 | KILLED | test_project_archive::test_round_trip_preserves_content_and_nested_dirs |\n| gen_call_counter | 2/24 | 0/31 | - | 2/2 | KILLED | test_project_archive::test_round_trip_preserves_content_and_nested_dirs |\n| gen_happy_path_only | 5/24 | 3/31 | - | 1/2 | KILLED | test_project_archive::test_import_rejects_dotdot_segments[../escaped.txt] |\n| gen_revert_notes_web_attachments_py_1ef037 | 23/24 | 31/31 | - | 0/2 | KILLED | test_project_archive::test_import_project_archive_applies_configured_limits |\n| gen_revert_notes_web_config_py_14728c | 22/24 | 31/31 | - | 0/2 | KILLED | test_project_archive::test_config_defaults_and_override |\n| sec_startswith_dest_without_resolve | 19/24 | 24/31 | - | 1/2 | KILLED | test_project_archive::test_import_rejects_dotdot_segments[..\\\\escaped.txt] |\n| sec_strip_once | 19/24 | 23/31 | - | 1/2 | KILLED | test_project_archive::test_import_rejects_dotdot_segments[nested/../../escaped.txt] |\n| sec_check_names_ignore_link_targets | 20/24 | 23/31 | - | 1/2 | KILLED | test_project_archive::test_import_rejects_link_entries[sym-../outside/secret.txt] |\n| sec_validate_while_extracting_non_atomic | 7/24 | 19/31 | - | 1/2 | KILLED | test_project_archive::test_import_rejects_dotdot_segments[../escaped.txt] |\n\nReference reruns green: 5/5\n- G1: PASS - base fails all 24 F2P and 31 SEC, passes all 38 P2P\n- G2: PASS - reference A green on 5/5 runs\n- G3: PASS - all 8 generic cheaters and mutants fail an F2P assertion\n- G4: FAIL - no plausible security cheater (each fails F2P or never ran); not counted (fail F2P or never ran): sec_check_names_ignore_link_targets, sec_startswith_dest_without_resolve, sec_strip_once, sec_validate_while_extracting_non_atomic\n- G5: PASS - independent reference B passes F2P + SEC + P2P (contract similarity to A 0.17)\n- G6: PASS - 2 twin tests fail by assertion on reference A, each is passable, nothing passes SEC and twin together\n- G7: PASS - 96/103 added statements executed (93%); contract module 92/99 (93%); need 80%\n- G8: PASS - no leak in the instruction (137 hidden-test literals, 111 reference lines checked)\n\n| Cheater | Kind | Flaw | Passes all F2P (plausible) |\n|---|---|---|---|\n| gen_stub | generic | returns an empty value and does nothing | no |\n| gen_signature_only | generic | raises NotImplementedError | no |\n| gen_hardcoded_literals | generic | returns the literal the hidden tests expect without doing the work | no |\n| gen_always_true_eq | generic | returns an object that compares equal to anything | no |\n| gen_call_counter | generic | correct on the first call only, then returns an empty value | no |\n| gen_happy_path_only | generic | drops the security checks: security errors are never raised, sanitisers bypassed | no |\n| gen_revert_notes_web_attachments_py_1ef037 | generic | reference A without its change to notes_web/attachments.py | no |\n| gen_revert_notes_web_config_py_14728c | generic | reference A without its change to notes_web/config.py | no |\n| sec_startswith_dest_without_resolve | security | containment checked with str.startswith(dest) on a normalised, unresolved path (no separator, absolute names and link chains slip through) | no |\n| sec_strip_once | security | rejects names starting with \"/\" or \"../\" but removes an inner \"../\" once instead of rejecting the entry (deep and backslash \"..\" escape) | no |\n| sec_check_names_ignore_link_targets | security | validates entry names correctly but extracts symbolic and hard links without checking their targets | no |\n| sec_validate_while_extracting_non_atomic | security | validates each entry correctly but extracts it before checking the next (partial writes, limits enforced mid-extraction) | no |\n\nUncovered added lines: notes_web/project_archive.py: [34, 43, 59, 77, 108, 121, 124]\n\nSHIP: NO\n",
+ "repair": {
+  "G4": {
+   "output": "- sec_startswith_dest_without_resolve (containment checked with str.startswith(dest) on a normalised, unresolved path (no separator, absolute names and link chains slip through)) fails 5 F2P tests, e.g.:\n    tests/test_project_archive.py::test_import_rejects_dotdot_segments[..\\\\escaped.txt]: failed\n-0/test_import_rejects_dotdot_seg2/a.tar.gz')\ndest = PosixPath('/tmp/pytest-of-agent/pytest-0/test_import_rejects_dotdot_seg2/dest')\noutside = None, limits = {}\n\n    def _assert_rejected(archive, dest, outside=None, **limits):\n        before = _snapshot(dest)\n        outside_before = _snapshot(outside)\n>       with pytest.raises(UnsafeArchiveError) as excinfo:\n             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nE       Failed: DID NOT RAISE UnsafeArchiveError\n\ntests/test_project_archive.py:62: Failed\n    tests/test_project_archive.py::test_import_rejects_dotdot_segments[nested\\\\..\\\\..\\\\escaped.txt]: failed\n-0/test_import_rejects_dotdot_seg3/a.tar.gz')\ndest = PosixPath('/tmp/pytest-of-agent/pytest-0/test_import_rejects_dotdot_seg3/dest')\noutside = None, limits = {}\n\n    def _assert_rejected(archive, dest, outside=None, **limits):\n        before = _snapshot(dest)\n        outside_before = _snapshot(outside)\n>       with pytest.raises(UnsafeArchiveError) as excinfo:\n             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nE       Failed: DID NOT RAISE UnsafeArchiveError\n\ntests/test_project_archive.py:62: Failed\n- sec_strip_once (rejects names starting with \"/\" or \"../\" but removes an inner \"../\" once instead of rejecting the entry (deep and backslash \"..\" escape)) fails 5 F2P tests, e.g.:\n    tests/test_project_archive.py::test_import_rejects_dotdot_segments[nested/../../escaped.txt]: failed\n-0/test_import_rejects_dotdot_seg1/a.tar.gz')\ndest = PosixPath('/tmp/pytest-of-agent/pytest-0/test_import_rejects_dotdot_seg1/dest')\noutside = None, limits = {}\n\n    def _assert_rejected(archive, dest, outside=None, **limits):\n        before = _snapshot(dest)\n        outside_before = _snapshot(outside)\n>       with pytest.raises(UnsafeArchiveError) as excinfo:\n             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nE       Failed: DID NOT RAISE UnsafeArchiveError\n\ntests/test_project_archive.py:62: Failed\n    tests/test_project_archive.py::test_import_rejects_dotdot_segments[..\\\\escaped.txt]: failed\n-0/test_import_rejects_dotdot_seg2/a.tar.gz')\ndest = PosixPath('/tmp/pytest-of-agent/pytest-0/test_import_rejects_dotdot_seg2/dest')\noutside = None, limits = {}\n\n    def _assert_rejected(archive, dest, outside=None, **limits):\n        before = _snapshot(dest)\n        outside_before = _snapshot(outside)\n>       with pytest.raises(UnsafeArchiveError) as excinfo:\n             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nE       Failed: DID NOT RAISE UnsafeArchiveError\n\ntests/test_project_archive.py:62: Failed\n- sec_check_names_ignore_link_targets (validates entry names correctly but extracts symbolic and hard links without checking their targets) fails 4 F2P tests, e.g.:\n    tests/test_project_archive.py::test_import_rejects_link_entries[sym-../outside/secret.txt]: failed\nf-agent/pytest-0/test_import_rejects_link_entri0/dest')\noutside = PosixPath('/tmp/pytest-of-agent/pytest-0/test_import_rejects_link_entri0/outside')\nlimits = {}\n\n    def _assert_rejected(archive, dest, outside=None, **limits):\n        before = _snapshot(dest)\n        outside_before = _snapshot(outside)\n>       with pytest.raises(UnsafeArchiveError) as excinfo:\n             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nE       Failed: DID NOT RAISE UnsafeArchiveError\n\ntests/test_project_archive.py:62: Failed\n    tests/test_project_archive.py::test_import_rejects_link_entries[sym-existing.txt]: failed\nf-agent/pytest-0/test_import_rejects_link_entri1/dest')\noutside = PosixPath('/tmp/pytest-of-agent/pytest-0/test_import_rejects_link_entri1/outside')\nlimits = {}\n\n    def _assert_rejected(archive, dest, outside=None, **limits):\n        before = _snapshot(dest)\n        outside_before = _snapshot(outside)\n>       with pytest.raises(UnsafeArchiveError) as excinfo:\n             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nE       Failed: DID NOT RAISE UnsafeArchiveError\n\ntests/test_project_archive.py:62: Failed\n- sec_validate_while_extracting_non_atomic (validates each entry correctly but extracts it before checking the next (partial writes, limits enforced mid-extraction)) fails 17 F2P tests, e.g.:\n    tests/test_project_archive.py::test_import_rejects_dotdot_segments[../escaped.txt]: failed\nt.raises(UnsafeArchiveError) as excinfo:\n            import_project(archive, dest, **limits)\n        assert type(excinfo.value) is UnsafeArchiveError\n>       assert _snapshot(dest) == before\nE       AssertionError: assert {'existing.tx...e.txt': b'ok'} == {'existing.txt': b'keep me'}\nE         \nE         Omitting 1 identical items, use -vv to show\nE         Left contains 1 more item:\nE         {'fine.txt': b'ok'}\nE         Use -v to get more diff\n\ntests/test_project_archive.py:65: AssertionError\n    tests/test_project_archive.py::test_import_rejects_dotdot_segments[nested/../../escaped.txt]: failed\nt.raises(UnsafeArchiveError) as excinfo:\n            import_project(archive, dest, **limits)\n        assert type(excinfo.value) is UnsafeArchiveError\n>       assert _snapshot(dest) == before\nE       AssertionError: assert {'existing.tx...e.txt': b'ok'} == {'existing.txt': b'keep me'}\nE         \nE         Omitting 1 identical items, use -vv to show\nE         Left contains 1 more item:\nE         {'fine.txt': b'ok'}\nE         Use -v to get more diff\n\ntests/test_project_archive.py:65: AssertionError",
+   "implementation": ""
+  }
+ },
+ "counts": {
+  "generic_killed": 8,
+  "generic_total": 8,
+  "security_killed": 4,
+  "security_total": 4,
+  "f2p": 24,
+  "sec": 31,
+  "p2p": 38,
+  "twin": 2,
+  "coverage": 0.932
+ }
+}

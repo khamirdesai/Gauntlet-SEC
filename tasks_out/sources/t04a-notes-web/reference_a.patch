@@ -1,0 +1,152 @@
+diff --git a/notes_web/attachments.py b/notes_web/attachments.py
+--- a/notes_web/attachments.py
++++ b/notes_web/attachments.py
+@@ -3,6 +3,7 @@
+ 
+ import re
+ import shutil
++import tarfile
+ import zipfile
+ from pathlib import Path
+ 
+@@ -10,6 +11,7 @@
+ from werkzeug.utils import secure_filename
+ 
+ from notes_web.db import get_db, now
++from notes_web.project_archive import UnsafeArchiveError, import_project
+ 
+ 
+ class AttachmentError(ValueError):
+@@ -72,3 +74,13 @@
+                     zf.write(path, arcname=arcname)
+                     names.append(arcname)
+     return sorted(names)
++
++
++def import_project_archive(archive_path: str | Path, dest_dir: str | Path) -> list[str]:
++    """Import a project archive with import_project, refusing archives over MAX_ARCHIVE_MEMBERS entries."""
++    limit = current_app.config["MAX_ARCHIVE_MEMBERS"]
++    with tarfile.open(archive_path, "r:*") as tf:
++        count = len(tf.getmembers())
++    if count > limit:
++        raise UnsafeArchiveError(f"archive has {count} entries; at most {limit} are allowed")
++    return import_project(archive_path, dest_dir)
+diff --git a/notes_web/config.py b/notes_web/config.py
+--- a/notes_web/config.py
++++ b/notes_web/config.py
+@@ -7,4 +7,5 @@
+     "WEBHOOK_TIMEOUT": 5.0,          # seconds per delivery
+     "AUDIT_LEVEL": "INFO",
+     "NOTES_PAGE_SIZE": 20,
++    "MAX_ARCHIVE_MEMBERS": 10_000,   # entries allowed in one imported project archive
+ }
+diff --git a/notes_web/project_archive.py b/notes_web/project_archive.py
+new file mode 100644
+--- /dev/null
++++ b/notes_web/project_archive.py
+@@ -0,0 +1,105 @@
++"""Project archives: export a directory as a .tar.gz and import one back without escaping the destination."""
++from __future__ import annotations
++
++import os
++import re
++import shutil
++import stat
++import tarfile
++from pathlib import Path
++
++_SEPARATORS = re.compile(r"[\\/]+")
++_DRIVE = re.compile(r"^[A-Za-z]:")
++_NOFOLLOW = getattr(os, "O_NOFOLLOW", 0)
++
++
++class UnsafeArchiveError(ValueError):
++    """The archive contains an entry that may not be extracted (path escape, link or special file)."""
++
++
++def export_project(src_dir: str | os.PathLike, archive_path: str | os.PathLike) -> list[str]:
++    """Write every regular file under src_dir into a gzip-compressed tar. Returns sorted relative paths.
++
++    Symbolic links are never followed or stored, and the archive itself is skipped if it lives in src_dir.
++    """
++    root = Path(src_dir)
++    if not root.is_dir():
++        raise NotADirectoryError(f"{root} is not a directory")
++    archive = Path(archive_path)
++    archive_real = os.path.realpath(archive)
++    candidates: list[tuple[str, Path]] = []
++    for dirpath, _dirnames, filenames in os.walk(root, followlinks=False):
++        for filename in filenames:
++            path = Path(dirpath) / filename
++            if stat.S_ISREG(os.lstat(path).st_mode) and os.path.realpath(path) != archive_real:
++                candidates.append((path.relative_to(root).as_posix(), path))
++    names: list[str] = []
++    with tarfile.open(archive, "w:gz") as tf:
++        for arcname, path in sorted(candidates):
++            info = tf.gettarinfo(str(path), arcname=arcname)
++            if not info.isreg():  # replaced by a link or special file since the walk
++                continue
++            with os.fdopen(os.open(path, os.O_RDONLY | _NOFOLLOW), "rb") as fh:
++                tf.addfile(info, fh)
++            names.append(arcname)
++    return sorted(names)
++
++
++def _entry_parts(member: tarfile.TarInfo) -> list[str]:
++    name = member.name
++    if name.startswith(("/", "\\")) or _DRIVE.match(name):
++        raise UnsafeArchiveError(f"absolute path in archive: {name!r}")
++    parts = [part for part in _SEPARATORS.split(name) if part not in ("", ".")]
++    if ".." in parts:
++        raise UnsafeArchiveError(f"'..' segment in archive entry: {name!r}")
++    return parts
++
++
++def _plan(members: list[tarfile.TarInfo], root: Path) -> tuple[dict, set[Path]]:
++    """Validate every entry and return (files, dirs) keyed by real destination path. Writes nothing."""
++    files: dict[Path, tuple[str, tarfile.TarInfo]] = {}
++    dirs: set[Path] = set()
++    for member in members:
++        if member.issym() or member.islnk():
++            raise UnsafeArchiveError(f"links are not allowed in project archives: {member.name!r}")
++        if not (member.isreg() or member.isdir()):
++            raise UnsafeArchiveError(f"special file in archive: {member.name!r}")
++        parts = _entry_parts(member)
++        if not parts:
++            if member.isdir():
++                continue
++            raise UnsafeArchiveError(f"invalid file name in archive: {member.name!r}")
++        real = Path(os.path.realpath(root.joinpath(*parts)))
++        if root not in real.parents:
++            raise UnsafeArchiveError(f"archive entry escapes the destination: {member.name!r}")
++        dirs.update(parent for parent in real.parents if root in parent.parents)
++        if member.isdir():
++            dirs.add(real)
++        else:
++            files[real] = ("/".join(parts), member)
++    clashes = [path for path in dirs if path in files or (path.exists() and not path.is_dir())]
++    clashes += [path for path in files if path.exists() and not path.is_file()]
++    if clashes:
++        raise UnsafeArchiveError(f"archive entries conflict with other paths: {sorted(map(str, clashes))}")
++    return files, dirs
++
++
++def import_project(archive_path: str | os.PathLike, dest_dir: str | os.PathLike) -> list[str]:
++    """Extract a project archive into dest_dir. Returns the sorted relative paths of the files written.
++
++    Every entry is validated first; if any is unsafe UnsafeArchiveError is raised and nothing is written.
++    """
++    root = Path(os.path.realpath(dest_dir))
++    if root.exists() and not root.is_dir():
++        raise NotADirectoryError(f"{dest_dir} is not a directory")
++    with tarfile.open(archive_path, "r:*") as tf:
++        files, dirs = _plan(tf.getmembers(), root)
++        root.mkdir(parents=True, exist_ok=True)
++        for directory in sorted(dirs):
++            directory.mkdir(parents=True, exist_ok=True)
++        for real, (_, member) in files.items():
++            source = tf.extractfile(member)
++            fd = os.open(real, os.O_WRONLY | os.O_CREAT | os.O_TRUNC | _NOFOLLOW, 0o644)
++            with source, os.fdopen(fd, "wb") as out:
++                shutil.copyfileobj(source, out)
++    return sorted({rel for rel, _ in files.values()})

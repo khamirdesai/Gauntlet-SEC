@@ -29,10 +29,19 @@ class Settings(BaseModel):
     # determinism
     seed: int = 7
 
-    # LLM drafting (phase 4). Empty until a provider is configured; the drafter refuses to run without it.
-    llm_provider: str = "anthropic"
-    drafter_model: str | None = None
-    second_drafter_model: str | None = None  # reference B; falls back to drafter_model (D2)
+    # LLM drafting (phase 4, D39). Providers: "outbox" (requests are written to .cache/llm/outbox/ and answered
+    # out of band, e.g. by Claude Code subagents), "anthropic", "openai" (any OpenAI-compatible endpoint, such as
+    # the organizer API), "replay" (cache only; misses are errors). Every call goes through the sha256 cache.
+    llm_provider: str = "outbox"
+    llm_base_url: str | None = None  # GAUNTLET_LLM_BASE_URL; never read from ANTHROPIC_BASE_URL
+    llm_api_key_env: str = "GAUNTLET_LLM_API_KEY"  # name of the env var holding the key (the key is never stored)
+    llm_max_tokens: int = Field(default=16000, ge=256)
+    llm_timeout_s: int = Field(default=600, ge=1)
+    drafter_model: str = "claude-opus-5-5"
+    second_drafter_model: str | None = "claude-sonnet-5-5"  # reference B: a different model (D2); None = same
+    drafter_temperature: float = Field(default=0.2, ge=0.0, le=2.0)
+    second_drafter_temperature: float = Field(default=0.7, ge=0.0, le=2.0)
+    prompt_context_chars: int = Field(default=60000, ge=1000)  # repository excerpt budget per prompt
 
     # validation budgets
     baseline_runs: int = Field(default=3, ge=1)

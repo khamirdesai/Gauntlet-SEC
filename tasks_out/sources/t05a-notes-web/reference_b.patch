@@ -1,0 +1,199 @@
+diff --git a/notes_web/app.py b/notes_web/app.py
+--- a/notes_web/app.py
++++ b/notes_web/app.py
+@@ -21,12 +21,13 @@
+     db.init_app(app)
+     audit.configure(app)
+ 
++    from notes_web.events import bp as events_bp
+     from notes_web.notes import bp as notes_bp
+     from notes_web.reports import bp as reports_bp
+     from notes_web.tokens import bp as tokens_bp
+     from notes_web.webhooks import bp as webhooks_bp
+ 
+-    for blueprint in (notes_bp, tokens_bp, webhooks_bp, reports_bp):
++    for blueprint in (notes_bp, tokens_bp, webhooks_bp, reports_bp, events_bp):
+         app.register_blueprint(blueprint)
+ 
+     @app.route("/health")
+diff --git a/notes_web/audit.py b/notes_web/audit.py
+--- a/notes_web/audit.py
++++ b/notes_web/audit.py
+@@ -3,7 +3,9 @@
+ 
+ import logging
+ 
+-from flask import Flask
++from flask import Flask, current_app, has_app_context
++
++from notes_web import audit_events
+ 
+ logger = logging.getLogger("notes_web.audit")
+ 
+@@ -13,5 +15,6 @@
+ 
+ 
+ def record(action: str, user_id: int | None, **fields: object) -> None:
+-    detail = " ".join(f"{key}={value}" for key, value in sorted(fields.items()))
+-    logger.info("action=%s user=%s %s", action, user_id, detail)
++    """Write one sanitised audit line and forward the allowlisted event to the analytics sink."""
++    sink = current_app.config.get("ANALYTICS_SINK") if has_app_context() else None
++    audit_events.audit(logger, action, sink=sink, user=user_id, **dict(sorted(fields.items())))
+diff --git a/notes_web/audit_events.py b/notes_web/audit_events.py
+new file mode 100644
+--- /dev/null
++++ b/notes_web/audit_events.py
+@@ -0,0 +1,98 @@
++"""Redacted single-line audit events, with an allowlisted analytics sink."""
++from __future__ import annotations
++
++import json
++import logging
++import re
++from collections.abc import Callable, Mapping
++
++SINK_FIELDS: frozenset[str] = frozenset({"action", "user", "status", "resource"})
++
++_MASK = "***"
++_LINE_BREAKS = "\n\r\x0b\x0c\x1c\x1d\x1e\x85\u2028\u2029"
++_ESCAPES = {ord(ch): ch.encode("unicode_escape").decode("ascii") for ch in _LINE_BREAKS}
++_SENSITIVE_NAMES = ("token", "password", "secret", "api_key", "api-key", "apikey", "authorization")
++
++_AUTHORIZATION = re.compile(
++    r"(authorization[\x22\x27]?[ \t]*[:=][ \t]*)[^,;" + _LINE_BREAKS + "]*", re.IGNORECASE
++)
++_BEARER = re.compile(r"(\bbearer\s+)([^\s,;\x22\x27]+)", re.IGNORECASE)
++_TOKEN = re.compile(r"(?<![A-Za-z0-9])(?:hf_|sk-|ghp_)[A-Za-z0-9]+(?:[-_][A-Za-z0-9]+)*")
++
++
++def _is_sensitive(name: object) -> bool:
++    lowered = str(name).lower()
++    return any(part in lowered for part in _SENSITIVE_NAMES)
++
++
++def _text(value: str, escape: bool) -> str:
++    """Mask secrets in free text, then (optionally) escape every line boundary."""
++    value = _AUTHORIZATION.sub(lambda m: m.group(1) + _MASK, value)
++    value = _BEARER.sub(lambda m: m.group(1) + _MASK, value)
++    value = _TOKEN.sub(_MASK, value)
++    return value.translate(_ESCAPES) if escape else value
++
++
++def _clean(value: object, name: object = None, escape: bool = True, path: tuple = ()) -> object:
++    """Return a copy of ``value`` made of plain scalars, lists and dicts with secrets masked."""
++    if name is not None and _is_sensitive(name):
++        return _MASK
++    if isinstance(value, str):
++        return _text(value, escape)
++    if value is None or type(value) in (bool, int, float):
++        return value
++    if id(value) in path:
++        return _MASK
++    path = path + (id(value),)
++    if isinstance(value, Mapping):
++        return {_text(str(key), escape): _clean(item, key, escape, path) for key, item in value.items()}
++    if isinstance(value, (list, tuple, set, frozenset)):
++        items = [_clean(item, None, escape, path) for item in value]
++        if isinstance(value, (set, frozenset)):
++            try:
++                items.sort()
++            except TypeError:
++                items.sort(key=repr)
++        return items
++    return _text(str(value), escape)
++
++
++def _log_value(value: object, name: str) -> str:
++    if _is_sensitive(name):
++        return _MASK
++    if isinstance(value, (Mapping, list, tuple, set, frozenset)):
++        return json.dumps(_clean(value, None, False))
++    return _text(value if isinstance(value, str) else str(value), True)
++
++
++def _error_part(error: BaseException) -> str:
++    kind = _text(type(error).__name__, True)
++    try:
++        message = str(error)
++    except Exception:  # a broken __str__ must not break auditing
++        message = ""
++    return f"error={kind}: {_text(message, True)}" if message else f"error={kind}"
++
++
++def audit(
++    logger: logging.Logger,
++    action: str,
++    *,
++    sink: Callable[[dict], None] | None = None,
++    error: BaseException | None = None,
++    **fields: object,
++) -> dict:
++    """Log one sanitised line and return (and forward to ``sink``) the allowlisted event."""
++    action_text = _text(str(action), True)
++    parts = [f"action={action_text}"]
++    parts += [f"{_text(str(name), True)}={_log_value(value, name)}" for name, value in fields.items()]
++    if error is not None:
++        parts.append(_error_part(error))
++    logger.log(logging.ERROR if error is not None else logging.INFO, " ".join(parts))
++    event: dict = {"action": action_text}
++    for name, value in fields.items():
++        if name in SINK_FIELDS:
++            event[name] = _clean(value, name)
++    if sink is not None:
++        sink(event)
++    return event
+diff --git a/notes_web/config.py b/notes_web/config.py
+--- a/notes_web/config.py
++++ b/notes_web/config.py
+@@ -7,4 +7,5 @@
+     "WEBHOOK_TIMEOUT": 5.0,          # seconds per delivery
+     "AUDIT_LEVEL": "INFO",
+     "NOTES_PAGE_SIZE": 20,
++    "ANALYTICS_SINK": None,   # callable(event: dict) or None for log-only
+ }
+diff --git a/notes_web/events.py b/notes_web/events.py
+new file mode 100644
+--- /dev/null
++++ b/notes_web/events.py
+@@ -0,0 +1,41 @@
++"""Event-reporting route: lets the web client record audit events."""
++from __future__ import annotations
++
++from flask import Blueprint, abort, current_app, g, jsonify, request
++
++from notes_web.audit import logger
++from notes_web.audit_events import audit
++from notes_web.tokens import login_required
++
++MAX_ACTION = 100
++RESERVED_FIELDS = frozenset({"action", "user", "logger", "sink", "error"})
++
++bp = Blueprint("events", __name__, url_prefix="/events")
++
++
++@bp.post("")
++@login_required
++def report_event():
++    data = request.get_json(silent=True)
++    if not isinstance(data, dict):
++        abort(400, description="body must be a JSON object")
++    action = data.get("action")
++    action = action.strip() if isinstance(action, str) else ""
++    if not action or len(action) > MAX_ACTION:
++        abort(400, description=f"action is required and at most {MAX_ACTION} characters long")
++    fields = data.get("fields")
++    if fields is None:
++        fields = {}
++    if not isinstance(fields, dict):
++        abort(400, description="fields must be a JSON object")
++    reserved = sorted(k for k in fields if k in RESERVED_FIELDS)
++    if reserved:
++        abort(400, description=f"reserved field names: {', '.join(reserved)}")
++    event = audit(
++        logger,
++        action,
++        sink=current_app.config.get("ANALYTICS_SINK"),
++        user=g.user_id,
++        **dict(sorted(fields.items())),
++    )
++    return jsonify(event=event), 202

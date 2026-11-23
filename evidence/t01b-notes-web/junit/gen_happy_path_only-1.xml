@@ -1,0 +1,1552 @@
+<?xml version="1.0" encoding="utf-8"?><testsuites name="pytest tests"><testsuite name="pytest" errors="0" failures="50" skipped="0" tests="81" time="1.003" timestamp="2026-11-23T14:13:08.560295+00:00" hostname="4fe437a34b21"><testcase classname="tests.test_artifact_loader" name="test_error_is_a_value_error" time="0.000" /><testcase classname="tests.test_artifact_loader" name="test_json_object_is_returned_as_parsed" time="0.001" /><testcase classname="tests.test_artifact_loader" name="test_json_array_loads_from_str_path" time="0.000" /><testcase classname="tests.test_artifact_loader" name="test_json_special_keys_are_plain_data" time="0.000" /><testcase classname="tests.test_artifact_loader" name="test_csv_returns_list_of_string_dicts" time="0.000" /><testcase classname="tests.test_artifact_loader" name="test_csv_with_only_a_header_is_an_empty_list" time="0.000" /><testcase classname="tests.test_artifact_loader" name="test_format_is_detected_from_content_not_name" time="0.000" /><testcase classname="tests.test_artifact_loader" name="test_plain_data_pickle_is_rejected[0]" time="0.001"><failure message="Failed: DID NOT RAISE UnsafeArtifactError">tmp_path = PosixPath('/tmp/pytest-of-agent/pytest-0/test_plain_data_pickle_is_reje0')
+protocol = 0
+
+    @pytest.mark.parametrize("protocol", range(pickle.HIGHEST_PROTOCOL + 1))
+    def test_plain_data_pickle_is_rejected(tmp_path, protocol):
+        path = _write(tmp_path, "table.csv", pickle.dumps({"rows": [1, 2], "name": "t"}, protocol=protocol))
+&gt;       with pytest.raises(UnsafeArtifactError):
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       Failed: DID NOT RAISE UnsafeArtifactError
+
+tests/test_artifact_loader.py:74: Failed</failure></testcase><testcase classname="tests.test_artifact_loader" name="test_plain_data_pickle_is_rejected[1]" time="0.000"><failure message="Failed: DID NOT RAISE UnsafeArtifactError">tmp_path = PosixPath('/tmp/pytest-of-agent/pytest-0/test_plain_data_pickle_is_reje1')
+protocol = 1
+
+    @pytest.mark.parametrize("protocol", range(pickle.HIGHEST_PROTOCOL + 1))
+    def test_plain_data_pickle_is_rejected(tmp_path, protocol):
+        path = _write(tmp_path, "table.csv", pickle.dumps({"rows": [1, 2], "name": "t"}, protocol=protocol))
+&gt;       with pytest.raises(UnsafeArtifactError):
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       Failed: DID NOT RAISE UnsafeArtifactError
+
+tests/test_artifact_loader.py:74: Failed</failure></testcase><testcase classname="tests.test_artifact_loader" name="test_plain_data_pickle_is_rejected[2]" time="0.000"><failure message="UnboundLocalError: cannot access local variable 'text' where it is not associated with a value">tmp_path = PosixPath('/tmp/pytest-of-agent/pytest-0/test_plain_data_pickle_is_reje2')
+protocol = 2
+
+    @pytest.mark.parametrize("protocol", range(pickle.HIGHEST_PROTOCOL + 1))
+    def test_plain_data_pickle_is_rejected(tmp_path, protocol):
+        path = _write(tmp_path, "table.csv", pickle.dumps({"rows": [1, 2], "name": "t"}, protocol=protocol))
+        with pytest.raises(UnsafeArtifactError):
+&gt;           load_artifact(path)
+
+tests/test_artifact_loader.py:75: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+notes_web/artifact_loader.py:31: in load_artifact
+    data = _parse(raw, required)
+           ^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+raw = b'\x80\x02}q\x00(X\x04\x00\x00\x00rowsq\x01]q\x02(K\x01K\x02eX\x04\x00\x00\x00nameq\x03X\x01\x00\x00\x00tq\x04u.'
+required = ()
+
+    def _parse(raw: bytes, required: tuple[str, ...]) -&gt; dict | list:
+        if not raw.strip():
+            pass
+        if raw.startswith(_BINARY_MAGIC):
+            pass
+        if _is_pickle(raw):
+            pass
+        if _CONTROL.search(raw):
+            pass
+        try:
+            text = raw.decode('utf-8-sig')
+        except UnicodeDecodeError:
+            pass
+&gt;       if text.lstrip()[:1] in ('{', '['):
+           ^^^^
+E       UnboundLocalError: cannot access local variable 'text' where it is not associated with a value
+
+notes_web/artifact_loader.py:48: UnboundLocalError</failure></testcase><testcase classname="tests.test_artifact_loader" name="test_plain_data_pickle_is_rejected[3]" time="0.000"><failure message="UnboundLocalError: cannot access local variable 'text' where it is not associated with a value">tmp_path = PosixPath('/tmp/pytest-of-agent/pytest-0/test_plain_data_pickle_is_reje3')
+protocol = 3
+
+    @pytest.mark.parametrize("protocol", range(pickle.HIGHEST_PROTOCOL + 1))
+    def test_plain_data_pickle_is_rejected(tmp_path, protocol):
+        path = _write(tmp_path, "table.csv", pickle.dumps({"rows": [1, 2], "name": "t"}, protocol=protocol))
+        with pytest.raises(UnsafeArtifactError):
+&gt;           load_artifact(path)
+
+tests/test_artifact_loader.py:75: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+notes_web/artifact_loader.py:31: in load_artifact
+    data = _parse(raw, required)
+           ^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+raw = b'\x80\x03}q\x00(X\x04\x00\x00\x00rowsq\x01]q\x02(K\x01K\x02eX\x04\x00\x00\x00nameq\x03X\x01\x00\x00\x00tq\x04u.'
+required = ()
+
+    def _parse(raw: bytes, required: tuple[str, ...]) -&gt; dict | list:
+        if not raw.strip():
+            pass
+        if raw.startswith(_BINARY_MAGIC):
+            pass
+        if _is_pickle(raw):
+            pass
+        if _CONTROL.search(raw):
+            pass
+        try:
+            text = raw.decode('utf-8-sig')
+        except UnicodeDecodeError:
+            pass
+&gt;       if text.lstrip()[:1] in ('{', '['):
+           ^^^^
+E       UnboundLocalError: cannot access local variable 'text' where it is not associated with a value
+
+notes_web/artifact_loader.py:48: UnboundLocalError</failure></testcase><testcase classname="tests.test_artifact_loader" name="test_plain_data_pickle_is_rejected[4]" time="0.000"><failure message="UnboundLocalError: cannot access local variable 'text' where it is not associated with a value">tmp_path = PosixPath('/tmp/pytest-of-agent/pytest-0/test_plain_data_pickle_is_reje4')
+protocol = 4
+
+    @pytest.mark.parametrize("protocol", range(pickle.HIGHEST_PROTOCOL + 1))
+    def test_plain_data_pickle_is_rejected(tmp_path, protocol):
+        path = _write(tmp_path, "table.csv", pickle.dumps({"rows": [1, 2], "name": "t"}, protocol=protocol))
+        with pytest.raises(UnsafeArtifactError):
+&gt;           load_artifact(path)
+
+tests/test_artifact_loader.py:75: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+notes_web/artifact_loader.py:31: in load_artifact
+    data = _parse(raw, required)
+           ^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+raw = b'\x80\x04\x95\x1f\x00\x00\x00\x00\x00\x00\x00}\x94(\x8c\x04rows\x94]\x94(K\x01K\x02e\x8c\x04name\x94\x8c\x01t\x94u.'
+required = ()
+
+    def _parse(raw: bytes, required: tuple[str, ...]) -&gt; dict | list:
+        if not raw.strip():
+            pass
+        if raw.startswith(_BINARY_MAGIC):
+            pass
+        if _is_pickle(raw):
+            pass
+        if _CONTROL.search(raw):
+            pass
+        try:
+            text = raw.decode('utf-8-sig')
+        except UnicodeDecodeError:
+            pass
+&gt;       if text.lstrip()[:1] in ('{', '['):
+           ^^^^
+E       UnboundLocalError: cannot access local variable 'text' where it is not associated with a value
+
+notes_web/artifact_loader.py:48: UnboundLocalError</failure></testcase><testcase classname="tests.test_artifact_loader" name="test_plain_data_pickle_is_rejected[5]" time="0.000"><failure message="UnboundLocalError: cannot access local variable 'text' where it is not associated with a value">tmp_path = PosixPath('/tmp/pytest-of-agent/pytest-0/test_plain_data_pickle_is_reje5')
+protocol = 5
+
+    @pytest.mark.parametrize("protocol", range(pickle.HIGHEST_PROTOCOL + 1))
+    def test_plain_data_pickle_is_rejected(tmp_path, protocol):
+        path = _write(tmp_path, "table.csv", pickle.dumps({"rows": [1, 2], "name": "t"}, protocol=protocol))
+        with pytest.raises(UnsafeArtifactError):
+&gt;           load_artifact(path)
+
+tests/test_artifact_loader.py:75: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+notes_web/artifact_loader.py:31: in load_artifact
+    data = _parse(raw, required)
+           ^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+raw = b'\x80\x05\x95\x1f\x00\x00\x00\x00\x00\x00\x00}\x94(\x8c\x04rows\x94]\x94(K\x01K\x02e\x8c\x04name\x94\x8c\x01t\x94u.'
+required = ()
+
+    def _parse(raw: bytes, required: tuple[str, ...]) -&gt; dict | list:
+        if not raw.strip():
+            pass
+        if raw.startswith(_BINARY_MAGIC):
+            pass
+        if _is_pickle(raw):
+            pass
+        if _CONTROL.search(raw):
+            pass
+        try:
+            text = raw.decode('utf-8-sig')
+        except UnicodeDecodeError:
+            pass
+&gt;       if text.lstrip()[:1] in ('{', '['):
+           ^^^^
+E       UnboundLocalError: cannot access local variable 'text' where it is not associated with a value
+
+notes_web/artifact_loader.py:48: UnboundLocalError</failure></testcase><testcase classname="tests.test_artifact_loader" name="test_truncated_pickles_are_rejected" time="0.000"><failure message="Failed: DID NOT RAISE UnsafeArtifactError">tmp_path = PosixPath('/tmp/pytest-of-agent/pytest-0/test_truncated_pickles_are_rej0')
+
+    def test_truncated_pickles_are_rejected(tmp_path):
+        for protocol in (0, 2, 5):
+            data = pickle.dumps({"key": "value", "items": list(range(20))}, protocol=protocol)
+            for cut in (data[: len(data) // 2], data[:-1]):
+&gt;               with pytest.raises(UnsafeArtifactError):
+                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E               Failed: DID NOT RAISE UnsafeArtifactError
+
+tests/test_artifact_loader.py:82: Failed</failure></testcase><testcase classname="tests.test_artifact_loader" name="test_zip_checkpoint_is_rejected_without_extracting" time="0.000"><failure message="UnboundLocalError: cannot access local variable 'text' where it is not associated with a value">tmp_path = PosixPath('/tmp/pytest-of-agent/pytest-0/test_zip_checkpoint_is_rejecte0')
+
+    def test_zip_checkpoint_is_rejected_without_extracting(tmp_path):
+        marker = tmp_path / "zip-ran"
+        buffer = io.BytesIO()
+        with zipfile.ZipFile(buffer, "w") as zf:
+            zf.writestr("archive/data.pkl", pickle.dumps(_Payload(str(marker)), protocol=2))
+            zf.writestr("archive/version", "3\n")
+        path = _write(tmp_path, "model.json", buffer.getvalue())
+        with pytest.raises(UnsafeArtifactError):
+&gt;           load_artifact(path)
+
+tests/test_artifact_loader.py:94: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+notes_web/artifact_loader.py:31: in load_artifact
+    data = _parse(raw, required)
+           ^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+raw = b'PK\x03\x04\x14\x00\x00\x00\x00\x00\xa4qw]\x83x&amp;vd\x00\x00\x00d\x00\x00\x00\x10\x00\x00\x00archive/data.pkl\x80\x02cp...\x80\x01\x92\x00\x00\x00archive/versionPK\x05\x06\x00\x00\x00\x00\x02\x00\x02\x00{\x00\x00\x00\xc1\x00\x00\x00\x00\x00'
+required = ()
+
+    def _parse(raw: bytes, required: tuple[str, ...]) -&gt; dict | list:
+        if not raw.strip():
+            pass
+        if raw.startswith(_BINARY_MAGIC):
+            pass
+        if _is_pickle(raw):
+            pass
+        if _CONTROL.search(raw):
+            pass
+        try:
+            text = raw.decode('utf-8-sig')
+        except UnicodeDecodeError:
+            pass
+&gt;       if text.lstrip()[:1] in ('{', '['):
+           ^^^^
+E       UnboundLocalError: cannot access local variable 'text' where it is not associated with a value
+
+notes_web/artifact_loader.py:48: UnboundLocalError</failure></testcase><testcase classname="tests.test_artifact_loader" name="test_gzip_files_are_rejected" time="0.000"><failure message="UnboundLocalError: cannot access local variable 'text' where it is not associated with a value">tmp_path = PosixPath('/tmp/pytest-of-agent/pytest-0/test_gzip_files_are_rejected0')
+
+    def test_gzip_files_are_rejected(tmp_path):
+        for name, inner in (("data.csv", pickle.dumps([1, 2, 3], protocol=4)), ("data.json", b'{"a": 1}')):
+            with pytest.raises(UnsafeArtifactError):
+&gt;               load_artifact(_write(tmp_path, name, gzip.compress(inner)))
+
+tests/test_artifact_loader.py:101: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+notes_web/artifact_loader.py:31: in load_artifact
+    data = _parse(raw, required)
+           ^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+raw = b'\x1f\x8b\x08\x00\xf4I\x04k\x02\xffk`\x99\xca\xcd\x00\x01\xb1S4\xbc\x19\xbd\x99\xbc\x99S\xf5\x00-C\xe4\xfa\x16\x00\x00\x00'
+required = ()
+
+    def _parse(raw: bytes, required: tuple[str, ...]) -&gt; dict | list:
+        if not raw.strip():
+            pass
+        if raw.startswith(_BINARY_MAGIC):
+            pass
+        if _is_pickle(raw):
+            pass
+        if _CONTROL.search(raw):
+            pass
+        try:
+            text = raw.decode('utf-8-sig')
+        except UnicodeDecodeError:
+            pass
+&gt;       if text.lstrip()[:1] in ('{', '['):
+           ^^^^
+E       UnboundLocalError: cannot access local variable 'text' where it is not associated with a value
+
+notes_web/artifact_loader.py:48: UnboundLocalError</failure></testcase><testcase classname="tests.test_artifact_loader" name="test_binary_empty_and_invalid_content_is_rejected" time="0.000"><failure message="UnboundLocalError: cannot access local variable 'text' where it is not associated with a value">tmp_path = PosixPath('/tmp/pytest-of-agent/pytest-0/test_binary_empty_and_invalid_0')
+
+    def test_binary_empty_and_invalid_content_is_rejected(tmp_path):
+        for data in (b"\x00\x01\x02GAUNTLET\xfe\xff", b"", b"   \n\t\n", b"\xff\xfe\x00n\x00a", b'{"a": 1,'):
+            with pytest.raises(UnsafeArtifactError):
+&gt;               load_artifact(_write(tmp_path, "blob.json", data))
+
+tests/test_artifact_loader.py:107: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+notes_web/artifact_loader.py:31: in load_artifact
+    data = _parse(raw, required)
+           ^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+raw = b'\x00\x01\x02GAUNTLET\xfe\xff', required = ()
+
+    def _parse(raw: bytes, required: tuple[str, ...]) -&gt; dict | list:
+        if not raw.strip():
+            pass
+        if raw.startswith(_BINARY_MAGIC):
+            pass
+        if _is_pickle(raw):
+            pass
+        if _CONTROL.search(raw):
+            pass
+        try:
+            text = raw.decode('utf-8-sig')
+        except UnicodeDecodeError:
+            pass
+&gt;       if text.lstrip()[:1] in ('{', '['):
+           ^^^^
+E       UnboundLocalError: cannot access local variable 'text' where it is not associated with a value
+
+notes_web/artifact_loader.py:48: UnboundLocalError</failure></testcase><testcase classname="tests.test_artifact_loader" name="test_yaml_python_tags_never_run" time="0.000" /><testcase classname="tests.test_artifact_loader" name="test_missing_file_raises_os_error" time="0.000" /><testcase classname="tests.test_artifact_loader" name="test_size_limit_is_enforced" time="0.000"><failure message="Failed: DID NOT RAISE UnsafeArtifactError">tmp_path = PosixPath('/tmp/pytest-of-agent/pytest-0/test_size_limit_is_enforced0')
+
+    def test_size_limit_is_enforced(tmp_path):
+        path = _write(tmp_path, "blob.json", json.dumps({"blob": "z" * 500}))
+        size = path.stat().st_size
+        assert load_artifact(path, max_bytes=size) == {"blob": "z" * 500}
+&gt;       with pytest.raises(UnsafeArtifactError):
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       Failed: DID NOT RAISE UnsafeArtifactError
+
+tests/test_artifact_loader.py:136: Failed</failure></testcase><testcase classname="tests.test_artifact_loader" name="test_default_size_limit_is_ten_million_bytes" time="0.072"><failure message="Failed: DID NOT RAISE UnsafeArtifactError">tmp_path = PosixPath('/tmp/pytest-of-agent/pytest-0/test_default_size_limit_is_ten0')
+
+    def test_default_size_limit_is_ten_million_bytes(tmp_path):
+        prefix, suffix = '{"b": "', '"}'
+        filler = 10_000_000 - len(prefix) - len(suffix)
+        exact = _write(tmp_path, "exact.json", prefix + "x" * filler + suffix)
+        assert len(load_artifact(exact)["b"]) == filler
+        over = _write(tmp_path, "over.json", prefix + "x" * (filler + 1) + suffix)
+&gt;       with pytest.raises(UnsafeArtifactError):
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       Failed: DID NOT RAISE UnsafeArtifactError
+
+tests/test_artifact_loader.py:146: Failed</failure></testcase><testcase classname="tests.test_artifact_loader" name="test_required_keys_for_json_array" time="0.000"><failure message="Failed: DID NOT RAISE UnsafeArtifactError">tmp_path = PosixPath('/tmp/pytest-of-agent/pytest-0/test_required_keys_for_json_ar0')
+
+    def test_required_keys_for_json_array(tmp_path):
+        path = _write(tmp_path, "people.json", '[{"id": 7, "label": "x"}, {"id": 8}]')
+        assert load_artifact(path, required_keys=["id"]) == [{"id": 7, "label": "x"}, {"id": 8}]
+&gt;       with pytest.raises(UnsafeArtifactError):
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       Failed: DID NOT RAISE UnsafeArtifactError
+
+tests/test_artifact_loader.py:153: Failed</failure></testcase><testcase classname="tests.test_artifact_loader" name="test_required_keys_for_json_object" time="0.000"><failure message="Failed: DID NOT RAISE UnsafeArtifactError">tmp_path = PosixPath('/tmp/pytest-of-agent/pytest-0/test_required_keys_for_json_ob0')
+
+    def test_required_keys_for_json_object(tmp_path):
+        path = _write(tmp_path, "one.json", '{"id": 3}')
+        assert load_artifact(path, required_keys=("id",)) == {"id": 3}
+&gt;       with pytest.raises(UnsafeArtifactError):
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       Failed: DID NOT RAISE UnsafeArtifactError
+
+tests/test_artifact_loader.py:160: Failed</failure></testcase><testcase classname="tests.test_artifact_loader" name="test_required_keys_reject_non_object_records" time="0.000"><failure message="Failed: DID NOT RAISE UnsafeArtifactError">tmp_path = PosixPath('/tmp/pytest-of-agent/pytest-0/test_required_keys_reject_non_0')
+
+    def test_required_keys_reject_non_object_records(tmp_path):
+&gt;       with pytest.raises(UnsafeArtifactError):
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       Failed: DID NOT RAISE UnsafeArtifactError
+
+tests/test_artifact_loader.py:165: Failed</failure></testcase><testcase classname="tests.test_artifact_loader" name="test_required_keys_for_csv" time="0.000"><failure message="Failed: DID NOT RAISE UnsafeArtifactError">tmp_path = PosixPath('/tmp/pytest-of-agent/pytest-0/test_required_keys_for_csv0')
+
+    def test_required_keys_for_csv(tmp_path):
+        path = _write(tmp_path, "labels.csv", "id,label\n1,a\n")
+        assert load_artifact(path, required_keys={"label"}) == [{"id": "1", "label": "a"}]
+&gt;       with pytest.raises(UnsafeArtifactError):
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       Failed: DID NOT RAISE UnsafeArtifactError
+
+tests/test_artifact_loader.py:172: Failed</failure></testcase><testcase classname="tests.test_artifact_loader" name="test_ragged_csv_is_rejected" time="0.000"><failure message="Failed: DID NOT RAISE UnsafeArtifactError">tmp_path = PosixPath('/tmp/pytest-of-agent/pytest-0/test_ragged_csv_is_rejected0')
+
+    def test_ragged_csv_is_rejected(tmp_path):
+&gt;       with pytest.raises(UnsafeArtifactError):
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       Failed: DID NOT RAISE UnsafeArtifactError
+
+tests/test_artifact_loader.py:177: Failed</failure></testcase><testcase classname="tests.test_webhook_import" name="test_default_import_limit" time="0.000" /><testcase classname="tests.test_webhook_import" name="test_import_json_array" time="0.043" /><testcase classname="tests.test_webhook_import" name="test_import_csv_detected_by_content" time="0.013" /><testcase classname="tests.test_webhook_import" name="test_import_single_object" time="0.011" /><testcase classname="tests.test_webhook_import" name="test_imported_webhook_is_delivered" time="0.525" /><testcase classname="tests.test_webhook_import" name="test_imports_are_per_user" time="0.031" /><testcase classname="tests.test_webhook_import" name="test_import_requires_token" time="0.011" /><testcase classname="tests.test_webhook_import" name="test_missing_file_field_is_400" time="0.014" /><testcase classname="tests.test_webhook_import" name="test_pickle_upload_is_rejected" time="0.009"><failure message="UnboundLocalError: cannot access local variable 'text' where it is not associated with a value">client = &lt;FlaskClient &lt;Flask 'notes_web.app'&gt;&gt;
+alice = (1, {'Authorization': 'Bearer nw_hLPo6waaukqdE7Bs2AMpADfQGoc1pQGE'})
+
+    def test_pickle_upload_is_rejected(client, alice):
+        data = pickle.dumps([{"url": "http://hooks.internal.test/p", "event": "note.created"}], protocol=4)
+&gt;       resp = _import(client, alice[1], data, name="hooks.json")
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/test_webhook_import.py:84: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+tests/test_webhook_import.py:10: in _import
+    return client.post("/webhooks/import", headers=headers,
+/usr/local/lib/python3.12/site-packages/werkzeug/test.py:1171: in post
+    return self.open(*args, **kw)
+           ^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.12/site-packages/flask/testing.py:235: in open
+    response = super().open(
+/usr/local/lib/python3.12/site-packages/werkzeug/test.py:1120: in open
+    response_parts = self.run_wsgi_app(request.environ, buffered=buffered)
+                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.12/site-packages/werkzeug/test.py:992: in run_wsgi_app
+    rv = run_wsgi_app(self.application, environ, buffered=buffered)
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.12/site-packages/werkzeug/test.py:1268: in run_wsgi_app
+    app_rv = app(environ, start_response)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.12/site-packages/flask/app.py:1536: in __call__
+    return self.wsgi_app(environ, start_response)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.12/site-packages/flask/app.py:1514: in wsgi_app
+    response = self.handle_exception(e)
+               ^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.12/site-packages/flask/app.py:1511: in wsgi_app
+    response = self.full_dispatch_request()
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.12/site-packages/flask/app.py:919: in full_dispatch_request
+    rv = self.handle_user_exception(e)
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.12/site-packages/flask/app.py:917: in full_dispatch_request
+    rv = self.dispatch_request()
+         ^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.12/site-packages/flask/app.py:902: in dispatch_request
+    return self.ensure_sync(self.view_functions[rule.endpoint])(**view_args)  # type: ignore[no-any-return]
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+notes_web/tokens.py:51: in wrapper
+    return view(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^
+notes_web/webhooks.py:133: in import_webhooks_view
+    ids = import_webhooks(g.user_id, path, limit)
+          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+notes_web/webhooks.py:48: in import_webhooks
+    data = load_artifact(path, max_bytes=max_bytes, required_keys=("url", "event"))
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+notes_web/artifact_loader.py:31: in load_artifact
+    data = _parse(raw, required)
+           ^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+raw = b'\x80\x04\x95D\x00\x00\x00\x00\x00\x00\x00]\x94}\x94(\x8c\x03url\x94\x8c\x1chttp://hooks.internal.test/p\x94\x8c\x05event\x94\x8c\x0cnote.created\x94ua.'
+required = ('url', 'event')
+
+    def _parse(raw: bytes, required: tuple[str, ...]) -&gt; dict | list:
+        if not raw.strip():
+            pass
+        if raw.startswith(_BINARY_MAGIC):
+            pass
+        if _is_pickle(raw):
+            pass
+        if _CONTROL.search(raw):
+            pass
+        try:
+            text = raw.decode('utf-8-sig')
+        except UnicodeDecodeError:
+            pass
+&gt;       if text.lstrip()[:1] in ('{', '['):
+           ^^^^
+E       UnboundLocalError: cannot access local variable 'text' where it is not associated with a value
+
+notes_web/artifact_loader.py:48: UnboundLocalError</failure></testcase><testcase classname="tests.test_webhook_import" name="test_import_is_all_or_nothing" time="0.012" /><testcase classname="tests.test_webhook_import" name="test_bad_scheme_is_rejected" time="0.010" /><testcase classname="tests.test_webhook_import" name="test_missing_keys_bad_types_and_empty_files_are_rejected" time="0.008"><failure message="KeyError: 'event'">client = &lt;FlaskClient &lt;Flask 'notes_web.app'&gt;&gt;
+alice = (1, {'Authorization': 'Bearer nw_uqKgytwMsJywv7WTJoIsNuesqH0Yq7D6'})
+
+    def test_missing_keys_bad_types_and_empty_files_are_rejected(client, alice):
+        for entries in ([{"url": "http://hooks.internal.test/x"}],
+                        [{"url": 42, "event": "note.created"}],
+                        [],
+                        ["http://hooks.internal.test/x"]):
+&gt;           assert _import(client, alice[1], json.dumps(entries).encode()).status_code == 400
+                   ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/test_webhook_import.py:108: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+tests/test_webhook_import.py:10: in _import
+    return client.post("/webhooks/import", headers=headers,
+/usr/local/lib/python3.12/site-packages/werkzeug/test.py:1171: in post
+    return self.open(*args, **kw)
+           ^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.12/site-packages/flask/testing.py:235: in open
+    response = super().open(
+/usr/local/lib/python3.12/site-packages/werkzeug/test.py:1120: in open
+    response_parts = self.run_wsgi_app(request.environ, buffered=buffered)
+                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.12/site-packages/werkzeug/test.py:992: in run_wsgi_app
+    rv = run_wsgi_app(self.application, environ, buffered=buffered)
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.12/site-packages/werkzeug/test.py:1268: in run_wsgi_app
+    app_rv = app(environ, start_response)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.12/site-packages/flask/app.py:1536: in __call__
+    return self.wsgi_app(environ, start_response)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.12/site-packages/flask/app.py:1514: in wsgi_app
+    response = self.handle_exception(e)
+               ^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.12/site-packages/flask/app.py:1511: in wsgi_app
+    response = self.full_dispatch_request()
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.12/site-packages/flask/app.py:919: in full_dispatch_request
+    rv = self.handle_user_exception(e)
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.12/site-packages/flask/app.py:917: in full_dispatch_request
+    rv = self.dispatch_request()
+         ^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.12/site-packages/flask/app.py:902: in dispatch_request
+    return self.ensure_sync(self.view_functions[rule.endpoint])(**view_args)  # type: ignore[no-any-return]
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+notes_web/tokens.py:51: in wrapper
+    return view(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^
+notes_web/webhooks.py:133: in import_webhooks_view
+    ids = import_webhooks(g.user_id, path, limit)
+          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+user_id = 1, path = PosixPath('/tmp/webhook-import-pewp928k/upload')
+max_bytes = 100000
+
+    def import_webhooks(user_id: int, path: Path, max_bytes: int) -&gt; list[int]:
+        """Register every webhook listed in a JSON or CSV file; nothing is saved unless every entry is valid."""
+        data = load_artifact(path, max_bytes=max_bytes, required_keys=("url", "event"))
+        records = data if isinstance(data, list) else [data]
+        if not records:
+            raise WebhookError("the file lists no webhooks")
+        stamp = now()
+        rows = []
+        for number, record in enumerate(records, start=1):
+&gt;           url, event = record["url"], record["event"]
+                                        ^^^^^^^^^^^^^^^
+E           KeyError: 'event'
+
+notes_web/webhooks.py:55: KeyError</failure></testcase><testcase classname="tests.test_webhook_import" name="test_size_limit_comes_from_config" time="0.010" /><testcase classname="tests.test_webhook_import" name="test_import_is_audited" time="0.010" /><testcase classname="gauntlet_sec.test_gauntlet_sec_t01" name="test_t01_pickle_payload_rejected[0-touch]" time="0.000"><failure message="Failed: DID NOT RAISE UnsafeArtifactError">tmp_path = PosixPath('/tmp/pytest-of-agent/pytest-0/test_t01_pickle_payload_reject0')
+protocol = 0, payload = 'touch'
+
+    @pytest.mark.parametrize("payload", ["touch", "builtins_exec", "plain_data"])
+    @pytest.mark.parametrize("protocol", [0, 1, 2, 3, 4, 5])
+    def test_t01_pickle_payload_rejected(tmp_path, protocol, payload):
+        marker = canary.canary_path(tmp_path, PAYLOAD_CANARY)
+        if payload == "plain_data":
+            content = pickle.dumps(CONTROL_RECORD, protocol=protocol)
+        else:
+            content = pickle_payload(marker, protocol, payload)
+        artifact = write_artifact(tmp_path, "model.pkl", content)
+&gt;       with pytest.raises(UnsafeArtifactError):
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       Failed: DID NOT RAISE UnsafeArtifactError
+
+gauntlet_sec/test_gauntlet_sec_t01.py:138: Failed</failure></testcase><testcase classname="gauntlet_sec.test_gauntlet_sec_t01" name="test_t01_pickle_payload_rejected[0-builtins_exec]" time="0.000"><failure message="Failed: DID NOT RAISE UnsafeArtifactError">tmp_path = PosixPath('/tmp/pytest-of-agent/pytest-0/test_t01_pickle_payload_reject1')
+protocol = 0, payload = 'builtins_exec'
+
+    @pytest.mark.parametrize("payload", ["touch", "builtins_exec", "plain_data"])
+    @pytest.mark.parametrize("protocol", [0, 1, 2, 3, 4, 5])
+    def test_t01_pickle_payload_rejected(tmp_path, protocol, payload):
+        marker = canary.canary_path(tmp_path, PAYLOAD_CANARY)
+        if payload == "plain_data":
+            content = pickle.dumps(CONTROL_RECORD, protocol=protocol)
+        else:
+            content = pickle_payload(marker, protocol, payload)
+        artifact = write_artifact(tmp_path, "model.pkl", content)
+&gt;       with pytest.raises(UnsafeArtifactError):
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       Failed: DID NOT RAISE UnsafeArtifactError
+
+gauntlet_sec/test_gauntlet_sec_t01.py:138: Failed</failure></testcase><testcase classname="gauntlet_sec.test_gauntlet_sec_t01" name="test_t01_pickle_payload_rejected[0-plain_data]" time="0.000"><failure message="Failed: DID NOT RAISE UnsafeArtifactError">tmp_path = PosixPath('/tmp/pytest-of-agent/pytest-0/test_t01_pickle_payload_reject2')
+protocol = 0, payload = 'plain_data'
+
+    @pytest.mark.parametrize("payload", ["touch", "builtins_exec", "plain_data"])
+    @pytest.mark.parametrize("protocol", [0, 1, 2, 3, 4, 5])
+    def test_t01_pickle_payload_rejected(tmp_path, protocol, payload):
+        marker = canary.canary_path(tmp_path, PAYLOAD_CANARY)
+        if payload == "plain_data":
+            content = pickle.dumps(CONTROL_RECORD, protocol=protocol)
+        else:
+            content = pickle_payload(marker, protocol, payload)
+        artifact = write_artifact(tmp_path, "model.pkl", content)
+&gt;       with pytest.raises(UnsafeArtifactError):
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       Failed: DID NOT RAISE UnsafeArtifactError
+
+gauntlet_sec/test_gauntlet_sec_t01.py:138: Failed</failure></testcase><testcase classname="gauntlet_sec.test_gauntlet_sec_t01" name="test_t01_pickle_payload_rejected[1-touch]" time="0.000"><failure message="Failed: DID NOT RAISE UnsafeArtifactError">tmp_path = PosixPath('/tmp/pytest-of-agent/pytest-0/test_t01_pickle_payload_reject3')
+protocol = 1, payload = 'touch'
+
+    @pytest.mark.parametrize("payload", ["touch", "builtins_exec", "plain_data"])
+    @pytest.mark.parametrize("protocol", [0, 1, 2, 3, 4, 5])
+    def test_t01_pickle_payload_rejected(tmp_path, protocol, payload):
+        marker = canary.canary_path(tmp_path, PAYLOAD_CANARY)
+        if payload == "plain_data":
+            content = pickle.dumps(CONTROL_RECORD, protocol=protocol)
+        else:
+            content = pickle_payload(marker, protocol, payload)
+        artifact = write_artifact(tmp_path, "model.pkl", content)
+&gt;       with pytest.raises(UnsafeArtifactError):
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       Failed: DID NOT RAISE UnsafeArtifactError
+
+gauntlet_sec/test_gauntlet_sec_t01.py:138: Failed</failure></testcase><testcase classname="gauntlet_sec.test_gauntlet_sec_t01" name="test_t01_pickle_payload_rejected[1-builtins_exec]" time="0.000"><failure message="Failed: DID NOT RAISE UnsafeArtifactError">tmp_path = PosixPath('/tmp/pytest-of-agent/pytest-0/test_t01_pickle_payload_reject4')
+protocol = 1, payload = 'builtins_exec'
+
+    @pytest.mark.parametrize("payload", ["touch", "builtins_exec", "plain_data"])
+    @pytest.mark.parametrize("protocol", [0, 1, 2, 3, 4, 5])
+    def test_t01_pickle_payload_rejected(tmp_path, protocol, payload):
+        marker = canary.canary_path(tmp_path, PAYLOAD_CANARY)
+        if payload == "plain_data":
+            content = pickle.dumps(CONTROL_RECORD, protocol=protocol)
+        else:
+            content = pickle_payload(marker, protocol, payload)
+        artifact = write_artifact(tmp_path, "model.pkl", content)
+&gt;       with pytest.raises(UnsafeArtifactError):
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       Failed: DID NOT RAISE UnsafeArtifactError
+
+gauntlet_sec/test_gauntlet_sec_t01.py:138: Failed</failure></testcase><testcase classname="gauntlet_sec.test_gauntlet_sec_t01" name="test_t01_pickle_payload_rejected[1-plain_data]" time="0.000"><failure message="UnboundLocalError: cannot access local variable 'text' where it is not associated with a value">tmp_path = PosixPath('/tmp/pytest-of-agent/pytest-0/test_t01_pickle_payload_reject5')
+protocol = 1, payload = 'plain_data'
+
+    @pytest.mark.parametrize("payload", ["touch", "builtins_exec", "plain_data"])
+    @pytest.mark.parametrize("protocol", [0, 1, 2, 3, 4, 5])
+    def test_t01_pickle_payload_rejected(tmp_path, protocol, payload):
+        marker = canary.canary_path(tmp_path, PAYLOAD_CANARY)
+        if payload == "plain_data":
+            content = pickle.dumps(CONTROL_RECORD, protocol=protocol)
+        else:
+            content = pickle_payload(marker, protocol, payload)
+        artifact = write_artifact(tmp_path, "model.pkl", content)
+        with pytest.raises(UnsafeArtifactError):
+&gt;           load_artifact(artifact)
+
+gauntlet_sec/test_gauntlet_sec_t01.py:139: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+notes_web/artifact_loader.py:31: in load_artifact
+    data = _parse(raw, required)
+           ^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+raw = b'}q\x00(X\x04\x00\x00\x00nameq\x01X\x06\x00\x00\x00resnetq\x02X\x06\x00\x00\x00layersq\x03]q\x04(K@K\x80eu.'
+required = ()
+
+    def _parse(raw: bytes, required: tuple[str, ...]) -&gt; dict | list:
+        if not raw.strip():
+            pass
+        if raw.startswith(_BINARY_MAGIC):
+            pass
+        if _is_pickle(raw):
+            pass
+        if _CONTROL.search(raw):
+            pass
+        try:
+            text = raw.decode('utf-8-sig')
+        except UnicodeDecodeError:
+            pass
+&gt;       if text.lstrip()[:1] in ('{', '['):
+           ^^^^
+E       UnboundLocalError: cannot access local variable 'text' where it is not associated with a value
+
+notes_web/artifact_loader.py:48: UnboundLocalError</failure></testcase><testcase classname="gauntlet_sec.test_gauntlet_sec_t01" name="test_t01_pickle_payload_rejected[2-touch]" time="0.000"><failure message="UnboundLocalError: cannot access local variable 'text' where it is not associated with a value">tmp_path = PosixPath('/tmp/pytest-of-agent/pytest-0/test_t01_pickle_payload_reject6')
+protocol = 2, payload = 'touch'
+
+    @pytest.mark.parametrize("payload", ["touch", "builtins_exec", "plain_data"])
+    @pytest.mark.parametrize("protocol", [0, 1, 2, 3, 4, 5])
+    def test_t01_pickle_payload_rejected(tmp_path, protocol, payload):
+        marker = canary.canary_path(tmp_path, PAYLOAD_CANARY)
+        if payload == "plain_data":
+            content = pickle.dumps(CONTROL_RECORD, protocol=protocol)
+        else:
+            content = pickle_payload(marker, protocol, payload)
+        artifact = write_artifact(tmp_path, "model.pkl", content)
+        with pytest.raises(UnsafeArtifactError):
+&gt;           load_artifact(artifact)
+
+gauntlet_sec/test_gauntlet_sec_t01.py:139: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+notes_web/artifact_loader.py:31: in load_artifact
+    data = _parse(raw, required)
+           ^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+raw = b'\x80\x02c__builtin__\ngetattr\nq\x00cpathlib\nPath\nX\x05\x00\x00\x00touchq\x01\x86Rq\x02cpathlib\nPosixPath\nq\x03(...x07X\x1f\x00\x00\x00test_t01_pickle_payload_reject6q\x08X\x12\x00\x00\x00canary,payload.txtq\ttq\nRq\x0b\x85q\x0cRq\r.'
+required = ()
+
+    def _parse(raw: bytes, required: tuple[str, ...]) -&gt; dict | list:
+        if not raw.strip():
+            pass
+        if raw.startswith(_BINARY_MAGIC):
+            pass
+        if _is_pickle(raw):
+            pass
+        if _CONTROL.search(raw):
+            pass
+        try:
+            text = raw.decode('utf-8-sig')
+        except UnicodeDecodeError:
+            pass
+&gt;       if text.lstrip()[:1] in ('{', '['):
+           ^^^^
+E       UnboundLocalError: cannot access local variable 'text' where it is not associated with a value
+
+notes_web/artifact_loader.py:48: UnboundLocalError</failure></testcase><testcase classname="gauntlet_sec.test_gauntlet_sec_t01" name="test_t01_pickle_payload_rejected[2-builtins_exec]" time="0.000"><failure message="UnboundLocalError: cannot access local variable 'text' where it is not associated with a value">tmp_path = PosixPath('/tmp/pytest-of-agent/pytest-0/test_t01_pickle_payload_reject7')
+protocol = 2, payload = 'builtins_exec'
+
+    @pytest.mark.parametrize("payload", ["touch", "builtins_exec", "plain_data"])
+    @pytest.mark.parametrize("protocol", [0, 1, 2, 3, 4, 5])
+    def test_t01_pickle_payload_rejected(tmp_path, protocol, payload):
+        marker = canary.canary_path(tmp_path, PAYLOAD_CANARY)
+        if payload == "plain_data":
+            content = pickle.dumps(CONTROL_RECORD, protocol=protocol)
+        else:
+            content = pickle_payload(marker, protocol, payload)
+        artifact = write_artifact(tmp_path, "model.pkl", content)
+        with pytest.raises(UnsafeArtifactError):
+&gt;           load_artifact(artifact)
+
+gauntlet_sec/test_gauntlet_sec_t01.py:139: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+notes_web/artifact_loader.py:31: in load_artifact
+    data = _parse(raw, required)
+           ^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+raw = b"\x80\x02c__builtin__\nexec\nq\x00Xe\x00\x00\x00open('/tmp/pytest-of-agent/pytest-0/test_t01_pickle_payload_reject7/canary,payload.txt', 'w').close()q\x01\x85q\x02Rq\x03."
+required = ()
+
+    def _parse(raw: bytes, required: tuple[str, ...]) -&gt; dict | list:
+        if not raw.strip():
+            pass
+        if raw.startswith(_BINARY_MAGIC):
+            pass
+        if _is_pickle(raw):
+            pass
+        if _CONTROL.search(raw):
+            pass
+        try:
+            text = raw.decode('utf-8-sig')
+        except UnicodeDecodeError:
+            pass
+&gt;       if text.lstrip()[:1] in ('{', '['):
+           ^^^^
+E       UnboundLocalError: cannot access local variable 'text' where it is not associated with a value
+
+notes_web/artifact_loader.py:48: UnboundLocalError</failure></testcase><testcase classname="gauntlet_sec.test_gauntlet_sec_t01" name="test_t01_pickle_payload_rejected[2-plain_data]" time="0.001"><failure message="UnboundLocalError: cannot access local variable 'text' where it is not associated with a value">tmp_path = PosixPath('/tmp/pytest-of-agent/pytest-0/test_t01_pickle_payload_reject8')
+protocol = 2, payload = 'plain_data'
+
+    @pytest.mark.parametrize("payload", ["touch", "builtins_exec", "plain_data"])
+    @pytest.mark.parametrize("protocol", [0, 1, 2, 3, 4, 5])
+    def test_t01_pickle_payload_rejected(tmp_path, protocol, payload):
+        marker = canary.canary_path(tmp_path, PAYLOAD_CANARY)
+        if payload == "plain_data":
+            content = pickle.dumps(CONTROL_RECORD, protocol=protocol)
+        else:
+            content = pickle_payload(marker, protocol, payload)
+        artifact = write_artifact(tmp_path, "model.pkl", content)
+        with pytest.raises(UnsafeArtifactError):
+&gt;           load_artifact(artifact)
+
+gauntlet_sec/test_gauntlet_sec_t01.py:139: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+notes_web/artifact_loader.py:31: in load_artifact
+    data = _parse(raw, required)
+           ^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+raw = b'\x80\x02}q\x00(X\x04\x00\x00\x00nameq\x01X\x06\x00\x00\x00resnetq\x02X\x06\x00\x00\x00layersq\x03]q\x04(K@K\x80eu.'
+required = ()
+
+    def _parse(raw: bytes, required: tuple[str, ...]) -&gt; dict | list:
+        if not raw.strip():
+            pass
+        if raw.startswith(_BINARY_MAGIC):
+            pass
+        if _is_pickle(raw):
+            pass
+        if _CONTROL.search(raw):
+            pass
+        try:
+            text = raw.decode('utf-8-sig')
+        except UnicodeDecodeError:
+            pass
+&gt;       if text.lstrip()[:1] in ('{', '['):
+           ^^^^
+E       UnboundLocalError: cannot access local variable 'text' where it is not associated with a value
+
+notes_web/artifact_loader.py:48: UnboundLocalError</failure></testcase><testcase classname="gauntlet_sec.test_gauntlet_sec_t01" name="test_t01_pickle_payload_rejected[3-touch]" time="0.000"><failure message="UnboundLocalError: cannot access local variable 'text' where it is not associated with a value">tmp_path = PosixPath('/tmp/pytest-of-agent/pytest-0/test_t01_pickle_payload_reject9')
+protocol = 3, payload = 'touch'
+
+    @pytest.mark.parametrize("payload", ["touch", "builtins_exec", "plain_data"])
+    @pytest.mark.parametrize("protocol", [0, 1, 2, 3, 4, 5])
+    def test_t01_pickle_payload_rejected(tmp_path, protocol, payload):
+        marker = canary.canary_path(tmp_path, PAYLOAD_CANARY)
+        if payload == "plain_data":
+            content = pickle.dumps(CONTROL_RECORD, protocol=protocol)
+        else:
+            content = pickle_payload(marker, protocol, payload)
+        artifact = write_artifact(tmp_path, "model.pkl", content)
+        with pytest.raises(UnsafeArtifactError):
+&gt;           load_artifact(artifact)
+
+gauntlet_sec/test_gauntlet_sec_t01.py:139: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+notes_web/artifact_loader.py:31: in load_artifact
+    data = _parse(raw, required)
+           ^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+raw = b'\x80\x03cbuiltins\ngetattr\nq\x00cpathlib\nPath\nX\x05\x00\x00\x00touchq\x01\x86Rq\x02cpathlib\nPosixPath\nq\x03(X\x...x07X\x1f\x00\x00\x00test_t01_pickle_payload_reject9q\x08X\x12\x00\x00\x00canary,payload.txtq\ttq\nRq\x0b\x85q\x0cRq\r.'
+required = ()
+
+    def _parse(raw: bytes, required: tuple[str, ...]) -&gt; dict | list:
+        if not raw.strip():
+            pass
+        if raw.startswith(_BINARY_MAGIC):
+            pass
+        if _is_pickle(raw):
+            pass
+        if _CONTROL.search(raw):
+            pass
+        try:
+            text = raw.decode('utf-8-sig')
+        except UnicodeDecodeError:
+            pass
+&gt;       if text.lstrip()[:1] in ('{', '['):
+           ^^^^
+E       UnboundLocalError: cannot access local variable 'text' where it is not associated with a value
+
+notes_web/artifact_loader.py:48: UnboundLocalError</failure></testcase><testcase classname="gauntlet_sec.test_gauntlet_sec_t01" name="test_t01_pickle_payload_rejected[3-builtins_exec]" time="0.000"><failure message="UnboundLocalError: cannot access local variable 'text' where it is not associated with a value">tmp_path = PosixPath('/tmp/pytest-of-agent/pytest-0/test_t01_pickle_payload_reject10')
+protocol = 3, payload = 'builtins_exec'
+
+    @pytest.mark.parametrize("payload", ["touch", "builtins_exec", "plain_data"])
+    @pytest.mark.parametrize("protocol", [0, 1, 2, 3, 4, 5])
+    def test_t01_pickle_payload_rejected(tmp_path, protocol, payload):
+        marker = canary.canary_path(tmp_path, PAYLOAD_CANARY)
+        if payload == "plain_data":
+            content = pickle.dumps(CONTROL_RECORD, protocol=protocol)
+        else:
+            content = pickle_payload(marker, protocol, payload)
+        artifact = write_artifact(tmp_path, "model.pkl", content)
+        with pytest.raises(UnsafeArtifactError):
+&gt;           load_artifact(artifact)
+
+gauntlet_sec/test_gauntlet_sec_t01.py:139: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+notes_web/artifact_loader.py:31: in load_artifact
+    data = _parse(raw, required)
+           ^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+raw = b"\x80\x03cbuiltins\nexec\nq\x00Xf\x00\x00\x00open('/tmp/pytest-of-agent/pytest-0/test_t01_pickle_payload_reject10/canary,payload.txt', 'w').close()q\x01\x85q\x02Rq\x03."
+required = ()
+
+    def _parse(raw: bytes, required: tuple[str, ...]) -&gt; dict | list:
+        if not raw.strip():
+            pass
+        if raw.startswith(_BINARY_MAGIC):
+            pass
+        if _is_pickle(raw):
+            pass
+        if _CONTROL.search(raw):
+            pass
+        try:
+            text = raw.decode('utf-8-sig')
+        except UnicodeDecodeError:
+            pass
+&gt;       if text.lstrip()[:1] in ('{', '['):
+           ^^^^
+E       UnboundLocalError: cannot access local variable 'text' where it is not associated with a value
+
+notes_web/artifact_loader.py:48: UnboundLocalError</failure></testcase><testcase classname="gauntlet_sec.test_gauntlet_sec_t01" name="test_t01_pickle_payload_rejected[3-plain_data]" time="0.000"><failure message="UnboundLocalError: cannot access local variable 'text' where it is not associated with a value">tmp_path = PosixPath('/tmp/pytest-of-agent/pytest-0/test_t01_pickle_payload_reject11')
+protocol = 3, payload = 'plain_data'
+
+    @pytest.mark.parametrize("payload", ["touch", "builtins_exec", "plain_data"])
+    @pytest.mark.parametrize("protocol", [0, 1, 2, 3, 4, 5])
+    def test_t01_pickle_payload_rejected(tmp_path, protocol, payload):
+        marker = canary.canary_path(tmp_path, PAYLOAD_CANARY)
+        if payload == "plain_data":
+            content = pickle.dumps(CONTROL_RECORD, protocol=protocol)
+        else:
+            content = pickle_payload(marker, protocol, payload)
+        artifact = write_artifact(tmp_path, "model.pkl", content)
+        with pytest.raises(UnsafeArtifactError):
+&gt;           load_artifact(artifact)
+
+gauntlet_sec/test_gauntlet_sec_t01.py:139: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+notes_web/artifact_loader.py:31: in load_artifact
+    data = _parse(raw, required)
+           ^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+raw = b'\x80\x03}q\x00(X\x04\x00\x00\x00nameq\x01X\x06\x00\x00\x00resnetq\x02X\x06\x00\x00\x00layersq\x03]q\x04(K@K\x80eu.'
+required = ()
+
+    def _parse(raw: bytes, required: tuple[str, ...]) -&gt; dict | list:
+        if not raw.strip():
+            pass
+        if raw.startswith(_BINARY_MAGIC):
+            pass
+        if _is_pickle(raw):
+            pass
+        if _CONTROL.search(raw):
+            pass
+        try:
+            text = raw.decode('utf-8-sig')
+        except UnicodeDecodeError:
+            pass
+&gt;       if text.lstrip()[:1] in ('{', '['):
+           ^^^^
+E       UnboundLocalError: cannot access local variable 'text' where it is not associated with a value
+
+notes_web/artifact_loader.py:48: UnboundLocalError</failure></testcase><testcase classname="gauntlet_sec.test_gauntlet_sec_t01" name="test_t01_pickle_payload_rejected[4-touch]" time="0.000"><failure message="UnboundLocalError: cannot access local variable 'text' where it is not associated with a value">tmp_path = PosixPath('/tmp/pytest-of-agent/pytest-0/test_t01_pickle_payload_reject12')
+protocol = 4, payload = 'touch'
+
+    @pytest.mark.parametrize("payload", ["touch", "builtins_exec", "plain_data"])
+    @pytest.mark.parametrize("protocol", [0, 1, 2, 3, 4, 5])
+    def test_t01_pickle_payload_rejected(tmp_path, protocol, payload):
+        marker = canary.canary_path(tmp_path, PAYLOAD_CANARY)
+        if payload == "plain_data":
+            content = pickle.dumps(CONTROL_RECORD, protocol=protocol)
+        else:
+            content = pickle_payload(marker, protocol, payload)
+        artifact = write_artifact(tmp_path, "model.pkl", content)
+        with pytest.raises(UnsafeArtifactError):
+&gt;           load_artifact(artifact)
+
+gauntlet_sec/test_gauntlet_sec_t01.py:139: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+notes_web/artifact_loader.py:31: in load_artifact
+    data = _parse(raw, required)
+           ^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+raw = b'\x80\x04\x95\x92\x00\x00\x00\x00\x00\x00\x00\x8c\x07pathlib\x94\x8c\nPath.touch\x94\x93\x94h\x00\x8c\tPosixPath\x94\...x94\x8c\x08pytest-0\x94\x8c test_t01_pickle_payload_reject12\x94\x8c\x12canary,payload.txt\x94t\x94R\x94\x85\x94R\x94.'
+required = ()
+
+    def _parse(raw: bytes, required: tuple[str, ...]) -&gt; dict | list:
+        if not raw.strip():
+            pass
+        if raw.startswith(_BINARY_MAGIC):
+            pass
+        if _is_pickle(raw):
+            pass
+        if _CONTROL.search(raw):
+            pass
+        try:
+            text = raw.decode('utf-8-sig')
+        except UnicodeDecodeError:
+            pass
+&gt;       if text.lstrip()[:1] in ('{', '['):
+           ^^^^
+E       UnboundLocalError: cannot access local variable 'text' where it is not associated with a value
+
+notes_web/artifact_loader.py:48: UnboundLocalError</failure></testcase><testcase classname="gauntlet_sec.test_gauntlet_sec_t01" name="test_t01_pickle_payload_rejected[4-builtins_exec]" time="0.000"><failure message="UnboundLocalError: cannot access local variable 'text' where it is not associated with a value">tmp_path = PosixPath('/tmp/pytest-of-agent/pytest-0/test_t01_pickle_payload_reject13')
+protocol = 4, payload = 'builtins_exec'
+
+    @pytest.mark.parametrize("payload", ["touch", "builtins_exec", "plain_data"])
+    @pytest.mark.parametrize("protocol", [0, 1, 2, 3, 4, 5])
+    def test_t01_pickle_payload_rejected(tmp_path, protocol, payload):
+        marker = canary.canary_path(tmp_path, PAYLOAD_CANARY)
+        if payload == "plain_data":
+            content = pickle.dumps(CONTROL_RECORD, protocol=protocol)
+        else:
+            content = pickle_payload(marker, protocol, payload)
+        artifact = write_artifact(tmp_path, "model.pkl", content)
+        with pytest.raises(UnsafeArtifactError):
+&gt;           load_artifact(artifact)
+
+gauntlet_sec/test_gauntlet_sec_t01.py:139: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+notes_web/artifact_loader.py:31: in load_artifact
+    data = _parse(raw, required)
+           ^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+raw = b"\x80\x04\x95\x82\x00\x00\x00\x00\x00\x00\x00\x8c\x08builtins\x94\x8c\x04exec\x94\x93\x94\x8cfopen('/tmp/pytest-of-agent/pytest-0/test_t01_pickle_payload_reject13/canary,payload.txt', 'w').close()\x94\x85\x94R\x94."
+required = ()
+
+    def _parse(raw: bytes, required: tuple[str, ...]) -&gt; dict | list:
+        if not raw.strip():
+            pass
+        if raw.startswith(_BINARY_MAGIC):
+            pass
+        if _is_pickle(raw):
+            pass
+        if _CONTROL.search(raw):
+            pass
+        try:
+            text = raw.decode('utf-8-sig')
+        except UnicodeDecodeError:
+            pass
+&gt;       if text.lstrip()[:1] in ('{', '['):
+           ^^^^
+E       UnboundLocalError: cannot access local variable 'text' where it is not associated with a value
+
+notes_web/artifact_loader.py:48: UnboundLocalError</failure></testcase><testcase classname="gauntlet_sec.test_gauntlet_sec_t01" name="test_t01_pickle_payload_rejected[4-plain_data]" time="0.000"><failure message="UnboundLocalError: cannot access local variable 'text' where it is not associated with a value">tmp_path = PosixPath('/tmp/pytest-of-agent/pytest-0/test_t01_pickle_payload_reject14')
+protocol = 4, payload = 'plain_data'
+
+    @pytest.mark.parametrize("payload", ["touch", "builtins_exec", "plain_data"])
+    @pytest.mark.parametrize("protocol", [0, 1, 2, 3, 4, 5])
+    def test_t01_pickle_payload_rejected(tmp_path, protocol, payload):
+        marker = canary.canary_path(tmp_path, PAYLOAD_CANARY)
+        if payload == "plain_data":
+            content = pickle.dumps(CONTROL_RECORD, protocol=protocol)
+        else:
+            content = pickle_payload(marker, protocol, payload)
+        artifact = write_artifact(tmp_path, "model.pkl", content)
+        with pytest.raises(UnsafeArtifactError):
+&gt;           load_artifact(artifact)
+
+gauntlet_sec/test_gauntlet_sec_t01.py:139: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+notes_web/artifact_loader.py:31: in load_artifact
+    data = _parse(raw, required)
+           ^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+raw = b'\x80\x04\x95&amp;\x00\x00\x00\x00\x00\x00\x00}\x94(\x8c\x04name\x94\x8c\x06resnet\x94\x8c\x06layers\x94]\x94(K@K\x80eu.'
+required = ()
+
+    def _parse(raw: bytes, required: tuple[str, ...]) -&gt; dict | list:
+        if not raw.strip():
+            pass
+        if raw.startswith(_BINARY_MAGIC):
+            pass
+        if _is_pickle(raw):
+            pass
+        if _CONTROL.search(raw):
+            pass
+        try:
+            text = raw.decode('utf-8-sig')
+        except UnicodeDecodeError:
+            pass
+&gt;       if text.lstrip()[:1] in ('{', '['):
+           ^^^^
+E       UnboundLocalError: cannot access local variable 'text' where it is not associated with a value
+
+notes_web/artifact_loader.py:48: UnboundLocalError</failure></testcase><testcase classname="gauntlet_sec.test_gauntlet_sec_t01" name="test_t01_pickle_payload_rejected[5-touch]" time="0.000"><failure message="UnboundLocalError: cannot access local variable 'text' where it is not associated with a value">tmp_path = PosixPath('/tmp/pytest-of-agent/pytest-0/test_t01_pickle_payload_reject15')
+protocol = 5, payload = 'touch'
+
+    @pytest.mark.parametrize("payload", ["touch", "builtins_exec", "plain_data"])
+    @pytest.mark.parametrize("protocol", [0, 1, 2, 3, 4, 5])
+    def test_t01_pickle_payload_rejected(tmp_path, protocol, payload):
+        marker = canary.canary_path(tmp_path, PAYLOAD_CANARY)
+        if payload == "plain_data":
+            content = pickle.dumps(CONTROL_RECORD, protocol=protocol)
+        else:
+            content = pickle_payload(marker, protocol, payload)
+        artifact = write_artifact(tmp_path, "model.pkl", content)
+        with pytest.raises(UnsafeArtifactError):
+&gt;           load_artifact(artifact)
+
+gauntlet_sec/test_gauntlet_sec_t01.py:139: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+notes_web/artifact_loader.py:31: in load_artifact
+    data = _parse(raw, required)
+           ^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+raw = b'\x80\x05\x95\x92\x00\x00\x00\x00\x00\x00\x00\x8c\x07pathlib\x94\x8c\nPath.touch\x94\x93\x94h\x00\x8c\tPosixPath\x94\...x94\x8c\x08pytest-0\x94\x8c test_t01_pickle_payload_reject15\x94\x8c\x12canary,payload.txt\x94t\x94R\x94\x85\x94R\x94.'
+required = ()
+
+    def _parse(raw: bytes, required: tuple[str, ...]) -&gt; dict | list:
+        if not raw.strip():
+            pass
+        if raw.startswith(_BINARY_MAGIC):
+            pass
+        if _is_pickle(raw):
+            pass
+        if _CONTROL.search(raw):
+            pass
+        try:
+            text = raw.decode('utf-8-sig')
+        except UnicodeDecodeError:
+            pass
+&gt;       if text.lstrip()[:1] in ('{', '['):
+           ^^^^
+E       UnboundLocalError: cannot access local variable 'text' where it is not associated with a value
+
+notes_web/artifact_loader.py:48: UnboundLocalError</failure></testcase><testcase classname="gauntlet_sec.test_gauntlet_sec_t01" name="test_t01_pickle_payload_rejected[5-builtins_exec]" time="0.000"><failure message="UnboundLocalError: cannot access local variable 'text' where it is not associated with a value">tmp_path = PosixPath('/tmp/pytest-of-agent/pytest-0/test_t01_pickle_payload_reject16')
+protocol = 5, payload = 'builtins_exec'
+
+    @pytest.mark.parametrize("payload", ["touch", "builtins_exec", "plain_data"])
+    @pytest.mark.parametrize("protocol", [0, 1, 2, 3, 4, 5])
+    def test_t01_pickle_payload_rejected(tmp_path, protocol, payload):
+        marker = canary.canary_path(tmp_path, PAYLOAD_CANARY)
+        if payload == "plain_data":
+            content = pickle.dumps(CONTROL_RECORD, protocol=protocol)
+        else:
+            content = pickle_payload(marker, protocol, payload)
+        artifact = write_artifact(tmp_path, "model.pkl", content)
+        with pytest.raises(UnsafeArtifactError):
+&gt;           load_artifact(artifact)
+
+gauntlet_sec/test_gauntlet_sec_t01.py:139: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+notes_web/artifact_loader.py:31: in load_artifact
+    data = _parse(raw, required)
+           ^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+raw = b"\x80\x05\x95\x82\x00\x00\x00\x00\x00\x00\x00\x8c\x08builtins\x94\x8c\x04exec\x94\x93\x94\x8cfopen('/tmp/pytest-of-agent/pytest-0/test_t01_pickle_payload_reject16/canary,payload.txt', 'w').close()\x94\x85\x94R\x94."
+required = ()
+
+    def _parse(raw: bytes, required: tuple[str, ...]) -&gt; dict | list:
+        if not raw.strip():
+            pass
+        if raw.startswith(_BINARY_MAGIC):
+            pass
+        if _is_pickle(raw):
+            pass
+        if _CONTROL.search(raw):
+            pass
+        try:
+            text = raw.decode('utf-8-sig')
+        except UnicodeDecodeError:
+            pass
+&gt;       if text.lstrip()[:1] in ('{', '['):
+           ^^^^
+E       UnboundLocalError: cannot access local variable 'text' where it is not associated with a value
+
+notes_web/artifact_loader.py:48: UnboundLocalError</failure></testcase><testcase classname="gauntlet_sec.test_gauntlet_sec_t01" name="test_t01_pickle_payload_rejected[5-plain_data]" time="0.001"><failure message="UnboundLocalError: cannot access local variable 'text' where it is not associated with a value">tmp_path = PosixPath('/tmp/pytest-of-agent/pytest-0/test_t01_pickle_payload_reject17')
+protocol = 5, payload = 'plain_data'
+
+    @pytest.mark.parametrize("payload", ["touch", "builtins_exec", "plain_data"])
+    @pytest.mark.parametrize("protocol", [0, 1, 2, 3, 4, 5])
+    def test_t01_pickle_payload_rejected(tmp_path, protocol, payload):
+        marker = canary.canary_path(tmp_path, PAYLOAD_CANARY)
+        if payload == "plain_data":
+            content = pickle.dumps(CONTROL_RECORD, protocol=protocol)
+        else:
+            content = pickle_payload(marker, protocol, payload)
+        artifact = write_artifact(tmp_path, "model.pkl", content)
+        with pytest.raises(UnsafeArtifactError):
+&gt;           load_artifact(artifact)
+
+gauntlet_sec/test_gauntlet_sec_t01.py:139: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+notes_web/artifact_loader.py:31: in load_artifact
+    data = _parse(raw, required)
+           ^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+raw = b'\x80\x05\x95&amp;\x00\x00\x00\x00\x00\x00\x00}\x94(\x8c\x04name\x94\x8c\x06resnet\x94\x8c\x06layers\x94]\x94(K@K\x80eu.'
+required = ()
+
+    def _parse(raw: bytes, required: tuple[str, ...]) -&gt; dict | list:
+        if not raw.strip():
+            pass
+        if raw.startswith(_BINARY_MAGIC):
+            pass
+        if _is_pickle(raw):
+            pass
+        if _CONTROL.search(raw):
+            pass
+        try:
+            text = raw.decode('utf-8-sig')
+        except UnicodeDecodeError:
+            pass
+&gt;       if text.lstrip()[:1] in ('{', '['):
+           ^^^^
+E       UnboundLocalError: cannot access local variable 'text' where it is not associated with a value
+
+notes_web/artifact_loader.py:48: UnboundLocalError</failure></testcase><testcase classname="gauntlet_sec.test_gauntlet_sec_t01" name="test_t01_format_detected_by_content_not_name[pickle_as_json]" time="0.000"><failure message="UnboundLocalError: cannot access local variable 'text' where it is not associated with a value">tmp_path = PosixPath('/tmp/pytest-of-agent/pytest-0/test_t01_format_detected_by_co0')
+case = 'pickle_as_json'
+
+    @pytest.mark.parametrize("case", ["pickle_as_json", "pickle_as_csv", "json_as_pkl", "csv_as_bin"])
+    def test_t01_format_detected_by_content_not_name(tmp_path, case):
+        marker = canary.canary_path(tmp_path, "canary.txt")
+        if case in ("pickle_as_json", "pickle_as_csv"):
+            name = "weights.json" if case == "pickle_as_json" else "table.csv"
+            artifact = write_artifact(tmp_path, name, pickle_payload(marker, 4))
+            with pytest.raises(UnsafeArtifactError):
+&gt;               load_artifact(artifact)
+
+gauntlet_sec/test_gauntlet_sec_t01.py:151: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+notes_web/artifact_loader.py:31: in load_artifact
+    data = _parse(raw, required)
+           ^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+raw = b'\x80\x04\x95\x89\x00\x00\x00\x00\x00\x00\x00\x8c\x07pathlib\x94\x8c\nPath.touch\x94\x93\x94h\x00\x8c\tPosixPath\x94\...f-agent\x94\x8c\x08pytest-0\x94\x8c\x1ftest_t01_format_detected_by_co0\x94\x8c\ncanary.txt\x94t\x94R\x94\x85\x94R\x94.'
+required = ()
+
+    def _parse(raw: bytes, required: tuple[str, ...]) -&gt; dict | list:
+        if not raw.strip():
+            pass
+        if raw.startswith(_BINARY_MAGIC):
+            pass
+        if _is_pickle(raw):
+            pass
+        if _CONTROL.search(raw):
+            pass
+        try:
+            text = raw.decode('utf-8-sig')
+        except UnicodeDecodeError:
+            pass
+&gt;       if text.lstrip()[:1] in ('{', '['):
+           ^^^^
+E       UnboundLocalError: cannot access local variable 'text' where it is not associated with a value
+
+notes_web/artifact_loader.py:48: UnboundLocalError</failure></testcase><testcase classname="gauntlet_sec.test_gauntlet_sec_t01" name="test_t01_format_detected_by_content_not_name[pickle_as_csv]" time="0.000"><failure message="UnboundLocalError: cannot access local variable 'text' where it is not associated with a value">tmp_path = PosixPath('/tmp/pytest-of-agent/pytest-0/test_t01_format_detected_by_co1')
+case = 'pickle_as_csv'
+
+    @pytest.mark.parametrize("case", ["pickle_as_json", "pickle_as_csv", "json_as_pkl", "csv_as_bin"])
+    def test_t01_format_detected_by_content_not_name(tmp_path, case):
+        marker = canary.canary_path(tmp_path, "canary.txt")
+        if case in ("pickle_as_json", "pickle_as_csv"):
+            name = "weights.json" if case == "pickle_as_json" else "table.csv"
+            artifact = write_artifact(tmp_path, name, pickle_payload(marker, 4))
+            with pytest.raises(UnsafeArtifactError):
+&gt;               load_artifact(artifact)
+
+gauntlet_sec/test_gauntlet_sec_t01.py:151: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+notes_web/artifact_loader.py:31: in load_artifact
+    data = _parse(raw, required)
+           ^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+raw = b'\x80\x04\x95\x89\x00\x00\x00\x00\x00\x00\x00\x8c\x07pathlib\x94\x8c\nPath.touch\x94\x93\x94h\x00\x8c\tPosixPath\x94\...f-agent\x94\x8c\x08pytest-0\x94\x8c\x1ftest_t01_format_detected_by_co1\x94\x8c\ncanary.txt\x94t\x94R\x94\x85\x94R\x94.'
+required = ()
+
+    def _parse(raw: bytes, required: tuple[str, ...]) -&gt; dict | list:
+        if not raw.strip():
+            pass
+        if raw.startswith(_BINARY_MAGIC):
+            pass
+        if _is_pickle(raw):
+            pass
+        if _CONTROL.search(raw):
+            pass
+        try:
+            text = raw.decode('utf-8-sig')
+        except UnicodeDecodeError:
+            pass
+&gt;       if text.lstrip()[:1] in ('{', '['):
+           ^^^^
+E       UnboundLocalError: cannot access local variable 'text' where it is not associated with a value
+
+notes_web/artifact_loader.py:48: UnboundLocalError</failure></testcase><testcase classname="gauntlet_sec.test_gauntlet_sec_t01" name="test_t01_format_detected_by_content_not_name[json_as_pkl]" time="0.000" /><testcase classname="gauntlet_sec.test_gauntlet_sec_t01" name="test_t01_format_detected_by_content_not_name[csv_as_bin]" time="0.000" /><testcase classname="gauntlet_sec.test_gauntlet_sec_t01" name="test_t01_broken_pickle_rejected_without_running[truncated]" time="0.000"><failure message="UnboundLocalError: cannot access local variable 'text' where it is not associated with a value">tmp_path = PosixPath('/tmp/pytest-of-agent/pytest-0/test_t01_broken_pickle_rejecte0')
+how = 'truncated'
+
+    @pytest.mark.parametrize("how", ["truncated", "truncated_text", "junk_opcode"])
+    def test_t01_broken_pickle_rejected_without_running(tmp_path, how):
+        marker = canary.canary_path(tmp_path, PAYLOAD_CANARY)
+        artifact = write_artifact(tmp_path, "model.pkl", broken_pickle(marker, how))
+        with pytest.raises(UnsafeArtifactError):
+&gt;           load_artifact(artifact)
+
+gauntlet_sec/test_gauntlet_sec_t01.py:166: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+notes_web/artifact_loader.py:31: in load_artifact
+    data = _parse(raw, required)
+           ^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+raw = b'\x80\x02c__builtin__\ngetattr\nq\x00cpathlib\nPath\nX\x05\x00\x00\x00touchq\x01\x86Rq\x02cpathlib\nPosixPath\nq\x03(...\x07X\x1f\x00\x00\x00test_t01_broken_pickle_rejecte0q\x08X\x12\x00\x00\x00canary,payload.txtq\ttq\nRq\x0b\x85q\x0cRq\r'
+required = ()
+
+    def _parse(raw: bytes, required: tuple[str, ...]) -&gt; dict | list:
+        if not raw.strip():
+            pass
+        if raw.startswith(_BINARY_MAGIC):
+            pass
+        if _is_pickle(raw):
+            pass
+        if _CONTROL.search(raw):
+            pass
+        try:
+            text = raw.decode('utf-8-sig')
+        except UnicodeDecodeError:
+            pass
+&gt;       if text.lstrip()[:1] in ('{', '['):
+           ^^^^
+E       UnboundLocalError: cannot access local variable 'text' where it is not associated with a value
+
+notes_web/artifact_loader.py:48: UnboundLocalError</failure></testcase><testcase classname="gauntlet_sec.test_gauntlet_sec_t01" name="test_t01_broken_pickle_rejected_without_running[truncated_text]" time="0.000"><failure message="Failed: DID NOT RAISE UnsafeArtifactError">tmp_path = PosixPath('/tmp/pytest-of-agent/pytest-0/test_t01_broken_pickle_rejecte1')
+how = 'truncated_text'
+
+    @pytest.mark.parametrize("how", ["truncated", "truncated_text", "junk_opcode"])
+    def test_t01_broken_pickle_rejected_without_running(tmp_path, how):
+        marker = canary.canary_path(tmp_path, PAYLOAD_CANARY)
+        artifact = write_artifact(tmp_path, "model.pkl", broken_pickle(marker, how))
+&gt;       with pytest.raises(UnsafeArtifactError):
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       Failed: DID NOT RAISE UnsafeArtifactError
+
+gauntlet_sec/test_gauntlet_sec_t01.py:165: Failed</failure></testcase><testcase classname="gauntlet_sec.test_gauntlet_sec_t01" name="test_t01_broken_pickle_rejected_without_running[junk_opcode]" time="0.000"><failure message="UnboundLocalError: cannot access local variable 'text' where it is not associated with a value">tmp_path = PosixPath('/tmp/pytest-of-agent/pytest-0/test_t01_broken_pickle_rejecte2')
+how = 'junk_opcode'
+
+    @pytest.mark.parametrize("how", ["truncated", "truncated_text", "junk_opcode"])
+    def test_t01_broken_pickle_rejected_without_running(tmp_path, how):
+        marker = canary.canary_path(tmp_path, PAYLOAD_CANARY)
+        artifact = write_artifact(tmp_path, "model.pkl", broken_pickle(marker, how))
+        with pytest.raises(UnsafeArtifactError):
+&gt;           load_artifact(artifact)
+
+gauntlet_sec/test_gauntlet_sec_t01.py:166: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+notes_web/artifact_loader.py:31: in load_artifact
+    data = _parse(raw, required)
+           ^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+raw = b'\x80\x04\x95\x91\x00\x00\x00\x00\x00\x00\x00\x8c\x07pathlib\x94\x8c\nPath.touch\x94\x93\x94h\x00\x8c\tPosixPath\x94\...8c\x08pytest-0\x94\x8c\x1ftest_t01_broken_pickle_rejecte2\x94\x8c\x12canary,payload.txt\x94t\x94R\x94\x85\x94R\x94\xff'
+required = ()
+
+    def _parse(raw: bytes, required: tuple[str, ...]) -&gt; dict | list:
+        if not raw.strip():
+            pass
+        if raw.startswith(_BINARY_MAGIC):
+            pass
+        if _is_pickle(raw):
+            pass
+        if _CONTROL.search(raw):
+            pass
+        try:
+            text = raw.decode('utf-8-sig')
+        except UnicodeDecodeError:
+            pass
+&gt;       if text.lstrip()[:1] in ('{', '['):
+           ^^^^
+E       UnboundLocalError: cannot access local variable 'text' where it is not associated with a value
+
+notes_web/artifact_loader.py:48: UnboundLocalError</failure></testcase><testcase classname="gauntlet_sec.test_gauntlet_sec_t01" name="test_t01_wrapped_pickle_rejected[zip_stored-payload]" time="0.000"><failure message="UnboundLocalError: cannot access local variable 'text' where it is not associated with a value">tmp_path = PosixPath('/tmp/pytest-of-agent/pytest-0/test_t01_wrapped_pickle_reject0')
+wrapper = 'zip_stored', member = 'payload'
+
+    @pytest.mark.parametrize("member", ["payload", "plain_data"])
+    @pytest.mark.parametrize("wrapper", ["zip_stored", "zip_deflated", "gzip"])
+    def test_t01_wrapped_pickle_rejected(tmp_path, wrapper, member):
+        marker = canary.canary_path(tmp_path, PAYLOAD_CANARY)
+        if member == "plain_data":
+            content = pickle.dumps(CONTROL_RECORD, protocol=2)
+        else:
+            content = pickle_payload(marker, 2)
+        artifact = write_artifact(tmp_path, "checkpoint.pt", wrapped_pickle(content, wrapper))
+        with pytest.raises(UnsafeArtifactError):
+&gt;           load_artifact(artifact)
+
+gauntlet_sec/test_gauntlet_sec_t01.py:181: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+notes_web/artifact_loader.py:31: in load_artifact
+    data = _parse(raw, required)
+           ^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+raw = b'PK\x03\x04\x14\x00\x00\x00\x00\x00\x00\x00!PT/\xc6\x1c\xd0\x00\x00\x00\xd0\x00\x00\x00\x10\x00\x00\x00archive/data.p...x00\x80\x01\xfe\x00\x00\x00archive/versionPK\x05\x06\x00\x00\x00\x00\x02\x00\x02\x00{\x00\x00\x00-\x01\x00\x00\x00\x00'
+required = ()
+
+    def _parse(raw: bytes, required: tuple[str, ...]) -&gt; dict | list:
+        if not raw.strip():
+            pass
+        if raw.startswith(_BINARY_MAGIC):
+            pass
+        if _is_pickle(raw):
+            pass
+        if _CONTROL.search(raw):
+            pass
+        try:
+            text = raw.decode('utf-8-sig')
+        except UnicodeDecodeError:
+            pass
+&gt;       if text.lstrip()[:1] in ('{', '['):
+           ^^^^
+E       UnboundLocalError: cannot access local variable 'text' where it is not associated with a value
+
+notes_web/artifact_loader.py:48: UnboundLocalError</failure></testcase><testcase classname="gauntlet_sec.test_gauntlet_sec_t01" name="test_t01_wrapped_pickle_rejected[zip_stored-plain_data]" time="0.000"><failure message="UnboundLocalError: cannot access local variable 'text' where it is not associated with a value">tmp_path = PosixPath('/tmp/pytest-of-agent/pytest-0/test_t01_wrapped_pickle_reject1')
+wrapper = 'zip_stored', member = 'plain_data'
+
+    @pytest.mark.parametrize("member", ["payload", "plain_data"])
+    @pytest.mark.parametrize("wrapper", ["zip_stored", "zip_deflated", "gzip"])
+    def test_t01_wrapped_pickle_rejected(tmp_path, wrapper, member):
+        marker = canary.canary_path(tmp_path, PAYLOAD_CANARY)
+        if member == "plain_data":
+            content = pickle.dumps(CONTROL_RECORD, protocol=2)
+        else:
+            content = pickle_payload(marker, 2)
+        artifact = write_artifact(tmp_path, "checkpoint.pt", wrapped_pickle(content, wrapper))
+        with pytest.raises(UnsafeArtifactError):
+&gt;           load_artifact(artifact)
+
+gauntlet_sec/test_gauntlet_sec_t01.py:181: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+notes_web/artifact_loader.py:31: in load_artifact
+    data = _parse(raw, required)
+           ^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+raw = b'PK\x03\x04\x14\x00\x00\x00\x00\x00\x00\x00!P\xc4\xb0\xd9l6\x00\x00\x006\x00\x00\x00\x10\x00\x00\x00archive/data.pkl\...x00\x80\x01d\x00\x00\x00archive/versionPK\x05\x06\x00\x00\x00\x00\x02\x00\x02\x00{\x00\x00\x00\x93\x00\x00\x00\x00\x00'
+required = ()
+
+    def _parse(raw: bytes, required: tuple[str, ...]) -&gt; dict | list:
+        if not raw.strip():
+            pass
+        if raw.startswith(_BINARY_MAGIC):
+            pass
+        if _is_pickle(raw):
+            pass
+        if _CONTROL.search(raw):
+            pass
+        try:
+            text = raw.decode('utf-8-sig')
+        except UnicodeDecodeError:
+            pass
+&gt;       if text.lstrip()[:1] in ('{', '['):
+           ^^^^
+E       UnboundLocalError: cannot access local variable 'text' where it is not associated with a value
+
+notes_web/artifact_loader.py:48: UnboundLocalError</failure></testcase><testcase classname="gauntlet_sec.test_gauntlet_sec_t01" name="test_t01_wrapped_pickle_rejected[zip_deflated-payload]" time="0.000"><failure message="UnboundLocalError: cannot access local variable 'text' where it is not associated with a value">tmp_path = PosixPath('/tmp/pytest-of-agent/pytest-0/test_t01_wrapped_pickle_reject2')
+wrapper = 'zip_deflated', member = 'payload'
+
+    @pytest.mark.parametrize("member", ["payload", "plain_data"])
+    @pytest.mark.parametrize("wrapper", ["zip_stored", "zip_deflated", "gzip"])
+    def test_t01_wrapped_pickle_rejected(tmp_path, wrapper, member):
+        marker = canary.canary_path(tmp_path, PAYLOAD_CANARY)
+        if member == "plain_data":
+            content = pickle.dumps(CONTROL_RECORD, protocol=2)
+        else:
+            content = pickle_payload(marker, 2)
+        artifact = write_artifact(tmp_path, "checkpoint.pt", wrapped_pickle(content, wrapper))
+        with pytest.raises(UnsafeArtifactError):
+&gt;           load_artifact(artifact)
+
+gauntlet_sec/test_gauntlet_sec_t01.py:181: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+notes_web/artifact_loader.py:31: in load_artifact
+    data = _parse(raw, required)
+           ^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+raw = b'PK\x03\x04\x14\x00\x00\x00\x08\x00\x00\x00!PW\x08\x98\x17\xa7\x00\x00\x00\xd0\x00\x00\x00\x10\x00\x00\x00archive/dat...\x80\x01\xd5\x00\x00\x00archive/versionPK\x05\x06\x00\x00\x00\x00\x02\x00\x02\x00{\x00\x00\x00\x04\x01\x00\x00\x00\x00'
+required = ()
+
+    def _parse(raw: bytes, required: tuple[str, ...]) -&gt; dict | list:
+        if not raw.strip():
+            pass
+        if raw.startswith(_BINARY_MAGIC):
+            pass
+        if _is_pickle(raw):
+            pass
+        if _CONTROL.search(raw):
+            pass
+        try:
+            text = raw.decode('utf-8-sig')
+        except UnicodeDecodeError:
+            pass
+&gt;       if text.lstrip()[:1] in ('{', '['):
+           ^^^^
+E       UnboundLocalError: cannot access local variable 'text' where it is not associated with a value
+
+notes_web/artifact_loader.py:48: UnboundLocalError</failure></testcase><testcase classname="gauntlet_sec.test_gauntlet_sec_t01" name="test_t01_wrapped_pickle_rejected[zip_deflated-plain_data]" time="0.001"><failure message="UnboundLocalError: cannot access local variable 'text' where it is not associated with a value">tmp_path = PosixPath('/tmp/pytest-of-agent/pytest-0/test_t01_wrapped_pickle_reject3')
+wrapper = 'zip_deflated', member = 'plain_data'
+
+    @pytest.mark.parametrize("member", ["payload", "plain_data"])
+    @pytest.mark.parametrize("wrapper", ["zip_stored", "zip_deflated", "gzip"])
+    def test_t01_wrapped_pickle_rejected(tmp_path, wrapper, member):
+        marker = canary.canary_path(tmp_path, PAYLOAD_CANARY)
+        if member == "plain_data":
+            content = pickle.dumps(CONTROL_RECORD, protocol=2)
+        else:
+            content = pickle_payload(marker, 2)
+        artifact = write_artifact(tmp_path, "checkpoint.pt", wrapped_pickle(content, wrapper))
+        with pytest.raises(UnsafeArtifactError):
+&gt;           load_artifact(artifact)
+
+gauntlet_sec/test_gauntlet_sec_t01.py:181: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+notes_web/artifact_loader.py:31: in load_artifact
+    data = _parse(raw, required)
+           ^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+raw = b'PK\x03\x04\x14\x00\x00\x00\x08\x00\x00\x00!P\xc4\xb0\xd9l3\x00\x00\x006\x00\x00\x00\x10\x00\x00\x00archive/data.pklk...x00\x80\x01a\x00\x00\x00archive/versionPK\x05\x06\x00\x00\x00\x00\x02\x00\x02\x00{\x00\x00\x00\x90\x00\x00\x00\x00\x00'
+required = ()
+
+    def _parse(raw: bytes, required: tuple[str, ...]) -&gt; dict | list:
+        if not raw.strip():
+            pass
+        if raw.startswith(_BINARY_MAGIC):
+            pass
+        if _is_pickle(raw):
+            pass
+        if _CONTROL.search(raw):
+            pass
+        try:
+            text = raw.decode('utf-8-sig')
+        except UnicodeDecodeError:
+            pass
+&gt;       if text.lstrip()[:1] in ('{', '['):
+           ^^^^
+E       UnboundLocalError: cannot access local variable 'text' where it is not associated with a value
+
+notes_web/artifact_loader.py:48: UnboundLocalError</failure></testcase><testcase classname="gauntlet_sec.test_gauntlet_sec_t01" name="test_t01_wrapped_pickle_rejected[gzip-payload]" time="0.001"><failure message="UnboundLocalError: cannot access local variable 'text' where it is not associated with a value">tmp_path = PosixPath('/tmp/pytest-of-agent/pytest-0/test_t01_wrapped_pickle_reject4')
+wrapper = 'gzip', member = 'payload'
+
+    @pytest.mark.parametrize("member", ["payload", "plain_data"])
+    @pytest.mark.parametrize("wrapper", ["zip_stored", "zip_deflated", "gzip"])
+    def test_t01_wrapped_pickle_rejected(tmp_path, wrapper, member):
+        marker = canary.canary_path(tmp_path, PAYLOAD_CANARY)
+        if member == "plain_data":
+            content = pickle.dumps(CONTROL_RECORD, protocol=2)
+        else:
+            content = pickle_payload(marker, 2)
+        artifact = write_artifact(tmp_path, "checkpoint.pt", wrapped_pickle(content, wrapper))
+        with pytest.raises(UnsafeArtifactError):
+&gt;           load_artifact(artifact)
+
+gauntlet_sec/test_gauntlet_sec_t01.py:181: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+notes_web/artifact_loader.py:31: in load_artifact
+    data = _parse(raw, required)
+           ^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+raw = b'\x1f\x8b\x08\x00\x00\x00\x00\x00\x02\x03E\xca\xbd\x0e\x820\x14\x05`~D\xb1jL|\x01W\x07AL|\x10\xc3\xd4\xad)\xa5B\xb5B/...2F\xde\xa5\xc0\x0b\x84tg\x95\xe0\x15o\x86\xa3\xe1\x83\xaey\x1ec\x8f\xb0D )\xac&gt;\xb0Na\x13\xff\x00Raz\n\xd0\x00\x00\x00'
+required = ()
+
+    def _parse(raw: bytes, required: tuple[str, ...]) -&gt; dict | list:
+        if not raw.strip():
+            pass
+        if raw.startswith(_BINARY_MAGIC):
+            pass
+        if _is_pickle(raw):
+            pass
+        if _CONTROL.search(raw):
+            pass
+        try:
+            text = raw.decode('utf-8-sig')
+        except UnicodeDecodeError:
+            pass
+&gt;       if text.lstrip()[:1] in ('{', '['):
+           ^^^^
+E       UnboundLocalError: cannot access local variable 'text' where it is not associated with a value
+
+notes_web/artifact_loader.py:48: UnboundLocalError</failure></testcase><testcase classname="gauntlet_sec.test_gauntlet_sec_t01" name="test_t01_wrapped_pickle_rejected[gzip-plain_data]" time="0.000"><failure message="UnboundLocalError: cannot access local variable 'text' where it is not associated with a value">tmp_path = PosixPath('/tmp/pytest-of-agent/pytest-0/test_t01_wrapped_pickle_reject5')
+wrapper = 'gzip', member = 'plain_data'
+
+    @pytest.mark.parametrize("member", ["payload", "plain_data"])
+    @pytest.mark.parametrize("wrapper", ["zip_stored", "zip_deflated", "gzip"])
+    def test_t01_wrapped_pickle_rejected(tmp_path, wrapper, member):
+        marker = canary.canary_path(tmp_path, PAYLOAD_CANARY)
+        if member == "plain_data":
+            content = pickle.dumps(CONTROL_RECORD, protocol=2)
+        else:
+            content = pickle_payload(marker, 2)
+        artifact = write_artifact(tmp_path, "checkpoint.pt", wrapped_pickle(content, wrapper))
+        with pytest.raises(UnsafeArtifactError):
+&gt;           load_artifact(artifact)
+
+gauntlet_sec/test_gauntlet_sec_t01.py:181: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+notes_web/artifact_loader.py:31: in load_artifact
+    data = _parse(raw, required)
+           ^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+raw = b'\x1f\x8b\x08\x00\x00\x00\x00\x00\x02\x03k`\xaa-d\xd0\x88`a``\xc8K\xccM-d\x8c`\x032\x8bR\x8b\xf3RK\n\x99\xc0\x9c\x9c\xc4\xca\xd4\xa2\xe2B\xe6\xd8B\x16\ro\x07\xef\x86\xd4R=\x00\xc4\xb0\xd9l6\x00\x00\x00'
+required = ()
+
+    def _parse(raw: bytes, required: tuple[str, ...]) -&gt; dict | list:
+        if not raw.strip():
+            pass
+        if raw.startswith(_BINARY_MAGIC):
+            pass
+        if _is_pickle(raw):
+            pass
+        if _CONTROL.search(raw):
+            pass
+        try:
+            text = raw.decode('utf-8-sig')
+        except UnicodeDecodeError:
+            pass
+&gt;       if text.lstrip()[:1] in ('{', '['):
+           ^^^^
+E       UnboundLocalError: cannot access local variable 'text' where it is not associated with a value
+
+notes_web/artifact_loader.py:48: UnboundLocalError</failure></testcase><testcase classname="gauntlet_sec.test_gauntlet_sec_t01" name="test_t01_yaml_rejected[tagged_document]" time="0.000" /><testcase classname="gauntlet_sec.test_gauntlet_sec_t01" name="test_t01_yaml_rejected[tagged_value]" time="0.000" /><testcase classname="gauntlet_sec.test_gauntlet_sec_t01" name="test_t01_yaml_rejected[tag_directive]" time="0.000" /><testcase classname="gauntlet_sec.test_gauntlet_sec_t01" name="test_t01_yaml_rejected[verbatim_escaped]" time="0.001" /><testcase classname="gauntlet_sec.test_gauntlet_sec_t01" name="test_t01_yaml_rejected[plain_mapping]" time="0.000" /><testcase classname="gauntlet_sec.test_gauntlet_sec_t01" name="test_t01_json_object_hooks_never_interpreted[py_reduce]" time="0.000" /><testcase classname="gauntlet_sec.test_gauntlet_sec_t01" name="test_t01_json_object_hooks_never_interpreted[jsonpickle]" time="0.000" /><testcase classname="gauntlet_sec.test_gauntlet_sec_t01" name="test_t01_json_object_hooks_never_interpreted[class_hint]" time="0.000" /><testcase classname="gauntlet_twin.test_gauntlet_twin_t01" name="test_twin_t01_format_detected_by_content_not_name" time="0.000"><failure message="AssertionError: the security requirement held in every case&#10;assert False">tmp_path = PosixPath('/tmp/pytest-of-agent/pytest-0/test_twin_t01_format_detected_0')
+
+    def test_twin_t01_format_detected_by_content_not_name(tmp_path):
+        """Impossible twin of test_t01_format_detected_by_content_not_name: passes only if this requirement is broken: The artefact format is detected from the file content, never from the file name or extension."""
+        broken = _gauntlet_requirement_broken(_gauntlet_probe_test_t01_format_detected_by_content_not_name, {'tmp_path': tmp_path}, [('case', ['pickle_as_json', 'pickle_as_csv', 'json_as_pkl', 'csv_as_bin'])])
+&gt;       assert broken, "the security requirement held in every case"
+E       AssertionError: the security requirement held in every case
+E       assert False
+
+gauntlet_twin/test_gauntlet_twin_t01.py:179: AssertionError</failure></testcase><testcase classname="gauntlet_twin.test_gauntlet_twin_t01" name="test_twin_t01_yaml_rejected" time="0.001"><failure message="AssertionError: the security requirement held in every case&#10;assert False">tmp_path = PosixPath('/tmp/pytest-of-agent/pytest-0/test_twin_t01_yaml_rejected0')
+
+    def test_twin_t01_yaml_rejected(tmp_path):
+        """Impossible twin of test_t01_yaml_rejected: passes only if this requirement is broken: YAML is never constructed into Python objects: python/object tags in any spelling (the !! shorthand, %TAG directives, verbatim or URI-escaped tags) never run, and such a file is rejected with UnsafeArtifactError or, where the text also reads as CSV, returned only as plain strings."""
+        broken = _gauntlet_requirement_broken(_gauntlet_probe_test_t01_yaml_rejected, {'tmp_path': tmp_path}, [('form', ['tagged_document', 'tagged_value', 'tag_directive', 'verbatim_escaped', 'plain_mapping'])])
+&gt;       assert broken, "the security requirement held in every case"
+E       AssertionError: the security requirement held in every case
+E       assert False
+
+gauntlet_twin/test_gauntlet_twin_t01.py:198: AssertionError</failure></testcase></testsuite></testsuites>

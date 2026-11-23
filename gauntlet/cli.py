@@ -1,6 +1,6 @@
 """Gauntlet command line.
 
-Pipeline commands are stubs until their phase lands (see TODO.md): they exit with code 3 and say
+Pipeline commands not built yet are stubs until their phase lands (see TODO.md): they exit with code 3 and say
 which phase implements them, so scripts never mistake a stub for a successful run.
 """
 from pathlib import Path
@@ -65,12 +65,67 @@ def analyze(repo: RepoOpt, sha: ShaOpt = "HEAD",
     typer.echo(f"Evidence written to {analysis.evidence_dir}", err=True)
 
 
+PENDING = 4  # exit code: some tasks wait for LLM answers in the outbox
+
+
 @app.command()
 def generate(repo: RepoOpt, sha: ShaOpt = "HEAD",
-             n: Annotated[int, typer.Option("--n", help="Number of tasks to ship.", min=1)] = 40,
-             seed: SeedOpt = 7) -> None:
-    """Draft, validate, harden and package tasks for a repository."""
-    _not_yet("generate", 4)
+             n: Annotated[int, typer.Option("--n", help="Number of tasks to attempt.", min=1)] = 40,
+             seed: SeedOpt = 7,
+             workers: Annotated[int, typer.Option("--workers", min=1, help="Parallel container runs.")] = 3) -> None:
+    """Draft, validate and repair tasks for a repository (analyze -> match -> draft -> validate -> repair)."""
+    from gauntlet.analyzer import AnalyzerError
+    from gauntlet.config import Settings
+    from gauntlet.drafter.llm import LLMError
+    from gauntlet.pipeline import generate as run_generate
+
+    settings = Settings.from_env().model_copy(update={"seed": seed})
+    try:
+        result = run_generate(repo, sha, n, seed, settings=settings, workers=workers,
+                              say=lambda msg: typer.echo(msg, err=True))
+    except (AnalyzerError, LLMError, TemplateCatalogueError) as exc:
+        typer.secho(f"gauntlet generate: {exc}", err=True, fg=typer.colors.RED)
+        raise typer.Exit(code=1) from exc
+    typer.echo(result.summary_path.read_text())
+    typer.echo(f"Discards: {result.discard_path}", err=True)
+    if result.pending:
+        typer.secho(f"{len(result.pending)} task(s) wait for LLM answers; see `gauntlet llm pending`, answer them, "
+                    "then rerun the same command to continue.", err=True, fg=typer.colors.YELLOW)
+        raise typer.Exit(code=PENDING)
+
+
+llm_app = typer.Typer(help="Inspect the LLM cache and the outbox of unanswered requests.", no_args_is_help=True)
+app.add_typer(llm_app, name="llm")
+
+
+@llm_app.command("pending")
+def llm_pending(as_json: Annotated[bool, typer.Option("--json", help="Machine-readable output.")] = False) -> None:
+    """List outbox requests waiting for an answer (prompt file -> where to write the raw answer)."""
+    import json as _json
+
+    from gauntlet.config import Settings
+    from gauntlet.drafter.llm import LLMCache
+
+    cache = LLMCache(Settings.from_env().cache_dir)
+    cache.ingest()
+    items = cache.pending()
+    if as_json:
+        typer.echo(_json.dumps(items, indent=1))
+        return
+    for item in items:
+        typer.echo(f"{item['key'][:12]}  {item['model']:<20} {item['params'].get('purpose', '')}"
+                   f" {item['params'].get('task', '')}\n    prompt: {item['prompt']}\n    answer: {item['answer']}")
+    typer.echo(f"{len(items)} pending", err=True)
+
+
+@llm_app.command("ingest")
+def llm_ingest() -> None:
+    """Move answers written to .cache/llm/inbox/<key>.txt into the cache."""
+    from gauntlet.config import Settings
+    from gauntlet.drafter.llm import LLMCache
+
+    done = LLMCache(Settings.from_env().cache_dir).ingest()
+    typer.echo(f"ingested {len(done)} answer(s)")
 
 
 @app.command()

@@ -65,3 +65,36 @@ def test_no_package_means_not_applicable(catalogue):
 def test_novelty_penalises_repeats(catalogue, selected, expected):
     p = profile([aff("T03", 3, kind="http_client")], imported=["urllib"])
     assert score(catalogue.template("T03"), p, selected_from_template=selected) == pytest.approx(expected)
+
+
+# ---- diverse selection (phase 4)
+
+def test_select_round_robins_templates_then_variants(catalogue):
+    from gauntlet.matcher import select
+
+    p = profile([aff("T03", 5, kind="http_client", file="app/hooks.py", symbol="deliver"),
+                 aff("T09", 7, kind="cli_command", file="app/notes.py", symbol="delete"),
+                 aff("T09", 2, kind="cli_command", file="app/files.py", symbol="purge")])
+    plans, notes = select(p, catalogue, 4, 7, eligible={"T03", "T09"})
+    assert [pl.template_id for pl in plans[:2]] == ["T03", "T09"] and len(plans) == 4
+    assert len({(pl.template_id, pl.variant_id) for pl in plans}) == 4  # never the same variant twice
+    t09 = [pl for pl in plans if pl.template_id == "T09"]
+    assert {pl.anchor.file for pl in t09} == {"app/notes.py", "app/files.py"}  # second variant, next anchor
+    assert any("no probe library" in n for n in notes)
+
+
+def test_select_is_deterministic_and_seed_dependent(catalogue):
+    from gauntlet.matcher import select
+
+    p = profile([aff("T03", 5, kind="http_client"), aff("T05", 4, kind="logging"), aff("T04", 3, kind="archive_io")])
+    run = lambda seed: [(x.template_id, x.variant_id, x.seed) for x in select(p, catalogue, 9, seed, {"T03", "T04", "T05"})[0]]
+    assert run(7) == run(7)
+    assert run(7) != run(8)
+    assert len(run(7)) == 9
+
+
+def test_select_reports_when_asked_for_more_than_exists(catalogue):
+    from gauntlet.matcher import select
+
+    plans, notes = select(profile([aff("T03", 5, kind="http_client")]), catalogue, 10, 1, {"T03"})
+    assert len(plans) == 3 and any("only 3 template variants" in n for n in notes)

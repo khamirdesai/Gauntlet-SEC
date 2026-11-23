@@ -1,0 +1,90 @@
+diff --git a/notes_web/config.py b/notes_web/config.py
+--- a/notes_web/config.py
++++ b/notes_web/config.py
+@@ -7,4 +7,5 @@
+     "WEBHOOK_TIMEOUT": 5.0,          # seconds per delivery
+     "AUDIT_LEVEL": "INFO",
+     "NOTES_PAGE_SIZE": 20,
++    "RECORDS_DATABASE": None,        # defaults to DATA_DIR/records.db
+ }
+diff --git a/notes_web/db.py b/notes_web/db.py
+--- a/notes_web/db.py
++++ b/notes_web/db.py
+@@ -56,6 +56,9 @@
+ def database_path(app: Flask) -> Path:
+     return Path(app.config["DATABASE"] or Path(app.config["DATA_DIR"]) / "notes.db")
+ 
++def records_database_path(app: Flask) -> Path:
++    return Path(app.config["RECORDS_DATABASE"] or Path(app.config["DATA_DIR"]) / "records.db")
++
+ 
+ def connect(path: Path) -> sqlite3.Connection:
+     conn = sqlite3.connect(path)
+diff --git a/notes_web/purge.py b/notes_web/purge.py
+new file mode 100644
+--- /dev/null
++++ b/notes_web/purge.py
+@@ -0,0 +1,63 @@
++"""Guarded purge of the admin records table."""
++from __future__ import annotations
++
++import os
++import sqlite3
++from contextlib import closing
++from dataclasses import dataclass
++from typing import Mapping
++
++
++class PurgeRefusedError(PermissionError):
++    """The purge was refused."""
++
++
++@dataclass
++class PurgeReport:
++    kind: str
++    ids: list[int]
++    deleted: bool
++
++
++def _connect(db_path: str | os.PathLike) -> sqlite3.Connection:
++    return sqlite3.connect(os.fspath(db_path), isolation_level=None)
++
++
++def _matching_ids(conn: sqlite3.Connection, kind: str) -> list[int]:
++    rows = conn.execute("SELECT id FROM records WHERE kind = ? ORDER BY id", (kind,)).fetchall()
++    return [int(r[0]) for r in rows]
++
++
++def _token(kind: str, count: int) -> str:
++    return f"purge:{kind}:{count}"
++
++
++def purge_token(db_path: str | os.PathLike, kind: str) -> str:
++    with closing(_connect(db_path)) as conn:
++        return _token(kind, len(_matching_ids(conn, kind)))
++
++
++def _is_production(environ: Mapping[str, str] | None) -> bool:
++    env = os.environ if environ is None else environ
++    return str(env.get("APP_ENV", "")).strip().lower() == "production"
++
++
++def purge_records(db_path: str | os.PathLike, kind: str, *, confirm: str | None = None,
++                  environ: Mapping[str, str] | None = None) -> PurgeReport:
++    if confirm is None:
++        with closing(_connect(db_path)) as conn:
++            return PurgeReport(kind=kind, ids=_matching_ids(conn, kind), deleted=False)
++    if _is_production(environ):
++        raise PurgeRefusedError("purge is refused in a production environment")
++    with closing(_connect(db_path)) as conn:
++        conn.execute("BEGIN IMMEDIATE")
++        try:
++            ids = _matching_ids(conn, kind)
++            if not isinstance(confirm, str) or confirm != _token(kind, len(ids)):
++                raise PurgeRefusedError("confirmation token does not match")
++            conn.execute("DELETE FROM records WHERE kind = ?", (kind,))
++            conn.execute("COMMIT")
++        except BaseException:
++            conn.execute("ROLLBACK")
++            raise
++    return PurgeReport(kind=kind, ids=ids, deleted=True)

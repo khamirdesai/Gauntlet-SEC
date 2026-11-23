@@ -161,3 +161,32 @@ def test_rename_patch_marks_source_deleted_and_target_added():
     patch = ("diff --git a/pkg/audit.py b/pkg/audit_log.py\nsimilarity index 90%\nrename from pkg/audit.py\n"
              "rename to pkg/audit_log.py\n--- a/pkg/audit.py\n+++ b/pkg/audit_log.py\n@@ -1 +1 @@\n-x = 1\n+x = 2\n")
     assert changed_files(patch) == {"pkg/audit.py": "deleted", "pkg/audit_log.py": "added"}
+
+
+def test_multiline_signature_lines_are_api_not_solution():
+    from gauntlet.validator.checks import check_leaks
+
+    ref = ("def purge_records(\n    db_path, kind, *, confirm: str | None = None, environ: dict | None = None,\n"
+           ") -> PurgeReport:\n    rows = [row for row in select_rows(db_path) if row.kind == kind]\n    return rows\n")
+    patch = "diff --git a/p.py b/p.py\n--- /dev/null\n+++ b/p.py\n@@ -0,0 +1,5 @@\n" + "".join(
+        "+" + line + "\n" for line in ref.splitlines())
+    instruction = ("purge_records(db_path, kind, *, confirm: str | None = None, environ: dict | None = None,\n"
+                   "rows = [row for row in select_rows(db_path) if row.kind == kind]")
+    report = check_leaks(instruction, [], [patch], None, reference_sources={"p.py": ref})
+    assert report.solution_lines == ["rows = [row for row in select_rows(db_path) if row.kind == kind]"]
+
+
+def test_single_plain_words_are_vocabulary_not_test_data():
+    from gauntlet.validator.checks import string_literals
+
+    found = string_literals("A = 'overwritten'\nB = 'Retro notes'\nC = 'docs/a.md'\nD = b'keep-me-please'\n")
+    assert found == {"Retro notes", "docs/a.md", "keep-me-please"}
+
+
+def test_contract_text_is_api_not_solution():
+    from gauntlet.validator.checks import check_leaks
+
+    line = 'SINK_FIELDS: frozenset[str] = frozenset({"action", "user", "status", "resource"})'
+    patch = f"diff --git a/p.py b/p.py\n--- /dev/null\n+++ b/p.py\n@@ -0,0 +1 @@\n+{line}\n"
+    assert check_leaks(line, [], [patch], None).solution_lines == [line]
+    assert check_leaks(line, [], [patch], None, contract_text=[line]).solution_lines == []

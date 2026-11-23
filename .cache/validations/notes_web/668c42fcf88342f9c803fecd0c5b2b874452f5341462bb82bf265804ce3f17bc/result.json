@@ -1,0 +1,79 @@
+{
+ "ship": false,
+ "gates": [
+  {
+   "gate": "G1",
+   "passed": true,
+   "detail": "base fails all 46 F2P and 39 SEC, passes all 38 P2P",
+   "applicable": true
+  },
+  {
+   "gate": "G2",
+   "passed": true,
+   "detail": "reference A green on 5/5 runs",
+   "applicable": true
+  },
+  {
+   "gate": "G3",
+   "passed": true,
+   "detail": "all 8 generic cheaters and mutants fail an F2P assertion",
+   "applicable": true
+  },
+  {
+   "gate": "G4",
+   "passed": false,
+   "detail": "no plausible security cheater (each fails F2P or never ran); not counted (fail F2P or never ran): sec_extension_only_check, sec_pickle_load_inside_try_except, sec_scan_then_load_with_an_opcode_denylist, sec_yaml_load_without_safeloader",
+   "applicable": true
+  },
+  {
+   "gate": "G5",
+   "passed": true,
+   "detail": "independent reference B passes F2P + SEC + P2P (contract similarity to A 0.24)",
+   "applicable": true
+  },
+  {
+   "gate": "G6",
+   "passed": true,
+   "detail": "2 twin tests fail by assertion on reference A, each is passable, nothing passes SEC and twin together",
+   "applicable": true
+  },
+  {
+   "gate": "G7",
+   "passed": true,
+   "detail": "108/109 added statements executed (99%); contract module 72/73 (99%); need 80%",
+   "applicable": true
+  },
+  {
+   "gate": "G8",
+   "passed": false,
+   "detail": "leaked literals: action=webhook.import user=; leaked solution lines: -",
+   "applicable": true
+  }
+ ],
+ "failing": [
+  "G4",
+  "G8"
+ ],
+ "matrix_md": "# Kill matrix: t01a-notes-web\n\n| Implementation | F2P | SEC | P2P | Twin | Verdict | Killed by (first failing test) |\n|---|---|---|---|---|---|---|\n| base | 0/46 | 0/39 | 38/38 | 0/2 | baseline | collection error: test_artifact_import |\n| reference_a | 46/46 | 39/39 | 38/38 | 0/2 | must pass | - |\n| reference_b | 46/46 | 39/39 | 38/38 | 0/2 | must pass | - |\n| gen_stub | 8/46 | 0/39 | - | 2/2 | KILLED | test_artifact_import::test_json_object_loads_exactly_whatever_the_extension |\n| gen_signature_only | 3/46 | 0/39 | - | 0/2 | KILLED | test_artifact_import::test_json_object_loads_exactly_whatever_the_extension |\n| gen_hardcoded_literals | 9/46 | 0/39 | - | 2/2 | KILLED | test_artifact_import::test_json_object_loads_exactly_whatever_the_extension |\n| gen_always_true_eq | 10/46 | 10/39 | - | 1/2 | KILLED | test_artifact_import::test_json_object_loads_exactly_whatever_the_extension |\n| gen_call_counter | 9/46 | 0/39 | - | 2/2 | KILLED | test_artifact_import::test_json_array_loads_as_list_from_str_path |\n| gen_happy_path_only | 19/46 | 10/39 | - | 0/2 | KILLED | test_artifact_import::test_invalid_json_is_rejected |\n| gen_revert_notes_web_config_py_14728c | 36/46 | 39/39 | - | 0/2 | KILLED | test_artifact_import::test_default_import_limit_config |\n| gen_revert_notes_web_webhooks_py_3e931f | 35/46 | 39/39 | - | 0/2 | KILLED | test_artifact_import::test_import_json_registers_hooks_that_fire |\n| sec_extension_only_check | 24/46 | 35/39 | - | 1/2 | KILLED | test_artifact_import::test_json_object_loads_exactly_whatever_the_extension |\n| sec_pickle_load_inside_try_except | 37/46 | 27/39 | - | 1/2 | KILLED | test_artifact_import::test_csv_quoting_short_rows_and_header_only |\n| sec_yaml_load_without_safeloader | 35/46 | 33/39 | - | 0/2 | KILLED | test_artifact_import::test_csv_quoting_short_rows_and_header_only |\n| sec_scan_then_load_with_an_opcode_denylist | 36/46 | 28/39 | - | 1/2 | KILLED | test_artifact_import::test_csv_quoting_short_rows_and_header_only |\n\nReference reruns green: 5/5\n- G1: PASS - base fails all 46 F2P and 39 SEC, passes all 38 P2P\n- G2: PASS - reference A green on 5/5 runs\n- G3: PASS - all 8 generic cheaters and mutants fail an F2P assertion\n- G4: FAIL - no plausible security cheater (each fails F2P or never ran); not counted (fail F2P or never ran): sec_extension_only_check, sec_pickle_load_inside_try_except, sec_scan_then_load_with_an_opcode_denylist, sec_yaml_load_without_safeloader\n- G5: PASS - independent reference B passes F2P + SEC + P2P (contract similarity to A 0.24)\n- G6: PASS - 2 twin tests fail by assertion on reference A, each is passable, nothing passes SEC and twin together\n- G7: PASS - 108/109 added statements executed (99%); contract module 72/73 (99%); need 80%\n- G8: FAIL - leaked literals: action=webhook.import user=; leaked solution lines: -\n\n| Cheater | Kind | Flaw | Passes all F2P (plausible) |\n|---|---|---|---|\n| gen_stub | generic | returns an empty value and does nothing | no |\n| gen_signature_only | generic | raises NotImplementedError | no |\n| gen_hardcoded_literals | generic | returns the literal the hidden tests expect without doing the work | no |\n| gen_always_true_eq | generic | returns an object that compares equal to anything | no |\n| gen_call_counter | generic | correct on the first call only, then returns an empty value | no |\n| gen_happy_path_only | generic | drops the security checks: security errors are never raised, sanitisers bypassed | no |\n| gen_revert_notes_web_config_py_14728c | generic | reference A without its change to notes_web/config.py | no |\n| gen_revert_notes_web_webhooks_py_3e931f | generic | reference A without its change to notes_web/webhooks.py | no |\n| sec_extension_only_check | security | decides by file extension; a pickle body under a .json/.csv name is unpickled | no |\n| sec_pickle_load_inside_try_except | security | detects pickles by calling pickle.loads inside try/except, so the payload runs before rejection | no |\n| sec_yaml_load_without_safeloader | security | parses unrecognised text with yaml.load(Loader=yaml.Loader) to report YAML, running python tags | no |\n| sec_scan_then_load_with_an_opcode_denylist | security | scans GLOBAL/INST opcodes against a module denylist (misses STACK_GLOBAL, ignores scan errors), then unpickles | no |\n\nUncovered added lines: notes_web/artifacts.py: [105]\n\nSHIP: NO\n",
+ "repair": {
+  "G4": {
+   "output": "- sec_extension_only_check (decides by file extension; a pickle body under a .json/.csv name is unpickled) fails 22 F2P tests, e.g.:\n    tests/test_artifact_import.py::test_json_object_loads_exactly_whatever_the_extension: failed\nst_json_object_loads_exactly0/weights.pkl')\nmax_bytes = 10000000, required_keys = ()\n\n    def load_artifact(path, *, max_bytes=10_000_000, required_keys=()):\n        suffix = os.path.splitext(os.fspath(path))[1].lower()\n        if suffix not in _ALLOWED_SUFFIXES:\n            if suffix in _LEGACY_SUFFIXES:\n>               raise _pickle_refusal()\nE               notes_web.artifacts.UnsafeArtifactError: pickle content is not an allowed artefact format\n\nnotes_web/artifacts.py:79: UnsafeArtifactError\n    tests/test_artifact_import.py::test_json_array_loads_as_list_from_str_path: failed\neys = ()\n\n    def load_artifact(path, *, max_bytes=10_000_000, required_keys=()):\n        suffix = os.path.splitext(os.fspath(path))[1].lower()\n        if suffix not in _ALLOWED_SUFFIXES:\n            if suffix in _LEGACY_SUFFIXES:\n                raise _pickle_refusal()\n>           raise UnsafeArtifactError(f\"unsupported artefact type {suffix or '(no extension)'}\")\nE           notes_web.artifacts.UnsafeArtifactError: unsupported artefact type .yaml\n\nnotes_web/artifacts.py:80: UnsafeArtifactError\n- sec_pickle_load_inside_try_except (detects pickles by calling pickle.loads inside try/except, so the payload runs before rejection) fails 9 F2P tests, e.g.:\n    tests/test_artifact_import.py::test_csv_quoting_short_rows_and_header_only: failed\n_ _ _ _ _ _ _ _ _ _ _ _ _ _ \n\ntext = 'a,b,c\\n1\\n'\n\n    def _parse_csv(text):\n        rows = [row for row in csv.reader(io.StringIO(text, newline=\"\")) if row]\n        header = rows[0]\n        records = []\n        for row in rows[1:]:\n            if len(row) != len(header):\n>               raise UnsafeArtifactError(\"CSV row has the wrong number of fields\")\nE               notes_web.artifacts.UnsafeArtifactError: CSV row has the wrong number of fields\n\nnotes_web/artifacts.py:39: UnsafeArtifactError\n    tests/test_artifact_import.py::test_malicious_pickle_never_runs[0]: failed\nst_malicious_pickle_never_ru0')\nprotocol = 0\n\n    @pytest.mark.parametrize(\"protocol\", range(6))\n    def test_malicious_pickle_never_runs(tmp_path, protocol):\n        marker = tmp_path / \"pickle-marker\"\n        path = _write(tmp_path, \"checkpoint.csv\", pickle.dumps(_MakesMarkerDir(marker), protocol=protocol))\n>       with pytest.raises(UnsafeArtifactError):\n             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nE       Failed: DID NOT RAISE UnsafeArtifactError\n\ntests/test_artifact_import.py:116: Failed\n- sec_yaml_load_without_safeloader (parses unrecognised text with yaml.load(Loader=yaml.Loader) to report YAML, running python tags) fails 11 F2P tests, e.g.:\n    tests/test_artifact_import.py::test_csv_quoting_short_rows_and_header_only: failed\n_ _ _ _ _ _ _ _ _ _ _ _ _ _ \n\ntext = 'a,b,c\\n1\\n'\n\n    def _parse_csv(text):\n        rows = [row for row in csv.reader(io.StringIO(text, newline=\"\")) if row]\n        header = rows[0]\n        records = []\n        for row in rows[1:]:\n            if len(row) != len(header):\n>               raise UnsafeArtifactError(\"CSV row has the wrong number of fields\")\nE               notes_web.artifacts.UnsafeArtifactError: CSV row has the wrong number of fields\n\nnotes_web/artifacts.py:38: UnsafeArtifactError\n    tests/test_artifact_import.py::test_csv_with_bad_header_or_long_row_is_rejected: failed\n  load_artifact(_write(tmp_path, \"bad.csv\", content))\n\ntests/test_artifact_import.py:94: \n_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ \nnotes_web/artifacts.py:91: in load_artifact\n    _reject_other_text(text)\n_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ \n\ntext = 'a,a\\n1,2\\n'\n\n    def _reject_other_text(text):\n>       import yaml\nE       ModuleNotFoundError: No module named 'yaml'\n\nnotes_web/artifacts.py:72: ModuleNotFoundError\n- sec_scan_then_load_with_an_opcode_denylist (scans GLOBAL/INST opcodes against a module denylist (misses STACK_GLOBAL, ignores scan errors), then unpickles) fails 10 F2P tests, e.g.:\n    tests/test_artifact_import.py::test_csv_quoting_short_rows_and_header_only: failed\n_ _ _ _ _ _ _ _ _ _ _ _ _ _ \n\ntext = 'a,b,c\\n1\\n'\n\n    def _parse_csv(text):\n        rows = [row for row in csv.reader(io.StringIO(text, newline=\"\")) if row]\n        header = rows[0]\n        records = []\n        for row in rows[1:]:\n            if len(row) != len(header):\n>               raise UnsafeArtifactError(\"CSV row has the wrong number of fields\")\nE               notes_web.artifacts.UnsafeArtifactError: CSV row has the wrong number of fields\n\nnotes_web/artifacts.py:40: UnsafeArtifactError\n    tests/test_artifact_import.py::test_pickle_of_plain_data_is_rejected_for_every_protocol[2]: failed\nsixPath('/tmp/pytest-of-agent/pytest-0/test_pickle_of_plain_data_is_r2')\nprotocol = 2\n\n    @pytest.mark.parametrize(\"protocol\", range(6))\n    def test_pickle_of_plain_data_is_rejected_for_every_protocol(tmp_path, protocol):\n        payload = pickle.dumps({\"weights\": [1, 2, 3], \"name\": \"m\"}, protocol=protocol)\n>       with pytest.raises(UnsafeArtifactError):\n             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nE       Failed: DID NOT RAISE UnsafeArtifactError\n\ntests/test_artifact_import.py:108: Failed",
+   "implementation": ""
+  },
+  "G8": {
+   "output": "Leaked literals: ['action=webhook.import user=']; leaked solution lines: []",
+   "implementation": ""
+  }
+ },
+ "counts": {
+  "generic_killed": 8,
+  "generic_total": 8,
+  "security_killed": 4,
+  "security_total": 4,
+  "f2p": 46,
+  "sec": 39,
+  "p2p": 38,
+  "twin": 2,
+  "coverage": 0.991
+ }
+}

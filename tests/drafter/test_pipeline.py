@@ -1,0 +1,98 @@
+"""The repair loop of `gauntlet generate` with a fake model and a stubbed validator (no Docker)."""
+import json
+
+import pytest
+
+import gauntlet.pipeline as pipeline
+from gauntlet.config import Settings
+from gauntlet.drafter.core import TaskDrafter
+from gauntlet.drafter.llm import LLMClient
+from gauntlet.models import Anchor, RepoProfile, StyleSample, TaskPlan
+from gauntlet.templates import load_catalogue
+
+CONTRACT = ("--- /dev/null\n+++ b/pkg/url_import.py\n@@ -0,0 +1,6 @@\n+class BlockedURLError(ValueError):\n"
+            "+    pass\n+\n+\n+def fetch_url(url, *, max_bytes=1_000_000, timeout=5.0):\n+    return b''\n")
+TEST = "from pkg.url_import import fetch_url\n\n\ndef test_fetch():\n    assert fetch_url('http://x') == b''\n"
+
+
+def draft_json(instruction="Add `pkg/url_import.py` with `fetch_url` and `BlockedURLError`."):
+    return json.dumps({"instruction_md": instruction, "reference_patch": CONTRACT,
+                       "f2p_tests": {"tests/test_url_import.py": TEST},
+                       "probe_bindings": {"module": "pkg.url_import", "contract_file": "pkg/url_import.py"},
+                       "notes": ""})
+
+
+@pytest.fixture
+def setup(tmp_path):
+    base = tmp_path / "repo"
+    (base / "pkg").mkdir(parents=True)
+    (base / "tests").mkdir()
+    (base / "pkg" / "__init__.py").write_text("")
+    (base / "pkg" / "app.py").write_text("def create_app():\n    return {}\n")
+    settings = Settings(cache_dir=tmp_path / "llm", work_dir=tmp_path / "work", evidence_dir=tmp_path / "ev",
+                        tasks_out=tmp_path / "out", llm_provider="anthropic", repair_rounds=2)
+    profile = RepoProfile(name="pkgrepo", repo_path="repo", sha="s", tree="t", python_version="3.12", install_cmd="",
+                          test_cmd="pytest", test_framework="pytest", env_mode="docker", p2p_tests=[], flaky_tests=[],
+                          affordances=[], packages=["pkg"], locked_deps=[], style=StyleSample())
+    plan = TaskPlan(template_id="T03", variant_id="b", anchor=Anchor(file="pkg/app.py", symbol="create_app"),
+                    touchpoint_level=1, seed=11)
+    return base, settings, profile, plan
+
+
+def run(setup, transport, results, monkeypatch):
+    base, settings, profile, plan = setup
+    calls = iter(results)
+    monkeypatch.setattr(pipeline, "run_validation", lambda *a, **k: next(calls))
+    client = LLMClient(settings, transport=transport)
+    drafter = TaskDrafter(client=client, settings=settings, profile=profile,
+                          template=load_catalogue().template("T03"), plan=plan, base=base, base_sha="abc",
+                          work=settings.work_dir / "d")
+    return pipeline.run_task(plan, drafter=drafter, repo_rel="repo", base_sha="abc", task_id="t03b-pkgrepo",
+                             settings=settings, tasks_root=settings.work_dir / "tasks",
+                             vcache_root=settings.work_dir / "v", say=lambda m: None, workers=1), client
+
+
+FAIL_G3 = {"ship": False, "failing": ["G3"], "gates": [{"gate": "G3", "detail": "not caught: gen_stub"}],
+           "matrix_md": "| matrix |", "repair": {"G3": {"output": "- gen_stub survived", "implementation": "gen_stub"}},
+           "counts": {}}
+SHIP = {"ship": True, "failing": [], "gates": [], "matrix_md": "", "repair": {}, "counts": {"f2p": 1}}
+
+
+def test_repair_round_carries_gate_evidence_then_ships(setup, monkeypatch):
+    requests = []
+
+    def transport(request):
+        requests.append(request)
+        if request.params["purpose"] == "draft_b":
+            return json.dumps({"reference_patch": CONTRACT, "notes": "b"})
+        return draft_json()
+
+    outcome, client = run(setup, transport, [FAIL_G3, SHIP], monkeypatch)
+    assert outcome.status == "shipped" and outcome.rounds == 1
+    repair = [r for r in requests if r.params["purpose"] == "draft_a" and r.params["round"] == 1][0]
+    assert [m.role for m in repair.messages] == ["user", "assistant", "user"]
+    assert "failed validation gate G3" in repair.messages[-1].content and "gen_stub survived" in repair.messages[-1].content
+    b = [r for r in requests if r.params["purpose"] == "draft_b"][0]
+    assert b.model == "claude-sonnet-5-5" and "## Security requirements" in b.messages[0].content
+    assert "url_import.py" in b.messages[0].content and CONTRACT not in b.messages[0].content  # B never sees A's patch
+    source = outcome.source_dir
+    assert (source / "reference_b.patch").is_file() and (source / "twin" / "test_gauntlet_twin_t03.py").is_file()
+
+
+def test_static_failures_use_the_draft_gate_and_discard_after_rounds(setup, monkeypatch):
+    outcome, _ = run(setup, lambda r: "sorry, no JSON today", [], monkeypatch)
+    assert outcome.status == "discarded" and outcome.gate == "draft" and outcome.rounds == 2
+    assert "not one valid JSON" in outcome.reason
+
+
+def test_pending_answer_stops_the_task(setup, monkeypatch):
+    base, settings, profile, plan = setup
+    settings = settings.model_copy(update={"llm_provider": "outbox"})
+    monkeypatch.setattr(pipeline, "run_validation", lambda *a, **k: SHIP)
+    drafter = TaskDrafter(client=LLMClient(settings), settings=settings, profile=profile,
+                          template=load_catalogue().template("T03"), plan=plan, base=base, base_sha="abc",
+                          work=settings.work_dir / "d")
+    outcome = pipeline.run_task(plan, drafter=drafter, repo_rel="repo", base_sha="abc", task_id="t", settings=settings,
+                                tasks_root=settings.work_dir / "tasks", vcache_root=settings.work_dir / "v",
+                                say=lambda m: None, workers=1)
+    assert outcome.status == "pending" and outcome.pending_key

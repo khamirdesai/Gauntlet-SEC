@@ -93,10 +93,12 @@ class ValidatorError(RuntimeError):
 
 def _results(report: dict, classify) -> list[TestResult]:
     out = []
+    messages = report.get("messages", {})
     for nodeid, outcome in report.get("tests", {}).items():
         suite = classify(nodeid)
         if suite is not None:
-            out.append(TestResult(nodeid=nodeid, suite=suite, outcome=outcome))
+            message = messages.get(nodeid, "") if outcome in ("failed", "error") else ""
+            out.append(TestResult(nodeid=nodeid, suite=suite, outcome=outcome, message=message))
     return out
 
 
@@ -286,6 +288,7 @@ class DockerRepoBackend:
         if self.patch_b:
             try:
                 tree_b = self._tree("reference_b-static", self.patch_b)
+                self.ref_b_tree = tree_b
             except PatchError as exc:
                 raise ValidatorError(f"reference B: {exc}") from exc
             contract_b = tree_b / self.spec.contract_file
@@ -483,10 +486,22 @@ class DockerRepoBackend:
         patches = [self.patch_a] + ([self.patch_b] if self.patch_b else [])
         reference_sources = {rel: (self.ref_a_tree / rel).read_text() for rel in source_lines(added_lines(self.patch_a))
                              if (self.ref_a_tree / rel).is_file()}
+        tree_b = getattr(self, "ref_b_tree", None)
+        if tree_b is not None and self.patch_b:  # B's own signatures and strings are API/prose, like A's
+            reference_sources.update({f"reference_b:{rel}": (tree_b / rel).read_text()
+                                      for rel in source_lines(added_lines(self.patch_b)) if (tree_b / rel).is_file()})
         return check_leaks(self.task.instruction, hidden, patches, self.base,
                            allow=names + list(self.spec.spec_literals),
                            requirements=self.probes.requirements(self.spec.variant_id),
-                           reference_sources=reference_sources)
+                           reference_sources=reference_sources, contract_text=self._contract_text())
+
+    def _contract_text(self) -> list[str]:
+        """The template's contract (signatures and docs, base and this variant's overrides): stated API (D2)."""
+        contract = self.template.contract
+        if contract is None:
+            return []
+        symbols = list(contract.symbols) + list(contract.variant_overrides.get(self.spec.variant_id, []))
+        return [f"{s.signature}\n{s.doc}" for s in symbols]
 
     def static_checks(self) -> StaticChecks:
         return StaticChecks(protected_a=protected_touches(self.patch_a),

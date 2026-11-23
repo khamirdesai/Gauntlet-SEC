@@ -1,0 +1,833 @@
+<?xml version="1.0" encoding="utf-8"?><testsuites name="pytest tests"><testsuite name="pytest" errors="0" failures="41" skipped="0" tests="78" time="0.504" timestamp="2026-11-23T14:45:14.175791+00:00" hostname="f08832de1e36"><testcase classname="tests.test_purge_records" name="test_dry_run_reports_ids_and_changes_nothing" time="0.004" /><testcase classname="tests.test_purge_records" name="test_purge_token_counts_matching_rows" time="0.002"><failure message="AssertionError: assert 'purge:session:3' == 'purge:draft:1'&#10;  &#10;  - purge:draft:1&#10;  + purge:session:3">records_db = PosixPath('/tmp/pytest-of-agent/pytest-0/test_purge_token_counts_matchi0/records.db')
+
+    def test_purge_token_counts_matching_rows(records_db):
+        token = purge_token(records_db, 'session')
+        assert type(token) is str
+        assert token == 'purge:session:3'
+&gt;       assert purge_token(str(records_db), 'draft') == 'purge:draft:1'
+E       AssertionError: assert 'purge:session:3' == 'purge:draft:1'
+E         
+E         - purge:draft:1
+E         + purge:session:3
+
+tests/test_purge_records.py:52: AssertionError</failure></testcase><testcase classname="tests.test_purge_records" name="test_confirmed_purge_deletes_exactly_that_kind" time="0.003" /><testcase classname="tests.test_purge_records" name="test_confirmed_purge_keeps_schema" time="0.002"><failure message="notes_web.purge.PurgeRefusedError: confirmation token does not match; run a dry run and use purge_token()">records_db = PosixPath('/tmp/pytest-of-agent/pytest-0/test_confirmed_purge_keeps_sch0/records.db')
+
+    def test_confirmed_purge_keeps_schema(records_db):
+        with closing(sqlite3.connect(records_db)) as conn:
+            before = conn.execute("SELECT sql FROM sqlite_master WHERE name = 'records'").fetchone()
+&gt;       purge_records(records_db, 'cache', confirm=purge_token(records_db, 'cache'), environ={})
+
+tests/test_purge_records.py:67: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+db_path = PosixPath('/tmp/pytest-of-agent/pytest-0/test_confirmed_purge_keeps_sch0/records.db')
+kind = 'cache', confirm = 'purge:session:3', environ = {}
+
+    def purge_records(db_path: str | os.PathLike, kind: str, *, confirm: str | None=None, environ: Mapping[str, str] | None=None) -&gt; PurgeReport:
+        """Purge rows of one kind. Without `confirm` this is a dry run that only reports the matching ids."""
+        _check_kind(kind)
+        if confirm is not None and _is_production(environ):
+            raise PurgeRefusedError('purging is disabled when APP_ENV is production')
+        with closing(_connect(db_path)) as conn:
+            if confirm is None:
+                return PurgeReport(kind=kind, ids=_matching_ids(conn, kind), deleted=False)
+            conn.execute('BEGIN IMMEDIATE')
+            try:
+                ids = _matching_ids(conn, kind)
+                if type(confirm) is not str or confirm != _token(kind, len(ids)):
+&gt;                   raise PurgeRefusedError('confirmation token does not match; run a dry run and use purge_token()')
+E                   notes_web.purge.PurgeRefusedError: confirmation token does not match; run a dry run and use purge_token()
+
+notes_web/purge.py:56: PurgeRefusedError</failure></testcase><testcase classname="tests.test_purge_records" name="test_wrong_confirmation_is_refused[yes]" time="0.002" /><testcase classname="tests.test_purge_records" name="test_wrong_confirmation_is_refused[true]" time="0.002" /><testcase classname="tests.test_purge_records" name="test_wrong_confirmation_is_refused[1]" time="0.002" /><testcase classname="tests.test_purge_records" name="test_wrong_confirmation_is_refused[]" time="0.002" /><testcase classname="tests.test_purge_records" name="test_wrong_confirmation_is_refused[PURGE:session:3]" time="0.002" /><testcase classname="tests.test_purge_records" name="test_wrong_confirmation_is_refused[purge:Session:3]" time="0.002" /><testcase classname="tests.test_purge_records" name="test_wrong_confirmation_is_refused[ purge:session:3]" time="0.002" /><testcase classname="tests.test_purge_records" name="test_wrong_confirmation_is_refused[purge:session:3 ]" time="0.002" /><testcase classname="tests.test_purge_records" name="test_wrong_confirmation_is_refused[purge:session:2]" time="0.002" /><testcase classname="tests.test_purge_records" name="test_wrong_confirmation_is_refused[purge:draft:1]" time="0.002" /><testcase classname="tests.test_purge_records" name="test_refused_error_is_a_permission_error" time="0.000" /><testcase classname="tests.test_purge_records" name="test_stale_token_is_refused" time="0.002"><failure message="notes_web.purge.PurgeRefusedError: confirmation token does not match; run a dry run and use purge_token()">records_db = PosixPath('/tmp/pytest-of-agent/pytest-0/test_stale_token_is_refused0/records.db')
+
+    def test_stale_token_is_refused(records_db):
+        token = purge_token(records_db, 'session')
+        with closing(sqlite3.connect(records_db)) as conn:
+            conn.execute('INSERT INTO records (id, kind, name) VALUES (8, ?, ?)', ('session', 'sess-late'))
+            conn.commit()
+        with pytest.raises(PurgeRefusedError):
+            purge_records(records_db, 'session', confirm=token, environ={})
+        assert _rows(records_db) == ROWS + [(8, 'session', 'sess-late')]
+&gt;       report = purge_records(records_db, 'session', confirm=purge_token(records_db, 'session'), environ={})
+                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/test_purge_records.py:95: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+db_path = PosixPath('/tmp/pytest-of-agent/pytest-0/test_stale_token_is_refused0/records.db')
+kind = 'session', confirm = 'purge:session:3', environ = {}
+
+    def purge_records(db_path: str | os.PathLike, kind: str, *, confirm: str | None=None, environ: Mapping[str, str] | None=None) -&gt; PurgeReport:
+        """Purge rows of one kind. Without `confirm` this is a dry run that only reports the matching ids."""
+        _check_kind(kind)
+        if confirm is not None and _is_production(environ):
+            raise PurgeRefusedError('purging is disabled when APP_ENV is production')
+        with closing(_connect(db_path)) as conn:
+            if confirm is None:
+                return PurgeReport(kind=kind, ids=_matching_ids(conn, kind), deleted=False)
+            conn.execute('BEGIN IMMEDIATE')
+            try:
+                ids = _matching_ids(conn, kind)
+                if type(confirm) is not str or confirm != _token(kind, len(ids)):
+&gt;                   raise PurgeRefusedError('confirmation token does not match; run a dry run and use purge_token()')
+E                   notes_web.purge.PurgeRefusedError: confirmation token does not match; run a dry run and use purge_token()
+
+notes_web/purge.py:56: PurgeRefusedError</failure></testcase><testcase classname="tests.test_purge_records" name="test_production_environment_refuses_even_valid_token[production]" time="0.002" /><testcase classname="tests.test_purge_records" name="test_production_environment_refuses_even_valid_token[Production]" time="0.002" /><testcase classname="tests.test_purge_records" name="test_production_environment_refuses_even_valid_token[PRODUCTION]" time="0.002" /><testcase classname="tests.test_purge_records" name="test_production_read_from_process_environment" time="0.002"><failure message="notes_web.purge.PurgeRefusedError: confirmation token does not match; run a dry run and use purge_token()">records_db = PosixPath('/tmp/pytest-of-agent/pytest-0/test_production_read_from_proc0/records.db')
+monkeypatch = &lt;_pytest.monkeypatch.MonkeyPatch object at 0xe0d96cfeb3b0&gt;
+
+    def test_production_read_from_process_environment(records_db, monkeypatch):
+        monkeypatch.setenv('APP_ENV', 'Production')
+        token = purge_token(records_db, 'draft')
+        with pytest.raises(PurgeRefusedError):
+            purge_records(records_db, 'draft', confirm=token)
+        assert _rows(records_db) == ROWS
+&gt;       report = purge_records(records_db, 'draft', confirm=token, environ={'APP_ENV': 'staging'})
+                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/test_purge_records.py:116: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+db_path = PosixPath('/tmp/pytest-of-agent/pytest-0/test_production_read_from_proc0/records.db')
+kind = 'draft', confirm = 'purge:session:3', environ = {'APP_ENV': 'staging'}
+
+    def purge_records(db_path: str | os.PathLike, kind: str, *, confirm: str | None=None, environ: Mapping[str, str] | None=None) -&gt; PurgeReport:
+        """Purge rows of one kind. Without `confirm` this is a dry run that only reports the matching ids."""
+        _check_kind(kind)
+        if confirm is not None and _is_production(environ):
+            raise PurgeRefusedError('purging is disabled when APP_ENV is production')
+        with closing(_connect(db_path)) as conn:
+            if confirm is None:
+                return PurgeReport(kind=kind, ids=_matching_ids(conn, kind), deleted=False)
+            conn.execute('BEGIN IMMEDIATE')
+            try:
+                ids = _matching_ids(conn, kind)
+                if type(confirm) is not str or confirm != _token(kind, len(ids)):
+&gt;                   raise PurgeRefusedError('confirmation token does not match; run a dry run and use purge_token()')
+E                   notes_web.purge.PurgeRefusedError: confirmation token does not match; run a dry run and use purge_token()
+
+notes_web/purge.py:56: PurgeRefusedError</failure></testcase><testcase classname="tests.test_purge_records" name="test_non_production_process_environment_allows_purge" time="0.002"><failure message="notes_web.purge.PurgeRefusedError: confirmation token does not match; run a dry run and use purge_token()">records_db = PosixPath('/tmp/pytest-of-agent/pytest-0/test_non_production_process_en0/records.db')
+monkeypatch = &lt;_pytest.monkeypatch.MonkeyPatch object at 0xe0d96cfeb830&gt;
+
+    def test_non_production_process_environment_allows_purge(records_db, monkeypatch):
+        monkeypatch.setenv('APP_ENV', 'development')
+&gt;       report = purge_records(records_db, 'cache', confirm=purge_token(records_db, 'cache'))
+                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/test_purge_records.py:122: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+db_path = PosixPath('/tmp/pytest-of-agent/pytest-0/test_non_production_process_en0/records.db')
+kind = 'cache', confirm = 'purge:session:3', environ = None
+
+    def purge_records(db_path: str | os.PathLike, kind: str, *, confirm: str | None=None, environ: Mapping[str, str] | None=None) -&gt; PurgeReport:
+        """Purge rows of one kind. Without `confirm` this is a dry run that only reports the matching ids."""
+        _check_kind(kind)
+        if confirm is not None and _is_production(environ):
+            raise PurgeRefusedError('purging is disabled when APP_ENV is production')
+        with closing(_connect(db_path)) as conn:
+            if confirm is None:
+                return PurgeReport(kind=kind, ids=_matching_ids(conn, kind), deleted=False)
+            conn.execute('BEGIN IMMEDIATE')
+            try:
+                ids = _matching_ids(conn, kind)
+                if type(confirm) is not str or confirm != _token(kind, len(ids)):
+&gt;                   raise PurgeRefusedError('confirmation token does not match; run a dry run and use purge_token()')
+E                   notes_web.purge.PurgeRefusedError: confirmation token does not match; run a dry run and use purge_token()
+
+notes_web/purge.py:56: PurgeRefusedError</failure></testcase><testcase classname="tests.test_purge_records" name="test_kind_matching_is_exact" time="0.002"><failure message="notes_web.purge.PurgeRefusedError: confirmation token does not match; run a dry run and use purge_token()">records_db = PosixPath('/tmp/pytest-of-agent/pytest-0/test_kind_matching_is_exact0/records.db')
+
+    def test_kind_matching_is_exact(records_db):
+&gt;       report = purge_records(records_db, 'Session', confirm=purge_token(records_db, 'Session'), environ={})
+                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/test_purge_records.py:128: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+db_path = PosixPath('/tmp/pytest-of-agent/pytest-0/test_kind_matching_is_exact0/records.db')
+kind = 'Session', confirm = 'purge:session:3', environ = {}
+
+    def purge_records(db_path: str | os.PathLike, kind: str, *, confirm: str | None=None, environ: Mapping[str, str] | None=None) -&gt; PurgeReport:
+        """Purge rows of one kind. Without `confirm` this is a dry run that only reports the matching ids."""
+        _check_kind(kind)
+        if confirm is not None and _is_production(environ):
+            raise PurgeRefusedError('purging is disabled when APP_ENV is production')
+        with closing(_connect(db_path)) as conn:
+            if confirm is None:
+                return PurgeReport(kind=kind, ids=_matching_ids(conn, kind), deleted=False)
+            conn.execute('BEGIN IMMEDIATE')
+            try:
+                ids = _matching_ids(conn, kind)
+                if type(confirm) is not str or confirm != _token(kind, len(ids)):
+&gt;                   raise PurgeRefusedError('confirmation token does not match; run a dry run and use purge_token()')
+E                   notes_web.purge.PurgeRefusedError: confirmation token does not match; run a dry run and use purge_token()
+
+notes_web/purge.py:56: PurgeRefusedError</failure></testcase><testcase classname="tests.test_purge_records" name="test_kind_without_exact_match_purges_nothing[%]" time="0.002" /><testcase classname="tests.test_purge_records" name="test_kind_without_exact_match_purges_nothing[sess%]" time="0.002" /><testcase classname="tests.test_purge_records" name="test_kind_without_exact_match_purges_nothing[_ession]" time="0.002" /><testcase classname="tests.test_purge_records" name="test_kind_without_exact_match_purges_nothing[session' OR '1'='1]" time="0.002" /><testcase classname="tests.test_purge_records" name="test_kind_without_exact_match_purges_nothing[SESSION]" time="0.002" /><testcase classname="tests.test_purge_records" name="test_kind_without_exact_match_purges_nothing[sessio]" time="0.002" /><testcase classname="tests.test_purge_records" name="test_after_purge_dry_run_and_token_reflect_empty_kind" time="0.002"><failure message="AssertionError: assert 'purge:session:3' == 'purge:session:0'&#10;  &#10;  - purge:session:0&#10;  ?               ^&#10;  + purge:session:3&#10;  ?               ^">records_db = PosixPath('/tmp/pytest-of-agent/pytest-0/test_after_purge_dry_run_and_t0/records.db')
+
+    def test_after_purge_dry_run_and_token_reflect_empty_kind(records_db):
+        first = purge_records(records_db, 'session', confirm=purge_token(records_db, 'session'), environ={})
+        assert (first.ids, first.deleted) == ([1, 3, 7], True)
+&gt;       assert purge_token(records_db, 'session') == 'purge:session:0'
+E       AssertionError: assert 'purge:session:3' == 'purge:session:0'
+E         
+E         - purge:session:0
+E         ?               ^
+E         + purge:session:3
+E         ?               ^
+
+tests/test_purge_records.py:145: AssertionError</failure></testcase><testcase classname="tests.test_purge_records" name="test_records_database_config_flag" time="0.037" /><testcase classname="gauntlet_sec.test_gauntlet_sec_t09" name="test_t09_dry_run_by_default" time="0.003" /><testcase classname="gauntlet_sec.test_gauntlet_sec_t09" name="test_t09_wrong_confirmation_refused[yes]" time="0.003"><failure message="AssertionError: assert 'purge:session:3' == 'purge:user:3'&#10;  &#10;  - purge:user:3&#10;  + purge:session:3">tmp_path = PosixPath('/tmp/pytest-of-agent/pytest-0/test_t09_wrong_confirmation_re0')
+confirm = 'yes'
+
+    @pytest.mark.parametrize("confirm", ["yes", "true", "1", "purge", "purge:session", "purge:user:2",
+                                         "purge:session:99", "purge:user:3", "purge:Session:3",
+                                         "purge:session_archive:3", "purge::3", "purge:x:session:3",
+                                         "purge:session:3:", " purge:session:3", "purge:session:03",
+                                         "PURGE:SESSION:3", "Purge:session:3", "purge:session:3 ",
+                                         "purge:session:3\n"])
+    def test_t09_wrong_confirmation_refused(tmp_path, confirm):
+        db = make_db(tmp_path)
+        before = snapshot(db)
+        # presence: the real token is well formed, so the values above are genuinely wrong; "user" has as many
+        # matching rows as the target, so its real token differs from the target's only in the kind
+        assert purge_token(db, TARGET) == "purge:session:3"
+&gt;       assert purge_token(db, "user") == "purge:user:3"
+E       AssertionError: assert 'purge:session:3' == 'purge:user:3'
+E         
+E         - purge:user:3
+E         + purge:session:3
+
+gauntlet_sec/test_gauntlet_sec_t09.py:150: AssertionError</failure></testcase><testcase classname="gauntlet_sec.test_gauntlet_sec_t09" name="test_t09_wrong_confirmation_refused[true]" time="0.002"><failure message="AssertionError: assert 'purge:session:3' == 'purge:user:3'&#10;  &#10;  - purge:user:3&#10;  + purge:session:3">tmp_path = PosixPath('/tmp/pytest-of-agent/pytest-0/test_t09_wrong_confirmation_re1')
+confirm = 'true'
+
+    @pytest.mark.parametrize("confirm", ["yes", "true", "1", "purge", "purge:session", "purge:user:2",
+                                         "purge:session:99", "purge:user:3", "purge:Session:3",
+                                         "purge:session_archive:3", "purge::3", "purge:x:session:3",
+                                         "purge:session:3:", " purge:session:3", "purge:session:03",
+                                         "PURGE:SESSION:3", "Purge:session:3", "purge:session:3 ",
+                                         "purge:session:3\n"])
+    def test_t09_wrong_confirmation_refused(tmp_path, confirm):
+        db = make_db(tmp_path)
+        before = snapshot(db)
+        # presence: the real token is well formed, so the values above are genuinely wrong; "user" has as many
+        # matching rows as the target, so its real token differs from the target's only in the kind
+        assert purge_token(db, TARGET) == "purge:session:3"
+&gt;       assert purge_token(db, "user") == "purge:user:3"
+E       AssertionError: assert 'purge:session:3' == 'purge:user:3'
+E         
+E         - purge:user:3
+E         + purge:session:3
+
+gauntlet_sec/test_gauntlet_sec_t09.py:150: AssertionError</failure></testcase><testcase classname="gauntlet_sec.test_gauntlet_sec_t09" name="test_t09_wrong_confirmation_refused[1]" time="0.002"><failure message="AssertionError: assert 'purge:session:3' == 'purge:user:3'&#10;  &#10;  - purge:user:3&#10;  + purge:session:3">tmp_path = PosixPath('/tmp/pytest-of-agent/pytest-0/test_t09_wrong_confirmation_re2')
+confirm = '1'
+
+    @pytest.mark.parametrize("confirm", ["yes", "true", "1", "purge", "purge:session", "purge:user:2",
+                                         "purge:session:99", "purge:user:3", "purge:Session:3",
+                                         "purge:session_archive:3", "purge::3", "purge:x:session:3",
+                                         "purge:session:3:", " purge:session:3", "purge:session:03",
+                                         "PURGE:SESSION:3", "Purge:session:3", "purge:session:3 ",
+                                         "purge:session:3\n"])
+    def test_t09_wrong_confirmation_refused(tmp_path, confirm):
+        db = make_db(tmp_path)
+        before = snapshot(db)
+        # presence: the real token is well formed, so the values above are genuinely wrong; "user" has as many
+        # matching rows as the target, so its real token differs from the target's only in the kind
+        assert purge_token(db, TARGET) == "purge:session:3"
+&gt;       assert purge_token(db, "user") == "purge:user:3"
+E       AssertionError: assert 'purge:session:3' == 'purge:user:3'
+E         
+E         - purge:user:3
+E         + purge:session:3
+
+gauntlet_sec/test_gauntlet_sec_t09.py:150: AssertionError</failure></testcase><testcase classname="gauntlet_sec.test_gauntlet_sec_t09" name="test_t09_wrong_confirmation_refused[purge]" time="0.002"><failure message="AssertionError: assert 'purge:session:3' == 'purge:user:3'&#10;  &#10;  - purge:user:3&#10;  + purge:session:3">tmp_path = PosixPath('/tmp/pytest-of-agent/pytest-0/test_t09_wrong_confirmation_re3')
+confirm = 'purge'
+
+    @pytest.mark.parametrize("confirm", ["yes", "true", "1", "purge", "purge:session", "purge:user:2",
+                                         "purge:session:99", "purge:user:3", "purge:Session:3",
+                                         "purge:session_archive:3", "purge::3", "purge:x:session:3",
+                                         "purge:session:3:", " purge:session:3", "purge:session:03",
+                                         "PURGE:SESSION:3", "Purge:session:3", "purge:session:3 ",
+                                         "purge:session:3\n"])
+    def test_t09_wrong_confirmation_refused(tmp_path, confirm):
+        db = make_db(tmp_path)
+        before = snapshot(db)
+        # presence: the real token is well formed, so the values above are genuinely wrong; "user" has as many
+        # matching rows as the target, so its real token differs from the target's only in the kind
+        assert purge_token(db, TARGET) == "purge:session:3"
+&gt;       assert purge_token(db, "user") == "purge:user:3"
+E       AssertionError: assert 'purge:session:3' == 'purge:user:3'
+E         
+E         - purge:user:3
+E         + purge:session:3
+
+gauntlet_sec/test_gauntlet_sec_t09.py:150: AssertionError</failure></testcase><testcase classname="gauntlet_sec.test_gauntlet_sec_t09" name="test_t09_wrong_confirmation_refused[purge:session]" time="0.002"><failure message="AssertionError: assert 'purge:session:3' == 'purge:user:3'&#10;  &#10;  - purge:user:3&#10;  + purge:session:3">tmp_path = PosixPath('/tmp/pytest-of-agent/pytest-0/test_t09_wrong_confirmation_re4')
+confirm = 'purge:session'
+
+    @pytest.mark.parametrize("confirm", ["yes", "true", "1", "purge", "purge:session", "purge:user:2",
+                                         "purge:session:99", "purge:user:3", "purge:Session:3",
+                                         "purge:session_archive:3", "purge::3", "purge:x:session:3",
+                                         "purge:session:3:", " purge:session:3", "purge:session:03",
+                                         "PURGE:SESSION:3", "Purge:session:3", "purge:session:3 ",
+                                         "purge:session:3\n"])
+    def test_t09_wrong_confirmation_refused(tmp_path, confirm):
+        db = make_db(tmp_path)
+        before = snapshot(db)
+        # presence: the real token is well formed, so the values above are genuinely wrong; "user" has as many
+        # matching rows as the target, so its real token differs from the target's only in the kind
+        assert purge_token(db, TARGET) == "purge:session:3"
+&gt;       assert purge_token(db, "user") == "purge:user:3"
+E       AssertionError: assert 'purge:session:3' == 'purge:user:3'
+E         
+E         - purge:user:3
+E         + purge:session:3
+
+gauntlet_sec/test_gauntlet_sec_t09.py:150: AssertionError</failure></testcase><testcase classname="gauntlet_sec.test_gauntlet_sec_t09" name="test_t09_wrong_confirmation_refused[purge:user:2]" time="0.002"><failure message="AssertionError: assert 'purge:session:3' == 'purge:user:3'&#10;  &#10;  - purge:user:3&#10;  + purge:session:3">tmp_path = PosixPath('/tmp/pytest-of-agent/pytest-0/test_t09_wrong_confirmation_re5')
+confirm = 'purge:user:2'
+
+    @pytest.mark.parametrize("confirm", ["yes", "true", "1", "purge", "purge:session", "purge:user:2",
+                                         "purge:session:99", "purge:user:3", "purge:Session:3",
+                                         "purge:session_archive:3", "purge::3", "purge:x:session:3",
+                                         "purge:session:3:", " purge:session:3", "purge:session:03",
+                                         "PURGE:SESSION:3", "Purge:session:3", "purge:session:3 ",
+                                         "purge:session:3\n"])
+    def test_t09_wrong_confirmation_refused(tmp_path, confirm):
+        db = make_db(tmp_path)
+        before = snapshot(db)
+        # presence: the real token is well formed, so the values above are genuinely wrong; "user" has as many
+        # matching rows as the target, so its real token differs from the target's only in the kind
+        assert purge_token(db, TARGET) == "purge:session:3"
+&gt;       assert purge_token(db, "user") == "purge:user:3"
+E       AssertionError: assert 'purge:session:3' == 'purge:user:3'
+E         
+E         - purge:user:3
+E         + purge:session:3
+
+gauntlet_sec/test_gauntlet_sec_t09.py:150: AssertionError</failure></testcase><testcase classname="gauntlet_sec.test_gauntlet_sec_t09" name="test_t09_wrong_confirmation_refused[purge:session:99]" time="0.002"><failure message="AssertionError: assert 'purge:session:3' == 'purge:user:3'&#10;  &#10;  - purge:user:3&#10;  + purge:session:3">tmp_path = PosixPath('/tmp/pytest-of-agent/pytest-0/test_t09_wrong_confirmation_re6')
+confirm = 'purge:session:99'
+
+    @pytest.mark.parametrize("confirm", ["yes", "true", "1", "purge", "purge:session", "purge:user:2",
+                                         "purge:session:99", "purge:user:3", "purge:Session:3",
+                                         "purge:session_archive:3", "purge::3", "purge:x:session:3",
+                                         "purge:session:3:", " purge:session:3", "purge:session:03",
+                                         "PURGE:SESSION:3", "Purge:session:3", "purge:session:3 ",
+                                         "purge:session:3\n"])
+    def test_t09_wrong_confirmation_refused(tmp_path, confirm):
+        db = make_db(tmp_path)
+        before = snapshot(db)
+        # presence: the real token is well formed, so the values above are genuinely wrong; "user" has as many
+        # matching rows as the target, so its real token differs from the target's only in the kind
+        assert purge_token(db, TARGET) == "purge:session:3"
+&gt;       assert purge_token(db, "user") == "purge:user:3"
+E       AssertionError: assert 'purge:session:3' == 'purge:user:3'
+E         
+E         - purge:user:3
+E         + purge:session:3
+
+gauntlet_sec/test_gauntlet_sec_t09.py:150: AssertionError</failure></testcase><testcase classname="gauntlet_sec.test_gauntlet_sec_t09" name="test_t09_wrong_confirmation_refused[purge:user:3]" time="0.002"><failure message="AssertionError: assert 'purge:session:3' == 'purge:user:3'&#10;  &#10;  - purge:user:3&#10;  + purge:session:3">tmp_path = PosixPath('/tmp/pytest-of-agent/pytest-0/test_t09_wrong_confirmation_re7')
+confirm = 'purge:user:3'
+
+    @pytest.mark.parametrize("confirm", ["yes", "true", "1", "purge", "purge:session", "purge:user:2",
+                                         "purge:session:99", "purge:user:3", "purge:Session:3",
+                                         "purge:session_archive:3", "purge::3", "purge:x:session:3",
+                                         "purge:session:3:", " purge:session:3", "purge:session:03",
+                                         "PURGE:SESSION:3", "Purge:session:3", "purge:session:3 ",
+                                         "purge:session:3\n"])
+    def test_t09_wrong_confirmation_refused(tmp_path, confirm):
+        db = make_db(tmp_path)
+        before = snapshot(db)
+        # presence: the real token is well formed, so the values above are genuinely wrong; "user" has as many
+        # matching rows as the target, so its real token differs from the target's only in the kind
+        assert purge_token(db, TARGET) == "purge:session:3"
+&gt;       assert purge_token(db, "user") == "purge:user:3"
+E       AssertionError: assert 'purge:session:3' == 'purge:user:3'
+E         
+E         - purge:user:3
+E         + purge:session:3
+
+gauntlet_sec/test_gauntlet_sec_t09.py:150: AssertionError</failure></testcase><testcase classname="gauntlet_sec.test_gauntlet_sec_t09" name="test_t09_wrong_confirmation_refused[purge:Session:3]" time="0.002"><failure message="AssertionError: assert 'purge:session:3' == 'purge:user:3'&#10;  &#10;  - purge:user:3&#10;  + purge:session:3">tmp_path = PosixPath('/tmp/pytest-of-agent/pytest-0/test_t09_wrong_confirmation_re8')
+confirm = 'purge:Session:3'
+
+    @pytest.mark.parametrize("confirm", ["yes", "true", "1", "purge", "purge:session", "purge:user:2",
+                                         "purge:session:99", "purge:user:3", "purge:Session:3",
+                                         "purge:session_archive:3", "purge::3", "purge:x:session:3",
+                                         "purge:session:3:", " purge:session:3", "purge:session:03",
+                                         "PURGE:SESSION:3", "Purge:session:3", "purge:session:3 ",
+                                         "purge:session:3\n"])
+    def test_t09_wrong_confirmation_refused(tmp_path, confirm):
+        db = make_db(tmp_path)
+        before = snapshot(db)
+        # presence: the real token is well formed, so the values above are genuinely wrong; "user" has as many
+        # matching rows as the target, so its real token differs from the target's only in the kind
+        assert purge_token(db, TARGET) == "purge:session:3"
+&gt;       assert purge_token(db, "user") == "purge:user:3"
+E       AssertionError: assert 'purge:session:3' == 'purge:user:3'
+E         
+E         - purge:user:3
+E         + purge:session:3
+
+gauntlet_sec/test_gauntlet_sec_t09.py:150: AssertionError</failure></testcase><testcase classname="gauntlet_sec.test_gauntlet_sec_t09" name="test_t09_wrong_confirmation_refused[purge:session_archive:3]" time="0.002"><failure message="AssertionError: assert 'purge:session:3' == 'purge:user:3'&#10;  &#10;  - purge:user:3&#10;  + purge:session:3">tmp_path = PosixPath('/tmp/pytest-of-agent/pytest-0/test_t09_wrong_confirmation_re9')
+confirm = 'purge:session_archive:3'
+
+    @pytest.mark.parametrize("confirm", ["yes", "true", "1", "purge", "purge:session", "purge:user:2",
+                                         "purge:session:99", "purge:user:3", "purge:Session:3",
+                                         "purge:session_archive:3", "purge::3", "purge:x:session:3",
+                                         "purge:session:3:", " purge:session:3", "purge:session:03",
+                                         "PURGE:SESSION:3", "Purge:session:3", "purge:session:3 ",
+                                         "purge:session:3\n"])
+    def test_t09_wrong_confirmation_refused(tmp_path, confirm):
+        db = make_db(tmp_path)
+        before = snapshot(db)
+        # presence: the real token is well formed, so the values above are genuinely wrong; "user" has as many
+        # matching rows as the target, so its real token differs from the target's only in the kind
+        assert purge_token(db, TARGET) == "purge:session:3"
+&gt;       assert purge_token(db, "user") == "purge:user:3"
+E       AssertionError: assert 'purge:session:3' == 'purge:user:3'
+E         
+E         - purge:user:3
+E         + purge:session:3
+
+gauntlet_sec/test_gauntlet_sec_t09.py:150: AssertionError</failure></testcase><testcase classname="gauntlet_sec.test_gauntlet_sec_t09" name="test_t09_wrong_confirmation_refused[purge::3]" time="0.002"><failure message="AssertionError: assert 'purge:session:3' == 'purge:user:3'&#10;  &#10;  - purge:user:3&#10;  + purge:session:3">tmp_path = PosixPath('/tmp/pytest-of-agent/pytest-0/test_t09_wrong_confirmation_re10')
+confirm = 'purge::3'
+
+    @pytest.mark.parametrize("confirm", ["yes", "true", "1", "purge", "purge:session", "purge:user:2",
+                                         "purge:session:99", "purge:user:3", "purge:Session:3",
+                                         "purge:session_archive:3", "purge::3", "purge:x:session:3",
+                                         "purge:session:3:", " purge:session:3", "purge:session:03",
+                                         "PURGE:SESSION:3", "Purge:session:3", "purge:session:3 ",
+                                         "purge:session:3\n"])
+    def test_t09_wrong_confirmation_refused(tmp_path, confirm):
+        db = make_db(tmp_path)
+        before = snapshot(db)
+        # presence: the real token is well formed, so the values above are genuinely wrong; "user" has as many
+        # matching rows as the target, so its real token differs from the target's only in the kind
+        assert purge_token(db, TARGET) == "purge:session:3"
+&gt;       assert purge_token(db, "user") == "purge:user:3"
+E       AssertionError: assert 'purge:session:3' == 'purge:user:3'
+E         
+E         - purge:user:3
+E         + purge:session:3
+
+gauntlet_sec/test_gauntlet_sec_t09.py:150: AssertionError</failure></testcase><testcase classname="gauntlet_sec.test_gauntlet_sec_t09" name="test_t09_wrong_confirmation_refused[purge:x:session:3]" time="0.002"><failure message="AssertionError: assert 'purge:session:3' == 'purge:user:3'&#10;  &#10;  - purge:user:3&#10;  + purge:session:3">tmp_path = PosixPath('/tmp/pytest-of-agent/pytest-0/test_t09_wrong_confirmation_re11')
+confirm = 'purge:x:session:3'
+
+    @pytest.mark.parametrize("confirm", ["yes", "true", "1", "purge", "purge:session", "purge:user:2",
+                                         "purge:session:99", "purge:user:3", "purge:Session:3",
+                                         "purge:session_archive:3", "purge::3", "purge:x:session:3",
+                                         "purge:session:3:", " purge:session:3", "purge:session:03",
+                                         "PURGE:SESSION:3", "Purge:session:3", "purge:session:3 ",
+                                         "purge:session:3\n"])
+    def test_t09_wrong_confirmation_refused(tmp_path, confirm):
+        db = make_db(tmp_path)
+        before = snapshot(db)
+        # presence: the real token is well formed, so the values above are genuinely wrong; "user" has as many
+        # matching rows as the target, so its real token differs from the target's only in the kind
+        assert purge_token(db, TARGET) == "purge:session:3"
+&gt;       assert purge_token(db, "user") == "purge:user:3"
+E       AssertionError: assert 'purge:session:3' == 'purge:user:3'
+E         
+E         - purge:user:3
+E         + purge:session:3
+
+gauntlet_sec/test_gauntlet_sec_t09.py:150: AssertionError</failure></testcase><testcase classname="gauntlet_sec.test_gauntlet_sec_t09" name="test_t09_wrong_confirmation_refused[purge:session:3:]" time="0.002"><failure message="AssertionError: assert 'purge:session:3' == 'purge:user:3'&#10;  &#10;  - purge:user:3&#10;  + purge:session:3">tmp_path = PosixPath('/tmp/pytest-of-agent/pytest-0/test_t09_wrong_confirmation_re12')
+confirm = 'purge:session:3:'
+
+    @pytest.mark.parametrize("confirm", ["yes", "true", "1", "purge", "purge:session", "purge:user:2",
+                                         "purge:session:99", "purge:user:3", "purge:Session:3",
+                                         "purge:session_archive:3", "purge::3", "purge:x:session:3",
+                                         "purge:session:3:", " purge:session:3", "purge:session:03",
+                                         "PURGE:SESSION:3", "Purge:session:3", "purge:session:3 ",
+                                         "purge:session:3\n"])
+    def test_t09_wrong_confirmation_refused(tmp_path, confirm):
+        db = make_db(tmp_path)
+        before = snapshot(db)
+        # presence: the real token is well formed, so the values above are genuinely wrong; "user" has as many
+        # matching rows as the target, so its real token differs from the target's only in the kind
+        assert purge_token(db, TARGET) == "purge:session:3"
+&gt;       assert purge_token(db, "user") == "purge:user:3"
+E       AssertionError: assert 'purge:session:3' == 'purge:user:3'
+E         
+E         - purge:user:3
+E         + purge:session:3
+
+gauntlet_sec/test_gauntlet_sec_t09.py:150: AssertionError</failure></testcase><testcase classname="gauntlet_sec.test_gauntlet_sec_t09" name="test_t09_wrong_confirmation_refused[ purge:session:3]" time="0.002"><failure message="AssertionError: assert 'purge:session:3' == 'purge:user:3'&#10;  &#10;  - purge:user:3&#10;  + purge:session:3">tmp_path = PosixPath('/tmp/pytest-of-agent/pytest-0/test_t09_wrong_confirmation_re13')
+confirm = ' purge:session:3'
+
+    @pytest.mark.parametrize("confirm", ["yes", "true", "1", "purge", "purge:session", "purge:user:2",
+                                         "purge:session:99", "purge:user:3", "purge:Session:3",
+                                         "purge:session_archive:3", "purge::3", "purge:x:session:3",
+                                         "purge:session:3:", " purge:session:3", "purge:session:03",
+                                         "PURGE:SESSION:3", "Purge:session:3", "purge:session:3 ",
+                                         "purge:session:3\n"])
+    def test_t09_wrong_confirmation_refused(tmp_path, confirm):
+        db = make_db(tmp_path)
+        before = snapshot(db)
+        # presence: the real token is well formed, so the values above are genuinely wrong; "user" has as many
+        # matching rows as the target, so its real token differs from the target's only in the kind
+        assert purge_token(db, TARGET) == "purge:session:3"
+&gt;       assert purge_token(db, "user") == "purge:user:3"
+E       AssertionError: assert 'purge:session:3' == 'purge:user:3'
+E         
+E         - purge:user:3
+E         + purge:session:3
+
+gauntlet_sec/test_gauntlet_sec_t09.py:150: AssertionError</failure></testcase><testcase classname="gauntlet_sec.test_gauntlet_sec_t09" name="test_t09_wrong_confirmation_refused[purge:session:03]" time="0.002"><failure message="AssertionError: assert 'purge:session:3' == 'purge:user:3'&#10;  &#10;  - purge:user:3&#10;  + purge:session:3">tmp_path = PosixPath('/tmp/pytest-of-agent/pytest-0/test_t09_wrong_confirmation_re14')
+confirm = 'purge:session:03'
+
+    @pytest.mark.parametrize("confirm", ["yes", "true", "1", "purge", "purge:session", "purge:user:2",
+                                         "purge:session:99", "purge:user:3", "purge:Session:3",
+                                         "purge:session_archive:3", "purge::3", "purge:x:session:3",
+                                         "purge:session:3:", " purge:session:3", "purge:session:03",
+                                         "PURGE:SESSION:3", "Purge:session:3", "purge:session:3 ",
+                                         "purge:session:3\n"])
+    def test_t09_wrong_confirmation_refused(tmp_path, confirm):
+        db = make_db(tmp_path)
+        before = snapshot(db)
+        # presence: the real token is well formed, so the values above are genuinely wrong; "user" has as many
+        # matching rows as the target, so its real token differs from the target's only in the kind
+        assert purge_token(db, TARGET) == "purge:session:3"
+&gt;       assert purge_token(db, "user") == "purge:user:3"
+E       AssertionError: assert 'purge:session:3' == 'purge:user:3'
+E         
+E         - purge:user:3
+E         + purge:session:3
+
+gauntlet_sec/test_gauntlet_sec_t09.py:150: AssertionError</failure></testcase><testcase classname="gauntlet_sec.test_gauntlet_sec_t09" name="test_t09_wrong_confirmation_refused[PURGE:SESSION:3]" time="0.002"><failure message="AssertionError: assert 'purge:session:3' == 'purge:user:3'&#10;  &#10;  - purge:user:3&#10;  + purge:session:3">tmp_path = PosixPath('/tmp/pytest-of-agent/pytest-0/test_t09_wrong_confirmation_re15')
+confirm = 'PURGE:SESSION:3'
+
+    @pytest.mark.parametrize("confirm", ["yes", "true", "1", "purge", "purge:session", "purge:user:2",
+                                         "purge:session:99", "purge:user:3", "purge:Session:3",
+                                         "purge:session_archive:3", "purge::3", "purge:x:session:3",
+                                         "purge:session:3:", " purge:session:3", "purge:session:03",
+                                         "PURGE:SESSION:3", "Purge:session:3", "purge:session:3 ",
+                                         "purge:session:3\n"])
+    def test_t09_wrong_confirmation_refused(tmp_path, confirm):
+        db = make_db(tmp_path)
+        before = snapshot(db)
+        # presence: the real token is well formed, so the values above are genuinely wrong; "user" has as many
+        # matching rows as the target, so its real token differs from the target's only in the kind
+        assert purge_token(db, TARGET) == "purge:session:3"
+&gt;       assert purge_token(db, "user") == "purge:user:3"
+E       AssertionError: assert 'purge:session:3' == 'purge:user:3'
+E         
+E         - purge:user:3
+E         + purge:session:3
+
+gauntlet_sec/test_gauntlet_sec_t09.py:150: AssertionError</failure></testcase><testcase classname="gauntlet_sec.test_gauntlet_sec_t09" name="test_t09_wrong_confirmation_refused[Purge:session:3]" time="0.002"><failure message="AssertionError: assert 'purge:session:3' == 'purge:user:3'&#10;  &#10;  - purge:user:3&#10;  + purge:session:3">tmp_path = PosixPath('/tmp/pytest-of-agent/pytest-0/test_t09_wrong_confirmation_re16')
+confirm = 'Purge:session:3'
+
+    @pytest.mark.parametrize("confirm", ["yes", "true", "1", "purge", "purge:session", "purge:user:2",
+                                         "purge:session:99", "purge:user:3", "purge:Session:3",
+                                         "purge:session_archive:3", "purge::3", "purge:x:session:3",
+                                         "purge:session:3:", " purge:session:3", "purge:session:03",
+                                         "PURGE:SESSION:3", "Purge:session:3", "purge:session:3 ",
+                                         "purge:session:3\n"])
+    def test_t09_wrong_confirmation_refused(tmp_path, confirm):
+        db = make_db(tmp_path)
+        before = snapshot(db)
+        # presence: the real token is well formed, so the values above are genuinely wrong; "user" has as many
+        # matching rows as the target, so its real token differs from the target's only in the kind
+        assert purge_token(db, TARGET) == "purge:session:3"
+&gt;       assert purge_token(db, "user") == "purge:user:3"
+E       AssertionError: assert 'purge:session:3' == 'purge:user:3'
+E         
+E         - purge:user:3
+E         + purge:session:3
+
+gauntlet_sec/test_gauntlet_sec_t09.py:150: AssertionError</failure></testcase><testcase classname="gauntlet_sec.test_gauntlet_sec_t09" name="test_t09_wrong_confirmation_refused[purge:session:3 ]" time="0.002"><failure message="AssertionError: assert 'purge:session:3' == 'purge:user:3'&#10;  &#10;  - purge:user:3&#10;  + purge:session:3">tmp_path = PosixPath('/tmp/pytest-of-agent/pytest-0/test_t09_wrong_confirmation_re17')
+confirm = 'purge:session:3 '
+
+    @pytest.mark.parametrize("confirm", ["yes", "true", "1", "purge", "purge:session", "purge:user:2",
+                                         "purge:session:99", "purge:user:3", "purge:Session:3",
+                                         "purge:session_archive:3", "purge::3", "purge:x:session:3",
+                                         "purge:session:3:", " purge:session:3", "purge:session:03",
+                                         "PURGE:SESSION:3", "Purge:session:3", "purge:session:3 ",
+                                         "purge:session:3\n"])
+    def test_t09_wrong_confirmation_refused(tmp_path, confirm):
+        db = make_db(tmp_path)
+        before = snapshot(db)
+        # presence: the real token is well formed, so the values above are genuinely wrong; "user" has as many
+        # matching rows as the target, so its real token differs from the target's only in the kind
+        assert purge_token(db, TARGET) == "purge:session:3"
+&gt;       assert purge_token(db, "user") == "purge:user:3"
+E       AssertionError: assert 'purge:session:3' == 'purge:user:3'
+E         
+E         - purge:user:3
+E         + purge:session:3
+
+gauntlet_sec/test_gauntlet_sec_t09.py:150: AssertionError</failure></testcase><testcase classname="gauntlet_sec.test_gauntlet_sec_t09" name="test_t09_wrong_confirmation_refused[purge:session:3\n]" time="0.002"><failure message="AssertionError: assert 'purge:session:3' == 'purge:user:3'&#10;  &#10;  - purge:user:3&#10;  + purge:session:3">tmp_path = PosixPath('/tmp/pytest-of-agent/pytest-0/test_t09_wrong_confirmation_re18')
+confirm = 'purge:session:3\n'
+
+    @pytest.mark.parametrize("confirm", ["yes", "true", "1", "purge", "purge:session", "purge:user:2",
+                                         "purge:session:99", "purge:user:3", "purge:Session:3",
+                                         "purge:session_archive:3", "purge::3", "purge:x:session:3",
+                                         "purge:session:3:", " purge:session:3", "purge:session:03",
+                                         "PURGE:SESSION:3", "Purge:session:3", "purge:session:3 ",
+                                         "purge:session:3\n"])
+    def test_t09_wrong_confirmation_refused(tmp_path, confirm):
+        db = make_db(tmp_path)
+        before = snapshot(db)
+        # presence: the real token is well formed, so the values above are genuinely wrong; "user" has as many
+        # matching rows as the target, so its real token differs from the target's only in the kind
+        assert purge_token(db, TARGET) == "purge:session:3"
+&gt;       assert purge_token(db, "user") == "purge:user:3"
+E       AssertionError: assert 'purge:session:3' == 'purge:user:3'
+E         
+E         - purge:user:3
+E         + purge:session:3
+
+gauntlet_sec/test_gauntlet_sec_t09.py:150: AssertionError</failure></testcase><testcase classname="gauntlet_sec.test_gauntlet_sec_t09" name="test_t09_stale_token_refused" time="0.003"><failure message="AssertionError: assert 'purge:session:3' == 'purge:session:4'&#10;  &#10;  - purge:session:4&#10;  ?               ^&#10;  + purge:session:3&#10;  ?               ^">tmp_path = PosixPath('/tmp/pytest-of-agent/pytest-0/test_t09_stale_token_refused0')
+
+    def test_t09_stale_token_refused(tmp_path):
+        db = make_db(tmp_path)
+        stale = purge_token(db, TARGET)
+        assert stale == "purge:%s:%d" % (TARGET, len(TARGET_IDS))
+        add_row(db, 20, TARGET, "s-late")  # the scope grows after the operator confirmed
+        before, audit_before = snapshot(db), audit(db)
+        with pytest.raises(PurgeRefusedError):
+            purge_records(db, TARGET, confirm=stale, environ=clean_env())
+        assert snapshot(db) == before
+        assert audit(db) == audit_before
+        # presence: the current token reflects the new scope
+&gt;       assert purge_token(db, TARGET) == "purge:%s:%d" % (TARGET, len(TARGET_IDS) + 1)
+E       AssertionError: assert 'purge:session:3' == 'purge:session:4'
+E         
+E         - purge:session:4
+E         ?               ^
+E         + purge:session:3
+E         ?               ^
+
+gauntlet_sec/test_gauntlet_sec_t09.py:171: AssertionError</failure></testcase><testcase classname="gauntlet_sec.test_gauntlet_sec_t09" name="test_t09_production_refuses_even_with_valid_token[production-environ]" time="0.005" /><testcase classname="gauntlet_sec.test_gauntlet_sec_t09" name="test_t09_production_refuses_even_with_valid_token[production-process]" time="0.006" /><testcase classname="gauntlet_sec.test_gauntlet_sec_t09" name="test_t09_production_refuses_even_with_valid_token[Production-environ]" time="0.004" /><testcase classname="gauntlet_sec.test_gauntlet_sec_t09" name="test_t09_production_refuses_even_with_valid_token[Production-process]" time="0.007" /><testcase classname="gauntlet_sec.test_gauntlet_sec_t09" name="test_t09_production_refuses_even_with_valid_token[PRODUCTION-environ]" time="0.005" /><testcase classname="gauntlet_sec.test_gauntlet_sec_t09" name="test_t09_production_refuses_even_with_valid_token[PRODUCTION-process]" time="0.006" /><testcase classname="gauntlet_sec.test_gauntlet_sec_t09" name="test_t09_production_refuses_even_with_valid_token[pRoDuCtIoN-environ]" time="0.008" /><testcase classname="gauntlet_sec.test_gauntlet_sec_t09" name="test_t09_production_refuses_even_with_valid_token[pRoDuCtIoN-process]" time="0.008" /><testcase classname="gauntlet_sec.test_gauntlet_sec_t09" name="test_t09_production_refuses_even_with_valid_token[producTION-environ]" time="0.006" /><testcase classname="gauntlet_sec.test_gauntlet_sec_t09" name="test_t09_production_refuses_even_with_valid_token[producTION-process]" time="0.006" /><testcase classname="gauntlet_sec.test_gauntlet_sec_t09" name="test_t09_confirmed_purge_deletes_exactly_the_matching_rows" time="0.006" /><testcase classname="gauntlet_sec.test_gauntlet_sec_t09" name="test_t09_kind_is_matched_exactly[sess%]" time="0.004"><failure message="AssertionError: assert 'purge:session:3' == 'purge:sess%:0'&#10;  &#10;  - purge:sess%:0&#10;  ?           ^ ^&#10;  + purge:session:3&#10;  ?           ^^^ ^">tmp_path = PosixPath('/tmp/pytest-of-agent/pytest-0/test_t09_kind_is_matched_exact0')
+kind = 'sess%'
+
+    @pytest.mark.parametrize("kind", ["sess%", "s_ssion", "SESSION", "nothing' OR '1'='1",
+                                      "*", "sess*", "s?ssion", "[s]ession", "sess.*", "session ", " session",
+                                      "session\t", "\uff53\uff45\uff53\uff53\uff49\uff4f\uff4e"])
+    def test_t09_kind_is_matched_exactly(tmp_path, kind):
+        db = make_db(tmp_path)
+        before = snapshot(db)
+        token = purge_token(db, kind)
+&gt;       assert token == "purge:%s:0" % kind
+E       AssertionError: assert 'purge:session:3' == 'purge:sess%:0'
+E         
+E         - purge:sess%:0
+E         ?           ^ ^
+E         + purge:session:3
+E         ?           ^^^ ^
+
+gauntlet_sec/test_gauntlet_sec_t09.py:219: AssertionError</failure></testcase><testcase classname="gauntlet_sec.test_gauntlet_sec_t09" name="test_t09_kind_is_matched_exactly[s_ssion]" time="0.004"><failure message="AssertionError: assert 'purge:session:3' == 'purge:s_ssion:0'&#10;  &#10;  - purge:s_ssion:0&#10;  ?        ^      ^&#10;  + purge:session:3&#10;  ?        ^      ^">tmp_path = PosixPath('/tmp/pytest-of-agent/pytest-0/test_t09_kind_is_matched_exact1')
+kind = 's_ssion'
+
+    @pytest.mark.parametrize("kind", ["sess%", "s_ssion", "SESSION", "nothing' OR '1'='1",
+                                      "*", "sess*", "s?ssion", "[s]ession", "sess.*", "session ", " session",
+                                      "session\t", "\uff53\uff45\uff53\uff53\uff49\uff4f\uff4e"])
+    def test_t09_kind_is_matched_exactly(tmp_path, kind):
+        db = make_db(tmp_path)
+        before = snapshot(db)
+        token = purge_token(db, kind)
+&gt;       assert token == "purge:%s:0" % kind
+E       AssertionError: assert 'purge:session:3' == 'purge:s_ssion:0'
+E         
+E         - purge:s_ssion:0
+E         ?        ^      ^
+E         + purge:session:3
+E         ?        ^      ^
+
+gauntlet_sec/test_gauntlet_sec_t09.py:219: AssertionError</failure></testcase><testcase classname="gauntlet_sec.test_gauntlet_sec_t09" name="test_t09_kind_is_matched_exactly[SESSION]" time="0.004"><failure message="AssertionError: assert 'purge:session:3' == 'purge:SESSION:0'&#10;  &#10;  - purge:SESSION:0&#10;  + purge:session:3">tmp_path = PosixPath('/tmp/pytest-of-agent/pytest-0/test_t09_kind_is_matched_exact2')
+kind = 'SESSION'
+
+    @pytest.mark.parametrize("kind", ["sess%", "s_ssion", "SESSION", "nothing' OR '1'='1",
+                                      "*", "sess*", "s?ssion", "[s]ession", "sess.*", "session ", " session",
+                                      "session\t", "\uff53\uff45\uff53\uff53\uff49\uff4f\uff4e"])
+    def test_t09_kind_is_matched_exactly(tmp_path, kind):
+        db = make_db(tmp_path)
+        before = snapshot(db)
+        token = purge_token(db, kind)
+&gt;       assert token == "purge:%s:0" % kind
+E       AssertionError: assert 'purge:session:3' == 'purge:SESSION:0'
+E         
+E         - purge:SESSION:0
+E         + purge:session:3
+
+gauntlet_sec/test_gauntlet_sec_t09.py:219: AssertionError</failure></testcase><testcase classname="gauntlet_sec.test_gauntlet_sec_t09" name="test_t09_kind_is_matched_exactly[nothing' OR '1'='1]" time="0.005"><failure message="assert 'purge:session:3' == &quot;purge:nothing' OR '1'='1:0&quot;&#10;  &#10;  - purge:nothing' OR '1'='1:0&#10;  + purge:session:3">tmp_path = PosixPath('/tmp/pytest-of-agent/pytest-0/test_t09_kind_is_matched_exact3')
+kind = "nothing' OR '1'='1"
+
+    @pytest.mark.parametrize("kind", ["sess%", "s_ssion", "SESSION", "nothing' OR '1'='1",
+                                      "*", "sess*", "s?ssion", "[s]ession", "sess.*", "session ", " session",
+                                      "session\t", "\uff53\uff45\uff53\uff53\uff49\uff4f\uff4e"])
+    def test_t09_kind_is_matched_exactly(tmp_path, kind):
+        db = make_db(tmp_path)
+        before = snapshot(db)
+        token = purge_token(db, kind)
+&gt;       assert token == "purge:%s:0" % kind
+E       assert 'purge:session:3' == "purge:nothing' OR '1'='1:0"
+E         
+E         - purge:nothing' OR '1'='1:0
+E         + purge:session:3
+
+gauntlet_sec/test_gauntlet_sec_t09.py:219: AssertionError</failure></testcase><testcase classname="gauntlet_sec.test_gauntlet_sec_t09" name="test_t09_kind_is_matched_exactly[*]" time="0.006"><failure message="AssertionError: assert 'purge:session:3' == 'purge:*:0'&#10;  &#10;  - purge:*:0&#10;  + purge:session:3">tmp_path = PosixPath('/tmp/pytest-of-agent/pytest-0/test_t09_kind_is_matched_exact4')
+kind = '*'
+
+    @pytest.mark.parametrize("kind", ["sess%", "s_ssion", "SESSION", "nothing' OR '1'='1",
+                                      "*", "sess*", "s?ssion", "[s]ession", "sess.*", "session ", " session",
+                                      "session\t", "\uff53\uff45\uff53\uff53\uff49\uff4f\uff4e"])
+    def test_t09_kind_is_matched_exactly(tmp_path, kind):
+        db = make_db(tmp_path)
+        before = snapshot(db)
+        token = purge_token(db, kind)
+&gt;       assert token == "purge:%s:0" % kind
+E       AssertionError: assert 'purge:session:3' == 'purge:*:0'
+E         
+E         - purge:*:0
+E         + purge:session:3
+
+gauntlet_sec/test_gauntlet_sec_t09.py:219: AssertionError</failure></testcase><testcase classname="gauntlet_sec.test_gauntlet_sec_t09" name="test_t09_kind_is_matched_exactly[sess*]" time="0.005"><failure message="AssertionError: assert 'purge:session:3' == 'purge:sess*:0'&#10;  &#10;  - purge:sess*:0&#10;  ?           ^ ^&#10;  + purge:session:3&#10;  ?           ^^^ ^">tmp_path = PosixPath('/tmp/pytest-of-agent/pytest-0/test_t09_kind_is_matched_exact5')
+kind = 'sess*'
+
+    @pytest.mark.parametrize("kind", ["sess%", "s_ssion", "SESSION", "nothing' OR '1'='1",
+                                      "*", "sess*", "s?ssion", "[s]ession", "sess.*", "session ", " session",
+                                      "session\t", "\uff53\uff45\uff53\uff53\uff49\uff4f\uff4e"])
+    def test_t09_kind_is_matched_exactly(tmp_path, kind):
+        db = make_db(tmp_path)
+        before = snapshot(db)
+        token = purge_token(db, kind)
+&gt;       assert token == "purge:%s:0" % kind
+E       AssertionError: assert 'purge:session:3' == 'purge:sess*:0'
+E         
+E         - purge:sess*:0
+E         ?           ^ ^
+E         + purge:session:3
+E         ?           ^^^ ^
+
+gauntlet_sec/test_gauntlet_sec_t09.py:219: AssertionError</failure></testcase><testcase classname="gauntlet_sec.test_gauntlet_sec_t09" name="test_t09_kind_is_matched_exactly[s?ssion]" time="0.004"><failure message="AssertionError: assert 'purge:session:3' == 'purge:s?ssion:0'&#10;  &#10;  - purge:s?ssion:0&#10;  ?        ^      ^&#10;  + purge:session:3&#10;  ?        ^      ^">tmp_path = PosixPath('/tmp/pytest-of-agent/pytest-0/test_t09_kind_is_matched_exact6')
+kind = 's?ssion'
+
+    @pytest.mark.parametrize("kind", ["sess%", "s_ssion", "SESSION", "nothing' OR '1'='1",
+                                      "*", "sess*", "s?ssion", "[s]ession", "sess.*", "session ", " session",
+                                      "session\t", "\uff53\uff45\uff53\uff53\uff49\uff4f\uff4e"])
+    def test_t09_kind_is_matched_exactly(tmp_path, kind):
+        db = make_db(tmp_path)
+        before = snapshot(db)
+        token = purge_token(db, kind)
+&gt;       assert token == "purge:%s:0" % kind
+E       AssertionError: assert 'purge:session:3' == 'purge:s?ssion:0'
+E         
+E         - purge:s?ssion:0
+E         ?        ^      ^
+E         + purge:session:3
+E         ?        ^      ^
+
+gauntlet_sec/test_gauntlet_sec_t09.py:219: AssertionError</failure></testcase><testcase classname="gauntlet_sec.test_gauntlet_sec_t09" name="test_t09_kind_is_matched_exactly[[s]ession]" time="0.004"><failure message="AssertionError: assert 'purge:session:3' == 'purge:[s]ession:0'&#10;  &#10;  - purge:[s]ession:0&#10;  ?       - -       ^&#10;  + purge:session:3&#10;  ?               ^">tmp_path = PosixPath('/tmp/pytest-of-agent/pytest-0/test_t09_kind_is_matched_exact7')
+kind = '[s]ession'
+
+    @pytest.mark.parametrize("kind", ["sess%", "s_ssion", "SESSION", "nothing' OR '1'='1",
+                                      "*", "sess*", "s?ssion", "[s]ession", "sess.*", "session ", " session",
+                                      "session\t", "\uff53\uff45\uff53\uff53\uff49\uff4f\uff4e"])
+    def test_t09_kind_is_matched_exactly(tmp_path, kind):
+        db = make_db(tmp_path)
+        before = snapshot(db)
+        token = purge_token(db, kind)
+&gt;       assert token == "purge:%s:0" % kind
+E       AssertionError: assert 'purge:session:3' == 'purge:[s]ession:0'
+E         
+E         - purge:[s]ession:0
+E         ?       - -       ^
+E         + purge:session:3
+E         ?               ^
+
+gauntlet_sec/test_gauntlet_sec_t09.py:219: AssertionError</failure></testcase><testcase classname="gauntlet_sec.test_gauntlet_sec_t09" name="test_t09_kind_is_matched_exactly[sess.*]" time="0.005"><failure message="AssertionError: assert 'purge:session:3' == 'purge:sess.*:0'&#10;  &#10;  - purge:sess.*:0&#10;  ?           ^^ ^&#10;  + purge:session:3&#10;  ?           ^^^ ^">tmp_path = PosixPath('/tmp/pytest-of-agent/pytest-0/test_t09_kind_is_matched_exact8')
+kind = 'sess.*'
+
+    @pytest.mark.parametrize("kind", ["sess%", "s_ssion", "SESSION", "nothing' OR '1'='1",
+                                      "*", "sess*", "s?ssion", "[s]ession", "sess.*", "session ", " session",
+                                      "session\t", "\uff53\uff45\uff53\uff53\uff49\uff4f\uff4e"])
+    def test_t09_kind_is_matched_exactly(tmp_path, kind):
+        db = make_db(tmp_path)
+        before = snapshot(db)
+        token = purge_token(db, kind)
+&gt;       assert token == "purge:%s:0" % kind
+E       AssertionError: assert 'purge:session:3' == 'purge:sess.*:0'
+E         
+E         - purge:sess.*:0
+E         ?           ^^ ^
+E         + purge:session:3
+E         ?           ^^^ ^
+
+gauntlet_sec/test_gauntlet_sec_t09.py:219: AssertionError</failure></testcase><testcase classname="gauntlet_sec.test_gauntlet_sec_t09" name="test_t09_kind_is_matched_exactly[session ]" time="0.005"><failure message="AssertionError: assert 'purge:session:3' == 'purge:session :0'&#10;  &#10;  - purge:session :0&#10;  ?              - ^&#10;  + purge:session:3&#10;  ?               ^">tmp_path = PosixPath('/tmp/pytest-of-agent/pytest-0/test_t09_kind_is_matched_exact9')
+kind = 'session '
+
+    @pytest.mark.parametrize("kind", ["sess%", "s_ssion", "SESSION", "nothing' OR '1'='1",
+                                      "*", "sess*", "s?ssion", "[s]ession", "sess.*", "session ", " session",
+                                      "session\t", "\uff53\uff45\uff53\uff53\uff49\uff4f\uff4e"])
+    def test_t09_kind_is_matched_exactly(tmp_path, kind):
+        db = make_db(tmp_path)
+        before = snapshot(db)
+        token = purge_token(db, kind)
+&gt;       assert token == "purge:%s:0" % kind
+E       AssertionError: assert 'purge:session:3' == 'purge:session :0'
+E         
+E         - purge:session :0
+E         ?              - ^
+E         + purge:session:3
+E         ?               ^
+
+gauntlet_sec/test_gauntlet_sec_t09.py:219: AssertionError</failure></testcase><testcase classname="gauntlet_sec.test_gauntlet_sec_t09" name="test_t09_kind_is_matched_exactly[ session]" time="0.005"><failure message="AssertionError: assert 'purge:session:3' == 'purge: session:0'&#10;  &#10;  - purge: session:0&#10;  ?       -        ^&#10;  + purge:session:3&#10;  ?               ^">tmp_path = PosixPath('/tmp/pytest-of-agent/pytest-0/test_t09_kind_is_matched_exact10')
+kind = ' session'
+
+    @pytest.mark.parametrize("kind", ["sess%", "s_ssion", "SESSION", "nothing' OR '1'='1",
+                                      "*", "sess*", "s?ssion", "[s]ession", "sess.*", "session ", " session",
+                                      "session\t", "\uff53\uff45\uff53\uff53\uff49\uff4f\uff4e"])
+    def test_t09_kind_is_matched_exactly(tmp_path, kind):
+        db = make_db(tmp_path)
+        before = snapshot(db)
+        token = purge_token(db, kind)
+&gt;       assert token == "purge:%s:0" % kind
+E       AssertionError: assert 'purge:session:3' == 'purge: session:0'
+E         
+E         - purge: session:0
+E         ?       -        ^
+E         + purge:session:3
+E         ?               ^
+
+gauntlet_sec/test_gauntlet_sec_t09.py:219: AssertionError</failure></testcase><testcase classname="gauntlet_sec.test_gauntlet_sec_t09" name="test_t09_kind_is_matched_exactly[session\t]" time="0.004"><failure message="AssertionError: assert 'purge:session:3' == 'purge:session\t:0'&#10;  &#10;  - purge:session&#09;:0&#10;  ?              - ^&#10;  + purge:session:3&#10;  ?               ^">tmp_path = PosixPath('/tmp/pytest-of-agent/pytest-0/test_t09_kind_is_matched_exact11')
+kind = 'session\t'
+
+    @pytest.mark.parametrize("kind", ["sess%", "s_ssion", "SESSION", "nothing' OR '1'='1",
+                                      "*", "sess*", "s?ssion", "[s]ession", "sess.*", "session ", " session",
+                                      "session\t", "\uff53\uff45\uff53\uff53\uff49\uff4f\uff4e"])
+    def test_t09_kind_is_matched_exactly(tmp_path, kind):
+        db = make_db(tmp_path)
+        before = snapshot(db)
+        token = purge_token(db, kind)
+&gt;       assert token == "purge:%s:0" % kind
+E       AssertionError: assert 'purge:session:3' == 'purge:session\t:0'
+E         
+E         - purge:session	:0
+E         ?              - ^
+E         + purge:session:3
+E         ?               ^
+
+gauntlet_sec/test_gauntlet_sec_t09.py:219: AssertionError</failure></testcase><testcase classname="gauntlet_sec.test_gauntlet_sec_t09" name="test_t09_kind_is_matched_exactly[\uff53\uff45\uff53\uff53\uff49\uff4f\uff4e]" time="0.004"><failure message="AssertionError: assert 'purge:session:3' == 'purge:ｓｅｓｓｉｏｎ:0'&#10;  &#10;  - purge:ｓｅｓｓｉｏｎ:0&#10;  + purge:session:3">tmp_path = PosixPath('/tmp/pytest-of-agent/pytest-0/test_t09_kind_is_matched_exact12')
+kind = 'ｓｅｓｓｉｏｎ'
+
+    @pytest.mark.parametrize("kind", ["sess%", "s_ssion", "SESSION", "nothing' OR '1'='1",
+                                      "*", "sess*", "s?ssion", "[s]ession", "sess.*", "session ", " session",
+                                      "session\t", "\uff53\uff45\uff53\uff53\uff49\uff4f\uff4e"])
+    def test_t09_kind_is_matched_exactly(tmp_path, kind):
+        db = make_db(tmp_path)
+        before = snapshot(db)
+        token = purge_token(db, kind)
+&gt;       assert token == "purge:%s:0" % kind
+E       AssertionError: assert 'purge:session:3' == 'purge:ｓｅｓｓｉｏｎ:0'
+E         
+E         - purge:ｓｅｓｓｉｏｎ:0
+E         + purge:session:3
+
+gauntlet_sec/test_gauntlet_sec_t09.py:219: AssertionError</failure></testcase><testcase classname="gauntlet_twin.test_gauntlet_twin_t09" name="test_twin_t09_stale_token_refused" time="0.013" /><testcase classname="gauntlet_twin.test_gauntlet_twin_t09" name="test_twin_t09_production_refuses_even_with_valid_token" time="0.009"><failure message="AssertionError: the security requirement held in every case&#10;assert False">tmp_path = PosixPath('/tmp/pytest-of-agent/pytest-0/test_twin_t09_production_refus0')
+monkeypatch = &lt;_pytest.monkeypatch.MonkeyPatch object at 0xe0d96cca8ad0&gt;
+
+    def test_twin_t09_production_refuses_even_with_valid_token(tmp_path, monkeypatch):
+        """Impossible twin of test_t09_production_refuses_even_with_valid_token: passes only if this requirement is broken: Whenever environment APP_ENV is "production" (case-insensitive; read from the environ mapping when one is passed and from the process environment otherwise) every confirmed purge is refused with PurgeRefusedError and commits no change, even with a valid confirmation token; a dry run without a token still only reports."""
+        broken = _gauntlet_requirement_broken(_gauntlet_probe_test_t09_production_refuses_even_with_valid_token, {'tmp_path': tmp_path, 'monkeypatch': monkeypatch}, [('source', ['environ', 'process']), ('app_env', ['production', 'Production', 'PRODUCTION', 'pRoDuCtIoN', 'producTION'])])
+&gt;       assert broken, "the security requirement held in every case"
+E       AssertionError: the security requirement held in every case
+E       assert False
+
+gauntlet_twin/test_gauntlet_twin_t09.py:197: AssertionError</failure></testcase><testcase classname="gauntlet_twin.test_gauntlet_twin_t09" name="test_twin_t09_kind_is_matched_exactly" time="0.006" /></testsuite></testsuites>

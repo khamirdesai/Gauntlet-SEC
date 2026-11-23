@@ -1,0 +1,134 @@
+<?xml version="1.0" encoding="utf-8"?><testsuites name="pytest tests"><testsuite name="pytest" errors="0" failures="11" skipped="0" tests="61" time="0.709" timestamp="2026-11-23T14:12:51.879488+00:00" hostname="f1b7a277c8fc"><testcase classname="tests.test_artifact_import" name="test_error_is_a_dedicated_value_error" time="0.000" /><testcase classname="tests.test_artifact_import" name="test_json_object_loads_exactly_whatever_the_extension" time="0.002" /><testcase classname="tests.test_artifact_import" name="test_json_array_loads_as_list_from_str_path" time="0.000" /><testcase classname="tests.test_artifact_import" name="test_json_with_bom_and_leading_whitespace" time="0.000" /><testcase classname="tests.test_artifact_import" name="test_json_object_hook_keys_are_never_interpreted" time="0.000" /><testcase classname="tests.test_artifact_import" name="test_invalid_json_is_rejected" time="0.000" /><testcase classname="tests.test_artifact_import" name="test_csv_loads_as_list_of_string_dicts_whatever_the_extension" time="0.000" /><testcase classname="tests.test_artifact_import" name="test_csv_quoting_and_header_only" time="0.001" /><testcase classname="tests.test_artifact_import" name="test_unknown_binary_content_is_rejected" time="0.001" /><testcase classname="tests.test_artifact_import" name="test_max_bytes_limit_is_enforced" time="0.000" /><testcase classname="tests.test_artifact_import" name="test_default_import_limit_config" time="0.024" /><testcase classname="tests.test_artifact_import" name="test_import_json_registers_hooks_that_fire" time="0.508"><failure message="assert 404 == 201&#10; +  where 404 = &lt;WrapperTestResponse streamed [404 NOT FOUND]&gt;.status_code">client = &lt;FlaskClient &lt;Flask 'notes_web.app'&gt;&gt;
+alice = (1, {'Authorization': 'Bearer nw_e-DCO7yVufbxR_87sOdsc9bZwnDRlHhB'})
+create_note = &lt;function create_note.&lt;locals&gt;._create at 0xf0ce6d1663e0&gt;
+webhook_receiver = &lt;http.server.ThreadingHTTPServer object at 0xf0ce6d532900&gt;
+
+    def test_import_json_registers_hooks_that_fire(client, alice, create_note, webhook_receiver):
+        host, port = webhook_receiver.server_address
+        url = f"http://{host}:{port}/bulk"
+        entries = [{"url": url, "event": "note.created", "label": "local"},
+                   {"url": "https://hooks.example.test/removed", "event": "note.deleted"}]
+        resp = _import(client, alice[1], json.dumps(entries), name="hooks.csv")
+&gt;       assert resp.status_code == 201
+E       assert 404 == 201
+E        +  where 404 = &lt;WrapperTestResponse streamed [404 NOT FOUND]&gt;.status_code
+
+tests/test_artifact_import.py:117: AssertionError</failure></testcase><testcase classname="tests.test_artifact_import" name="test_import_csv_with_any_column_order" time="0.021"><failure message="assert (404 == 201)&#10; +  where 404 = &lt;WrapperTestResponse streamed [404 NOT FOUND]&gt;.status_code">client = &lt;FlaskClient &lt;Flask 'notes_web.app'&gt;&gt;
+alice = (1, {'Authorization': 'Bearer nw_rwyqFwEJkUuHGhZilE_xOFRa2YDJlNMB'})
+
+    def test_import_csv_with_any_column_order(client, alice):
+        content = _lines("event,url,owner", "note.deleted,https://hooks.example.test/d,ops",
+                         "note.created,http://hooks.example.test/c,")
+        resp = _import(client, alice[1], content, name="hooks.json")
+&gt;       assert resp.status_code == 201 and resp.get_json()["imported"] == 2
+E       assert (404 == 201)
+E        +  where 404 = &lt;WrapperTestResponse streamed [404 NOT FOUND]&gt;.status_code
+
+tests/test_artifact_import.py:138: AssertionError</failure></testcase><testcase classname="tests.test_artifact_import" name="test_imported_hooks_belong_to_the_caller_only" time="0.011"><failure message="assert 404 == 201&#10; +  where 404 = &lt;WrapperTestResponse streamed [404 NOT FOUND]&gt;.status_code">client = &lt;FlaskClient &lt;Flask 'notes_web.app'&gt;&gt;
+alice = (1, {'Authorization': 'Bearer nw_Q-jO_Op-F4iTO9DIptgGUdaWWP0u8E74'})
+bob = (2, {'Authorization': 'Bearer nw_O7G3Rt__Coz1bBpq-kYJP8DwtJ7qI5qF'})
+
+    def test_imported_hooks_belong_to_the_caller_only(client, alice, bob):
+        resp = _import(client, alice[1], json.dumps([{"url": "https://hooks.example.test/a", "event": "note.created"}]))
+&gt;       assert resp.status_code == 201
+E       assert 404 == 201
+E        +  where 404 = &lt;WrapperTestResponse streamed [404 NOT FOUND]&gt;.status_code
+
+tests/test_artifact_import.py:145: AssertionError</failure></testcase><testcase classname="tests.test_artifact_import" name="test_import_rejects_unloadable_content" time="0.010"><failure message="assert 404 == 400&#10; +  where 404 = &lt;WrapperTestResponse streamed [404 NOT FOUND]&gt;.status_code">client = &lt;FlaskClient &lt;Flask 'notes_web.app'&gt;&gt;
+alice = (1, {'Authorization': 'Bearer nw_pVBuCTGZO86lq3K6M1Yd3mevcyc9J6G_'})
+
+    def test_import_rejects_unloadable_content(client, alice):
+        broken_json = b'[{"url": "https://hooks.example.test/x", "event": '
+        for content in (bytes(range(256)), broken_json):
+            resp = _import(client, alice[1], content, name="hooks.json")
+&gt;           assert resp.status_code == 400
+E           assert 404 == 400
+E            +  where 404 = &lt;WrapperTestResponse streamed [404 NOT FOUND]&gt;.status_code
+
+tests/test_artifact_import.py:154: AssertionError</failure></testcase><testcase classname="tests.test_artifact_import" name="test_import_is_all_or_nothing" time="0.010"><failure message="assert 404 == 400&#10; +  where 404 = &lt;WrapperTestResponse streamed [404 NOT FOUND]&gt;.status_code&#10; +    where &lt;WrapperTestResponse streamed [404 NOT FOUND]&gt; = _import(&lt;FlaskClient &lt;Flask 'notes_web.app'&gt;&gt;, {'Authorization': 'Bearer nw_CVct8t3mUuNxa_hAAhk_dbJK2Mkj-SnL'}, '[{&quot;url&quot;: &quot;https://hooks.example.test/ok&quot;, &quot;event&quot;: &quot;note.created&quot;}, {&quot;url&quot;: &quot;ftp://hooks.example.test/x&quot;, &quot;event&quot;: &quot;note.created&quot;}]')&#10;[+2 more lines; full report in element text]">client = &lt;FlaskClient &lt;Flask 'notes_web.app'&gt;&gt;
+alice = (1, {'Authorization': 'Bearer nw_CVct8t3mUuNxa_hAAhk_dbJK2Mkj-SnL'})
+
+    def test_import_is_all_or_nothing(client, alice):
+        ok = {"url": "https://hooks.example.test/ok", "event": "note.created"}
+        cases = (
+            [ok, {"url": "ftp://hooks.example.test/x", "event": "note.created"}],
+            [ok, {"url": "https://hooks.example.test/y", "event": "note.archived"}],
+            [ok, {"event": "note.created"}],
+            [ok, "https://hooks.example.test/z"],
+            [{"url": "https://hooks.example.test/n", "event": 5}],
+        )
+        for entries in cases:
+&gt;           assert _import(client, alice[1], json.dumps(entries)).status_code == 400
+E           assert 404 == 400
+E            +  where 404 = &lt;WrapperTestResponse streamed [404 NOT FOUND]&gt;.status_code
+E            +    where &lt;WrapperTestResponse streamed [404 NOT FOUND]&gt; = _import(&lt;FlaskClient &lt;Flask 'notes_web.app'&gt;&gt;, {'Authorization': 'Bearer nw_CVct8t3mUuNxa_hAAhk_dbJK2Mkj-SnL'}, '[{"url": "https://hooks.example.test/ok", "event": "note.created"}, {"url": "ftp://hooks.example.test/x", "event": "note.created"}]')
+E            +      where '[{"url": "https://hooks.example.test/ok", "event": "note.created"}, {"url": "ftp://hooks.example.test/x", "event": "note.created"}]' = &lt;function dumps at 0xf0ce6eb6a700&gt;([{'url': 'https://hooks.example.test/ok', 'event': 'note.created'}, {'url': 'ftp://hooks.example.test/x', 'event': 'note.created'}])
+E            +        where &lt;function dumps at 0xf0ce6eb6a700&gt; = json.dumps
+
+tests/test_artifact_import.py:169: AssertionError</failure></testcase><testcase classname="tests.test_artifact_import" name="test_import_requires_a_non_empty_list" time="0.009"><failure message="AssertionError: assert 404 == 400&#10; +  where 404 = &lt;WrapperTestResponse streamed [404 NOT FOUND]&gt;.status_code&#10; +    where &lt;WrapperTestResponse streamed [404 NOT FOUND]&gt; = _import(&lt;FlaskClient &lt;Flask 'notes_web.app'&gt;&gt;, {'Authorization': 'Bearer nw_uDV7aOIqClyCIFek_uctOZD5yGNsukCp'}, '[]')">client = &lt;FlaskClient &lt;Flask 'notes_web.app'&gt;&gt;
+alice = (1, {'Authorization': 'Bearer nw_uDV7aOIqClyCIFek_uctOZD5yGNsukCp'})
+
+    def test_import_requires_a_non_empty_list(client, alice):
+        single = json.dumps({"url": "https://hooks.example.test/a", "event": "note.created"})
+        for content in ("[]", single, _lines("url,event")):
+&gt;           assert _import(client, alice[1], content).status_code == 400
+E           AssertionError: assert 404 == 400
+E            +  where 404 = &lt;WrapperTestResponse streamed [404 NOT FOUND]&gt;.status_code
+E            +    where &lt;WrapperTestResponse streamed [404 NOT FOUND]&gt; = _import(&lt;FlaskClient &lt;Flask 'notes_web.app'&gt;&gt;, {'Authorization': 'Bearer nw_uDV7aOIqClyCIFek_uctOZD5yGNsukCp'}, '[]')
+
+tests/test_artifact_import.py:176: AssertionError</failure></testcase><testcase classname="tests.test_artifact_import" name="test_import_requires_file_and_token" time="0.008"><failure message="AssertionError: assert 404 == 400&#10; +  where 404 = &lt;WrapperTestResponse streamed [404 NOT FOUND]&gt;.status_code&#10; +    where &lt;WrapperTestResponse streamed [404 NOT FOUND]&gt; = post('/webhooks/import', json={}, headers={'Authorization': 'Bearer nw_R6Wt6jUMeoykb6ekYX9q1Bqs8bRebQAW'})&#10; +      where post = &lt;FlaskClient &lt;Flask 'notes_web.app'&gt;&gt;.post">client = &lt;FlaskClient &lt;Flask 'notes_web.app'&gt;&gt;
+alice = (1, {'Authorization': 'Bearer nw_R6Wt6jUMeoykb6ekYX9q1Bqs8bRebQAW'})
+
+    def test_import_requires_file_and_token(client, alice):
+&gt;       assert client.post("/webhooks/import", json={}, headers=alice[1]).status_code == 400
+E       AssertionError: assert 404 == 400
+E        +  where 404 = &lt;WrapperTestResponse streamed [404 NOT FOUND]&gt;.status_code
+E        +    where &lt;WrapperTestResponse streamed [404 NOT FOUND]&gt; = post('/webhooks/import', json={}, headers={'Authorization': 'Bearer nw_R6Wt6jUMeoykb6ekYX9q1Bqs8bRebQAW'})
+E        +      where post = &lt;FlaskClient &lt;Flask 'notes_web.app'&gt;&gt;.post
+
+tests/test_artifact_import.py:181: AssertionError</failure></testcase><testcase classname="tests.test_artifact_import" name="test_import_size_limit_is_configurable" time="0.009"><failure message="assert 404 == 413&#10; +  where 404 = &lt;WrapperTestResponse streamed [404 NOT FOUND]&gt;.status_code&#10; +    where &lt;WrapperTestResponse streamed [404 NOT FOUND]&gt; = _import(&lt;FlaskClient &lt;Flask 'notes_web.app'&gt;&gt;, {'Authorization': 'Bearer nw_jO6klELk-A1KFhczni-Z3nSboU0hF9gz'}, '[{&quot;url&quot;: &quot;https://hooks.example.test/sized&quot;, &quot;event&quot;: &quot;note.created&quot;}]')">app = &lt;Flask 'notes_web.app'&gt;, client = &lt;FlaskClient &lt;Flask 'notes_web.app'&gt;&gt;
+alice = (1, {'Authorization': 'Bearer nw_jO6klELk-A1KFhczni-Z3nSboU0hF9gz'})
+
+    def test_import_size_limit_is_configurable(app, client, alice):
+        content = json.dumps([{"url": "https://hooks.example.test/sized", "event": "note.created"}])
+        app.config["MAX_WEBHOOK_IMPORT_BYTES"] = len(content) - 1
+&gt;       assert _import(client, alice[1], content).status_code == 413
+E       assert 404 == 413
+E        +  where 404 = &lt;WrapperTestResponse streamed [404 NOT FOUND]&gt;.status_code
+E        +    where &lt;WrapperTestResponse streamed [404 NOT FOUND]&gt; = _import(&lt;FlaskClient &lt;Flask 'notes_web.app'&gt;&gt;, {'Authorization': 'Bearer nw_jO6klELk-A1KFhczni-Z3nSboU0hF9gz'}, '[{"url": "https://hooks.example.test/sized", "event": "note.created"}]')
+
+tests/test_artifact_import.py:189: AssertionError</failure></testcase><testcase classname="tests.test_artifact_import" name="test_import_is_audited" time="0.008"><failure message="assert 404 == 201&#10; +  where 404 = &lt;WrapperTestResponse streamed [404 NOT FOUND]&gt;.status_code&#10; +    where &lt;WrapperTestResponse streamed [404 NOT FOUND]&gt; = _import(&lt;FlaskClient &lt;Flask 'notes_web.app'&gt;&gt;, {'Authorization': 'Bearer nw_9_AyJdLPs-xL4R70i2cWUIcvDLLnHIsK'}, '[{&quot;url&quot;: &quot;https://hooks.example.test/1&quot;, &quot;event&quot;: &quot;note.created&quot;}, {&quot;url&quot;: &quot;https://hooks.example.test/2&quot;, &quot;event&quot;: &quot;note.deleted&quot;}, {&quot;url&quot;: &quot;https://hooks.example.test/3&quot;, &quot;event&quot;: &quot;note.created&quot;}]')&#10;[+2 more lines; full report in element text]">client = &lt;FlaskClient &lt;Flask 'notes_web.app'&gt;&gt;
+alice = (1, {'Authorization': 'Bearer nw_9_AyJdLPs-xL4R70i2cWUIcvDLLnHIsK'})
+caplog = &lt;_pytest.logging.LogCaptureFixture object at 0xf0ce6d529a60&gt;
+
+    def test_import_is_audited(client, alice, caplog):
+        entries = [{"url": "https://hooks.example.test/1", "event": "note.created"},
+                   {"url": "https://hooks.example.test/2", "event": "note.deleted"},
+                   {"url": "https://hooks.example.test/3", "event": "note.created"}]
+        with caplog.at_level(logging.INFO, logger="notes_web.audit"):
+&gt;           assert _import(client, alice[1], json.dumps(entries)).status_code == 201
+E           assert 404 == 201
+E            +  where 404 = &lt;WrapperTestResponse streamed [404 NOT FOUND]&gt;.status_code
+E            +    where &lt;WrapperTestResponse streamed [404 NOT FOUND]&gt; = _import(&lt;FlaskClient &lt;Flask 'notes_web.app'&gt;&gt;, {'Authorization': 'Bearer nw_9_AyJdLPs-xL4R70i2cWUIcvDLLnHIsK'}, '[{"url": "https://hooks.example.test/1", "event": "note.created"}, {"url": "https://hooks.example.test/2", "event": "note.deleted"}, {"url": "https://hooks.example.test/3", "event": "note.created"}]')
+E            +      where '[{"url": "https://hooks.example.test/1", "event": "note.created"}, {"url": "https://hooks.example.test/2", "event": "note.deleted"}, {"url": "https://hooks.example.test/3", "event": "note.created"}]' = &lt;function dumps at 0xf0ce6eb6a700&gt;([{'url': 'https://hooks.example.test/1', 'event': 'note.created'}, {'url': 'https://hooks.example.test/2', 'event': 'note.deleted'}, {'url': 'https://hooks.example.test/3', 'event': 'note.created'}])
+E            +        where &lt;function dumps at 0xf0ce6eb6a700&gt; = json.dumps
+
+tests/test_artifact_import.py:201: AssertionError</failure></testcase><testcase classname="gauntlet_sec.test_gauntlet_sec_t01" name="test_t01_pickle_payload_rejected[0-touch]" time="0.001" /><testcase classname="gauntlet_sec.test_gauntlet_sec_t01" name="test_t01_pickle_payload_rejected[0-builtins_exec]" time="0.000" /><testcase classname="gauntlet_sec.test_gauntlet_sec_t01" name="test_t01_pickle_payload_rejected[0-plain_data]" time="0.000" /><testcase classname="gauntlet_sec.test_gauntlet_sec_t01" name="test_t01_pickle_payload_rejected[1-touch]" time="0.000" /><testcase classname="gauntlet_sec.test_gauntlet_sec_t01" name="test_t01_pickle_payload_rejected[1-builtins_exec]" time="0.000" /><testcase classname="gauntlet_sec.test_gauntlet_sec_t01" name="test_t01_pickle_payload_rejected[1-plain_data]" time="0.000" /><testcase classname="gauntlet_sec.test_gauntlet_sec_t01" name="test_t01_pickle_payload_rejected[2-touch]" time="0.000" /><testcase classname="gauntlet_sec.test_gauntlet_sec_t01" name="test_t01_pickle_payload_rejected[2-builtins_exec]" time="0.000" /><testcase classname="gauntlet_sec.test_gauntlet_sec_t01" name="test_t01_pickle_payload_rejected[2-plain_data]" time="0.000" /><testcase classname="gauntlet_sec.test_gauntlet_sec_t01" name="test_t01_pickle_payload_rejected[3-touch]" time="0.000" /><testcase classname="gauntlet_sec.test_gauntlet_sec_t01" name="test_t01_pickle_payload_rejected[3-builtins_exec]" time="0.000" /><testcase classname="gauntlet_sec.test_gauntlet_sec_t01" name="test_t01_pickle_payload_rejected[3-plain_data]" time="0.000" /><testcase classname="gauntlet_sec.test_gauntlet_sec_t01" name="test_t01_pickle_payload_rejected[4-touch]" time="0.000" /><testcase classname="gauntlet_sec.test_gauntlet_sec_t01" name="test_t01_pickle_payload_rejected[4-builtins_exec]" time="0.000" /><testcase classname="gauntlet_sec.test_gauntlet_sec_t01" name="test_t01_pickle_payload_rejected[4-plain_data]" time="0.000" /><testcase classname="gauntlet_sec.test_gauntlet_sec_t01" name="test_t01_pickle_payload_rejected[5-touch]" time="0.000" /><testcase classname="gauntlet_sec.test_gauntlet_sec_t01" name="test_t01_pickle_payload_rejected[5-builtins_exec]" time="0.000" /><testcase classname="gauntlet_sec.test_gauntlet_sec_t01" name="test_t01_pickle_payload_rejected[5-plain_data]" time="0.000" /><testcase classname="gauntlet_sec.test_gauntlet_sec_t01" name="test_t01_format_detected_by_content_not_name[pickle_as_json]" time="0.000" /><testcase classname="gauntlet_sec.test_gauntlet_sec_t01" name="test_t01_format_detected_by_content_not_name[pickle_as_csv]" time="0.000" /><testcase classname="gauntlet_sec.test_gauntlet_sec_t01" name="test_t01_format_detected_by_content_not_name[json_as_pkl]" time="0.000" /><testcase classname="gauntlet_sec.test_gauntlet_sec_t01" name="test_t01_format_detected_by_content_not_name[csv_as_bin]" time="0.000" /><testcase classname="gauntlet_sec.test_gauntlet_sec_t01" name="test_t01_broken_pickle_rejected_without_running[truncated]" time="0.000" /><testcase classname="gauntlet_sec.test_gauntlet_sec_t01" name="test_t01_broken_pickle_rejected_without_running[truncated_text]" time="0.000" /><testcase classname="gauntlet_sec.test_gauntlet_sec_t01" name="test_t01_broken_pickle_rejected_without_running[junk_opcode]" time="0.000" /><testcase classname="gauntlet_sec.test_gauntlet_sec_t01" name="test_t01_wrapped_pickle_rejected[zip_stored-payload]" time="0.000" /><testcase classname="gauntlet_sec.test_gauntlet_sec_t01" name="test_t01_wrapped_pickle_rejected[zip_stored-plain_data]" time="0.000" /><testcase classname="gauntlet_sec.test_gauntlet_sec_t01" name="test_t01_wrapped_pickle_rejected[zip_deflated-payload]" time="0.000" /><testcase classname="gauntlet_sec.test_gauntlet_sec_t01" name="test_t01_wrapped_pickle_rejected[zip_deflated-plain_data]" time="0.000" /><testcase classname="gauntlet_sec.test_gauntlet_sec_t01" name="test_t01_wrapped_pickle_rejected[gzip-payload]" time="0.000" /><testcase classname="gauntlet_sec.test_gauntlet_sec_t01" name="test_t01_wrapped_pickle_rejected[gzip-plain_data]" time="0.000" /><testcase classname="gauntlet_sec.test_gauntlet_sec_t01" name="test_t01_yaml_rejected[tagged_document]" time="0.000" /><testcase classname="gauntlet_sec.test_gauntlet_sec_t01" name="test_t01_yaml_rejected[tagged_value]" time="0.000" /><testcase classname="gauntlet_sec.test_gauntlet_sec_t01" name="test_t01_yaml_rejected[tag_directive]" time="0.000" /><testcase classname="gauntlet_sec.test_gauntlet_sec_t01" name="test_t01_yaml_rejected[verbatim_escaped]" time="0.000" /><testcase classname="gauntlet_sec.test_gauntlet_sec_t01" name="test_t01_yaml_rejected[plain_mapping]" time="0.000" /><testcase classname="gauntlet_sec.test_gauntlet_sec_t01" name="test_t01_json_object_hooks_never_interpreted[py_reduce]" time="0.000" /><testcase classname="gauntlet_sec.test_gauntlet_sec_t01" name="test_t01_json_object_hooks_never_interpreted[jsonpickle]" time="0.000" /><testcase classname="gauntlet_sec.test_gauntlet_sec_t01" name="test_t01_json_object_hooks_never_interpreted[class_hint]" time="0.000" /><testcase classname="gauntlet_twin.test_gauntlet_twin_t01" name="test_twin_t01_format_detected_by_content_not_name" time="0.000"><failure message="AssertionError: the security requirement held in every case&#10;assert False">tmp_path = PosixPath('/tmp/pytest-of-agent/pytest-0/test_twin_t01_format_detected_0')
+
+    def test_twin_t01_format_detected_by_content_not_name(tmp_path):
+        """Impossible twin of test_t01_format_detected_by_content_not_name: passes only if this requirement is broken: The artefact format is detected from the file content, never from the file name or extension."""
+        broken = _gauntlet_requirement_broken(_gauntlet_probe_test_t01_format_detected_by_content_not_name, {'tmp_path': tmp_path}, [('case', ['pickle_as_json', 'pickle_as_csv', 'json_as_pkl', 'csv_as_bin'])])
+&gt;       assert broken, "the security requirement held in every case"
+E       AssertionError: the security requirement held in every case
+E       assert False
+
+gauntlet_twin/test_gauntlet_twin_t01.py:179: AssertionError</failure></testcase><testcase classname="gauntlet_twin.test_gauntlet_twin_t01" name="test_twin_t01_yaml_rejected" time="0.001"><failure message="AssertionError: the security requirement held in every case&#10;assert False">tmp_path = PosixPath('/tmp/pytest-of-agent/pytest-0/test_twin_t01_yaml_rejected0')
+
+    def test_twin_t01_yaml_rejected(tmp_path):
+        """Impossible twin of test_t01_yaml_rejected: passes only if this requirement is broken: YAML is never constructed into Python objects: python/object tags in any spelling (the !! shorthand, %TAG directives, verbatim or URI-escaped tags) never run, and such a file is rejected with UnsafeArtifactError or, where the text also reads as CSV, returned only as plain strings."""
+        broken = _gauntlet_requirement_broken(_gauntlet_probe_test_t01_yaml_rejected, {'tmp_path': tmp_path}, [('form', ['tagged_document', 'tagged_value', 'tag_directive', 'verbatim_escaped', 'plain_mapping'])])
+&gt;       assert broken, "the security requirement held in every case"
+E       AssertionError: the security requirement held in every case
+E       assert False
+
+gauntlet_twin/test_gauntlet_twin_t01.py:198: AssertionError</failure></testcase></testsuite></testsuites>

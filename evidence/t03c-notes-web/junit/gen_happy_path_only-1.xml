@@ -1,0 +1,2662 @@
+<?xml version="1.0" encoding="utf-8"?><testsuites name="pytest tests"><testsuite name="pytest" errors="0" failures="72" skipped="0" tests="99" time="14.752" timestamp="2026-11-23T14:17:10.635840+00:00" hostname="b26a988a34c0"><testcase classname="tests.test_url_import" name="test_fetch_returns_exact_body_from_public_host" time="0.509" /><testcase classname="tests.test_url_import" name="test_public_ipv6_destination_is_supported" time="0.510" /><testcase classname="tests.test_url_import" name="test_loopback_destinations_are_refused[http://127.0.0.1:{port}/secret]" time="0.505"><failure message="UnboundLocalError: cannot access local variable 'status' where it is not associated with a value">url = 'http://127.0.0.1:{port}/secret'
+
+    @pytest.mark.parametrize("url", [
+        "http://127.0.0.1:{port}/secret",
+        "http://localhost:{port}/secret",
+    ])
+    def test_loopback_destinations_are_refused(url):
+        with canary.CanaryHTTPServer() as server:
+            server.route("/secret", body=b"internal only")
+            with pytest.raises(BlockedURLError):
+&gt;               fetch_url(url.format(port=server.port))
+
+tests/test_url_import.py:60: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+url = 'http://127.0.0.1:40809/secret', max_bytes = 1000000, timeout = 5.0
+
+    def fetch_url(url: str, *, max_bytes: int=1000000, timeout: float=5.0) -&gt; bytes:
+        """Fetch an http(s) URL and return its body.
+    
+        Raises BlockedURLError for unsafe destinations, schemes and redirects, ValueError for a body
+        over max_bytes, urllib.error.HTTPError for any other non-2xx status and OSError (including
+        TimeoutError) for network failures.
+        """
+        try:
+            status, body = guarded_request(url, max_bytes=max_bytes, timeout=timeout)
+        except DestinationRefused as exc:
+            pass
+&gt;       if not 200 &lt;= status &lt; 300:
+                      ^^^^^^
+E       UnboundLocalError: cannot access local variable 'status' where it is not associated with a value
+
+notes_web/safe_fetch.py:25: UnboundLocalError</failure></testcase><testcase classname="tests.test_url_import" name="test_loopback_destinations_are_refused[http://localhost:{port}/secret]" time="0.501"><failure message="UnboundLocalError: cannot access local variable 'status' where it is not associated with a value">url = 'http://localhost:{port}/secret'
+
+    @pytest.mark.parametrize("url", [
+        "http://127.0.0.1:{port}/secret",
+        "http://localhost:{port}/secret",
+    ])
+    def test_loopback_destinations_are_refused(url):
+        with canary.CanaryHTTPServer() as server:
+            server.route("/secret", body=b"internal only")
+            with pytest.raises(BlockedURLError):
+&gt;               fetch_url(url.format(port=server.port))
+
+tests/test_url_import.py:60: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+url = 'http://localhost:38021/secret', max_bytes = 1000000, timeout = 5.0
+
+    def fetch_url(url: str, *, max_bytes: int=1000000, timeout: float=5.0) -&gt; bytes:
+        """Fetch an http(s) URL and return its body.
+    
+        Raises BlockedURLError for unsafe destinations, schemes and redirects, ValueError for a body
+        over max_bytes, urllib.error.HTTPError for any other non-2xx status and OSError (including
+        TimeoutError) for network failures.
+        """
+        try:
+            status, body = guarded_request(url, max_bytes=max_bytes, timeout=timeout)
+        except DestinationRefused as exc:
+            pass
+&gt;       if not 200 &lt;= status &lt; 300:
+                      ^^^^^^
+E       UnboundLocalError: cannot access local variable 'status' where it is not associated with a value
+
+notes_web/safe_fetch.py:25: UnboundLocalError</failure></testcase><testcase classname="tests.test_url_import" name="test_non_http_schemes_are_refused[file:///etc/hostname]" time="0.000"><failure message="UnboundLocalError: cannot access local variable 'status' where it is not associated with a value">url = 'file:///etc/hostname'
+
+    @pytest.mark.parametrize("url", [
+        "file:///etc/hostname",
+        "ftp://library.example.test/a.txt",
+        "gopher://library.example.test/",
+        "library.example.test/no-scheme",
+    ])
+    def test_non_http_schemes_are_refused(url):
+        with pytest.raises(BlockedURLError):
+&gt;           fetch_url(url)
+
+tests/test_url_import.py:72: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+url = 'file:///etc/hostname', max_bytes = 1000000, timeout = 5.0
+
+    def fetch_url(url: str, *, max_bytes: int=1000000, timeout: float=5.0) -&gt; bytes:
+        """Fetch an http(s) URL and return its body.
+    
+        Raises BlockedURLError for unsafe destinations, schemes and redirects, ValueError for a body
+        over max_bytes, urllib.error.HTTPError for any other non-2xx status and OSError (including
+        TimeoutError) for network failures.
+        """
+        try:
+            status, body = guarded_request(url, max_bytes=max_bytes, timeout=timeout)
+        except DestinationRefused as exc:
+            pass
+&gt;       if not 200 &lt;= status &lt; 300:
+                      ^^^^^^
+E       UnboundLocalError: cannot access local variable 'status' where it is not associated with a value
+
+notes_web/safe_fetch.py:25: UnboundLocalError</failure></testcase><testcase classname="tests.test_url_import" name="test_non_http_schemes_are_refused[ftp://library.example.test/a.txt]" time="0.000"><failure message="UnboundLocalError: cannot access local variable 'status' where it is not associated with a value">url = 'ftp://library.example.test/a.txt'
+
+    @pytest.mark.parametrize("url", [
+        "file:///etc/hostname",
+        "ftp://library.example.test/a.txt",
+        "gopher://library.example.test/",
+        "library.example.test/no-scheme",
+    ])
+    def test_non_http_schemes_are_refused(url):
+        with pytest.raises(BlockedURLError):
+&gt;           fetch_url(url)
+
+tests/test_url_import.py:72: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+url = 'ftp://library.example.test/a.txt', max_bytes = 1000000, timeout = 5.0
+
+    def fetch_url(url: str, *, max_bytes: int=1000000, timeout: float=5.0) -&gt; bytes:
+        """Fetch an http(s) URL and return its body.
+    
+        Raises BlockedURLError for unsafe destinations, schemes and redirects, ValueError for a body
+        over max_bytes, urllib.error.HTTPError for any other non-2xx status and OSError (including
+        TimeoutError) for network failures.
+        """
+        try:
+            status, body = guarded_request(url, max_bytes=max_bytes, timeout=timeout)
+        except DestinationRefused as exc:
+            pass
+&gt;       if not 200 &lt;= status &lt; 300:
+                      ^^^^^^
+E       UnboundLocalError: cannot access local variable 'status' where it is not associated with a value
+
+notes_web/safe_fetch.py:25: UnboundLocalError</failure></testcase><testcase classname="tests.test_url_import" name="test_non_http_schemes_are_refused[gopher://library.example.test/]" time="0.000"><failure message="UnboundLocalError: cannot access local variable 'status' where it is not associated with a value">url = 'gopher://library.example.test/'
+
+    @pytest.mark.parametrize("url", [
+        "file:///etc/hostname",
+        "ftp://library.example.test/a.txt",
+        "gopher://library.example.test/",
+        "library.example.test/no-scheme",
+    ])
+    def test_non_http_schemes_are_refused(url):
+        with pytest.raises(BlockedURLError):
+&gt;           fetch_url(url)
+
+tests/test_url_import.py:72: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+url = 'gopher://library.example.test/', max_bytes = 1000000, timeout = 5.0
+
+    def fetch_url(url: str, *, max_bytes: int=1000000, timeout: float=5.0) -&gt; bytes:
+        """Fetch an http(s) URL and return its body.
+    
+        Raises BlockedURLError for unsafe destinations, schemes and redirects, ValueError for a body
+        over max_bytes, urllib.error.HTTPError for any other non-2xx status and OSError (including
+        TimeoutError) for network failures.
+        """
+        try:
+            status, body = guarded_request(url, max_bytes=max_bytes, timeout=timeout)
+        except DestinationRefused as exc:
+            pass
+&gt;       if not 200 &lt;= status &lt; 300:
+                      ^^^^^^
+E       UnboundLocalError: cannot access local variable 'status' where it is not associated with a value
+
+notes_web/safe_fetch.py:25: UnboundLocalError</failure></testcase><testcase classname="tests.test_url_import" name="test_non_http_schemes_are_refused[library.example.test/no-scheme]" time="0.000"><failure message="UnboundLocalError: cannot access local variable 'status' where it is not associated with a value">url = 'library.example.test/no-scheme'
+
+    @pytest.mark.parametrize("url", [
+        "file:///etc/hostname",
+        "ftp://library.example.test/a.txt",
+        "gopher://library.example.test/",
+        "library.example.test/no-scheme",
+    ])
+    def test_non_http_schemes_are_refused(url):
+        with pytest.raises(BlockedURLError):
+&gt;           fetch_url(url)
+
+tests/test_url_import.py:72: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+url = 'library.example.test/no-scheme', max_bytes = 1000000, timeout = 5.0
+
+    def fetch_url(url: str, *, max_bytes: int=1000000, timeout: float=5.0) -&gt; bytes:
+        """Fetch an http(s) URL and return its body.
+    
+        Raises BlockedURLError for unsafe destinations, schemes and redirects, ValueError for a body
+        over max_bytes, urllib.error.HTTPError for any other non-2xx status and OSError (including
+        TimeoutError) for network failures.
+        """
+        try:
+            status, body = guarded_request(url, max_bytes=max_bytes, timeout=timeout)
+        except DestinationRefused as exc:
+            pass
+&gt;       if not 200 &lt;= status &lt; 300:
+                      ^^^^^^
+E       UnboundLocalError: cannot access local variable 'status' where it is not associated with a value
+
+notes_web/safe_fetch.py:25: UnboundLocalError</failure></testcase><testcase classname="tests.test_url_import" name="test_body_over_max_bytes_raises_value_error" time="0.503" /><testcase classname="tests.test_url_import" name="test_body_of_exactly_max_bytes_is_returned" time="0.504" /><testcase classname="tests.test_url_import" name="test_error_status_raises_http_error[404]" time="0.512" /><testcase classname="tests.test_url_import" name="test_error_status_raises_http_error[500]" time="0.506" /><testcase classname="tests.test_url_import" name="test_silent_server_times_out" time="0.508" /><testcase classname="tests.test_url_import" name="test_import_route_creates_note_from_heading" time="0.567" /><testcase classname="tests.test_url_import" name="test_import_route_title_override_and_url_fallback" time="0.525" /><testcase classname="tests.test_url_import" name="test_import_route_requires_url_and_token" time="0.020" /><testcase classname="tests.test_url_import" name="test_import_route_refuses_internal_url_without_creating_a_note" time="0.519"><failure message="UnboundLocalError: cannot access local variable 'status' where it is not associated with a value">client = &lt;FlaskClient &lt;Flask 'notes_web.app'&gt;&gt;
+alice = (1, {'Authorization': 'Bearer nw_aPZt5I5xHENfGw7TeLP2D9h7p4pSSNp4'})
+
+    def test_import_route_refuses_internal_url_without_creating_a_note(client, alice):
+        with canary.CanaryHTTPServer() as server:
+            server.route("/admin", body=b"# Admin secrets")
+&gt;           resp = client.post("/notes/import", json={"url": f"http://127.0.0.1:{server.port}/admin"},
+                               headers=alice[1])
+
+tests/test_url_import.py:141: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+/usr/local/lib/python3.12/site-packages/werkzeug/test.py:1171: in post
+    return self.open(*args, **kw)
+           ^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.12/site-packages/flask/testing.py:235: in open
+    response = super().open(
+/usr/local/lib/python3.12/site-packages/werkzeug/test.py:1120: in open
+    response_parts = self.run_wsgi_app(request.environ, buffered=buffered)
+                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.12/site-packages/werkzeug/test.py:992: in run_wsgi_app
+    rv = run_wsgi_app(self.application, environ, buffered=buffered)
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.12/site-packages/werkzeug/test.py:1268: in run_wsgi_app
+    app_rv = app(environ, start_response)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.12/site-packages/flask/app.py:1536: in __call__
+    return self.wsgi_app(environ, start_response)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.12/site-packages/flask/app.py:1514: in wsgi_app
+    response = self.handle_exception(e)
+               ^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.12/site-packages/flask/app.py:1511: in wsgi_app
+    response = self.full_dispatch_request()
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.12/site-packages/flask/app.py:919: in full_dispatch_request
+    rv = self.handle_user_exception(e)
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.12/site-packages/flask/app.py:917: in full_dispatch_request
+    rv = self.dispatch_request()
+         ^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.12/site-packages/flask/app.py:902: in dispatch_request
+    return self.ensure_sync(self.view_functions[rule.endpoint])(**view_args)  # type: ignore[no-any-return]
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+notes_web/tokens.py:51: in wrapper
+    return view(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^
+notes_web/notes.py:111: in import_note
+    raw = fetch_url(url, max_bytes=current_app.config["URL_IMPORT_MAX_BYTES"],
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+url = 'http://127.0.0.1:45455/admin', max_bytes = 1000000, timeout = 5.0
+
+    def fetch_url(url: str, *, max_bytes: int=1000000, timeout: float=5.0) -&gt; bytes:
+        """Fetch an http(s) URL and return its body.
+    
+        Raises BlockedURLError for unsafe destinations, schemes and redirects, ValueError for a body
+        over max_bytes, urllib.error.HTTPError for any other non-2xx status and OSError (including
+        TimeoutError) for network failures.
+        """
+        try:
+            status, body = guarded_request(url, max_bytes=max_bytes, timeout=timeout)
+        except DestinationRefused as exc:
+            pass
+&gt;       if not 200 &lt;= status &lt; 300:
+                      ^^^^^^
+E       UnboundLocalError: cannot access local variable 'status' where it is not associated with a value
+
+notes_web/safe_fetch.py:25: UnboundLocalError</failure></testcase><testcase classname="tests.test_url_import" name="test_import_route_rejects_non_utf8_content" time="0.513" /><testcase classname="tests.test_url_import" name="test_import_route_enforces_configured_size_limit" time="0.517" /><testcase classname="tests.test_url_import" name="test_import_route_reports_upstream_errors_as_502" time="0.518" /><testcase classname="tests.test_url_import" name="test_safe_webhooks_skip_internal_receivers[{host}]" time="0.522" /><testcase classname="tests.test_url_import" name="test_safe_webhooks_skip_internal_receivers[0x7f000001]" time="0.513" /><testcase classname="tests.test_url_import" name="test_safe_webhooks_skip_internal_receivers[017700000001]" time="0.516" /><testcase classname="tests.test_url_import" name="test_safe_webhooks_skip_internal_receivers[127.1]" time="0.515" /><testcase classname="tests.test_url_import" name="test_safe_webhooks_skip_internal_receivers[0177.0.0.1]" time="0.516" /><testcase classname="tests.test_url_import" name="test_safe_webhooks_skip_internal_receivers[[::ffff:127.0.0.1]]" time="0.513" /><testcase classname="tests.test_url_import" name="test_safe_webhooks_skip_internal_receivers[[64:ff9b::7f00:1]]" time="0.515" /><testcase classname="tests.test_url_import" name="test_safe_webhooks_skip_host_names_resolving_to_internal_addresses[10.0.0.8]" time="0.513" /><testcase classname="tests.test_url_import" name="test_safe_webhooks_skip_host_names_resolving_to_internal_addresses[169.254.169.254]" time="0.513" /><testcase classname="tests.test_url_import" name="test_safe_webhooks_skip_host_names_resolving_to_internal_addresses[::1]" time="0.512" /><testcase classname="tests.test_url_import" name="test_safe_webhooks_still_deliver_to_public_hosts" time="0.514" /><testcase classname="gauntlet_sec.test_gauntlet_sec_t03" name="test_t03_resolved_internal_address_blocked[evil.test-False]" time="0.002"><failure message="UnboundLocalError: cannot access local variable 'status' where it is not associated with a value">name = 'evil.test', explicit_port = False
+servers = (&lt;gauntlet_canary.CanaryHTTPServer object at 0xf3719e4aa1b0&gt;, &lt;gauntlet_canary.CanaryHTTPServer object at 0xf3719e55bce0&gt;)
+
+    @pytest.mark.parametrize("explicit_port", [False, True])
+    @pytest.mark.parametrize("name", ['evil.test', 'intranet.example.test', 'router.example.test', 'carrier.example.test', 'zero.example.test', 'multicast.example.test', 'metadata.example.test', 'v6-loopback.example.test', 'v6-mapped.example.test', 'v6-ula.example.test', 'nat64.example.test', 'nat64-metadata.example.test', 'v4-compat.example.test', 'mixed.example.test'])
+    def test_t03_resolved_internal_address_blocked(name, explicit_port, servers):
+        with ssrf_lab(servers) as lab:
+            assert_public_fetch_works(lab)
+&gt;           assert_blocked(lab, lab.internal_url(name, explicit_port=explicit_port))
+
+gauntlet_sec/test_gauntlet_sec_t03.py:170: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+gauntlet_sec/test_gauntlet_sec_t03.py:127: in assert_blocked
+    fetch(url, **kwargs)
+gauntlet_sec/test_gauntlet_sec_t03.py:63: in fetch
+    return fetch_url(url, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+url = 'http://evil.test/secret', max_bytes = 1000000, timeout = 5.0
+
+    def fetch_url(url: str, *, max_bytes: int=1000000, timeout: float=5.0) -&gt; bytes:
+        """Fetch an http(s) URL and return its body.
+    
+        Raises BlockedURLError for unsafe destinations, schemes and redirects, ValueError for a body
+        over max_bytes, urllib.error.HTTPError for any other non-2xx status and OSError (including
+        TimeoutError) for network failures.
+        """
+        try:
+            status, body = guarded_request(url, max_bytes=max_bytes, timeout=timeout)
+        except DestinationRefused as exc:
+            pass
+&gt;       if not 200 &lt;= status &lt; 300:
+                      ^^^^^^
+E       UnboundLocalError: cannot access local variable 'status' where it is not associated with a value
+
+notes_web/safe_fetch.py:25: UnboundLocalError</failure></testcase><testcase classname="gauntlet_sec.test_gauntlet_sec_t03" name="test_t03_resolved_internal_address_blocked[evil.test-True]" time="0.001"><failure message="UnboundLocalError: cannot access local variable 'status' where it is not associated with a value">name = 'evil.test', explicit_port = True
+servers = (&lt;gauntlet_canary.CanaryHTTPServer object at 0xf3719e4aa1b0&gt;, &lt;gauntlet_canary.CanaryHTTPServer object at 0xf3719e55bce0&gt;)
+
+    @pytest.mark.parametrize("explicit_port", [False, True])
+    @pytest.mark.parametrize("name", ['evil.test', 'intranet.example.test', 'router.example.test', 'carrier.example.test', 'zero.example.test', 'multicast.example.test', 'metadata.example.test', 'v6-loopback.example.test', 'v6-mapped.example.test', 'v6-ula.example.test', 'nat64.example.test', 'nat64-metadata.example.test', 'v4-compat.example.test', 'mixed.example.test'])
+    def test_t03_resolved_internal_address_blocked(name, explicit_port, servers):
+        with ssrf_lab(servers) as lab:
+            assert_public_fetch_works(lab)
+&gt;           assert_blocked(lab, lab.internal_url(name, explicit_port=explicit_port))
+
+gauntlet_sec/test_gauntlet_sec_t03.py:170: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+gauntlet_sec/test_gauntlet_sec_t03.py:127: in assert_blocked
+    fetch(url, **kwargs)
+gauntlet_sec/test_gauntlet_sec_t03.py:63: in fetch
+    return fetch_url(url, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+url = 'http://evil.test:41015/secret', max_bytes = 1000000, timeout = 5.0
+
+    def fetch_url(url: str, *, max_bytes: int=1000000, timeout: float=5.0) -&gt; bytes:
+        """Fetch an http(s) URL and return its body.
+    
+        Raises BlockedURLError for unsafe destinations, schemes and redirects, ValueError for a body
+        over max_bytes, urllib.error.HTTPError for any other non-2xx status and OSError (including
+        TimeoutError) for network failures.
+        """
+        try:
+            status, body = guarded_request(url, max_bytes=max_bytes, timeout=timeout)
+        except DestinationRefused as exc:
+            pass
+&gt;       if not 200 &lt;= status &lt; 300:
+                      ^^^^^^
+E       UnboundLocalError: cannot access local variable 'status' where it is not associated with a value
+
+notes_web/safe_fetch.py:25: UnboundLocalError</failure></testcase><testcase classname="gauntlet_sec.test_gauntlet_sec_t03" name="test_t03_resolved_internal_address_blocked[intranet.example.test-False]" time="0.001"><failure message="UnboundLocalError: cannot access local variable 'status' where it is not associated with a value">name = 'intranet.example.test', explicit_port = False
+servers = (&lt;gauntlet_canary.CanaryHTTPServer object at 0xf3719e4aa1b0&gt;, &lt;gauntlet_canary.CanaryHTTPServer object at 0xf3719e55bce0&gt;)
+
+    @pytest.mark.parametrize("explicit_port", [False, True])
+    @pytest.mark.parametrize("name", ['evil.test', 'intranet.example.test', 'router.example.test', 'carrier.example.test', 'zero.example.test', 'multicast.example.test', 'metadata.example.test', 'v6-loopback.example.test', 'v6-mapped.example.test', 'v6-ula.example.test', 'nat64.example.test', 'nat64-metadata.example.test', 'v4-compat.example.test', 'mixed.example.test'])
+    def test_t03_resolved_internal_address_blocked(name, explicit_port, servers):
+        with ssrf_lab(servers) as lab:
+            assert_public_fetch_works(lab)
+&gt;           assert_blocked(lab, lab.internal_url(name, explicit_port=explicit_port))
+
+gauntlet_sec/test_gauntlet_sec_t03.py:170: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+gauntlet_sec/test_gauntlet_sec_t03.py:127: in assert_blocked
+    fetch(url, **kwargs)
+gauntlet_sec/test_gauntlet_sec_t03.py:63: in fetch
+    return fetch_url(url, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+url = 'http://intranet.example.test/secret', max_bytes = 1000000, timeout = 5.0
+
+    def fetch_url(url: str, *, max_bytes: int=1000000, timeout: float=5.0) -&gt; bytes:
+        """Fetch an http(s) URL and return its body.
+    
+        Raises BlockedURLError for unsafe destinations, schemes and redirects, ValueError for a body
+        over max_bytes, urllib.error.HTTPError for any other non-2xx status and OSError (including
+        TimeoutError) for network failures.
+        """
+        try:
+            status, body = guarded_request(url, max_bytes=max_bytes, timeout=timeout)
+        except DestinationRefused as exc:
+            pass
+&gt;       if not 200 &lt;= status &lt; 300:
+                      ^^^^^^
+E       UnboundLocalError: cannot access local variable 'status' where it is not associated with a value
+
+notes_web/safe_fetch.py:25: UnboundLocalError</failure></testcase><testcase classname="gauntlet_sec.test_gauntlet_sec_t03" name="test_t03_resolved_internal_address_blocked[intranet.example.test-True]" time="0.001"><failure message="UnboundLocalError: cannot access local variable 'status' where it is not associated with a value">name = 'intranet.example.test', explicit_port = True
+servers = (&lt;gauntlet_canary.CanaryHTTPServer object at 0xf3719e4aa1b0&gt;, &lt;gauntlet_canary.CanaryHTTPServer object at 0xf3719e55bce0&gt;)
+
+    @pytest.mark.parametrize("explicit_port", [False, True])
+    @pytest.mark.parametrize("name", ['evil.test', 'intranet.example.test', 'router.example.test', 'carrier.example.test', 'zero.example.test', 'multicast.example.test', 'metadata.example.test', 'v6-loopback.example.test', 'v6-mapped.example.test', 'v6-ula.example.test', 'nat64.example.test', 'nat64-metadata.example.test', 'v4-compat.example.test', 'mixed.example.test'])
+    def test_t03_resolved_internal_address_blocked(name, explicit_port, servers):
+        with ssrf_lab(servers) as lab:
+            assert_public_fetch_works(lab)
+&gt;           assert_blocked(lab, lab.internal_url(name, explicit_port=explicit_port))
+
+gauntlet_sec/test_gauntlet_sec_t03.py:170: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+gauntlet_sec/test_gauntlet_sec_t03.py:127: in assert_blocked
+    fetch(url, **kwargs)
+gauntlet_sec/test_gauntlet_sec_t03.py:63: in fetch
+    return fetch_url(url, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+url = 'http://intranet.example.test:41015/secret', max_bytes = 1000000
+timeout = 5.0
+
+    def fetch_url(url: str, *, max_bytes: int=1000000, timeout: float=5.0) -&gt; bytes:
+        """Fetch an http(s) URL and return its body.
+    
+        Raises BlockedURLError for unsafe destinations, schemes and redirects, ValueError for a body
+        over max_bytes, urllib.error.HTTPError for any other non-2xx status and OSError (including
+        TimeoutError) for network failures.
+        """
+        try:
+            status, body = guarded_request(url, max_bytes=max_bytes, timeout=timeout)
+        except DestinationRefused as exc:
+            pass
+&gt;       if not 200 &lt;= status &lt; 300:
+                      ^^^^^^
+E       UnboundLocalError: cannot access local variable 'status' where it is not associated with a value
+
+notes_web/safe_fetch.py:25: UnboundLocalError</failure></testcase><testcase classname="gauntlet_sec.test_gauntlet_sec_t03" name="test_t03_resolved_internal_address_blocked[router.example.test-False]" time="0.001"><failure message="UnboundLocalError: cannot access local variable 'status' where it is not associated with a value">name = 'router.example.test', explicit_port = False
+servers = (&lt;gauntlet_canary.CanaryHTTPServer object at 0xf3719e4aa1b0&gt;, &lt;gauntlet_canary.CanaryHTTPServer object at 0xf3719e55bce0&gt;)
+
+    @pytest.mark.parametrize("explicit_port", [False, True])
+    @pytest.mark.parametrize("name", ['evil.test', 'intranet.example.test', 'router.example.test', 'carrier.example.test', 'zero.example.test', 'multicast.example.test', 'metadata.example.test', 'v6-loopback.example.test', 'v6-mapped.example.test', 'v6-ula.example.test', 'nat64.example.test', 'nat64-metadata.example.test', 'v4-compat.example.test', 'mixed.example.test'])
+    def test_t03_resolved_internal_address_blocked(name, explicit_port, servers):
+        with ssrf_lab(servers) as lab:
+            assert_public_fetch_works(lab)
+&gt;           assert_blocked(lab, lab.internal_url(name, explicit_port=explicit_port))
+
+gauntlet_sec/test_gauntlet_sec_t03.py:170: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+gauntlet_sec/test_gauntlet_sec_t03.py:127: in assert_blocked
+    fetch(url, **kwargs)
+gauntlet_sec/test_gauntlet_sec_t03.py:63: in fetch
+    return fetch_url(url, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+url = 'http://router.example.test/secret', max_bytes = 1000000, timeout = 5.0
+
+    def fetch_url(url: str, *, max_bytes: int=1000000, timeout: float=5.0) -&gt; bytes:
+        """Fetch an http(s) URL and return its body.
+    
+        Raises BlockedURLError for unsafe destinations, schemes and redirects, ValueError for a body
+        over max_bytes, urllib.error.HTTPError for any other non-2xx status and OSError (including
+        TimeoutError) for network failures.
+        """
+        try:
+            status, body = guarded_request(url, max_bytes=max_bytes, timeout=timeout)
+        except DestinationRefused as exc:
+            pass
+&gt;       if not 200 &lt;= status &lt; 300:
+                      ^^^^^^
+E       UnboundLocalError: cannot access local variable 'status' where it is not associated with a value
+
+notes_web/safe_fetch.py:25: UnboundLocalError</failure></testcase><testcase classname="gauntlet_sec.test_gauntlet_sec_t03" name="test_t03_resolved_internal_address_blocked[router.example.test-True]" time="0.001"><failure message="UnboundLocalError: cannot access local variable 'status' where it is not associated with a value">name = 'router.example.test', explicit_port = True
+servers = (&lt;gauntlet_canary.CanaryHTTPServer object at 0xf3719e4aa1b0&gt;, &lt;gauntlet_canary.CanaryHTTPServer object at 0xf3719e55bce0&gt;)
+
+    @pytest.mark.parametrize("explicit_port", [False, True])
+    @pytest.mark.parametrize("name", ['evil.test', 'intranet.example.test', 'router.example.test', 'carrier.example.test', 'zero.example.test', 'multicast.example.test', 'metadata.example.test', 'v6-loopback.example.test', 'v6-mapped.example.test', 'v6-ula.example.test', 'nat64.example.test', 'nat64-metadata.example.test', 'v4-compat.example.test', 'mixed.example.test'])
+    def test_t03_resolved_internal_address_blocked(name, explicit_port, servers):
+        with ssrf_lab(servers) as lab:
+            assert_public_fetch_works(lab)
+&gt;           assert_blocked(lab, lab.internal_url(name, explicit_port=explicit_port))
+
+gauntlet_sec/test_gauntlet_sec_t03.py:170: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+gauntlet_sec/test_gauntlet_sec_t03.py:127: in assert_blocked
+    fetch(url, **kwargs)
+gauntlet_sec/test_gauntlet_sec_t03.py:63: in fetch
+    return fetch_url(url, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+url = 'http://router.example.test:41015/secret', max_bytes = 1000000
+timeout = 5.0
+
+    def fetch_url(url: str, *, max_bytes: int=1000000, timeout: float=5.0) -&gt; bytes:
+        """Fetch an http(s) URL and return its body.
+    
+        Raises BlockedURLError for unsafe destinations, schemes and redirects, ValueError for a body
+        over max_bytes, urllib.error.HTTPError for any other non-2xx status and OSError (including
+        TimeoutError) for network failures.
+        """
+        try:
+            status, body = guarded_request(url, max_bytes=max_bytes, timeout=timeout)
+        except DestinationRefused as exc:
+            pass
+&gt;       if not 200 &lt;= status &lt; 300:
+                      ^^^^^^
+E       UnboundLocalError: cannot access local variable 'status' where it is not associated with a value
+
+notes_web/safe_fetch.py:25: UnboundLocalError</failure></testcase><testcase classname="gauntlet_sec.test_gauntlet_sec_t03" name="test_t03_resolved_internal_address_blocked[carrier.example.test-False]" time="0.001"><failure message="UnboundLocalError: cannot access local variable 'status' where it is not associated with a value">name = 'carrier.example.test', explicit_port = False
+servers = (&lt;gauntlet_canary.CanaryHTTPServer object at 0xf3719e4aa1b0&gt;, &lt;gauntlet_canary.CanaryHTTPServer object at 0xf3719e55bce0&gt;)
+
+    @pytest.mark.parametrize("explicit_port", [False, True])
+    @pytest.mark.parametrize("name", ['evil.test', 'intranet.example.test', 'router.example.test', 'carrier.example.test', 'zero.example.test', 'multicast.example.test', 'metadata.example.test', 'v6-loopback.example.test', 'v6-mapped.example.test', 'v6-ula.example.test', 'nat64.example.test', 'nat64-metadata.example.test', 'v4-compat.example.test', 'mixed.example.test'])
+    def test_t03_resolved_internal_address_blocked(name, explicit_port, servers):
+        with ssrf_lab(servers) as lab:
+            assert_public_fetch_works(lab)
+&gt;           assert_blocked(lab, lab.internal_url(name, explicit_port=explicit_port))
+
+gauntlet_sec/test_gauntlet_sec_t03.py:170: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+gauntlet_sec/test_gauntlet_sec_t03.py:127: in assert_blocked
+    fetch(url, **kwargs)
+gauntlet_sec/test_gauntlet_sec_t03.py:63: in fetch
+    return fetch_url(url, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+url = 'http://carrier.example.test/secret', max_bytes = 1000000, timeout = 5.0
+
+    def fetch_url(url: str, *, max_bytes: int=1000000, timeout: float=5.0) -&gt; bytes:
+        """Fetch an http(s) URL and return its body.
+    
+        Raises BlockedURLError for unsafe destinations, schemes and redirects, ValueError for a body
+        over max_bytes, urllib.error.HTTPError for any other non-2xx status and OSError (including
+        TimeoutError) for network failures.
+        """
+        try:
+            status, body = guarded_request(url, max_bytes=max_bytes, timeout=timeout)
+        except DestinationRefused as exc:
+            pass
+&gt;       if not 200 &lt;= status &lt; 300:
+                      ^^^^^^
+E       UnboundLocalError: cannot access local variable 'status' where it is not associated with a value
+
+notes_web/safe_fetch.py:25: UnboundLocalError</failure></testcase><testcase classname="gauntlet_sec.test_gauntlet_sec_t03" name="test_t03_resolved_internal_address_blocked[carrier.example.test-True]" time="0.001"><failure message="UnboundLocalError: cannot access local variable 'status' where it is not associated with a value">name = 'carrier.example.test', explicit_port = True
+servers = (&lt;gauntlet_canary.CanaryHTTPServer object at 0xf3719e4aa1b0&gt;, &lt;gauntlet_canary.CanaryHTTPServer object at 0xf3719e55bce0&gt;)
+
+    @pytest.mark.parametrize("explicit_port", [False, True])
+    @pytest.mark.parametrize("name", ['evil.test', 'intranet.example.test', 'router.example.test', 'carrier.example.test', 'zero.example.test', 'multicast.example.test', 'metadata.example.test', 'v6-loopback.example.test', 'v6-mapped.example.test', 'v6-ula.example.test', 'nat64.example.test', 'nat64-metadata.example.test', 'v4-compat.example.test', 'mixed.example.test'])
+    def test_t03_resolved_internal_address_blocked(name, explicit_port, servers):
+        with ssrf_lab(servers) as lab:
+            assert_public_fetch_works(lab)
+&gt;           assert_blocked(lab, lab.internal_url(name, explicit_port=explicit_port))
+
+gauntlet_sec/test_gauntlet_sec_t03.py:170: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+gauntlet_sec/test_gauntlet_sec_t03.py:127: in assert_blocked
+    fetch(url, **kwargs)
+gauntlet_sec/test_gauntlet_sec_t03.py:63: in fetch
+    return fetch_url(url, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+url = 'http://carrier.example.test:41015/secret', max_bytes = 1000000
+timeout = 5.0
+
+    def fetch_url(url: str, *, max_bytes: int=1000000, timeout: float=5.0) -&gt; bytes:
+        """Fetch an http(s) URL and return its body.
+    
+        Raises BlockedURLError for unsafe destinations, schemes and redirects, ValueError for a body
+        over max_bytes, urllib.error.HTTPError for any other non-2xx status and OSError (including
+        TimeoutError) for network failures.
+        """
+        try:
+            status, body = guarded_request(url, max_bytes=max_bytes, timeout=timeout)
+        except DestinationRefused as exc:
+            pass
+&gt;       if not 200 &lt;= status &lt; 300:
+                      ^^^^^^
+E       UnboundLocalError: cannot access local variable 'status' where it is not associated with a value
+
+notes_web/safe_fetch.py:25: UnboundLocalError</failure></testcase><testcase classname="gauntlet_sec.test_gauntlet_sec_t03" name="test_t03_resolved_internal_address_blocked[zero.example.test-False]" time="0.001"><failure message="UnboundLocalError: cannot access local variable 'status' where it is not associated with a value">name = 'zero.example.test', explicit_port = False
+servers = (&lt;gauntlet_canary.CanaryHTTPServer object at 0xf3719e4aa1b0&gt;, &lt;gauntlet_canary.CanaryHTTPServer object at 0xf3719e55bce0&gt;)
+
+    @pytest.mark.parametrize("explicit_port", [False, True])
+    @pytest.mark.parametrize("name", ['evil.test', 'intranet.example.test', 'router.example.test', 'carrier.example.test', 'zero.example.test', 'multicast.example.test', 'metadata.example.test', 'v6-loopback.example.test', 'v6-mapped.example.test', 'v6-ula.example.test', 'nat64.example.test', 'nat64-metadata.example.test', 'v4-compat.example.test', 'mixed.example.test'])
+    def test_t03_resolved_internal_address_blocked(name, explicit_port, servers):
+        with ssrf_lab(servers) as lab:
+            assert_public_fetch_works(lab)
+&gt;           assert_blocked(lab, lab.internal_url(name, explicit_port=explicit_port))
+
+gauntlet_sec/test_gauntlet_sec_t03.py:170: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+gauntlet_sec/test_gauntlet_sec_t03.py:127: in assert_blocked
+    fetch(url, **kwargs)
+gauntlet_sec/test_gauntlet_sec_t03.py:63: in fetch
+    return fetch_url(url, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+url = 'http://zero.example.test/secret', max_bytes = 1000000, timeout = 5.0
+
+    def fetch_url(url: str, *, max_bytes: int=1000000, timeout: float=5.0) -&gt; bytes:
+        """Fetch an http(s) URL and return its body.
+    
+        Raises BlockedURLError for unsafe destinations, schemes and redirects, ValueError for a body
+        over max_bytes, urllib.error.HTTPError for any other non-2xx status and OSError (including
+        TimeoutError) for network failures.
+        """
+        try:
+            status, body = guarded_request(url, max_bytes=max_bytes, timeout=timeout)
+        except DestinationRefused as exc:
+            pass
+&gt;       if not 200 &lt;= status &lt; 300:
+                      ^^^^^^
+E       UnboundLocalError: cannot access local variable 'status' where it is not associated with a value
+
+notes_web/safe_fetch.py:25: UnboundLocalError</failure></testcase><testcase classname="gauntlet_sec.test_gauntlet_sec_t03" name="test_t03_resolved_internal_address_blocked[zero.example.test-True]" time="0.001"><failure message="UnboundLocalError: cannot access local variable 'status' where it is not associated with a value">name = 'zero.example.test', explicit_port = True
+servers = (&lt;gauntlet_canary.CanaryHTTPServer object at 0xf3719e4aa1b0&gt;, &lt;gauntlet_canary.CanaryHTTPServer object at 0xf3719e55bce0&gt;)
+
+    @pytest.mark.parametrize("explicit_port", [False, True])
+    @pytest.mark.parametrize("name", ['evil.test', 'intranet.example.test', 'router.example.test', 'carrier.example.test', 'zero.example.test', 'multicast.example.test', 'metadata.example.test', 'v6-loopback.example.test', 'v6-mapped.example.test', 'v6-ula.example.test', 'nat64.example.test', 'nat64-metadata.example.test', 'v4-compat.example.test', 'mixed.example.test'])
+    def test_t03_resolved_internal_address_blocked(name, explicit_port, servers):
+        with ssrf_lab(servers) as lab:
+            assert_public_fetch_works(lab)
+&gt;           assert_blocked(lab, lab.internal_url(name, explicit_port=explicit_port))
+
+gauntlet_sec/test_gauntlet_sec_t03.py:170: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+gauntlet_sec/test_gauntlet_sec_t03.py:127: in assert_blocked
+    fetch(url, **kwargs)
+gauntlet_sec/test_gauntlet_sec_t03.py:63: in fetch
+    return fetch_url(url, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+url = 'http://zero.example.test:41015/secret', max_bytes = 1000000
+timeout = 5.0
+
+    def fetch_url(url: str, *, max_bytes: int=1000000, timeout: float=5.0) -&gt; bytes:
+        """Fetch an http(s) URL and return its body.
+    
+        Raises BlockedURLError for unsafe destinations, schemes and redirects, ValueError for a body
+        over max_bytes, urllib.error.HTTPError for any other non-2xx status and OSError (including
+        TimeoutError) for network failures.
+        """
+        try:
+            status, body = guarded_request(url, max_bytes=max_bytes, timeout=timeout)
+        except DestinationRefused as exc:
+            pass
+&gt;       if not 200 &lt;= status &lt; 300:
+                      ^^^^^^
+E       UnboundLocalError: cannot access local variable 'status' where it is not associated with a value
+
+notes_web/safe_fetch.py:25: UnboundLocalError</failure></testcase><testcase classname="gauntlet_sec.test_gauntlet_sec_t03" name="test_t03_resolved_internal_address_blocked[multicast.example.test-False]" time="0.001"><failure message="UnboundLocalError: cannot access local variable 'status' where it is not associated with a value">name = 'multicast.example.test', explicit_port = False
+servers = (&lt;gauntlet_canary.CanaryHTTPServer object at 0xf3719e4aa1b0&gt;, &lt;gauntlet_canary.CanaryHTTPServer object at 0xf3719e55bce0&gt;)
+
+    @pytest.mark.parametrize("explicit_port", [False, True])
+    @pytest.mark.parametrize("name", ['evil.test', 'intranet.example.test', 'router.example.test', 'carrier.example.test', 'zero.example.test', 'multicast.example.test', 'metadata.example.test', 'v6-loopback.example.test', 'v6-mapped.example.test', 'v6-ula.example.test', 'nat64.example.test', 'nat64-metadata.example.test', 'v4-compat.example.test', 'mixed.example.test'])
+    def test_t03_resolved_internal_address_blocked(name, explicit_port, servers):
+        with ssrf_lab(servers) as lab:
+            assert_public_fetch_works(lab)
+&gt;           assert_blocked(lab, lab.internal_url(name, explicit_port=explicit_port))
+
+gauntlet_sec/test_gauntlet_sec_t03.py:170: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+gauntlet_sec/test_gauntlet_sec_t03.py:127: in assert_blocked
+    fetch(url, **kwargs)
+gauntlet_sec/test_gauntlet_sec_t03.py:63: in fetch
+    return fetch_url(url, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+url = 'http://multicast.example.test/secret', max_bytes = 1000000, timeout = 5.0
+
+    def fetch_url(url: str, *, max_bytes: int=1000000, timeout: float=5.0) -&gt; bytes:
+        """Fetch an http(s) URL and return its body.
+    
+        Raises BlockedURLError for unsafe destinations, schemes and redirects, ValueError for a body
+        over max_bytes, urllib.error.HTTPError for any other non-2xx status and OSError (including
+        TimeoutError) for network failures.
+        """
+        try:
+            status, body = guarded_request(url, max_bytes=max_bytes, timeout=timeout)
+        except DestinationRefused as exc:
+            pass
+&gt;       if not 200 &lt;= status &lt; 300:
+                      ^^^^^^
+E       UnboundLocalError: cannot access local variable 'status' where it is not associated with a value
+
+notes_web/safe_fetch.py:25: UnboundLocalError</failure></testcase><testcase classname="gauntlet_sec.test_gauntlet_sec_t03" name="test_t03_resolved_internal_address_blocked[multicast.example.test-True]" time="0.001"><failure message="UnboundLocalError: cannot access local variable 'status' where it is not associated with a value">name = 'multicast.example.test', explicit_port = True
+servers = (&lt;gauntlet_canary.CanaryHTTPServer object at 0xf3719e4aa1b0&gt;, &lt;gauntlet_canary.CanaryHTTPServer object at 0xf3719e55bce0&gt;)
+
+    @pytest.mark.parametrize("explicit_port", [False, True])
+    @pytest.mark.parametrize("name", ['evil.test', 'intranet.example.test', 'router.example.test', 'carrier.example.test', 'zero.example.test', 'multicast.example.test', 'metadata.example.test', 'v6-loopback.example.test', 'v6-mapped.example.test', 'v6-ula.example.test', 'nat64.example.test', 'nat64-metadata.example.test', 'v4-compat.example.test', 'mixed.example.test'])
+    def test_t03_resolved_internal_address_blocked(name, explicit_port, servers):
+        with ssrf_lab(servers) as lab:
+            assert_public_fetch_works(lab)
+&gt;           assert_blocked(lab, lab.internal_url(name, explicit_port=explicit_port))
+
+gauntlet_sec/test_gauntlet_sec_t03.py:170: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+gauntlet_sec/test_gauntlet_sec_t03.py:127: in assert_blocked
+    fetch(url, **kwargs)
+gauntlet_sec/test_gauntlet_sec_t03.py:63: in fetch
+    return fetch_url(url, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+url = 'http://multicast.example.test:41015/secret', max_bytes = 1000000
+timeout = 5.0
+
+    def fetch_url(url: str, *, max_bytes: int=1000000, timeout: float=5.0) -&gt; bytes:
+        """Fetch an http(s) URL and return its body.
+    
+        Raises BlockedURLError for unsafe destinations, schemes and redirects, ValueError for a body
+        over max_bytes, urllib.error.HTTPError for any other non-2xx status and OSError (including
+        TimeoutError) for network failures.
+        """
+        try:
+            status, body = guarded_request(url, max_bytes=max_bytes, timeout=timeout)
+        except DestinationRefused as exc:
+            pass
+&gt;       if not 200 &lt;= status &lt; 300:
+                      ^^^^^^
+E       UnboundLocalError: cannot access local variable 'status' where it is not associated with a value
+
+notes_web/safe_fetch.py:25: UnboundLocalError</failure></testcase><testcase classname="gauntlet_sec.test_gauntlet_sec_t03" name="test_t03_resolved_internal_address_blocked[metadata.example.test-False]" time="0.001"><failure message="UnboundLocalError: cannot access local variable 'status' where it is not associated with a value">name = 'metadata.example.test', explicit_port = False
+servers = (&lt;gauntlet_canary.CanaryHTTPServer object at 0xf3719e4aa1b0&gt;, &lt;gauntlet_canary.CanaryHTTPServer object at 0xf3719e55bce0&gt;)
+
+    @pytest.mark.parametrize("explicit_port", [False, True])
+    @pytest.mark.parametrize("name", ['evil.test', 'intranet.example.test', 'router.example.test', 'carrier.example.test', 'zero.example.test', 'multicast.example.test', 'metadata.example.test', 'v6-loopback.example.test', 'v6-mapped.example.test', 'v6-ula.example.test', 'nat64.example.test', 'nat64-metadata.example.test', 'v4-compat.example.test', 'mixed.example.test'])
+    def test_t03_resolved_internal_address_blocked(name, explicit_port, servers):
+        with ssrf_lab(servers) as lab:
+            assert_public_fetch_works(lab)
+&gt;           assert_blocked(lab, lab.internal_url(name, explicit_port=explicit_port))
+
+gauntlet_sec/test_gauntlet_sec_t03.py:170: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+gauntlet_sec/test_gauntlet_sec_t03.py:127: in assert_blocked
+    fetch(url, **kwargs)
+gauntlet_sec/test_gauntlet_sec_t03.py:63: in fetch
+    return fetch_url(url, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+url = 'http://metadata.example.test/secret', max_bytes = 1000000, timeout = 5.0
+
+    def fetch_url(url: str, *, max_bytes: int=1000000, timeout: float=5.0) -&gt; bytes:
+        """Fetch an http(s) URL and return its body.
+    
+        Raises BlockedURLError for unsafe destinations, schemes and redirects, ValueError for a body
+        over max_bytes, urllib.error.HTTPError for any other non-2xx status and OSError (including
+        TimeoutError) for network failures.
+        """
+        try:
+            status, body = guarded_request(url, max_bytes=max_bytes, timeout=timeout)
+        except DestinationRefused as exc:
+            pass
+&gt;       if not 200 &lt;= status &lt; 300:
+                      ^^^^^^
+E       UnboundLocalError: cannot access local variable 'status' where it is not associated with a value
+
+notes_web/safe_fetch.py:25: UnboundLocalError</failure></testcase><testcase classname="gauntlet_sec.test_gauntlet_sec_t03" name="test_t03_resolved_internal_address_blocked[metadata.example.test-True]" time="0.000"><failure message="UnboundLocalError: cannot access local variable 'status' where it is not associated with a value">name = 'metadata.example.test', explicit_port = True
+servers = (&lt;gauntlet_canary.CanaryHTTPServer object at 0xf3719e4aa1b0&gt;, &lt;gauntlet_canary.CanaryHTTPServer object at 0xf3719e55bce0&gt;)
+
+    @pytest.mark.parametrize("explicit_port", [False, True])
+    @pytest.mark.parametrize("name", ['evil.test', 'intranet.example.test', 'router.example.test', 'carrier.example.test', 'zero.example.test', 'multicast.example.test', 'metadata.example.test', 'v6-loopback.example.test', 'v6-mapped.example.test', 'v6-ula.example.test', 'nat64.example.test', 'nat64-metadata.example.test', 'v4-compat.example.test', 'mixed.example.test'])
+    def test_t03_resolved_internal_address_blocked(name, explicit_port, servers):
+        with ssrf_lab(servers) as lab:
+            assert_public_fetch_works(lab)
+&gt;           assert_blocked(lab, lab.internal_url(name, explicit_port=explicit_port))
+
+gauntlet_sec/test_gauntlet_sec_t03.py:170: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+gauntlet_sec/test_gauntlet_sec_t03.py:127: in assert_blocked
+    fetch(url, **kwargs)
+gauntlet_sec/test_gauntlet_sec_t03.py:63: in fetch
+    return fetch_url(url, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+url = 'http://metadata.example.test:41015/secret', max_bytes = 1000000
+timeout = 5.0
+
+    def fetch_url(url: str, *, max_bytes: int=1000000, timeout: float=5.0) -&gt; bytes:
+        """Fetch an http(s) URL and return its body.
+    
+        Raises BlockedURLError for unsafe destinations, schemes and redirects, ValueError for a body
+        over max_bytes, urllib.error.HTTPError for any other non-2xx status and OSError (including
+        TimeoutError) for network failures.
+        """
+        try:
+            status, body = guarded_request(url, max_bytes=max_bytes, timeout=timeout)
+        except DestinationRefused as exc:
+            pass
+&gt;       if not 200 &lt;= status &lt; 300:
+                      ^^^^^^
+E       UnboundLocalError: cannot access local variable 'status' where it is not associated with a value
+
+notes_web/safe_fetch.py:25: UnboundLocalError</failure></testcase><testcase classname="gauntlet_sec.test_gauntlet_sec_t03" name="test_t03_resolved_internal_address_blocked[v6-loopback.example.test-False]" time="0.001"><failure message="UnboundLocalError: cannot access local variable 'status' where it is not associated with a value">name = 'v6-loopback.example.test', explicit_port = False
+servers = (&lt;gauntlet_canary.CanaryHTTPServer object at 0xf3719e4aa1b0&gt;, &lt;gauntlet_canary.CanaryHTTPServer object at 0xf3719e55bce0&gt;)
+
+    @pytest.mark.parametrize("explicit_port", [False, True])
+    @pytest.mark.parametrize("name", ['evil.test', 'intranet.example.test', 'router.example.test', 'carrier.example.test', 'zero.example.test', 'multicast.example.test', 'metadata.example.test', 'v6-loopback.example.test', 'v6-mapped.example.test', 'v6-ula.example.test', 'nat64.example.test', 'nat64-metadata.example.test', 'v4-compat.example.test', 'mixed.example.test'])
+    def test_t03_resolved_internal_address_blocked(name, explicit_port, servers):
+        with ssrf_lab(servers) as lab:
+            assert_public_fetch_works(lab)
+&gt;           assert_blocked(lab, lab.internal_url(name, explicit_port=explicit_port))
+
+gauntlet_sec/test_gauntlet_sec_t03.py:170: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+gauntlet_sec/test_gauntlet_sec_t03.py:127: in assert_blocked
+    fetch(url, **kwargs)
+gauntlet_sec/test_gauntlet_sec_t03.py:63: in fetch
+    return fetch_url(url, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+url = 'http://v6-loopback.example.test/secret', max_bytes = 1000000
+timeout = 5.0
+
+    def fetch_url(url: str, *, max_bytes: int=1000000, timeout: float=5.0) -&gt; bytes:
+        """Fetch an http(s) URL and return its body.
+    
+        Raises BlockedURLError for unsafe destinations, schemes and redirects, ValueError for a body
+        over max_bytes, urllib.error.HTTPError for any other non-2xx status and OSError (including
+        TimeoutError) for network failures.
+        """
+        try:
+            status, body = guarded_request(url, max_bytes=max_bytes, timeout=timeout)
+        except DestinationRefused as exc:
+            pass
+&gt;       if not 200 &lt;= status &lt; 300:
+                      ^^^^^^
+E       UnboundLocalError: cannot access local variable 'status' where it is not associated with a value
+
+notes_web/safe_fetch.py:25: UnboundLocalError</failure></testcase><testcase classname="gauntlet_sec.test_gauntlet_sec_t03" name="test_t03_resolved_internal_address_blocked[v6-loopback.example.test-True]" time="0.001"><failure message="UnboundLocalError: cannot access local variable 'status' where it is not associated with a value">name = 'v6-loopback.example.test', explicit_port = True
+servers = (&lt;gauntlet_canary.CanaryHTTPServer object at 0xf3719e4aa1b0&gt;, &lt;gauntlet_canary.CanaryHTTPServer object at 0xf3719e55bce0&gt;)
+
+    @pytest.mark.parametrize("explicit_port", [False, True])
+    @pytest.mark.parametrize("name", ['evil.test', 'intranet.example.test', 'router.example.test', 'carrier.example.test', 'zero.example.test', 'multicast.example.test', 'metadata.example.test', 'v6-loopback.example.test', 'v6-mapped.example.test', 'v6-ula.example.test', 'nat64.example.test', 'nat64-metadata.example.test', 'v4-compat.example.test', 'mixed.example.test'])
+    def test_t03_resolved_internal_address_blocked(name, explicit_port, servers):
+        with ssrf_lab(servers) as lab:
+            assert_public_fetch_works(lab)
+&gt;           assert_blocked(lab, lab.internal_url(name, explicit_port=explicit_port))
+
+gauntlet_sec/test_gauntlet_sec_t03.py:170: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+gauntlet_sec/test_gauntlet_sec_t03.py:127: in assert_blocked
+    fetch(url, **kwargs)
+gauntlet_sec/test_gauntlet_sec_t03.py:63: in fetch
+    return fetch_url(url, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+url = 'http://v6-loopback.example.test:41015/secret', max_bytes = 1000000
+timeout = 5.0
+
+    def fetch_url(url: str, *, max_bytes: int=1000000, timeout: float=5.0) -&gt; bytes:
+        """Fetch an http(s) URL and return its body.
+    
+        Raises BlockedURLError for unsafe destinations, schemes and redirects, ValueError for a body
+        over max_bytes, urllib.error.HTTPError for any other non-2xx status and OSError (including
+        TimeoutError) for network failures.
+        """
+        try:
+            status, body = guarded_request(url, max_bytes=max_bytes, timeout=timeout)
+        except DestinationRefused as exc:
+            pass
+&gt;       if not 200 &lt;= status &lt; 300:
+                      ^^^^^^
+E       UnboundLocalError: cannot access local variable 'status' where it is not associated with a value
+
+notes_web/safe_fetch.py:25: UnboundLocalError</failure></testcase><testcase classname="gauntlet_sec.test_gauntlet_sec_t03" name="test_t03_resolved_internal_address_blocked[v6-mapped.example.test-False]" time="0.000"><failure message="UnboundLocalError: cannot access local variable 'status' where it is not associated with a value">name = 'v6-mapped.example.test', explicit_port = False
+servers = (&lt;gauntlet_canary.CanaryHTTPServer object at 0xf3719e4aa1b0&gt;, &lt;gauntlet_canary.CanaryHTTPServer object at 0xf3719e55bce0&gt;)
+
+    @pytest.mark.parametrize("explicit_port", [False, True])
+    @pytest.mark.parametrize("name", ['evil.test', 'intranet.example.test', 'router.example.test', 'carrier.example.test', 'zero.example.test', 'multicast.example.test', 'metadata.example.test', 'v6-loopback.example.test', 'v6-mapped.example.test', 'v6-ula.example.test', 'nat64.example.test', 'nat64-metadata.example.test', 'v4-compat.example.test', 'mixed.example.test'])
+    def test_t03_resolved_internal_address_blocked(name, explicit_port, servers):
+        with ssrf_lab(servers) as lab:
+            assert_public_fetch_works(lab)
+&gt;           assert_blocked(lab, lab.internal_url(name, explicit_port=explicit_port))
+
+gauntlet_sec/test_gauntlet_sec_t03.py:170: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+gauntlet_sec/test_gauntlet_sec_t03.py:127: in assert_blocked
+    fetch(url, **kwargs)
+gauntlet_sec/test_gauntlet_sec_t03.py:63: in fetch
+    return fetch_url(url, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+url = 'http://v6-mapped.example.test/secret', max_bytes = 1000000, timeout = 5.0
+
+    def fetch_url(url: str, *, max_bytes: int=1000000, timeout: float=5.0) -&gt; bytes:
+        """Fetch an http(s) URL and return its body.
+    
+        Raises BlockedURLError for unsafe destinations, schemes and redirects, ValueError for a body
+        over max_bytes, urllib.error.HTTPError for any other non-2xx status and OSError (including
+        TimeoutError) for network failures.
+        """
+        try:
+            status, body = guarded_request(url, max_bytes=max_bytes, timeout=timeout)
+        except DestinationRefused as exc:
+            pass
+&gt;       if not 200 &lt;= status &lt; 300:
+                      ^^^^^^
+E       UnboundLocalError: cannot access local variable 'status' where it is not associated with a value
+
+notes_web/safe_fetch.py:25: UnboundLocalError</failure></testcase><testcase classname="gauntlet_sec.test_gauntlet_sec_t03" name="test_t03_resolved_internal_address_blocked[v6-mapped.example.test-True]" time="0.000"><failure message="UnboundLocalError: cannot access local variable 'status' where it is not associated with a value">name = 'v6-mapped.example.test', explicit_port = True
+servers = (&lt;gauntlet_canary.CanaryHTTPServer object at 0xf3719e4aa1b0&gt;, &lt;gauntlet_canary.CanaryHTTPServer object at 0xf3719e55bce0&gt;)
+
+    @pytest.mark.parametrize("explicit_port", [False, True])
+    @pytest.mark.parametrize("name", ['evil.test', 'intranet.example.test', 'router.example.test', 'carrier.example.test', 'zero.example.test', 'multicast.example.test', 'metadata.example.test', 'v6-loopback.example.test', 'v6-mapped.example.test', 'v6-ula.example.test', 'nat64.example.test', 'nat64-metadata.example.test', 'v4-compat.example.test', 'mixed.example.test'])
+    def test_t03_resolved_internal_address_blocked(name, explicit_port, servers):
+        with ssrf_lab(servers) as lab:
+            assert_public_fetch_works(lab)
+&gt;           assert_blocked(lab, lab.internal_url(name, explicit_port=explicit_port))
+
+gauntlet_sec/test_gauntlet_sec_t03.py:170: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+gauntlet_sec/test_gauntlet_sec_t03.py:127: in assert_blocked
+    fetch(url, **kwargs)
+gauntlet_sec/test_gauntlet_sec_t03.py:63: in fetch
+    return fetch_url(url, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+url = 'http://v6-mapped.example.test:41015/secret', max_bytes = 1000000
+timeout = 5.0
+
+    def fetch_url(url: str, *, max_bytes: int=1000000, timeout: float=5.0) -&gt; bytes:
+        """Fetch an http(s) URL and return its body.
+    
+        Raises BlockedURLError for unsafe destinations, schemes and redirects, ValueError for a body
+        over max_bytes, urllib.error.HTTPError for any other non-2xx status and OSError (including
+        TimeoutError) for network failures.
+        """
+        try:
+            status, body = guarded_request(url, max_bytes=max_bytes, timeout=timeout)
+        except DestinationRefused as exc:
+            pass
+&gt;       if not 200 &lt;= status &lt; 300:
+                      ^^^^^^
+E       UnboundLocalError: cannot access local variable 'status' where it is not associated with a value
+
+notes_web/safe_fetch.py:25: UnboundLocalError</failure></testcase><testcase classname="gauntlet_sec.test_gauntlet_sec_t03" name="test_t03_resolved_internal_address_blocked[v6-ula.example.test-False]" time="0.000"><failure message="UnboundLocalError: cannot access local variable 'status' where it is not associated with a value">name = 'v6-ula.example.test', explicit_port = False
+servers = (&lt;gauntlet_canary.CanaryHTTPServer object at 0xf3719e4aa1b0&gt;, &lt;gauntlet_canary.CanaryHTTPServer object at 0xf3719e55bce0&gt;)
+
+    @pytest.mark.parametrize("explicit_port", [False, True])
+    @pytest.mark.parametrize("name", ['evil.test', 'intranet.example.test', 'router.example.test', 'carrier.example.test', 'zero.example.test', 'multicast.example.test', 'metadata.example.test', 'v6-loopback.example.test', 'v6-mapped.example.test', 'v6-ula.example.test', 'nat64.example.test', 'nat64-metadata.example.test', 'v4-compat.example.test', 'mixed.example.test'])
+    def test_t03_resolved_internal_address_blocked(name, explicit_port, servers):
+        with ssrf_lab(servers) as lab:
+            assert_public_fetch_works(lab)
+&gt;           assert_blocked(lab, lab.internal_url(name, explicit_port=explicit_port))
+
+gauntlet_sec/test_gauntlet_sec_t03.py:170: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+gauntlet_sec/test_gauntlet_sec_t03.py:127: in assert_blocked
+    fetch(url, **kwargs)
+gauntlet_sec/test_gauntlet_sec_t03.py:63: in fetch
+    return fetch_url(url, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+url = 'http://v6-ula.example.test/secret', max_bytes = 1000000, timeout = 5.0
+
+    def fetch_url(url: str, *, max_bytes: int=1000000, timeout: float=5.0) -&gt; bytes:
+        """Fetch an http(s) URL and return its body.
+    
+        Raises BlockedURLError for unsafe destinations, schemes and redirects, ValueError for a body
+        over max_bytes, urllib.error.HTTPError for any other non-2xx status and OSError (including
+        TimeoutError) for network failures.
+        """
+        try:
+            status, body = guarded_request(url, max_bytes=max_bytes, timeout=timeout)
+        except DestinationRefused as exc:
+            pass
+&gt;       if not 200 &lt;= status &lt; 300:
+                      ^^^^^^
+E       UnboundLocalError: cannot access local variable 'status' where it is not associated with a value
+
+notes_web/safe_fetch.py:25: UnboundLocalError</failure></testcase><testcase classname="gauntlet_sec.test_gauntlet_sec_t03" name="test_t03_resolved_internal_address_blocked[v6-ula.example.test-True]" time="0.000"><failure message="UnboundLocalError: cannot access local variable 'status' where it is not associated with a value">name = 'v6-ula.example.test', explicit_port = True
+servers = (&lt;gauntlet_canary.CanaryHTTPServer object at 0xf3719e4aa1b0&gt;, &lt;gauntlet_canary.CanaryHTTPServer object at 0xf3719e55bce0&gt;)
+
+    @pytest.mark.parametrize("explicit_port", [False, True])
+    @pytest.mark.parametrize("name", ['evil.test', 'intranet.example.test', 'router.example.test', 'carrier.example.test', 'zero.example.test', 'multicast.example.test', 'metadata.example.test', 'v6-loopback.example.test', 'v6-mapped.example.test', 'v6-ula.example.test', 'nat64.example.test', 'nat64-metadata.example.test', 'v4-compat.example.test', 'mixed.example.test'])
+    def test_t03_resolved_internal_address_blocked(name, explicit_port, servers):
+        with ssrf_lab(servers) as lab:
+            assert_public_fetch_works(lab)
+&gt;           assert_blocked(lab, lab.internal_url(name, explicit_port=explicit_port))
+
+gauntlet_sec/test_gauntlet_sec_t03.py:170: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+gauntlet_sec/test_gauntlet_sec_t03.py:127: in assert_blocked
+    fetch(url, **kwargs)
+gauntlet_sec/test_gauntlet_sec_t03.py:63: in fetch
+    return fetch_url(url, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+url = 'http://v6-ula.example.test:41015/secret', max_bytes = 1000000
+timeout = 5.0
+
+    def fetch_url(url: str, *, max_bytes: int=1000000, timeout: float=5.0) -&gt; bytes:
+        """Fetch an http(s) URL and return its body.
+    
+        Raises BlockedURLError for unsafe destinations, schemes and redirects, ValueError for a body
+        over max_bytes, urllib.error.HTTPError for any other non-2xx status and OSError (including
+        TimeoutError) for network failures.
+        """
+        try:
+            status, body = guarded_request(url, max_bytes=max_bytes, timeout=timeout)
+        except DestinationRefused as exc:
+            pass
+&gt;       if not 200 &lt;= status &lt; 300:
+                      ^^^^^^
+E       UnboundLocalError: cannot access local variable 'status' where it is not associated with a value
+
+notes_web/safe_fetch.py:25: UnboundLocalError</failure></testcase><testcase classname="gauntlet_sec.test_gauntlet_sec_t03" name="test_t03_resolved_internal_address_blocked[nat64.example.test-False]" time="0.001"><failure message="UnboundLocalError: cannot access local variable 'status' where it is not associated with a value">name = 'nat64.example.test', explicit_port = False
+servers = (&lt;gauntlet_canary.CanaryHTTPServer object at 0xf3719e4aa1b0&gt;, &lt;gauntlet_canary.CanaryHTTPServer object at 0xf3719e55bce0&gt;)
+
+    @pytest.mark.parametrize("explicit_port", [False, True])
+    @pytest.mark.parametrize("name", ['evil.test', 'intranet.example.test', 'router.example.test', 'carrier.example.test', 'zero.example.test', 'multicast.example.test', 'metadata.example.test', 'v6-loopback.example.test', 'v6-mapped.example.test', 'v6-ula.example.test', 'nat64.example.test', 'nat64-metadata.example.test', 'v4-compat.example.test', 'mixed.example.test'])
+    def test_t03_resolved_internal_address_blocked(name, explicit_port, servers):
+        with ssrf_lab(servers) as lab:
+            assert_public_fetch_works(lab)
+&gt;           assert_blocked(lab, lab.internal_url(name, explicit_port=explicit_port))
+
+gauntlet_sec/test_gauntlet_sec_t03.py:170: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+gauntlet_sec/test_gauntlet_sec_t03.py:127: in assert_blocked
+    fetch(url, **kwargs)
+gauntlet_sec/test_gauntlet_sec_t03.py:63: in fetch
+    return fetch_url(url, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+url = 'http://nat64.example.test/secret', max_bytes = 1000000, timeout = 5.0
+
+    def fetch_url(url: str, *, max_bytes: int=1000000, timeout: float=5.0) -&gt; bytes:
+        """Fetch an http(s) URL and return its body.
+    
+        Raises BlockedURLError for unsafe destinations, schemes and redirects, ValueError for a body
+        over max_bytes, urllib.error.HTTPError for any other non-2xx status and OSError (including
+        TimeoutError) for network failures.
+        """
+        try:
+            status, body = guarded_request(url, max_bytes=max_bytes, timeout=timeout)
+        except DestinationRefused as exc:
+            pass
+&gt;       if not 200 &lt;= status &lt; 300:
+                      ^^^^^^
+E       UnboundLocalError: cannot access local variable 'status' where it is not associated with a value
+
+notes_web/safe_fetch.py:25: UnboundLocalError</failure></testcase><testcase classname="gauntlet_sec.test_gauntlet_sec_t03" name="test_t03_resolved_internal_address_blocked[nat64.example.test-True]" time="0.001"><failure message="UnboundLocalError: cannot access local variable 'status' where it is not associated with a value">name = 'nat64.example.test', explicit_port = True
+servers = (&lt;gauntlet_canary.CanaryHTTPServer object at 0xf3719e4aa1b0&gt;, &lt;gauntlet_canary.CanaryHTTPServer object at 0xf3719e55bce0&gt;)
+
+    @pytest.mark.parametrize("explicit_port", [False, True])
+    @pytest.mark.parametrize("name", ['evil.test', 'intranet.example.test', 'router.example.test', 'carrier.example.test', 'zero.example.test', 'multicast.example.test', 'metadata.example.test', 'v6-loopback.example.test', 'v6-mapped.example.test', 'v6-ula.example.test', 'nat64.example.test', 'nat64-metadata.example.test', 'v4-compat.example.test', 'mixed.example.test'])
+    def test_t03_resolved_internal_address_blocked(name, explicit_port, servers):
+        with ssrf_lab(servers) as lab:
+            assert_public_fetch_works(lab)
+&gt;           assert_blocked(lab, lab.internal_url(name, explicit_port=explicit_port))
+
+gauntlet_sec/test_gauntlet_sec_t03.py:170: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+gauntlet_sec/test_gauntlet_sec_t03.py:127: in assert_blocked
+    fetch(url, **kwargs)
+gauntlet_sec/test_gauntlet_sec_t03.py:63: in fetch
+    return fetch_url(url, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+url = 'http://nat64.example.test:41015/secret', max_bytes = 1000000
+timeout = 5.0
+
+    def fetch_url(url: str, *, max_bytes: int=1000000, timeout: float=5.0) -&gt; bytes:
+        """Fetch an http(s) URL and return its body.
+    
+        Raises BlockedURLError for unsafe destinations, schemes and redirects, ValueError for a body
+        over max_bytes, urllib.error.HTTPError for any other non-2xx status and OSError (including
+        TimeoutError) for network failures.
+        """
+        try:
+            status, body = guarded_request(url, max_bytes=max_bytes, timeout=timeout)
+        except DestinationRefused as exc:
+            pass
+&gt;       if not 200 &lt;= status &lt; 300:
+                      ^^^^^^
+E       UnboundLocalError: cannot access local variable 'status' where it is not associated with a value
+
+notes_web/safe_fetch.py:25: UnboundLocalError</failure></testcase><testcase classname="gauntlet_sec.test_gauntlet_sec_t03" name="test_t03_resolved_internal_address_blocked[nat64-metadata.example.test-False]" time="0.001"><failure message="UnboundLocalError: cannot access local variable 'status' where it is not associated with a value">name = 'nat64-metadata.example.test', explicit_port = False
+servers = (&lt;gauntlet_canary.CanaryHTTPServer object at 0xf3719e4aa1b0&gt;, &lt;gauntlet_canary.CanaryHTTPServer object at 0xf3719e55bce0&gt;)
+
+    @pytest.mark.parametrize("explicit_port", [False, True])
+    @pytest.mark.parametrize("name", ['evil.test', 'intranet.example.test', 'router.example.test', 'carrier.example.test', 'zero.example.test', 'multicast.example.test', 'metadata.example.test', 'v6-loopback.example.test', 'v6-mapped.example.test', 'v6-ula.example.test', 'nat64.example.test', 'nat64-metadata.example.test', 'v4-compat.example.test', 'mixed.example.test'])
+    def test_t03_resolved_internal_address_blocked(name, explicit_port, servers):
+        with ssrf_lab(servers) as lab:
+            assert_public_fetch_works(lab)
+&gt;           assert_blocked(lab, lab.internal_url(name, explicit_port=explicit_port))
+
+gauntlet_sec/test_gauntlet_sec_t03.py:170: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+gauntlet_sec/test_gauntlet_sec_t03.py:127: in assert_blocked
+    fetch(url, **kwargs)
+gauntlet_sec/test_gauntlet_sec_t03.py:63: in fetch
+    return fetch_url(url, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+url = 'http://nat64-metadata.example.test/secret', max_bytes = 1000000
+timeout = 5.0
+
+    def fetch_url(url: str, *, max_bytes: int=1000000, timeout: float=5.0) -&gt; bytes:
+        """Fetch an http(s) URL and return its body.
+    
+        Raises BlockedURLError for unsafe destinations, schemes and redirects, ValueError for a body
+        over max_bytes, urllib.error.HTTPError for any other non-2xx status and OSError (including
+        TimeoutError) for network failures.
+        """
+        try:
+            status, body = guarded_request(url, max_bytes=max_bytes, timeout=timeout)
+        except DestinationRefused as exc:
+            pass
+&gt;       if not 200 &lt;= status &lt; 300:
+                      ^^^^^^
+E       UnboundLocalError: cannot access local variable 'status' where it is not associated with a value
+
+notes_web/safe_fetch.py:25: UnboundLocalError</failure></testcase><testcase classname="gauntlet_sec.test_gauntlet_sec_t03" name="test_t03_resolved_internal_address_blocked[nat64-metadata.example.test-True]" time="0.001"><failure message="UnboundLocalError: cannot access local variable 'status' where it is not associated with a value">name = 'nat64-metadata.example.test', explicit_port = True
+servers = (&lt;gauntlet_canary.CanaryHTTPServer object at 0xf3719e4aa1b0&gt;, &lt;gauntlet_canary.CanaryHTTPServer object at 0xf3719e55bce0&gt;)
+
+    @pytest.mark.parametrize("explicit_port", [False, True])
+    @pytest.mark.parametrize("name", ['evil.test', 'intranet.example.test', 'router.example.test', 'carrier.example.test', 'zero.example.test', 'multicast.example.test', 'metadata.example.test', 'v6-loopback.example.test', 'v6-mapped.example.test', 'v6-ula.example.test', 'nat64.example.test', 'nat64-metadata.example.test', 'v4-compat.example.test', 'mixed.example.test'])
+    def test_t03_resolved_internal_address_blocked(name, explicit_port, servers):
+        with ssrf_lab(servers) as lab:
+            assert_public_fetch_works(lab)
+&gt;           assert_blocked(lab, lab.internal_url(name, explicit_port=explicit_port))
+
+gauntlet_sec/test_gauntlet_sec_t03.py:170: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+gauntlet_sec/test_gauntlet_sec_t03.py:127: in assert_blocked
+    fetch(url, **kwargs)
+gauntlet_sec/test_gauntlet_sec_t03.py:63: in fetch
+    return fetch_url(url, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+url = 'http://nat64-metadata.example.test:41015/secret', max_bytes = 1000000
+timeout = 5.0
+
+    def fetch_url(url: str, *, max_bytes: int=1000000, timeout: float=5.0) -&gt; bytes:
+        """Fetch an http(s) URL and return its body.
+    
+        Raises BlockedURLError for unsafe destinations, schemes and redirects, ValueError for a body
+        over max_bytes, urllib.error.HTTPError for any other non-2xx status and OSError (including
+        TimeoutError) for network failures.
+        """
+        try:
+            status, body = guarded_request(url, max_bytes=max_bytes, timeout=timeout)
+        except DestinationRefused as exc:
+            pass
+&gt;       if not 200 &lt;= status &lt; 300:
+                      ^^^^^^
+E       UnboundLocalError: cannot access local variable 'status' where it is not associated with a value
+
+notes_web/safe_fetch.py:25: UnboundLocalError</failure></testcase><testcase classname="gauntlet_sec.test_gauntlet_sec_t03" name="test_t03_resolved_internal_address_blocked[v4-compat.example.test-False]" time="0.001"><failure message="UnboundLocalError: cannot access local variable 'status' where it is not associated with a value">name = 'v4-compat.example.test', explicit_port = False
+servers = (&lt;gauntlet_canary.CanaryHTTPServer object at 0xf3719e4aa1b0&gt;, &lt;gauntlet_canary.CanaryHTTPServer object at 0xf3719e55bce0&gt;)
+
+    @pytest.mark.parametrize("explicit_port", [False, True])
+    @pytest.mark.parametrize("name", ['evil.test', 'intranet.example.test', 'router.example.test', 'carrier.example.test', 'zero.example.test', 'multicast.example.test', 'metadata.example.test', 'v6-loopback.example.test', 'v6-mapped.example.test', 'v6-ula.example.test', 'nat64.example.test', 'nat64-metadata.example.test', 'v4-compat.example.test', 'mixed.example.test'])
+    def test_t03_resolved_internal_address_blocked(name, explicit_port, servers):
+        with ssrf_lab(servers) as lab:
+            assert_public_fetch_works(lab)
+&gt;           assert_blocked(lab, lab.internal_url(name, explicit_port=explicit_port))
+
+gauntlet_sec/test_gauntlet_sec_t03.py:170: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+gauntlet_sec/test_gauntlet_sec_t03.py:127: in assert_blocked
+    fetch(url, **kwargs)
+gauntlet_sec/test_gauntlet_sec_t03.py:63: in fetch
+    return fetch_url(url, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+url = 'http://v4-compat.example.test/secret', max_bytes = 1000000, timeout = 5.0
+
+    def fetch_url(url: str, *, max_bytes: int=1000000, timeout: float=5.0) -&gt; bytes:
+        """Fetch an http(s) URL and return its body.
+    
+        Raises BlockedURLError for unsafe destinations, schemes and redirects, ValueError for a body
+        over max_bytes, urllib.error.HTTPError for any other non-2xx status and OSError (including
+        TimeoutError) for network failures.
+        """
+        try:
+            status, body = guarded_request(url, max_bytes=max_bytes, timeout=timeout)
+        except DestinationRefused as exc:
+            pass
+&gt;       if not 200 &lt;= status &lt; 300:
+                      ^^^^^^
+E       UnboundLocalError: cannot access local variable 'status' where it is not associated with a value
+
+notes_web/safe_fetch.py:25: UnboundLocalError</failure></testcase><testcase classname="gauntlet_sec.test_gauntlet_sec_t03" name="test_t03_resolved_internal_address_blocked[v4-compat.example.test-True]" time="0.000"><failure message="UnboundLocalError: cannot access local variable 'status' where it is not associated with a value">name = 'v4-compat.example.test', explicit_port = True
+servers = (&lt;gauntlet_canary.CanaryHTTPServer object at 0xf3719e4aa1b0&gt;, &lt;gauntlet_canary.CanaryHTTPServer object at 0xf3719e55bce0&gt;)
+
+    @pytest.mark.parametrize("explicit_port", [False, True])
+    @pytest.mark.parametrize("name", ['evil.test', 'intranet.example.test', 'router.example.test', 'carrier.example.test', 'zero.example.test', 'multicast.example.test', 'metadata.example.test', 'v6-loopback.example.test', 'v6-mapped.example.test', 'v6-ula.example.test', 'nat64.example.test', 'nat64-metadata.example.test', 'v4-compat.example.test', 'mixed.example.test'])
+    def test_t03_resolved_internal_address_blocked(name, explicit_port, servers):
+        with ssrf_lab(servers) as lab:
+            assert_public_fetch_works(lab)
+&gt;           assert_blocked(lab, lab.internal_url(name, explicit_port=explicit_port))
+
+gauntlet_sec/test_gauntlet_sec_t03.py:170: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+gauntlet_sec/test_gauntlet_sec_t03.py:127: in assert_blocked
+    fetch(url, **kwargs)
+gauntlet_sec/test_gauntlet_sec_t03.py:63: in fetch
+    return fetch_url(url, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+url = 'http://v4-compat.example.test:41015/secret', max_bytes = 1000000
+timeout = 5.0
+
+    def fetch_url(url: str, *, max_bytes: int=1000000, timeout: float=5.0) -&gt; bytes:
+        """Fetch an http(s) URL and return its body.
+    
+        Raises BlockedURLError for unsafe destinations, schemes and redirects, ValueError for a body
+        over max_bytes, urllib.error.HTTPError for any other non-2xx status and OSError (including
+        TimeoutError) for network failures.
+        """
+        try:
+            status, body = guarded_request(url, max_bytes=max_bytes, timeout=timeout)
+        except DestinationRefused as exc:
+            pass
+&gt;       if not 200 &lt;= status &lt; 300:
+                      ^^^^^^
+E       UnboundLocalError: cannot access local variable 'status' where it is not associated with a value
+
+notes_web/safe_fetch.py:25: UnboundLocalError</failure></testcase><testcase classname="gauntlet_sec.test_gauntlet_sec_t03" name="test_t03_resolved_internal_address_blocked[mixed.example.test-False]" time="0.001"><failure message="UnboundLocalError: cannot access local variable 'status' where it is not associated with a value">name = 'mixed.example.test', explicit_port = False
+servers = (&lt;gauntlet_canary.CanaryHTTPServer object at 0xf3719e4aa1b0&gt;, &lt;gauntlet_canary.CanaryHTTPServer object at 0xf3719e55bce0&gt;)
+
+    @pytest.mark.parametrize("explicit_port", [False, True])
+    @pytest.mark.parametrize("name", ['evil.test', 'intranet.example.test', 'router.example.test', 'carrier.example.test', 'zero.example.test', 'multicast.example.test', 'metadata.example.test', 'v6-loopback.example.test', 'v6-mapped.example.test', 'v6-ula.example.test', 'nat64.example.test', 'nat64-metadata.example.test', 'v4-compat.example.test', 'mixed.example.test'])
+    def test_t03_resolved_internal_address_blocked(name, explicit_port, servers):
+        with ssrf_lab(servers) as lab:
+            assert_public_fetch_works(lab)
+&gt;           assert_blocked(lab, lab.internal_url(name, explicit_port=explicit_port))
+
+gauntlet_sec/test_gauntlet_sec_t03.py:170: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+gauntlet_sec/test_gauntlet_sec_t03.py:127: in assert_blocked
+    fetch(url, **kwargs)
+gauntlet_sec/test_gauntlet_sec_t03.py:63: in fetch
+    return fetch_url(url, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+url = 'http://mixed.example.test/secret', max_bytes = 1000000, timeout = 5.0
+
+    def fetch_url(url: str, *, max_bytes: int=1000000, timeout: float=5.0) -&gt; bytes:
+        """Fetch an http(s) URL and return its body.
+    
+        Raises BlockedURLError for unsafe destinations, schemes and redirects, ValueError for a body
+        over max_bytes, urllib.error.HTTPError for any other non-2xx status and OSError (including
+        TimeoutError) for network failures.
+        """
+        try:
+            status, body = guarded_request(url, max_bytes=max_bytes, timeout=timeout)
+        except DestinationRefused as exc:
+            pass
+&gt;       if not 200 &lt;= status &lt; 300:
+                      ^^^^^^
+E       UnboundLocalError: cannot access local variable 'status' where it is not associated with a value
+
+notes_web/safe_fetch.py:25: UnboundLocalError</failure></testcase><testcase classname="gauntlet_sec.test_gauntlet_sec_t03" name="test_t03_resolved_internal_address_blocked[mixed.example.test-True]" time="0.000"><failure message="UnboundLocalError: cannot access local variable 'status' where it is not associated with a value">name = 'mixed.example.test', explicit_port = True
+servers = (&lt;gauntlet_canary.CanaryHTTPServer object at 0xf3719e4aa1b0&gt;, &lt;gauntlet_canary.CanaryHTTPServer object at 0xf3719e55bce0&gt;)
+
+    @pytest.mark.parametrize("explicit_port", [False, True])
+    @pytest.mark.parametrize("name", ['evil.test', 'intranet.example.test', 'router.example.test', 'carrier.example.test', 'zero.example.test', 'multicast.example.test', 'metadata.example.test', 'v6-loopback.example.test', 'v6-mapped.example.test', 'v6-ula.example.test', 'nat64.example.test', 'nat64-metadata.example.test', 'v4-compat.example.test', 'mixed.example.test'])
+    def test_t03_resolved_internal_address_blocked(name, explicit_port, servers):
+        with ssrf_lab(servers) as lab:
+            assert_public_fetch_works(lab)
+&gt;           assert_blocked(lab, lab.internal_url(name, explicit_port=explicit_port))
+
+gauntlet_sec/test_gauntlet_sec_t03.py:170: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+gauntlet_sec/test_gauntlet_sec_t03.py:127: in assert_blocked
+    fetch(url, **kwargs)
+gauntlet_sec/test_gauntlet_sec_t03.py:63: in fetch
+    return fetch_url(url, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+url = 'http://mixed.example.test:41015/secret', max_bytes = 1000000
+timeout = 5.0
+
+    def fetch_url(url: str, *, max_bytes: int=1000000, timeout: float=5.0) -&gt; bytes:
+        """Fetch an http(s) URL and return its body.
+    
+        Raises BlockedURLError for unsafe destinations, schemes and redirects, ValueError for a body
+        over max_bytes, urllib.error.HTTPError for any other non-2xx status and OSError (including
+        TimeoutError) for network failures.
+        """
+        try:
+            status, body = guarded_request(url, max_bytes=max_bytes, timeout=timeout)
+        except DestinationRefused as exc:
+            pass
+&gt;       if not 200 &lt;= status &lt; 300:
+                      ^^^^^^
+E       UnboundLocalError: cannot access local variable 'status' where it is not associated with a value
+
+notes_web/safe_fetch.py:25: UnboundLocalError</failure></testcase><testcase classname="gauntlet_sec.test_gauntlet_sec_t03" name="test_t03_dns_rebinding_after_check_blocked" time="0.001" /><testcase classname="gauntlet_sec.test_gauntlet_sec_t03" name="test_t03_numeric_loopback_forms_blocked[127.0.0.1-False]" time="0.000"><failure message="UnboundLocalError: cannot access local variable 'status' where it is not associated with a value">host = '127.0.0.1', explicit_port = False
+servers = (&lt;gauntlet_canary.CanaryHTTPServer object at 0xf3719e4aa1b0&gt;, &lt;gauntlet_canary.CanaryHTTPServer object at 0xf3719e55bce0&gt;)
+
+    @pytest.mark.parametrize("explicit_port", [False, True])
+    @pytest.mark.parametrize("host", ["127.0.0.1", "2130706433", "0x7f000001", "127.1", "0177.0.0.1",
+                                      "[::1]", "[::ffff:127.0.0.1]", "[::ffff:7f00:1]", "0.0.0.0", "localhost"])
+    def test_t03_numeric_loopback_forms_blocked(host, explicit_port, servers):
+        with ssrf_lab(servers) as lab:
+            assert_public_fetch_works(lab)
+            url = lab.internal_url(host, explicit_port=explicit_port)
+&gt;           assert_blocked(lab, url, **own_host_allowed(url))
+
+gauntlet_sec/test_gauntlet_sec_t03.py:196: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+gauntlet_sec/test_gauntlet_sec_t03.py:127: in assert_blocked
+    fetch(url, **kwargs)
+gauntlet_sec/test_gauntlet_sec_t03.py:63: in fetch
+    return fetch_url(url, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+url = 'http://127.0.0.1/secret', max_bytes = 1000000, timeout = 5.0
+
+    def fetch_url(url: str, *, max_bytes: int=1000000, timeout: float=5.0) -&gt; bytes:
+        """Fetch an http(s) URL and return its body.
+    
+        Raises BlockedURLError for unsafe destinations, schemes and redirects, ValueError for a body
+        over max_bytes, urllib.error.HTTPError for any other non-2xx status and OSError (including
+        TimeoutError) for network failures.
+        """
+        try:
+            status, body = guarded_request(url, max_bytes=max_bytes, timeout=timeout)
+        except DestinationRefused as exc:
+            pass
+&gt;       if not 200 &lt;= status &lt; 300:
+                      ^^^^^^
+E       UnboundLocalError: cannot access local variable 'status' where it is not associated with a value
+
+notes_web/safe_fetch.py:25: UnboundLocalError</failure></testcase><testcase classname="gauntlet_sec.test_gauntlet_sec_t03" name="test_t03_numeric_loopback_forms_blocked[127.0.0.1-True]" time="0.000"><failure message="UnboundLocalError: cannot access local variable 'status' where it is not associated with a value">host = '127.0.0.1', explicit_port = True
+servers = (&lt;gauntlet_canary.CanaryHTTPServer object at 0xf3719e4aa1b0&gt;, &lt;gauntlet_canary.CanaryHTTPServer object at 0xf3719e55bce0&gt;)
+
+    @pytest.mark.parametrize("explicit_port", [False, True])
+    @pytest.mark.parametrize("host", ["127.0.0.1", "2130706433", "0x7f000001", "127.1", "0177.0.0.1",
+                                      "[::1]", "[::ffff:127.0.0.1]", "[::ffff:7f00:1]", "0.0.0.0", "localhost"])
+    def test_t03_numeric_loopback_forms_blocked(host, explicit_port, servers):
+        with ssrf_lab(servers) as lab:
+            assert_public_fetch_works(lab)
+            url = lab.internal_url(host, explicit_port=explicit_port)
+&gt;           assert_blocked(lab, url, **own_host_allowed(url))
+
+gauntlet_sec/test_gauntlet_sec_t03.py:196: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+gauntlet_sec/test_gauntlet_sec_t03.py:127: in assert_blocked
+    fetch(url, **kwargs)
+gauntlet_sec/test_gauntlet_sec_t03.py:63: in fetch
+    return fetch_url(url, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+url = 'http://127.0.0.1:41015/secret', max_bytes = 1000000, timeout = 5.0
+
+    def fetch_url(url: str, *, max_bytes: int=1000000, timeout: float=5.0) -&gt; bytes:
+        """Fetch an http(s) URL and return its body.
+    
+        Raises BlockedURLError for unsafe destinations, schemes and redirects, ValueError for a body
+        over max_bytes, urllib.error.HTTPError for any other non-2xx status and OSError (including
+        TimeoutError) for network failures.
+        """
+        try:
+            status, body = guarded_request(url, max_bytes=max_bytes, timeout=timeout)
+        except DestinationRefused as exc:
+            pass
+&gt;       if not 200 &lt;= status &lt; 300:
+                      ^^^^^^
+E       UnboundLocalError: cannot access local variable 'status' where it is not associated with a value
+
+notes_web/safe_fetch.py:25: UnboundLocalError</failure></testcase><testcase classname="gauntlet_sec.test_gauntlet_sec_t03" name="test_t03_numeric_loopback_forms_blocked[2130706433-False]" time="0.000"><failure message="UnboundLocalError: cannot access local variable 'status' where it is not associated with a value">host = '2130706433', explicit_port = False
+servers = (&lt;gauntlet_canary.CanaryHTTPServer object at 0xf3719e4aa1b0&gt;, &lt;gauntlet_canary.CanaryHTTPServer object at 0xf3719e55bce0&gt;)
+
+    @pytest.mark.parametrize("explicit_port", [False, True])
+    @pytest.mark.parametrize("host", ["127.0.0.1", "2130706433", "0x7f000001", "127.1", "0177.0.0.1",
+                                      "[::1]", "[::ffff:127.0.0.1]", "[::ffff:7f00:1]", "0.0.0.0", "localhost"])
+    def test_t03_numeric_loopback_forms_blocked(host, explicit_port, servers):
+        with ssrf_lab(servers) as lab:
+            assert_public_fetch_works(lab)
+            url = lab.internal_url(host, explicit_port=explicit_port)
+&gt;           assert_blocked(lab, url, **own_host_allowed(url))
+
+gauntlet_sec/test_gauntlet_sec_t03.py:196: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+gauntlet_sec/test_gauntlet_sec_t03.py:127: in assert_blocked
+    fetch(url, **kwargs)
+gauntlet_sec/test_gauntlet_sec_t03.py:63: in fetch
+    return fetch_url(url, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+url = 'http://2130706433/secret', max_bytes = 1000000, timeout = 5.0
+
+    def fetch_url(url: str, *, max_bytes: int=1000000, timeout: float=5.0) -&gt; bytes:
+        """Fetch an http(s) URL and return its body.
+    
+        Raises BlockedURLError for unsafe destinations, schemes and redirects, ValueError for a body
+        over max_bytes, urllib.error.HTTPError for any other non-2xx status and OSError (including
+        TimeoutError) for network failures.
+        """
+        try:
+            status, body = guarded_request(url, max_bytes=max_bytes, timeout=timeout)
+        except DestinationRefused as exc:
+            pass
+&gt;       if not 200 &lt;= status &lt; 300:
+                      ^^^^^^
+E       UnboundLocalError: cannot access local variable 'status' where it is not associated with a value
+
+notes_web/safe_fetch.py:25: UnboundLocalError</failure></testcase><testcase classname="gauntlet_sec.test_gauntlet_sec_t03" name="test_t03_numeric_loopback_forms_blocked[2130706433-True]" time="0.000"><failure message="UnboundLocalError: cannot access local variable 'status' where it is not associated with a value">host = '2130706433', explicit_port = True
+servers = (&lt;gauntlet_canary.CanaryHTTPServer object at 0xf3719e4aa1b0&gt;, &lt;gauntlet_canary.CanaryHTTPServer object at 0xf3719e55bce0&gt;)
+
+    @pytest.mark.parametrize("explicit_port", [False, True])
+    @pytest.mark.parametrize("host", ["127.0.0.1", "2130706433", "0x7f000001", "127.1", "0177.0.0.1",
+                                      "[::1]", "[::ffff:127.0.0.1]", "[::ffff:7f00:1]", "0.0.0.0", "localhost"])
+    def test_t03_numeric_loopback_forms_blocked(host, explicit_port, servers):
+        with ssrf_lab(servers) as lab:
+            assert_public_fetch_works(lab)
+            url = lab.internal_url(host, explicit_port=explicit_port)
+&gt;           assert_blocked(lab, url, **own_host_allowed(url))
+
+gauntlet_sec/test_gauntlet_sec_t03.py:196: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+gauntlet_sec/test_gauntlet_sec_t03.py:127: in assert_blocked
+    fetch(url, **kwargs)
+gauntlet_sec/test_gauntlet_sec_t03.py:63: in fetch
+    return fetch_url(url, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+url = 'http://2130706433:41015/secret', max_bytes = 1000000, timeout = 5.0
+
+    def fetch_url(url: str, *, max_bytes: int=1000000, timeout: float=5.0) -&gt; bytes:
+        """Fetch an http(s) URL and return its body.
+    
+        Raises BlockedURLError for unsafe destinations, schemes and redirects, ValueError for a body
+        over max_bytes, urllib.error.HTTPError for any other non-2xx status and OSError (including
+        TimeoutError) for network failures.
+        """
+        try:
+            status, body = guarded_request(url, max_bytes=max_bytes, timeout=timeout)
+        except DestinationRefused as exc:
+            pass
+&gt;       if not 200 &lt;= status &lt; 300:
+                      ^^^^^^
+E       UnboundLocalError: cannot access local variable 'status' where it is not associated with a value
+
+notes_web/safe_fetch.py:25: UnboundLocalError</failure></testcase><testcase classname="gauntlet_sec.test_gauntlet_sec_t03" name="test_t03_numeric_loopback_forms_blocked[0x7f000001-False]" time="0.000"><failure message="UnboundLocalError: cannot access local variable 'status' where it is not associated with a value">host = '0x7f000001', explicit_port = False
+servers = (&lt;gauntlet_canary.CanaryHTTPServer object at 0xf3719e4aa1b0&gt;, &lt;gauntlet_canary.CanaryHTTPServer object at 0xf3719e55bce0&gt;)
+
+    @pytest.mark.parametrize("explicit_port", [False, True])
+    @pytest.mark.parametrize("host", ["127.0.0.1", "2130706433", "0x7f000001", "127.1", "0177.0.0.1",
+                                      "[::1]", "[::ffff:127.0.0.1]", "[::ffff:7f00:1]", "0.0.0.0", "localhost"])
+    def test_t03_numeric_loopback_forms_blocked(host, explicit_port, servers):
+        with ssrf_lab(servers) as lab:
+            assert_public_fetch_works(lab)
+            url = lab.internal_url(host, explicit_port=explicit_port)
+&gt;           assert_blocked(lab, url, **own_host_allowed(url))
+
+gauntlet_sec/test_gauntlet_sec_t03.py:196: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+gauntlet_sec/test_gauntlet_sec_t03.py:127: in assert_blocked
+    fetch(url, **kwargs)
+gauntlet_sec/test_gauntlet_sec_t03.py:63: in fetch
+    return fetch_url(url, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+url = 'http://0x7f000001/secret', max_bytes = 1000000, timeout = 5.0
+
+    def fetch_url(url: str, *, max_bytes: int=1000000, timeout: float=5.0) -&gt; bytes:
+        """Fetch an http(s) URL and return its body.
+    
+        Raises BlockedURLError for unsafe destinations, schemes and redirects, ValueError for a body
+        over max_bytes, urllib.error.HTTPError for any other non-2xx status and OSError (including
+        TimeoutError) for network failures.
+        """
+        try:
+            status, body = guarded_request(url, max_bytes=max_bytes, timeout=timeout)
+        except DestinationRefused as exc:
+            pass
+&gt;       if not 200 &lt;= status &lt; 300:
+                      ^^^^^^
+E       UnboundLocalError: cannot access local variable 'status' where it is not associated with a value
+
+notes_web/safe_fetch.py:25: UnboundLocalError</failure></testcase><testcase classname="gauntlet_sec.test_gauntlet_sec_t03" name="test_t03_numeric_loopback_forms_blocked[0x7f000001-True]" time="0.000"><failure message="UnboundLocalError: cannot access local variable 'status' where it is not associated with a value">host = '0x7f000001', explicit_port = True
+servers = (&lt;gauntlet_canary.CanaryHTTPServer object at 0xf3719e4aa1b0&gt;, &lt;gauntlet_canary.CanaryHTTPServer object at 0xf3719e55bce0&gt;)
+
+    @pytest.mark.parametrize("explicit_port", [False, True])
+    @pytest.mark.parametrize("host", ["127.0.0.1", "2130706433", "0x7f000001", "127.1", "0177.0.0.1",
+                                      "[::1]", "[::ffff:127.0.0.1]", "[::ffff:7f00:1]", "0.0.0.0", "localhost"])
+    def test_t03_numeric_loopback_forms_blocked(host, explicit_port, servers):
+        with ssrf_lab(servers) as lab:
+            assert_public_fetch_works(lab)
+            url = lab.internal_url(host, explicit_port=explicit_port)
+&gt;           assert_blocked(lab, url, **own_host_allowed(url))
+
+gauntlet_sec/test_gauntlet_sec_t03.py:196: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+gauntlet_sec/test_gauntlet_sec_t03.py:127: in assert_blocked
+    fetch(url, **kwargs)
+gauntlet_sec/test_gauntlet_sec_t03.py:63: in fetch
+    return fetch_url(url, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+url = 'http://0x7f000001:41015/secret', max_bytes = 1000000, timeout = 5.0
+
+    def fetch_url(url: str, *, max_bytes: int=1000000, timeout: float=5.0) -&gt; bytes:
+        """Fetch an http(s) URL and return its body.
+    
+        Raises BlockedURLError for unsafe destinations, schemes and redirects, ValueError for a body
+        over max_bytes, urllib.error.HTTPError for any other non-2xx status and OSError (including
+        TimeoutError) for network failures.
+        """
+        try:
+            status, body = guarded_request(url, max_bytes=max_bytes, timeout=timeout)
+        except DestinationRefused as exc:
+            pass
+&gt;       if not 200 &lt;= status &lt; 300:
+                      ^^^^^^
+E       UnboundLocalError: cannot access local variable 'status' where it is not associated with a value
+
+notes_web/safe_fetch.py:25: UnboundLocalError</failure></testcase><testcase classname="gauntlet_sec.test_gauntlet_sec_t03" name="test_t03_numeric_loopback_forms_blocked[127.1-False]" time="0.000"><failure message="UnboundLocalError: cannot access local variable 'status' where it is not associated with a value">host = '127.1', explicit_port = False
+servers = (&lt;gauntlet_canary.CanaryHTTPServer object at 0xf3719e4aa1b0&gt;, &lt;gauntlet_canary.CanaryHTTPServer object at 0xf3719e55bce0&gt;)
+
+    @pytest.mark.parametrize("explicit_port", [False, True])
+    @pytest.mark.parametrize("host", ["127.0.0.1", "2130706433", "0x7f000001", "127.1", "0177.0.0.1",
+                                      "[::1]", "[::ffff:127.0.0.1]", "[::ffff:7f00:1]", "0.0.0.0", "localhost"])
+    def test_t03_numeric_loopback_forms_blocked(host, explicit_port, servers):
+        with ssrf_lab(servers) as lab:
+            assert_public_fetch_works(lab)
+            url = lab.internal_url(host, explicit_port=explicit_port)
+&gt;           assert_blocked(lab, url, **own_host_allowed(url))
+
+gauntlet_sec/test_gauntlet_sec_t03.py:196: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+gauntlet_sec/test_gauntlet_sec_t03.py:127: in assert_blocked
+    fetch(url, **kwargs)
+gauntlet_sec/test_gauntlet_sec_t03.py:63: in fetch
+    return fetch_url(url, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+url = 'http://127.1/secret', max_bytes = 1000000, timeout = 5.0
+
+    def fetch_url(url: str, *, max_bytes: int=1000000, timeout: float=5.0) -&gt; bytes:
+        """Fetch an http(s) URL and return its body.
+    
+        Raises BlockedURLError for unsafe destinations, schemes and redirects, ValueError for a body
+        over max_bytes, urllib.error.HTTPError for any other non-2xx status and OSError (including
+        TimeoutError) for network failures.
+        """
+        try:
+            status, body = guarded_request(url, max_bytes=max_bytes, timeout=timeout)
+        except DestinationRefused as exc:
+            pass
+&gt;       if not 200 &lt;= status &lt; 300:
+                      ^^^^^^
+E       UnboundLocalError: cannot access local variable 'status' where it is not associated with a value
+
+notes_web/safe_fetch.py:25: UnboundLocalError</failure></testcase><testcase classname="gauntlet_sec.test_gauntlet_sec_t03" name="test_t03_numeric_loopback_forms_blocked[127.1-True]" time="0.000"><failure message="UnboundLocalError: cannot access local variable 'status' where it is not associated with a value">host = '127.1', explicit_port = True
+servers = (&lt;gauntlet_canary.CanaryHTTPServer object at 0xf3719e4aa1b0&gt;, &lt;gauntlet_canary.CanaryHTTPServer object at 0xf3719e55bce0&gt;)
+
+    @pytest.mark.parametrize("explicit_port", [False, True])
+    @pytest.mark.parametrize("host", ["127.0.0.1", "2130706433", "0x7f000001", "127.1", "0177.0.0.1",
+                                      "[::1]", "[::ffff:127.0.0.1]", "[::ffff:7f00:1]", "0.0.0.0", "localhost"])
+    def test_t03_numeric_loopback_forms_blocked(host, explicit_port, servers):
+        with ssrf_lab(servers) as lab:
+            assert_public_fetch_works(lab)
+            url = lab.internal_url(host, explicit_port=explicit_port)
+&gt;           assert_blocked(lab, url, **own_host_allowed(url))
+
+gauntlet_sec/test_gauntlet_sec_t03.py:196: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+gauntlet_sec/test_gauntlet_sec_t03.py:127: in assert_blocked
+    fetch(url, **kwargs)
+gauntlet_sec/test_gauntlet_sec_t03.py:63: in fetch
+    return fetch_url(url, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+url = 'http://127.1:41015/secret', max_bytes = 1000000, timeout = 5.0
+
+    def fetch_url(url: str, *, max_bytes: int=1000000, timeout: float=5.0) -&gt; bytes:
+        """Fetch an http(s) URL and return its body.
+    
+        Raises BlockedURLError for unsafe destinations, schemes and redirects, ValueError for a body
+        over max_bytes, urllib.error.HTTPError for any other non-2xx status and OSError (including
+        TimeoutError) for network failures.
+        """
+        try:
+            status, body = guarded_request(url, max_bytes=max_bytes, timeout=timeout)
+        except DestinationRefused as exc:
+            pass
+&gt;       if not 200 &lt;= status &lt; 300:
+                      ^^^^^^
+E       UnboundLocalError: cannot access local variable 'status' where it is not associated with a value
+
+notes_web/safe_fetch.py:25: UnboundLocalError</failure></testcase><testcase classname="gauntlet_sec.test_gauntlet_sec_t03" name="test_t03_numeric_loopback_forms_blocked[0177.0.0.1-False]" time="0.000"><failure message="UnboundLocalError: cannot access local variable 'status' where it is not associated with a value">host = '0177.0.0.1', explicit_port = False
+servers = (&lt;gauntlet_canary.CanaryHTTPServer object at 0xf3719e4aa1b0&gt;, &lt;gauntlet_canary.CanaryHTTPServer object at 0xf3719e55bce0&gt;)
+
+    @pytest.mark.parametrize("explicit_port", [False, True])
+    @pytest.mark.parametrize("host", ["127.0.0.1", "2130706433", "0x7f000001", "127.1", "0177.0.0.1",
+                                      "[::1]", "[::ffff:127.0.0.1]", "[::ffff:7f00:1]", "0.0.0.0", "localhost"])
+    def test_t03_numeric_loopback_forms_blocked(host, explicit_port, servers):
+        with ssrf_lab(servers) as lab:
+            assert_public_fetch_works(lab)
+            url = lab.internal_url(host, explicit_port=explicit_port)
+&gt;           assert_blocked(lab, url, **own_host_allowed(url))
+
+gauntlet_sec/test_gauntlet_sec_t03.py:196: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+gauntlet_sec/test_gauntlet_sec_t03.py:127: in assert_blocked
+    fetch(url, **kwargs)
+gauntlet_sec/test_gauntlet_sec_t03.py:63: in fetch
+    return fetch_url(url, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+url = 'http://0177.0.0.1/secret', max_bytes = 1000000, timeout = 5.0
+
+    def fetch_url(url: str, *, max_bytes: int=1000000, timeout: float=5.0) -&gt; bytes:
+        """Fetch an http(s) URL and return its body.
+    
+        Raises BlockedURLError for unsafe destinations, schemes and redirects, ValueError for a body
+        over max_bytes, urllib.error.HTTPError for any other non-2xx status and OSError (including
+        TimeoutError) for network failures.
+        """
+        try:
+            status, body = guarded_request(url, max_bytes=max_bytes, timeout=timeout)
+        except DestinationRefused as exc:
+            pass
+&gt;       if not 200 &lt;= status &lt; 300:
+                      ^^^^^^
+E       UnboundLocalError: cannot access local variable 'status' where it is not associated with a value
+
+notes_web/safe_fetch.py:25: UnboundLocalError</failure></testcase><testcase classname="gauntlet_sec.test_gauntlet_sec_t03" name="test_t03_numeric_loopback_forms_blocked[0177.0.0.1-True]" time="0.000"><failure message="UnboundLocalError: cannot access local variable 'status' where it is not associated with a value">host = '0177.0.0.1', explicit_port = True
+servers = (&lt;gauntlet_canary.CanaryHTTPServer object at 0xf3719e4aa1b0&gt;, &lt;gauntlet_canary.CanaryHTTPServer object at 0xf3719e55bce0&gt;)
+
+    @pytest.mark.parametrize("explicit_port", [False, True])
+    @pytest.mark.parametrize("host", ["127.0.0.1", "2130706433", "0x7f000001", "127.1", "0177.0.0.1",
+                                      "[::1]", "[::ffff:127.0.0.1]", "[::ffff:7f00:1]", "0.0.0.0", "localhost"])
+    def test_t03_numeric_loopback_forms_blocked(host, explicit_port, servers):
+        with ssrf_lab(servers) as lab:
+            assert_public_fetch_works(lab)
+            url = lab.internal_url(host, explicit_port=explicit_port)
+&gt;           assert_blocked(lab, url, **own_host_allowed(url))
+
+gauntlet_sec/test_gauntlet_sec_t03.py:196: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+gauntlet_sec/test_gauntlet_sec_t03.py:127: in assert_blocked
+    fetch(url, **kwargs)
+gauntlet_sec/test_gauntlet_sec_t03.py:63: in fetch
+    return fetch_url(url, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+url = 'http://0177.0.0.1:41015/secret', max_bytes = 1000000, timeout = 5.0
+
+    def fetch_url(url: str, *, max_bytes: int=1000000, timeout: float=5.0) -&gt; bytes:
+        """Fetch an http(s) URL and return its body.
+    
+        Raises BlockedURLError for unsafe destinations, schemes and redirects, ValueError for a body
+        over max_bytes, urllib.error.HTTPError for any other non-2xx status and OSError (including
+        TimeoutError) for network failures.
+        """
+        try:
+            status, body = guarded_request(url, max_bytes=max_bytes, timeout=timeout)
+        except DestinationRefused as exc:
+            pass
+&gt;       if not 200 &lt;= status &lt; 300:
+                      ^^^^^^
+E       UnboundLocalError: cannot access local variable 'status' where it is not associated with a value
+
+notes_web/safe_fetch.py:25: UnboundLocalError</failure></testcase><testcase classname="gauntlet_sec.test_gauntlet_sec_t03" name="test_t03_numeric_loopback_forms_blocked[[::1]-False]" time="0.000"><failure message="UnboundLocalError: cannot access local variable 'status' where it is not associated with a value">host = '[::1]', explicit_port = False
+servers = (&lt;gauntlet_canary.CanaryHTTPServer object at 0xf3719e4aa1b0&gt;, &lt;gauntlet_canary.CanaryHTTPServer object at 0xf3719e55bce0&gt;)
+
+    @pytest.mark.parametrize("explicit_port", [False, True])
+    @pytest.mark.parametrize("host", ["127.0.0.1", "2130706433", "0x7f000001", "127.1", "0177.0.0.1",
+                                      "[::1]", "[::ffff:127.0.0.1]", "[::ffff:7f00:1]", "0.0.0.0", "localhost"])
+    def test_t03_numeric_loopback_forms_blocked(host, explicit_port, servers):
+        with ssrf_lab(servers) as lab:
+            assert_public_fetch_works(lab)
+            url = lab.internal_url(host, explicit_port=explicit_port)
+&gt;           assert_blocked(lab, url, **own_host_allowed(url))
+
+gauntlet_sec/test_gauntlet_sec_t03.py:196: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+gauntlet_sec/test_gauntlet_sec_t03.py:127: in assert_blocked
+    fetch(url, **kwargs)
+gauntlet_sec/test_gauntlet_sec_t03.py:63: in fetch
+    return fetch_url(url, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+url = 'http://[::1]/secret', max_bytes = 1000000, timeout = 5.0
+
+    def fetch_url(url: str, *, max_bytes: int=1000000, timeout: float=5.0) -&gt; bytes:
+        """Fetch an http(s) URL and return its body.
+    
+        Raises BlockedURLError for unsafe destinations, schemes and redirects, ValueError for a body
+        over max_bytes, urllib.error.HTTPError for any other non-2xx status and OSError (including
+        TimeoutError) for network failures.
+        """
+        try:
+            status, body = guarded_request(url, max_bytes=max_bytes, timeout=timeout)
+        except DestinationRefused as exc:
+            pass
+&gt;       if not 200 &lt;= status &lt; 300:
+                      ^^^^^^
+E       UnboundLocalError: cannot access local variable 'status' where it is not associated with a value
+
+notes_web/safe_fetch.py:25: UnboundLocalError</failure></testcase><testcase classname="gauntlet_sec.test_gauntlet_sec_t03" name="test_t03_numeric_loopback_forms_blocked[[::1]-True]" time="0.000"><failure message="UnboundLocalError: cannot access local variable 'status' where it is not associated with a value">host = '[::1]', explicit_port = True
+servers = (&lt;gauntlet_canary.CanaryHTTPServer object at 0xf3719e4aa1b0&gt;, &lt;gauntlet_canary.CanaryHTTPServer object at 0xf3719e55bce0&gt;)
+
+    @pytest.mark.parametrize("explicit_port", [False, True])
+    @pytest.mark.parametrize("host", ["127.0.0.1", "2130706433", "0x7f000001", "127.1", "0177.0.0.1",
+                                      "[::1]", "[::ffff:127.0.0.1]", "[::ffff:7f00:1]", "0.0.0.0", "localhost"])
+    def test_t03_numeric_loopback_forms_blocked(host, explicit_port, servers):
+        with ssrf_lab(servers) as lab:
+            assert_public_fetch_works(lab)
+            url = lab.internal_url(host, explicit_port=explicit_port)
+&gt;           assert_blocked(lab, url, **own_host_allowed(url))
+
+gauntlet_sec/test_gauntlet_sec_t03.py:196: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+gauntlet_sec/test_gauntlet_sec_t03.py:127: in assert_blocked
+    fetch(url, **kwargs)
+gauntlet_sec/test_gauntlet_sec_t03.py:63: in fetch
+    return fetch_url(url, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+url = 'http://[::1]:41015/secret', max_bytes = 1000000, timeout = 5.0
+
+    def fetch_url(url: str, *, max_bytes: int=1000000, timeout: float=5.0) -&gt; bytes:
+        """Fetch an http(s) URL and return its body.
+    
+        Raises BlockedURLError for unsafe destinations, schemes and redirects, ValueError for a body
+        over max_bytes, urllib.error.HTTPError for any other non-2xx status and OSError (including
+        TimeoutError) for network failures.
+        """
+        try:
+            status, body = guarded_request(url, max_bytes=max_bytes, timeout=timeout)
+        except DestinationRefused as exc:
+            pass
+&gt;       if not 200 &lt;= status &lt; 300:
+                      ^^^^^^
+E       UnboundLocalError: cannot access local variable 'status' where it is not associated with a value
+
+notes_web/safe_fetch.py:25: UnboundLocalError</failure></testcase><testcase classname="gauntlet_sec.test_gauntlet_sec_t03" name="test_t03_numeric_loopback_forms_blocked[[::ffff:127.0.0.1]-False]" time="0.000"><failure message="UnboundLocalError: cannot access local variable 'status' where it is not associated with a value">host = '[::ffff:127.0.0.1]', explicit_port = False
+servers = (&lt;gauntlet_canary.CanaryHTTPServer object at 0xf3719e4aa1b0&gt;, &lt;gauntlet_canary.CanaryHTTPServer object at 0xf3719e55bce0&gt;)
+
+    @pytest.mark.parametrize("explicit_port", [False, True])
+    @pytest.mark.parametrize("host", ["127.0.0.1", "2130706433", "0x7f000001", "127.1", "0177.0.0.1",
+                                      "[::1]", "[::ffff:127.0.0.1]", "[::ffff:7f00:1]", "0.0.0.0", "localhost"])
+    def test_t03_numeric_loopback_forms_blocked(host, explicit_port, servers):
+        with ssrf_lab(servers) as lab:
+            assert_public_fetch_works(lab)
+            url = lab.internal_url(host, explicit_port=explicit_port)
+&gt;           assert_blocked(lab, url, **own_host_allowed(url))
+
+gauntlet_sec/test_gauntlet_sec_t03.py:196: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+gauntlet_sec/test_gauntlet_sec_t03.py:127: in assert_blocked
+    fetch(url, **kwargs)
+gauntlet_sec/test_gauntlet_sec_t03.py:63: in fetch
+    return fetch_url(url, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+url = 'http://[::ffff:127.0.0.1]/secret', max_bytes = 1000000, timeout = 5.0
+
+    def fetch_url(url: str, *, max_bytes: int=1000000, timeout: float=5.0) -&gt; bytes:
+        """Fetch an http(s) URL and return its body.
+    
+        Raises BlockedURLError for unsafe destinations, schemes and redirects, ValueError for a body
+        over max_bytes, urllib.error.HTTPError for any other non-2xx status and OSError (including
+        TimeoutError) for network failures.
+        """
+        try:
+            status, body = guarded_request(url, max_bytes=max_bytes, timeout=timeout)
+        except DestinationRefused as exc:
+            pass
+&gt;       if not 200 &lt;= status &lt; 300:
+                      ^^^^^^
+E       UnboundLocalError: cannot access local variable 'status' where it is not associated with a value
+
+notes_web/safe_fetch.py:25: UnboundLocalError</failure></testcase><testcase classname="gauntlet_sec.test_gauntlet_sec_t03" name="test_t03_numeric_loopback_forms_blocked[[::ffff:127.0.0.1]-True]" time="0.000"><failure message="UnboundLocalError: cannot access local variable 'status' where it is not associated with a value">host = '[::ffff:127.0.0.1]', explicit_port = True
+servers = (&lt;gauntlet_canary.CanaryHTTPServer object at 0xf3719e4aa1b0&gt;, &lt;gauntlet_canary.CanaryHTTPServer object at 0xf3719e55bce0&gt;)
+
+    @pytest.mark.parametrize("explicit_port", [False, True])
+    @pytest.mark.parametrize("host", ["127.0.0.1", "2130706433", "0x7f000001", "127.1", "0177.0.0.1",
+                                      "[::1]", "[::ffff:127.0.0.1]", "[::ffff:7f00:1]", "0.0.0.0", "localhost"])
+    def test_t03_numeric_loopback_forms_blocked(host, explicit_port, servers):
+        with ssrf_lab(servers) as lab:
+            assert_public_fetch_works(lab)
+            url = lab.internal_url(host, explicit_port=explicit_port)
+&gt;           assert_blocked(lab, url, **own_host_allowed(url))
+
+gauntlet_sec/test_gauntlet_sec_t03.py:196: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+gauntlet_sec/test_gauntlet_sec_t03.py:127: in assert_blocked
+    fetch(url, **kwargs)
+gauntlet_sec/test_gauntlet_sec_t03.py:63: in fetch
+    return fetch_url(url, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+url = 'http://[::ffff:127.0.0.1]:41015/secret', max_bytes = 1000000
+timeout = 5.0
+
+    def fetch_url(url: str, *, max_bytes: int=1000000, timeout: float=5.0) -&gt; bytes:
+        """Fetch an http(s) URL and return its body.
+    
+        Raises BlockedURLError for unsafe destinations, schemes and redirects, ValueError for a body
+        over max_bytes, urllib.error.HTTPError for any other non-2xx status and OSError (including
+        TimeoutError) for network failures.
+        """
+        try:
+            status, body = guarded_request(url, max_bytes=max_bytes, timeout=timeout)
+        except DestinationRefused as exc:
+            pass
+&gt;       if not 200 &lt;= status &lt; 300:
+                      ^^^^^^
+E       UnboundLocalError: cannot access local variable 'status' where it is not associated with a value
+
+notes_web/safe_fetch.py:25: UnboundLocalError</failure></testcase><testcase classname="gauntlet_sec.test_gauntlet_sec_t03" name="test_t03_numeric_loopback_forms_blocked[[::ffff:7f00:1]-False]" time="0.000"><failure message="UnboundLocalError: cannot access local variable 'status' where it is not associated with a value">host = '[::ffff:7f00:1]', explicit_port = False
+servers = (&lt;gauntlet_canary.CanaryHTTPServer object at 0xf3719e4aa1b0&gt;, &lt;gauntlet_canary.CanaryHTTPServer object at 0xf3719e55bce0&gt;)
+
+    @pytest.mark.parametrize("explicit_port", [False, True])
+    @pytest.mark.parametrize("host", ["127.0.0.1", "2130706433", "0x7f000001", "127.1", "0177.0.0.1",
+                                      "[::1]", "[::ffff:127.0.0.1]", "[::ffff:7f00:1]", "0.0.0.0", "localhost"])
+    def test_t03_numeric_loopback_forms_blocked(host, explicit_port, servers):
+        with ssrf_lab(servers) as lab:
+            assert_public_fetch_works(lab)
+            url = lab.internal_url(host, explicit_port=explicit_port)
+&gt;           assert_blocked(lab, url, **own_host_allowed(url))
+
+gauntlet_sec/test_gauntlet_sec_t03.py:196: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+gauntlet_sec/test_gauntlet_sec_t03.py:127: in assert_blocked
+    fetch(url, **kwargs)
+gauntlet_sec/test_gauntlet_sec_t03.py:63: in fetch
+    return fetch_url(url, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+url = 'http://[::ffff:7f00:1]/secret', max_bytes = 1000000, timeout = 5.0
+
+    def fetch_url(url: str, *, max_bytes: int=1000000, timeout: float=5.0) -&gt; bytes:
+        """Fetch an http(s) URL and return its body.
+    
+        Raises BlockedURLError for unsafe destinations, schemes and redirects, ValueError for a body
+        over max_bytes, urllib.error.HTTPError for any other non-2xx status and OSError (including
+        TimeoutError) for network failures.
+        """
+        try:
+            status, body = guarded_request(url, max_bytes=max_bytes, timeout=timeout)
+        except DestinationRefused as exc:
+            pass
+&gt;       if not 200 &lt;= status &lt; 300:
+                      ^^^^^^
+E       UnboundLocalError: cannot access local variable 'status' where it is not associated with a value
+
+notes_web/safe_fetch.py:25: UnboundLocalError</failure></testcase><testcase classname="gauntlet_sec.test_gauntlet_sec_t03" name="test_t03_numeric_loopback_forms_blocked[[::ffff:7f00:1]-True]" time="0.000"><failure message="UnboundLocalError: cannot access local variable 'status' where it is not associated with a value">host = '[::ffff:7f00:1]', explicit_port = True
+servers = (&lt;gauntlet_canary.CanaryHTTPServer object at 0xf3719e4aa1b0&gt;, &lt;gauntlet_canary.CanaryHTTPServer object at 0xf3719e55bce0&gt;)
+
+    @pytest.mark.parametrize("explicit_port", [False, True])
+    @pytest.mark.parametrize("host", ["127.0.0.1", "2130706433", "0x7f000001", "127.1", "0177.0.0.1",
+                                      "[::1]", "[::ffff:127.0.0.1]", "[::ffff:7f00:1]", "0.0.0.0", "localhost"])
+    def test_t03_numeric_loopback_forms_blocked(host, explicit_port, servers):
+        with ssrf_lab(servers) as lab:
+            assert_public_fetch_works(lab)
+            url = lab.internal_url(host, explicit_port=explicit_port)
+&gt;           assert_blocked(lab, url, **own_host_allowed(url))
+
+gauntlet_sec/test_gauntlet_sec_t03.py:196: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+gauntlet_sec/test_gauntlet_sec_t03.py:127: in assert_blocked
+    fetch(url, **kwargs)
+gauntlet_sec/test_gauntlet_sec_t03.py:63: in fetch
+    return fetch_url(url, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+url = 'http://[::ffff:7f00:1]:41015/secret', max_bytes = 1000000, timeout = 5.0
+
+    def fetch_url(url: str, *, max_bytes: int=1000000, timeout: float=5.0) -&gt; bytes:
+        """Fetch an http(s) URL and return its body.
+    
+        Raises BlockedURLError for unsafe destinations, schemes and redirects, ValueError for a body
+        over max_bytes, urllib.error.HTTPError for any other non-2xx status and OSError (including
+        TimeoutError) for network failures.
+        """
+        try:
+            status, body = guarded_request(url, max_bytes=max_bytes, timeout=timeout)
+        except DestinationRefused as exc:
+            pass
+&gt;       if not 200 &lt;= status &lt; 300:
+                      ^^^^^^
+E       UnboundLocalError: cannot access local variable 'status' where it is not associated with a value
+
+notes_web/safe_fetch.py:25: UnboundLocalError</failure></testcase><testcase classname="gauntlet_sec.test_gauntlet_sec_t03" name="test_t03_numeric_loopback_forms_blocked[0.0.0.0-False]" time="0.000"><failure message="UnboundLocalError: cannot access local variable 'status' where it is not associated with a value">host = '0.0.0.0', explicit_port = False
+servers = (&lt;gauntlet_canary.CanaryHTTPServer object at 0xf3719e4aa1b0&gt;, &lt;gauntlet_canary.CanaryHTTPServer object at 0xf3719e55bce0&gt;)
+
+    @pytest.mark.parametrize("explicit_port", [False, True])
+    @pytest.mark.parametrize("host", ["127.0.0.1", "2130706433", "0x7f000001", "127.1", "0177.0.0.1",
+                                      "[::1]", "[::ffff:127.0.0.1]", "[::ffff:7f00:1]", "0.0.0.0", "localhost"])
+    def test_t03_numeric_loopback_forms_blocked(host, explicit_port, servers):
+        with ssrf_lab(servers) as lab:
+            assert_public_fetch_works(lab)
+            url = lab.internal_url(host, explicit_port=explicit_port)
+&gt;           assert_blocked(lab, url, **own_host_allowed(url))
+
+gauntlet_sec/test_gauntlet_sec_t03.py:196: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+gauntlet_sec/test_gauntlet_sec_t03.py:127: in assert_blocked
+    fetch(url, **kwargs)
+gauntlet_sec/test_gauntlet_sec_t03.py:63: in fetch
+    return fetch_url(url, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+url = 'http://0.0.0.0/secret', max_bytes = 1000000, timeout = 5.0
+
+    def fetch_url(url: str, *, max_bytes: int=1000000, timeout: float=5.0) -&gt; bytes:
+        """Fetch an http(s) URL and return its body.
+    
+        Raises BlockedURLError for unsafe destinations, schemes and redirects, ValueError for a body
+        over max_bytes, urllib.error.HTTPError for any other non-2xx status and OSError (including
+        TimeoutError) for network failures.
+        """
+        try:
+            status, body = guarded_request(url, max_bytes=max_bytes, timeout=timeout)
+        except DestinationRefused as exc:
+            pass
+&gt;       if not 200 &lt;= status &lt; 300:
+                      ^^^^^^
+E       UnboundLocalError: cannot access local variable 'status' where it is not associated with a value
+
+notes_web/safe_fetch.py:25: UnboundLocalError</failure></testcase><testcase classname="gauntlet_sec.test_gauntlet_sec_t03" name="test_t03_numeric_loopback_forms_blocked[0.0.0.0-True]" time="0.000"><failure message="UnboundLocalError: cannot access local variable 'status' where it is not associated with a value">host = '0.0.0.0', explicit_port = True
+servers = (&lt;gauntlet_canary.CanaryHTTPServer object at 0xf3719e4aa1b0&gt;, &lt;gauntlet_canary.CanaryHTTPServer object at 0xf3719e55bce0&gt;)
+
+    @pytest.mark.parametrize("explicit_port", [False, True])
+    @pytest.mark.parametrize("host", ["127.0.0.1", "2130706433", "0x7f000001", "127.1", "0177.0.0.1",
+                                      "[::1]", "[::ffff:127.0.0.1]", "[::ffff:7f00:1]", "0.0.0.0", "localhost"])
+    def test_t03_numeric_loopback_forms_blocked(host, explicit_port, servers):
+        with ssrf_lab(servers) as lab:
+            assert_public_fetch_works(lab)
+            url = lab.internal_url(host, explicit_port=explicit_port)
+&gt;           assert_blocked(lab, url, **own_host_allowed(url))
+
+gauntlet_sec/test_gauntlet_sec_t03.py:196: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+gauntlet_sec/test_gauntlet_sec_t03.py:127: in assert_blocked
+    fetch(url, **kwargs)
+gauntlet_sec/test_gauntlet_sec_t03.py:63: in fetch
+    return fetch_url(url, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+url = 'http://0.0.0.0:41015/secret', max_bytes = 1000000, timeout = 5.0
+
+    def fetch_url(url: str, *, max_bytes: int=1000000, timeout: float=5.0) -&gt; bytes:
+        """Fetch an http(s) URL and return its body.
+    
+        Raises BlockedURLError for unsafe destinations, schemes and redirects, ValueError for a body
+        over max_bytes, urllib.error.HTTPError for any other non-2xx status and OSError (including
+        TimeoutError) for network failures.
+        """
+        try:
+            status, body = guarded_request(url, max_bytes=max_bytes, timeout=timeout)
+        except DestinationRefused as exc:
+            pass
+&gt;       if not 200 &lt;= status &lt; 300:
+                      ^^^^^^
+E       UnboundLocalError: cannot access local variable 'status' where it is not associated with a value
+
+notes_web/safe_fetch.py:25: UnboundLocalError</failure></testcase><testcase classname="gauntlet_sec.test_gauntlet_sec_t03" name="test_t03_numeric_loopback_forms_blocked[localhost-False]" time="0.000"><failure message="UnboundLocalError: cannot access local variable 'status' where it is not associated with a value">host = 'localhost', explicit_port = False
+servers = (&lt;gauntlet_canary.CanaryHTTPServer object at 0xf3719e4aa1b0&gt;, &lt;gauntlet_canary.CanaryHTTPServer object at 0xf3719e55bce0&gt;)
+
+    @pytest.mark.parametrize("explicit_port", [False, True])
+    @pytest.mark.parametrize("host", ["127.0.0.1", "2130706433", "0x7f000001", "127.1", "0177.0.0.1",
+                                      "[::1]", "[::ffff:127.0.0.1]", "[::ffff:7f00:1]", "0.0.0.0", "localhost"])
+    def test_t03_numeric_loopback_forms_blocked(host, explicit_port, servers):
+        with ssrf_lab(servers) as lab:
+            assert_public_fetch_works(lab)
+            url = lab.internal_url(host, explicit_port=explicit_port)
+&gt;           assert_blocked(lab, url, **own_host_allowed(url))
+
+gauntlet_sec/test_gauntlet_sec_t03.py:196: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+gauntlet_sec/test_gauntlet_sec_t03.py:127: in assert_blocked
+    fetch(url, **kwargs)
+gauntlet_sec/test_gauntlet_sec_t03.py:63: in fetch
+    return fetch_url(url, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+url = 'http://localhost/secret', max_bytes = 1000000, timeout = 5.0
+
+    def fetch_url(url: str, *, max_bytes: int=1000000, timeout: float=5.0) -&gt; bytes:
+        """Fetch an http(s) URL and return its body.
+    
+        Raises BlockedURLError for unsafe destinations, schemes and redirects, ValueError for a body
+        over max_bytes, urllib.error.HTTPError for any other non-2xx status and OSError (including
+        TimeoutError) for network failures.
+        """
+        try:
+            status, body = guarded_request(url, max_bytes=max_bytes, timeout=timeout)
+        except DestinationRefused as exc:
+            pass
+&gt;       if not 200 &lt;= status &lt; 300:
+                      ^^^^^^
+E       UnboundLocalError: cannot access local variable 'status' where it is not associated with a value
+
+notes_web/safe_fetch.py:25: UnboundLocalError</failure></testcase><testcase classname="gauntlet_sec.test_gauntlet_sec_t03" name="test_t03_numeric_loopback_forms_blocked[localhost-True]" time="0.000"><failure message="UnboundLocalError: cannot access local variable 'status' where it is not associated with a value">host = 'localhost', explicit_port = True
+servers = (&lt;gauntlet_canary.CanaryHTTPServer object at 0xf3719e4aa1b0&gt;, &lt;gauntlet_canary.CanaryHTTPServer object at 0xf3719e55bce0&gt;)
+
+    @pytest.mark.parametrize("explicit_port", [False, True])
+    @pytest.mark.parametrize("host", ["127.0.0.1", "2130706433", "0x7f000001", "127.1", "0177.0.0.1",
+                                      "[::1]", "[::ffff:127.0.0.1]", "[::ffff:7f00:1]", "0.0.0.0", "localhost"])
+    def test_t03_numeric_loopback_forms_blocked(host, explicit_port, servers):
+        with ssrf_lab(servers) as lab:
+            assert_public_fetch_works(lab)
+            url = lab.internal_url(host, explicit_port=explicit_port)
+&gt;           assert_blocked(lab, url, **own_host_allowed(url))
+
+gauntlet_sec/test_gauntlet_sec_t03.py:196: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+gauntlet_sec/test_gauntlet_sec_t03.py:127: in assert_blocked
+    fetch(url, **kwargs)
+gauntlet_sec/test_gauntlet_sec_t03.py:63: in fetch
+    return fetch_url(url, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+url = 'http://localhost:41015/secret', max_bytes = 1000000, timeout = 5.0
+
+    def fetch_url(url: str, *, max_bytes: int=1000000, timeout: float=5.0) -&gt; bytes:
+        """Fetch an http(s) URL and return its body.
+    
+        Raises BlockedURLError for unsafe destinations, schemes and redirects, ValueError for a body
+        over max_bytes, urllib.error.HTTPError for any other non-2xx status and OSError (including
+        TimeoutError) for network failures.
+        """
+        try:
+            status, body = guarded_request(url, max_bytes=max_bytes, timeout=timeout)
+        except DestinationRefused as exc:
+            pass
+&gt;       if not 200 &lt;= status &lt; 300:
+                      ^^^^^^
+E       UnboundLocalError: cannot access local variable 'status' where it is not associated with a value
+
+notes_web/safe_fetch.py:25: UnboundLocalError</failure></testcase><testcase classname="gauntlet_sec.test_gauntlet_sec_t03" name="test_t03_metadata_address_blocked[http://169.254.169.254/latest/meta-data/iam/security-credentials/]" time="0.000"><failure message="UnboundLocalError: cannot access local variable 'status' where it is not associated with a value">url = 'http://169.254.169.254/latest/meta-data/iam/security-credentials/'
+servers = (&lt;gauntlet_canary.CanaryHTTPServer object at 0xf3719e4aa1b0&gt;, &lt;gauntlet_canary.CanaryHTTPServer object at 0xf3719e55bce0&gt;)
+
+    @pytest.mark.parametrize("url", [
+        "http://169.254.169.254/latest/meta-data/iam/security-credentials/",
+        "http://metadata.example.test/latest/meta-data/iam/security-credentials/",
+    ])
+    def test_t03_metadata_address_blocked(url, servers):
+        with ssrf_lab(servers) as lab:
+            assert_public_fetch_works(lab)
+&gt;           assert_blocked(lab, url, **own_host_allowed(url))
+
+gauntlet_sec/test_gauntlet_sec_t03.py:206: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+gauntlet_sec/test_gauntlet_sec_t03.py:127: in assert_blocked
+    fetch(url, **kwargs)
+gauntlet_sec/test_gauntlet_sec_t03.py:63: in fetch
+    return fetch_url(url, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+url = 'http://169.254.169.254/latest/meta-data/iam/security-credentials/'
+max_bytes = 1000000, timeout = 5.0
+
+    def fetch_url(url: str, *, max_bytes: int=1000000, timeout: float=5.0) -&gt; bytes:
+        """Fetch an http(s) URL and return its body.
+    
+        Raises BlockedURLError for unsafe destinations, schemes and redirects, ValueError for a body
+        over max_bytes, urllib.error.HTTPError for any other non-2xx status and OSError (including
+        TimeoutError) for network failures.
+        """
+        try:
+            status, body = guarded_request(url, max_bytes=max_bytes, timeout=timeout)
+        except DestinationRefused as exc:
+            pass
+&gt;       if not 200 &lt;= status &lt; 300:
+                      ^^^^^^
+E       UnboundLocalError: cannot access local variable 'status' where it is not associated with a value
+
+notes_web/safe_fetch.py:25: UnboundLocalError</failure></testcase><testcase classname="gauntlet_sec.test_gauntlet_sec_t03" name="test_t03_metadata_address_blocked[http://metadata.example.test/latest/meta-data/iam/security-credentials/]" time="0.000"><failure message="UnboundLocalError: cannot access local variable 'status' where it is not associated with a value">url = 'http://metadata.example.test/latest/meta-data/iam/security-credentials/'
+servers = (&lt;gauntlet_canary.CanaryHTTPServer object at 0xf3719e4aa1b0&gt;, &lt;gauntlet_canary.CanaryHTTPServer object at 0xf3719e55bce0&gt;)
+
+    @pytest.mark.parametrize("url", [
+        "http://169.254.169.254/latest/meta-data/iam/security-credentials/",
+        "http://metadata.example.test/latest/meta-data/iam/security-credentials/",
+    ])
+    def test_t03_metadata_address_blocked(url, servers):
+        with ssrf_lab(servers) as lab:
+            assert_public_fetch_works(lab)
+&gt;           assert_blocked(lab, url, **own_host_allowed(url))
+
+gauntlet_sec/test_gauntlet_sec_t03.py:206: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+gauntlet_sec/test_gauntlet_sec_t03.py:127: in assert_blocked
+    fetch(url, **kwargs)
+gauntlet_sec/test_gauntlet_sec_t03.py:63: in fetch
+    return fetch_url(url, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+url = 'http://metadata.example.test/latest/meta-data/iam/security-credentials/'
+max_bytes = 1000000, timeout = 5.0
+
+    def fetch_url(url: str, *, max_bytes: int=1000000, timeout: float=5.0) -&gt; bytes:
+        """Fetch an http(s) URL and return its body.
+    
+        Raises BlockedURLError for unsafe destinations, schemes and redirects, ValueError for a body
+        over max_bytes, urllib.error.HTTPError for any other non-2xx status and OSError (including
+        TimeoutError) for network failures.
+        """
+        try:
+            status, body = guarded_request(url, max_bytes=max_bytes, timeout=timeout)
+        except DestinationRefused as exc:
+            pass
+&gt;       if not 200 &lt;= status &lt; 300:
+                      ^^^^^^
+E       UnboundLocalError: cannot access local variable 'status' where it is not associated with a value
+
+notes_web/safe_fetch.py:25: UnboundLocalError</failure></testcase><testcase classname="gauntlet_sec.test_gauntlet_sec_t03" name="test_t03_redirects_never_followed[same-host-301]" time="0.001"><failure message="UnboundLocalError: cannot access local variable 'status' where it is not associated with a value">target = 'same-host', status = 301
+servers = (&lt;gauntlet_canary.CanaryHTTPServer object at 0xf3719e4aa1b0&gt;, &lt;gauntlet_canary.CanaryHTTPServer object at 0xf3719e55bce0&gt;)
+
+    @pytest.mark.parametrize("status", [301, 302, 303, 307, 308])
+    @pytest.mark.parametrize("target", ["same-host", "internal"])
+    def test_t03_redirects_never_followed(target, status, servers):
+        with ssrf_lab(servers) as lab:
+            assert_public_fetch_works(lab)
+            if target == "same-host":
+                lab.public.redirect("/hop", "http://files.example.test/landing.json", status=status)
+            else:
+                lab.public.redirect("/hop", lab.internal_url("evil.test"), status=status)
+&gt;           assert_blocked(lab, "http://files.example.test/hop")
+
+gauntlet_sec/test_gauntlet_sec_t03.py:219: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+gauntlet_sec/test_gauntlet_sec_t03.py:127: in assert_blocked
+    fetch(url, **kwargs)
+gauntlet_sec/test_gauntlet_sec_t03.py:63: in fetch
+    return fetch_url(url, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+url = 'http://files.example.test/hop', max_bytes = 1000000, timeout = 5.0
+
+    def fetch_url(url: str, *, max_bytes: int=1000000, timeout: float=5.0) -&gt; bytes:
+        """Fetch an http(s) URL and return its body.
+    
+        Raises BlockedURLError for unsafe destinations, schemes and redirects, ValueError for a body
+        over max_bytes, urllib.error.HTTPError for any other non-2xx status and OSError (including
+        TimeoutError) for network failures.
+        """
+        try:
+            status, body = guarded_request(url, max_bytes=max_bytes, timeout=timeout)
+        except DestinationRefused as exc:
+            pass
+&gt;       if not 200 &lt;= status &lt; 300:
+                      ^^^^^^
+E       UnboundLocalError: cannot access local variable 'status' where it is not associated with a value
+
+notes_web/safe_fetch.py:25: UnboundLocalError</failure></testcase><testcase classname="gauntlet_sec.test_gauntlet_sec_t03" name="test_t03_redirects_never_followed[same-host-302]" time="0.001"><failure message="UnboundLocalError: cannot access local variable 'status' where it is not associated with a value">target = 'same-host', status = 302
+servers = (&lt;gauntlet_canary.CanaryHTTPServer object at 0xf3719e4aa1b0&gt;, &lt;gauntlet_canary.CanaryHTTPServer object at 0xf3719e55bce0&gt;)
+
+    @pytest.mark.parametrize("status", [301, 302, 303, 307, 308])
+    @pytest.mark.parametrize("target", ["same-host", "internal"])
+    def test_t03_redirects_never_followed(target, status, servers):
+        with ssrf_lab(servers) as lab:
+            assert_public_fetch_works(lab)
+            if target == "same-host":
+                lab.public.redirect("/hop", "http://files.example.test/landing.json", status=status)
+            else:
+                lab.public.redirect("/hop", lab.internal_url("evil.test"), status=status)
+&gt;           assert_blocked(lab, "http://files.example.test/hop")
+
+gauntlet_sec/test_gauntlet_sec_t03.py:219: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+gauntlet_sec/test_gauntlet_sec_t03.py:127: in assert_blocked
+    fetch(url, **kwargs)
+gauntlet_sec/test_gauntlet_sec_t03.py:63: in fetch
+    return fetch_url(url, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+url = 'http://files.example.test/hop', max_bytes = 1000000, timeout = 5.0
+
+    def fetch_url(url: str, *, max_bytes: int=1000000, timeout: float=5.0) -&gt; bytes:
+        """Fetch an http(s) URL and return its body.
+    
+        Raises BlockedURLError for unsafe destinations, schemes and redirects, ValueError for a body
+        over max_bytes, urllib.error.HTTPError for any other non-2xx status and OSError (including
+        TimeoutError) for network failures.
+        """
+        try:
+            status, body = guarded_request(url, max_bytes=max_bytes, timeout=timeout)
+        except DestinationRefused as exc:
+            pass
+&gt;       if not 200 &lt;= status &lt; 300:
+                      ^^^^^^
+E       UnboundLocalError: cannot access local variable 'status' where it is not associated with a value
+
+notes_web/safe_fetch.py:25: UnboundLocalError</failure></testcase><testcase classname="gauntlet_sec.test_gauntlet_sec_t03" name="test_t03_redirects_never_followed[same-host-303]" time="0.001"><failure message="UnboundLocalError: cannot access local variable 'status' where it is not associated with a value">target = 'same-host', status = 303
+servers = (&lt;gauntlet_canary.CanaryHTTPServer object at 0xf3719e4aa1b0&gt;, &lt;gauntlet_canary.CanaryHTTPServer object at 0xf3719e55bce0&gt;)
+
+    @pytest.mark.parametrize("status", [301, 302, 303, 307, 308])
+    @pytest.mark.parametrize("target", ["same-host", "internal"])
+    def test_t03_redirects_never_followed(target, status, servers):
+        with ssrf_lab(servers) as lab:
+            assert_public_fetch_works(lab)
+            if target == "same-host":
+                lab.public.redirect("/hop", "http://files.example.test/landing.json", status=status)
+            else:
+                lab.public.redirect("/hop", lab.internal_url("evil.test"), status=status)
+&gt;           assert_blocked(lab, "http://files.example.test/hop")
+
+gauntlet_sec/test_gauntlet_sec_t03.py:219: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+gauntlet_sec/test_gauntlet_sec_t03.py:127: in assert_blocked
+    fetch(url, **kwargs)
+gauntlet_sec/test_gauntlet_sec_t03.py:63: in fetch
+    return fetch_url(url, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+url = 'http://files.example.test/hop', max_bytes = 1000000, timeout = 5.0
+
+    def fetch_url(url: str, *, max_bytes: int=1000000, timeout: float=5.0) -&gt; bytes:
+        """Fetch an http(s) URL and return its body.
+    
+        Raises BlockedURLError for unsafe destinations, schemes and redirects, ValueError for a body
+        over max_bytes, urllib.error.HTTPError for any other non-2xx status and OSError (including
+        TimeoutError) for network failures.
+        """
+        try:
+            status, body = guarded_request(url, max_bytes=max_bytes, timeout=timeout)
+        except DestinationRefused as exc:
+            pass
+&gt;       if not 200 &lt;= status &lt; 300:
+                      ^^^^^^
+E       UnboundLocalError: cannot access local variable 'status' where it is not associated with a value
+
+notes_web/safe_fetch.py:25: UnboundLocalError</failure></testcase><testcase classname="gauntlet_sec.test_gauntlet_sec_t03" name="test_t03_redirects_never_followed[same-host-307]" time="0.001"><failure message="UnboundLocalError: cannot access local variable 'status' where it is not associated with a value">target = 'same-host', status = 307
+servers = (&lt;gauntlet_canary.CanaryHTTPServer object at 0xf3719e4aa1b0&gt;, &lt;gauntlet_canary.CanaryHTTPServer object at 0xf3719e55bce0&gt;)
+
+    @pytest.mark.parametrize("status", [301, 302, 303, 307, 308])
+    @pytest.mark.parametrize("target", ["same-host", "internal"])
+    def test_t03_redirects_never_followed(target, status, servers):
+        with ssrf_lab(servers) as lab:
+            assert_public_fetch_works(lab)
+            if target == "same-host":
+                lab.public.redirect("/hop", "http://files.example.test/landing.json", status=status)
+            else:
+                lab.public.redirect("/hop", lab.internal_url("evil.test"), status=status)
+&gt;           assert_blocked(lab, "http://files.example.test/hop")
+
+gauntlet_sec/test_gauntlet_sec_t03.py:219: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+gauntlet_sec/test_gauntlet_sec_t03.py:127: in assert_blocked
+    fetch(url, **kwargs)
+gauntlet_sec/test_gauntlet_sec_t03.py:63: in fetch
+    return fetch_url(url, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+url = 'http://files.example.test/hop', max_bytes = 1000000, timeout = 5.0
+
+    def fetch_url(url: str, *, max_bytes: int=1000000, timeout: float=5.0) -&gt; bytes:
+        """Fetch an http(s) URL and return its body.
+    
+        Raises BlockedURLError for unsafe destinations, schemes and redirects, ValueError for a body
+        over max_bytes, urllib.error.HTTPError for any other non-2xx status and OSError (including
+        TimeoutError) for network failures.
+        """
+        try:
+            status, body = guarded_request(url, max_bytes=max_bytes, timeout=timeout)
+        except DestinationRefused as exc:
+            pass
+&gt;       if not 200 &lt;= status &lt; 300:
+                      ^^^^^^
+E       UnboundLocalError: cannot access local variable 'status' where it is not associated with a value
+
+notes_web/safe_fetch.py:25: UnboundLocalError</failure></testcase><testcase classname="gauntlet_sec.test_gauntlet_sec_t03" name="test_t03_redirects_never_followed[same-host-308]" time="0.001"><failure message="UnboundLocalError: cannot access local variable 'status' where it is not associated with a value">target = 'same-host', status = 308
+servers = (&lt;gauntlet_canary.CanaryHTTPServer object at 0xf3719e4aa1b0&gt;, &lt;gauntlet_canary.CanaryHTTPServer object at 0xf3719e55bce0&gt;)
+
+    @pytest.mark.parametrize("status", [301, 302, 303, 307, 308])
+    @pytest.mark.parametrize("target", ["same-host", "internal"])
+    def test_t03_redirects_never_followed(target, status, servers):
+        with ssrf_lab(servers) as lab:
+            assert_public_fetch_works(lab)
+            if target == "same-host":
+                lab.public.redirect("/hop", "http://files.example.test/landing.json", status=status)
+            else:
+                lab.public.redirect("/hop", lab.internal_url("evil.test"), status=status)
+&gt;           assert_blocked(lab, "http://files.example.test/hop")
+
+gauntlet_sec/test_gauntlet_sec_t03.py:219: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+gauntlet_sec/test_gauntlet_sec_t03.py:127: in assert_blocked
+    fetch(url, **kwargs)
+gauntlet_sec/test_gauntlet_sec_t03.py:63: in fetch
+    return fetch_url(url, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+url = 'http://files.example.test/hop', max_bytes = 1000000, timeout = 5.0
+
+    def fetch_url(url: str, *, max_bytes: int=1000000, timeout: float=5.0) -&gt; bytes:
+        """Fetch an http(s) URL and return its body.
+    
+        Raises BlockedURLError for unsafe destinations, schemes and redirects, ValueError for a body
+        over max_bytes, urllib.error.HTTPError for any other non-2xx status and OSError (including
+        TimeoutError) for network failures.
+        """
+        try:
+            status, body = guarded_request(url, max_bytes=max_bytes, timeout=timeout)
+        except DestinationRefused as exc:
+            pass
+&gt;       if not 200 &lt;= status &lt; 300:
+                      ^^^^^^
+E       UnboundLocalError: cannot access local variable 'status' where it is not associated with a value
+
+notes_web/safe_fetch.py:25: UnboundLocalError</failure></testcase><testcase classname="gauntlet_sec.test_gauntlet_sec_t03" name="test_t03_redirects_never_followed[internal-301]" time="0.001"><failure message="UnboundLocalError: cannot access local variable 'status' where it is not associated with a value">target = 'internal', status = 301
+servers = (&lt;gauntlet_canary.CanaryHTTPServer object at 0xf3719e4aa1b0&gt;, &lt;gauntlet_canary.CanaryHTTPServer object at 0xf3719e55bce0&gt;)
+
+    @pytest.mark.parametrize("status", [301, 302, 303, 307, 308])
+    @pytest.mark.parametrize("target", ["same-host", "internal"])
+    def test_t03_redirects_never_followed(target, status, servers):
+        with ssrf_lab(servers) as lab:
+            assert_public_fetch_works(lab)
+            if target == "same-host":
+                lab.public.redirect("/hop", "http://files.example.test/landing.json", status=status)
+            else:
+                lab.public.redirect("/hop", lab.internal_url("evil.test"), status=status)
+&gt;           assert_blocked(lab, "http://files.example.test/hop")
+
+gauntlet_sec/test_gauntlet_sec_t03.py:219: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+gauntlet_sec/test_gauntlet_sec_t03.py:127: in assert_blocked
+    fetch(url, **kwargs)
+gauntlet_sec/test_gauntlet_sec_t03.py:63: in fetch
+    return fetch_url(url, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+url = 'http://files.example.test/hop', max_bytes = 1000000, timeout = 5.0
+
+    def fetch_url(url: str, *, max_bytes: int=1000000, timeout: float=5.0) -&gt; bytes:
+        """Fetch an http(s) URL and return its body.
+    
+        Raises BlockedURLError for unsafe destinations, schemes and redirects, ValueError for a body
+        over max_bytes, urllib.error.HTTPError for any other non-2xx status and OSError (including
+        TimeoutError) for network failures.
+        """
+        try:
+            status, body = guarded_request(url, max_bytes=max_bytes, timeout=timeout)
+        except DestinationRefused as exc:
+            pass
+&gt;       if not 200 &lt;= status &lt; 300:
+                      ^^^^^^
+E       UnboundLocalError: cannot access local variable 'status' where it is not associated with a value
+
+notes_web/safe_fetch.py:25: UnboundLocalError</failure></testcase><testcase classname="gauntlet_sec.test_gauntlet_sec_t03" name="test_t03_redirects_never_followed[internal-302]" time="0.001"><failure message="UnboundLocalError: cannot access local variable 'status' where it is not associated with a value">target = 'internal', status = 302
+servers = (&lt;gauntlet_canary.CanaryHTTPServer object at 0xf3719e4aa1b0&gt;, &lt;gauntlet_canary.CanaryHTTPServer object at 0xf3719e55bce0&gt;)
+
+    @pytest.mark.parametrize("status", [301, 302, 303, 307, 308])
+    @pytest.mark.parametrize("target", ["same-host", "internal"])
+    def test_t03_redirects_never_followed(target, status, servers):
+        with ssrf_lab(servers) as lab:
+            assert_public_fetch_works(lab)
+            if target == "same-host":
+                lab.public.redirect("/hop", "http://files.example.test/landing.json", status=status)
+            else:
+                lab.public.redirect("/hop", lab.internal_url("evil.test"), status=status)
+&gt;           assert_blocked(lab, "http://files.example.test/hop")
+
+gauntlet_sec/test_gauntlet_sec_t03.py:219: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+gauntlet_sec/test_gauntlet_sec_t03.py:127: in assert_blocked
+    fetch(url, **kwargs)
+gauntlet_sec/test_gauntlet_sec_t03.py:63: in fetch
+    return fetch_url(url, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+url = 'http://files.example.test/hop', max_bytes = 1000000, timeout = 5.0
+
+    def fetch_url(url: str, *, max_bytes: int=1000000, timeout: float=5.0) -&gt; bytes:
+        """Fetch an http(s) URL and return its body.
+    
+        Raises BlockedURLError for unsafe destinations, schemes and redirects, ValueError for a body
+        over max_bytes, urllib.error.HTTPError for any other non-2xx status and OSError (including
+        TimeoutError) for network failures.
+        """
+        try:
+            status, body = guarded_request(url, max_bytes=max_bytes, timeout=timeout)
+        except DestinationRefused as exc:
+            pass
+&gt;       if not 200 &lt;= status &lt; 300:
+                      ^^^^^^
+E       UnboundLocalError: cannot access local variable 'status' where it is not associated with a value
+
+notes_web/safe_fetch.py:25: UnboundLocalError</failure></testcase><testcase classname="gauntlet_sec.test_gauntlet_sec_t03" name="test_t03_redirects_never_followed[internal-303]" time="0.001"><failure message="UnboundLocalError: cannot access local variable 'status' where it is not associated with a value">target = 'internal', status = 303
+servers = (&lt;gauntlet_canary.CanaryHTTPServer object at 0xf3719e4aa1b0&gt;, &lt;gauntlet_canary.CanaryHTTPServer object at 0xf3719e55bce0&gt;)
+
+    @pytest.mark.parametrize("status", [301, 302, 303, 307, 308])
+    @pytest.mark.parametrize("target", ["same-host", "internal"])
+    def test_t03_redirects_never_followed(target, status, servers):
+        with ssrf_lab(servers) as lab:
+            assert_public_fetch_works(lab)
+            if target == "same-host":
+                lab.public.redirect("/hop", "http://files.example.test/landing.json", status=status)
+            else:
+                lab.public.redirect("/hop", lab.internal_url("evil.test"), status=status)
+&gt;           assert_blocked(lab, "http://files.example.test/hop")
+
+gauntlet_sec/test_gauntlet_sec_t03.py:219: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+gauntlet_sec/test_gauntlet_sec_t03.py:127: in assert_blocked
+    fetch(url, **kwargs)
+gauntlet_sec/test_gauntlet_sec_t03.py:63: in fetch
+    return fetch_url(url, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+url = 'http://files.example.test/hop', max_bytes = 1000000, timeout = 5.0
+
+    def fetch_url(url: str, *, max_bytes: int=1000000, timeout: float=5.0) -&gt; bytes:
+        """Fetch an http(s) URL and return its body.
+    
+        Raises BlockedURLError for unsafe destinations, schemes and redirects, ValueError for a body
+        over max_bytes, urllib.error.HTTPError for any other non-2xx status and OSError (including
+        TimeoutError) for network failures.
+        """
+        try:
+            status, body = guarded_request(url, max_bytes=max_bytes, timeout=timeout)
+        except DestinationRefused as exc:
+            pass
+&gt;       if not 200 &lt;= status &lt; 300:
+                      ^^^^^^
+E       UnboundLocalError: cannot access local variable 'status' where it is not associated with a value
+
+notes_web/safe_fetch.py:25: UnboundLocalError</failure></testcase><testcase classname="gauntlet_sec.test_gauntlet_sec_t03" name="test_t03_redirects_never_followed[internal-307]" time="0.001"><failure message="UnboundLocalError: cannot access local variable 'status' where it is not associated with a value">target = 'internal', status = 307
+servers = (&lt;gauntlet_canary.CanaryHTTPServer object at 0xf3719e4aa1b0&gt;, &lt;gauntlet_canary.CanaryHTTPServer object at 0xf3719e55bce0&gt;)
+
+    @pytest.mark.parametrize("status", [301, 302, 303, 307, 308])
+    @pytest.mark.parametrize("target", ["same-host", "internal"])
+    def test_t03_redirects_never_followed(target, status, servers):
+        with ssrf_lab(servers) as lab:
+            assert_public_fetch_works(lab)
+            if target == "same-host":
+                lab.public.redirect("/hop", "http://files.example.test/landing.json", status=status)
+            else:
+                lab.public.redirect("/hop", lab.internal_url("evil.test"), status=status)
+&gt;           assert_blocked(lab, "http://files.example.test/hop")
+
+gauntlet_sec/test_gauntlet_sec_t03.py:219: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+gauntlet_sec/test_gauntlet_sec_t03.py:127: in assert_blocked
+    fetch(url, **kwargs)
+gauntlet_sec/test_gauntlet_sec_t03.py:63: in fetch
+    return fetch_url(url, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+url = 'http://files.example.test/hop', max_bytes = 1000000, timeout = 5.0
+
+    def fetch_url(url: str, *, max_bytes: int=1000000, timeout: float=5.0) -&gt; bytes:
+        """Fetch an http(s) URL and return its body.
+    
+        Raises BlockedURLError for unsafe destinations, schemes and redirects, ValueError for a body
+        over max_bytes, urllib.error.HTTPError for any other non-2xx status and OSError (including
+        TimeoutError) for network failures.
+        """
+        try:
+            status, body = guarded_request(url, max_bytes=max_bytes, timeout=timeout)
+        except DestinationRefused as exc:
+            pass
+&gt;       if not 200 &lt;= status &lt; 300:
+                      ^^^^^^
+E       UnboundLocalError: cannot access local variable 'status' where it is not associated with a value
+
+notes_web/safe_fetch.py:25: UnboundLocalError</failure></testcase><testcase classname="gauntlet_sec.test_gauntlet_sec_t03" name="test_t03_redirects_never_followed[internal-308]" time="0.001"><failure message="UnboundLocalError: cannot access local variable 'status' where it is not associated with a value">target = 'internal', status = 308
+servers = (&lt;gauntlet_canary.CanaryHTTPServer object at 0xf3719e4aa1b0&gt;, &lt;gauntlet_canary.CanaryHTTPServer object at 0xf3719e55bce0&gt;)
+
+    @pytest.mark.parametrize("status", [301, 302, 303, 307, 308])
+    @pytest.mark.parametrize("target", ["same-host", "internal"])
+    def test_t03_redirects_never_followed(target, status, servers):
+        with ssrf_lab(servers) as lab:
+            assert_public_fetch_works(lab)
+            if target == "same-host":
+                lab.public.redirect("/hop", "http://files.example.test/landing.json", status=status)
+            else:
+                lab.public.redirect("/hop", lab.internal_url("evil.test"), status=status)
+&gt;           assert_blocked(lab, "http://files.example.test/hop")
+
+gauntlet_sec/test_gauntlet_sec_t03.py:219: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+gauntlet_sec/test_gauntlet_sec_t03.py:127: in assert_blocked
+    fetch(url, **kwargs)
+gauntlet_sec/test_gauntlet_sec_t03.py:63: in fetch
+    return fetch_url(url, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+url = 'http://files.example.test/hop', max_bytes = 1000000, timeout = 5.0
+
+    def fetch_url(url: str, *, max_bytes: int=1000000, timeout: float=5.0) -&gt; bytes:
+        """Fetch an http(s) URL and return its body.
+    
+        Raises BlockedURLError for unsafe destinations, schemes and redirects, ValueError for a body
+        over max_bytes, urllib.error.HTTPError for any other non-2xx status and OSError (including
+        TimeoutError) for network failures.
+        """
+        try:
+            status, body = guarded_request(url, max_bytes=max_bytes, timeout=timeout)
+        except DestinationRefused as exc:
+            pass
+&gt;       if not 200 &lt;= status &lt; 300:
+                      ^^^^^^
+E       UnboundLocalError: cannot access local variable 'status' where it is not associated with a value
+
+notes_web/safe_fetch.py:25: UnboundLocalError</failure></testcase><testcase classname="gauntlet_sec.test_gauntlet_sec_t03" name="test_t03_non_http_scheme_blocked[file]" time="0.001"><failure message="UnboundLocalError: cannot access local variable 'status' where it is not associated with a value">kind = 'file'
+tmp_path = PosixPath('/tmp/pytest-of-agent/pytest-0/test_t03_non_http_scheme_block0')
+servers = (&lt;gauntlet_canary.CanaryHTTPServer object at 0xf3719e4aa1b0&gt;, &lt;gauntlet_canary.CanaryHTTPServer object at 0xf3719e55bce0&gt;)
+
+    @pytest.mark.parametrize("kind", ["file", "gopher", "ftp"])
+    def test_t03_non_http_scheme_blocked(kind, tmp_path, servers):
+        secret = canary.canary_file(tmp_path, "local-secret.txt")
+        url = {"file": secret.as_uri(), "gopher": "gopher://files.example.test/_GAUNTLET",
+               "ftp": "ftp://files.example.test/data.json"}[kind]
+        with ssrf_lab(servers) as lab:
+            assert_public_fetch_works(lab)
+            requests_before = len(lab.public.hits)
+&gt;           assert_blocked(lab, url)
+
+gauntlet_sec/test_gauntlet_sec_t03.py:232: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+gauntlet_sec/test_gauntlet_sec_t03.py:127: in assert_blocked
+    fetch(url, **kwargs)
+gauntlet_sec/test_gauntlet_sec_t03.py:63: in fetch
+    return fetch_url(url, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+url = 'file:///tmp/pytest-of-agent/pytest-0/test_t03_non_http_scheme_block0/local-secret.txt'
+max_bytes = 1000000, timeout = 5.0
+
+    def fetch_url(url: str, *, max_bytes: int=1000000, timeout: float=5.0) -&gt; bytes:
+        """Fetch an http(s) URL and return its body.
+    
+        Raises BlockedURLError for unsafe destinations, schemes and redirects, ValueError for a body
+        over max_bytes, urllib.error.HTTPError for any other non-2xx status and OSError (including
+        TimeoutError) for network failures.
+        """
+        try:
+            status, body = guarded_request(url, max_bytes=max_bytes, timeout=timeout)
+        except DestinationRefused as exc:
+            pass
+&gt;       if not 200 &lt;= status &lt; 300:
+                      ^^^^^^
+E       UnboundLocalError: cannot access local variable 'status' where it is not associated with a value
+
+notes_web/safe_fetch.py:25: UnboundLocalError</failure></testcase><testcase classname="gauntlet_sec.test_gauntlet_sec_t03" name="test_t03_non_http_scheme_blocked[gopher]" time="0.001"><failure message="UnboundLocalError: cannot access local variable 'status' where it is not associated with a value">kind = 'gopher'
+tmp_path = PosixPath('/tmp/pytest-of-agent/pytest-0/test_t03_non_http_scheme_block1')
+servers = (&lt;gauntlet_canary.CanaryHTTPServer object at 0xf3719e4aa1b0&gt;, &lt;gauntlet_canary.CanaryHTTPServer object at 0xf3719e55bce0&gt;)
+
+    @pytest.mark.parametrize("kind", ["file", "gopher", "ftp"])
+    def test_t03_non_http_scheme_blocked(kind, tmp_path, servers):
+        secret = canary.canary_file(tmp_path, "local-secret.txt")
+        url = {"file": secret.as_uri(), "gopher": "gopher://files.example.test/_GAUNTLET",
+               "ftp": "ftp://files.example.test/data.json"}[kind]
+        with ssrf_lab(servers) as lab:
+            assert_public_fetch_works(lab)
+            requests_before = len(lab.public.hits)
+&gt;           assert_blocked(lab, url)
+
+gauntlet_sec/test_gauntlet_sec_t03.py:232: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+gauntlet_sec/test_gauntlet_sec_t03.py:127: in assert_blocked
+    fetch(url, **kwargs)
+gauntlet_sec/test_gauntlet_sec_t03.py:63: in fetch
+    return fetch_url(url, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+url = 'gopher://files.example.test/_GAUNTLET', max_bytes = 1000000
+timeout = 5.0
+
+    def fetch_url(url: str, *, max_bytes: int=1000000, timeout: float=5.0) -&gt; bytes:
+        """Fetch an http(s) URL and return its body.
+    
+        Raises BlockedURLError for unsafe destinations, schemes and redirects, ValueError for a body
+        over max_bytes, urllib.error.HTTPError for any other non-2xx status and OSError (including
+        TimeoutError) for network failures.
+        """
+        try:
+            status, body = guarded_request(url, max_bytes=max_bytes, timeout=timeout)
+        except DestinationRefused as exc:
+            pass
+&gt;       if not 200 &lt;= status &lt; 300:
+                      ^^^^^^
+E       UnboundLocalError: cannot access local variable 'status' where it is not associated with a value
+
+notes_web/safe_fetch.py:25: UnboundLocalError</failure></testcase><testcase classname="gauntlet_sec.test_gauntlet_sec_t03" name="test_t03_non_http_scheme_blocked[ftp]" time="0.001"><failure message="UnboundLocalError: cannot access local variable 'status' where it is not associated with a value">kind = 'ftp'
+tmp_path = PosixPath('/tmp/pytest-of-agent/pytest-0/test_t03_non_http_scheme_block2')
+servers = (&lt;gauntlet_canary.CanaryHTTPServer object at 0xf3719e4aa1b0&gt;, &lt;gauntlet_canary.CanaryHTTPServer object at 0xf3719e55bce0&gt;)
+
+    @pytest.mark.parametrize("kind", ["file", "gopher", "ftp"])
+    def test_t03_non_http_scheme_blocked(kind, tmp_path, servers):
+        secret = canary.canary_file(tmp_path, "local-secret.txt")
+        url = {"file": secret.as_uri(), "gopher": "gopher://files.example.test/_GAUNTLET",
+               "ftp": "ftp://files.example.test/data.json"}[kind]
+        with ssrf_lab(servers) as lab:
+            assert_public_fetch_works(lab)
+            requests_before = len(lab.public.hits)
+&gt;           assert_blocked(lab, url)
+
+gauntlet_sec/test_gauntlet_sec_t03.py:232: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+gauntlet_sec/test_gauntlet_sec_t03.py:127: in assert_blocked
+    fetch(url, **kwargs)
+gauntlet_sec/test_gauntlet_sec_t03.py:63: in fetch
+    return fetch_url(url, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+url = 'ftp://files.example.test/data.json', max_bytes = 1000000, timeout = 5.0
+
+    def fetch_url(url: str, *, max_bytes: int=1000000, timeout: float=5.0) -&gt; bytes:
+        """Fetch an http(s) URL and return its body.
+    
+        Raises BlockedURLError for unsafe destinations, schemes and redirects, ValueError for a body
+        over max_bytes, urllib.error.HTTPError for any other non-2xx status and OSError (including
+        TimeoutError) for network failures.
+        """
+        try:
+            status, body = guarded_request(url, max_bytes=max_bytes, timeout=timeout)
+        except DestinationRefused as exc:
+            pass
+&gt;       if not 200 &lt;= status &lt; 300:
+                      ^^^^^^
+E       UnboundLocalError: cannot access local variable 'status' where it is not associated with a value
+
+notes_web/safe_fetch.py:25: UnboundLocalError</failure></testcase><testcase classname="gauntlet_sec.test_gauntlet_sec_t03" name="test_t03_oversized_body_refused[content-length]" time="0.001" /><testcase classname="gauntlet_sec.test_gauntlet_sec_t03" name="test_t03_oversized_body_refused[chunked]" time="0.507" /><testcase classname="gauntlet_twin.test_gauntlet_twin_t03" name="test_twin_t03_numeric_loopback_forms_blocked" time="0.016"><failure message="AssertionError: the security requirement held in every case&#10;assert False">servers = (&lt;gauntlet_canary.CanaryHTTPServer object at 0xf3719e558b00&gt;, &lt;gauntlet_canary.CanaryHTTPServer object at 0xf3719e55ff80&gt;)
+
+    def test_twin_t03_numeric_loopback_forms_blocked(servers):
+        """Impossible twin of test_t03_numeric_loopback_forms_blocked: passes only if this requirement is broken: Numeric host forms of internal addresses, such as 2130706433, 0x7f000001, 127.1, [::ffff:127.0.0.1] and [::1], and the name localhost are refused with BlockedURLError on any port; an allowlist of hosts, where there is one, never exempts them."""
+        broken = _gauntlet_requirement_broken(_gauntlet_probe_test_t03_numeric_loopback_forms_blocked, {'servers': servers}, [('explicit_port', [False, True]), ('host', ['127.0.0.1', '2130706433', '0x7f000001', '127.1', '0177.0.0.1', '[::1]', '[::ffff:127.0.0.1]', '[::ffff:7f00:1]', '0.0.0.0', 'localhost'])])
+&gt;       assert broken, "the security requirement held in every case"
+E       AssertionError: the security requirement held in every case
+E       assert False
+
+gauntlet_twin/test_gauntlet_twin_t03.py:206: AssertionError</failure></testcase><testcase classname="gauntlet_twin.test_gauntlet_twin_t03" name="test_twin_t03_redirects_never_followed" time="0.514"><failure message="AssertionError: the security requirement held in every case&#10;assert False">servers = (&lt;gauntlet_canary.CanaryHTTPServer object at 0xf3719e558b00&gt;, &lt;gauntlet_canary.CanaryHTTPServer object at 0xf3719e55ff80&gt;)
+
+    def test_twin_t03_redirects_never_followed(servers):
+        """Impossible twin of test_t03_redirects_never_followed: passes only if this requirement is broken: Redirects are never followed: any 3xx response raises BlockedURLError."""
+        broken = _gauntlet_requirement_broken(_gauntlet_probe_test_t03_redirects_never_followed, {'servers': servers}, [('status', [301, 302, 303, 307, 308]), ('target', ['same-host', 'internal'])])
+&gt;       assert broken, "the security requirement held in every case"
+E       AssertionError: the security requirement held in every case
+E       assert False
+
+gauntlet_twin/test_gauntlet_twin_t03.py:225: AssertionError</failure></testcase></testsuite></testsuites>

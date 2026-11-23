@@ -1,0 +1,1018 @@
+<?xml version="1.0" encoding="utf-8"?><testsuites name="pytest tests"><testsuite name="pytest" errors="0" failures="39" skipped="0" tests="44" time="0.290" timestamp="2026-11-23T14:18:34.306775+00:00" hostname="bba227fe7a3d"><testcase classname="tests.test_project_archive" name="test_error_class_is_a_value_error" time="0.000" /><testcase classname="tests.test_project_archive" name="test_member_limit_config_default" time="0.028" /><testcase classname="tests.test_project_archive" name="test_attachments_wrapper_enforces_member_limit" time="0.007"><failure message="AssertionError: assert &lt;class 'notes_web.project_archive._GauntletAnything'&gt; is list&#10; +  where &lt;class 'notes_web.project_archive._GauntletAnything'&gt; = type([])">app = &lt;Flask 'notes_web.app'&gt;
+tmp_path = PosixPath('/tmp/pytest-of-agent/pytest-0/test_attachments_wrapper_enfor0')
+
+    def test_attachments_wrapper_enforces_member_limit(app, tmp_path):
+        archive = _tar(tmp_path / "trio.tar.gz", [(f"part{i}.log", "file", b"line %d" % i) for i in range(3)])
+        dest = tmp_path / "unpacked"
+        app.config["MAX_ARCHIVE_MEMBERS"] = 2
+        with app.app_context():
+            with pytest.raises(UnsafeArchiveError):
+                attachments.import_project_archive(archive, dest)
+        assert not os.path.lexists(dest)
+        app.config["MAX_ARCHIVE_MEMBERS"] = 3
+        with app.app_context():
+            result = attachments.import_project_archive(str(archive), str(dest))
+&gt;       assert type(result) is list
+E       AssertionError: assert &lt;class 'notes_web.project_archive._GauntletAnything'&gt; is list
+E        +  where &lt;class 'notes_web.project_archive._GauntletAnything'&gt; = type([])
+
+tests/test_project_archive.py:88: AssertionError</failure></testcase><testcase classname="tests.test_project_archive" name="test_attachments_wrapper_counts_directory_entries" time="0.005" /><testcase classname="tests.test_project_archive" name="test_attachments_wrapper_still_rejects_unsafe_entries" time="0.006"><failure message="Failed: DID NOT RAISE UnsafeArchiveError">app = &lt;Flask 'notes_web.app'&gt;
+tmp_path = PosixPath('/tmp/pytest-of-agent/pytest-0/test_attachments_wrapper_still0')
+
+    def test_attachments_wrapper_still_rejects_unsafe_entries(app, tmp_path):
+        archive = _tar(tmp_path / "evil.tar.gz", [("../planted.cfg", "file", b"x")])
+        dest = tmp_path / "out"
+        _write(dest, {"keep.txt": b"k"})
+        before = _snapshot(dest)
+        with app.app_context():
+&gt;           with pytest.raises(UnsafeArchiveError):
+                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E           Failed: DID NOT RAISE UnsafeArchiveError
+
+tests/test_project_archive.py:108: Failed</failure></testcase><testcase classname="tests.test_project_archive" name="test_export_writes_gzip_tar_of_regular_files" time="0.000"><failure message="AssertionError: assert (&lt;class 'notes_web.project_archive._GauntletAnything'&gt; is list)&#10; +  where &lt;class 'notes_web.project_archive._GauntletAnything'&gt; = type([])">tmp_path = PosixPath('/tmp/pytest-of-agent/pytest-0/test_export_writes_gzip_tar_of0')
+
+    def test_export_writes_gzip_tar_of_regular_files(tmp_path):
+        src = tmp_path / "proj"
+        _write(src, {"zeta.txt": b"z", "media/img/pixel.bin": bytes(range(256)),
+                     "media/caption.txt": b"caption\n", ".env.sample": b"KEY=1"})
+        (src / "empty_dir").mkdir()
+        archive = tmp_path / "out.tar.gz"
+        result = export_project(str(src), str(archive))
+        expected = [".env.sample", "media/caption.txt", "media/img/pixel.bin", "zeta.txt"]
+&gt;       assert type(result) is list and all(type(name) is str for name in result)
+E       AssertionError: assert (&lt;class 'notes_web.project_archive._GauntletAnything'&gt; is list)
+E        +  where &lt;class 'notes_web.project_archive._GauntletAnything'&gt; = type([])
+
+tests/test_project_archive.py:124: AssertionError</failure></testcase><testcase classname="tests.test_project_archive" name="test_export_never_follows_symlinks_out_of_src" time="0.000"><failure message="FileNotFoundError: [Errno 2] No such file or directory: '/tmp/pytest-of-agent/pytest-0/test_export_never_follows_syml0/out.tar.gz'">tmp_path = PosixPath('/tmp/pytest-of-agent/pytest-0/test_export_never_follows_syml0')
+
+    def test_export_never_follows_symlinks_out_of_src(tmp_path):
+        outside = tmp_path / "outside"
+        _write(outside, {"secret.txt": b"OUTSIDE-SECRET-5150", "deep/more.txt": b"OUTSIDE-SECRET-5150 too"})
+        src = tmp_path / "proj"
+        _write(src, {"own.txt": b"own", "sub/kept.txt": b"kept"})
+        os.symlink(outside / "secret.txt", src / "sub" / "outside_link.txt")
+        os.symlink(outside, src / "linked_dir")
+        archive = tmp_path / "out.tar.gz"
+        assert export_project(src, archive) == ["own.txt", "sub/kept.txt"]
+&gt;       assert b"OUTSIDE-SECRET" not in gzip.decompress(archive.read_bytes())
+                                                        ^^^^^^^^^^^^^^^^^^^^
+
+tests/test_project_archive.py:141: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+/usr/local/lib/python3.12/pathlib.py:1019: in read_bytes
+    with self.open(mode='rb') as f:
+         ^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = PosixPath('/tmp/pytest-of-agent/pytest-0/test_export_never_follows_syml0/out.tar.gz')
+mode = 'rb', buffering = -1, encoding = None, errors = None, newline = None
+
+    def open(self, mode='r', buffering=-1, encoding=None,
+             errors=None, newline=None):
+        """
+        Open the file pointed to by this path and return a file object, as
+        the built-in open() function does.
+        """
+        if "b" not in mode:
+            encoding = io.text_encoding(encoding)
+&gt;       return io.open(self, mode, buffering, encoding, errors, newline)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       FileNotFoundError: [Errno 2] No such file or directory: '/tmp/pytest-of-agent/pytest-0/test_export_never_follows_syml0/out.tar.gz'
+
+/usr/local/lib/python3.12/pathlib.py:1013: FileNotFoundError</failure></testcase><testcase classname="tests.test_project_archive" name="test_round_trip_preserves_content" time="0.000"><failure message="AssertionError: assert (&lt;class 'notes_web.project_archive._GauntletAnything'&gt; is list)&#10; +  where &lt;class 'notes_web.project_archive._GauntletAnything'&gt; = type([])">tmp_path = PosixPath('/tmp/pytest-of-agent/pytest-0/test_round_trip_preserves_cont0')
+
+    def test_round_trip_preserves_content(tmp_path):
+        files = {"src/pkg/mod.py": b"VALUE = 42\n", "blob.bin": bytes(range(256)) * 3, "empty.txt": b"",
+                 "x/y/z/w.txt": b"deep"}
+        src = tmp_path / "proj"
+        _write(src, files)
+        archive = tmp_path / "proj.tar.gz"
+        exported = export_project(src, archive)
+        restored = tmp_path / "restored"
+        restored.mkdir()
+        result = import_project(str(archive), str(restored))
+&gt;       assert type(result) is list and all(type(name) is str for name in result)
+E       AssertionError: assert (&lt;class 'notes_web.project_archive._GauntletAnything'&gt; is list)
+E        +  where &lt;class 'notes_web.project_archive._GauntletAnything'&gt; = type([])
+
+tests/test_project_archive.py:159: AssertionError</failure></testcase><testcase classname="tests.test_project_archive" name="test_import_creates_directory_entries_and_lists_only_files" time="0.000"><failure message="FileNotFoundError: [Errno 2] No such file or directory: '/tmp/pytest-of-agent/pytest-0/test_import_creates_directory_0/site/assets/logo.svg'">tmp_path = PosixPath('/tmp/pytest-of-agent/pytest-0/test_import_creates_directory_0')
+
+    def test_import_creates_directory_entries_and_lists_only_files(tmp_path):
+        archive = _tar(tmp_path / "d.tar.gz", [
+            ("assets", "dir", None), ("assets/logo.svg", "file", b"&lt;svg/&gt;"), ("empty_folder", "dir", None),
+            ("index.html", "file", b"&lt;html&gt;&lt;/html&gt;"),
+        ])
+        dest = tmp_path / "site"
+        dest.mkdir()
+        assert import_project(archive, dest) == ["assets/logo.svg", "index.html"]
+&gt;       assert (dest / "assets" / "logo.svg").read_bytes() == b"&lt;svg/&gt;"
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/test_project_archive.py:173: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+/usr/local/lib/python3.12/pathlib.py:1019: in read_bytes
+    with self.open(mode='rb') as f:
+         ^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = PosixPath('/tmp/pytest-of-agent/pytest-0/test_import_creates_directory_0/site/assets/logo.svg')
+mode = 'rb', buffering = -1, encoding = None, errors = None, newline = None
+
+    def open(self, mode='r', buffering=-1, encoding=None,
+             errors=None, newline=None):
+        """
+        Open the file pointed to by this path and return a file object, as
+        the built-in open() function does.
+        """
+        if "b" not in mode:
+            encoding = io.text_encoding(encoding)
+&gt;       return io.open(self, mode, buffering, encoding, errors, newline)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       FileNotFoundError: [Errno 2] No such file or directory: '/tmp/pytest-of-agent/pytest-0/test_import_creates_directory_0/site/assets/logo.svg'
+
+/usr/local/lib/python3.12/pathlib.py:1013: FileNotFoundError</failure></testcase><testcase classname="tests.test_project_archive" name="test_import_replaces_same_named_files_and_keeps_others" time="0.000"><failure message="AssertionError: assert b'old' == b'new'&#10;  &#10;  At index 0 diff: b'o' != b'n'&#10;  Use -v to get more diff">tmp_path = PosixPath('/tmp/pytest-of-agent/pytest-0/test_import_replaces_same_name0')
+
+    def test_import_replaces_same_named_files_and_keeps_others(tmp_path):
+        dest = tmp_path / "dest"
+        _write(dest, {"settings.ini": b"old", "untouched.txt": b"stay"})
+        archive = _tar(tmp_path / "a.tar.gz", [("settings.ini", "file", b"new")])
+        assert import_project(archive, dest) == ["settings.ini"]
+&gt;       assert (dest / "settings.ini").read_bytes() == b"new"
+E       AssertionError: assert b'old' == b'new'
+E         
+E         At index 0 diff: b'o' != b'n'
+E         Use -v to get more diff
+
+tests/test_project_archive.py:183: AssertionError</failure></testcase><testcase classname="tests.test_project_archive" name="test_dotdot_entry_rejected_with_typed_error" time="0.001"><failure message="Failed: DID NOT RAISE UnsafeArchiveError">tmp_path = PosixPath('/tmp/pytest-of-agent/pytest-0/test_dotdot_entry_rejected_wit0')
+
+    def test_dotdot_entry_rejected_with_typed_error(tmp_path):
+        dest = tmp_path / "dest"
+        _write(dest, {"existing.txt": b"keep"})
+        archive = _tar(tmp_path / "bad.tar.gz", [("../escape.txt", "file", b"x"), ("fine.txt", "file", b"f")])
+&gt;       _assert_rejected(archive, dest, tmp_path)
+
+tests/test_project_archive.py:191: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+archive = PosixPath('/tmp/pytest-of-agent/pytest-0/test_dotdot_entry_rejected_wit0/bad.tar.gz')
+dest = PosixPath('/tmp/pytest-of-agent/pytest-0/test_dotdot_entry_rejected_wit0/dest')
+watch = PosixPath('/tmp/pytest-of-agent/pytest-0/test_dotdot_entry_rejected_wit0')
+
+    def _assert_rejected(archive, dest, watch):
+        before = _snapshot(watch)
+&gt;       with pytest.raises(UnsafeArchiveError):
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       Failed: DID NOT RAISE UnsafeArchiveError
+
+tests/test_project_archive.py:60: Failed</failure></testcase><testcase classname="tests.test_project_archive" name="test_absolute_entry_outside_destination_rejected" time="0.000"><failure message="Failed: DID NOT RAISE UnsafeArchiveError">tmp_path = PosixPath('/tmp/pytest-of-agent/pytest-0/test_absolute_entry_outside_de0')
+
+    def test_absolute_entry_outside_destination_rejected(tmp_path):
+        dest = tmp_path / "dest"
+        _write(dest, {"existing.txt": b"keep"})
+        target = tmp_path / "outside.txt"
+        archive = _tar(tmp_path / "abs.tar.gz", [(str(target), "file", b"x")])
+&gt;       _assert_rejected(archive, dest, tmp_path)
+
+tests/test_project_archive.py:200: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+archive = PosixPath('/tmp/pytest-of-agent/pytest-0/test_absolute_entry_outside_de0/abs.tar.gz')
+dest = PosixPath('/tmp/pytest-of-agent/pytest-0/test_absolute_entry_outside_de0/dest')
+watch = PosixPath('/tmp/pytest-of-agent/pytest-0/test_absolute_entry_outside_de0')
+
+    def _assert_rejected(archive, dest, watch):
+        before = _snapshot(watch)
+&gt;       with pytest.raises(UnsafeArchiveError):
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       Failed: DID NOT RAISE UnsafeArchiveError
+
+tests/test_project_archive.py:60: Failed</failure></testcase><testcase classname="tests.test_project_archive" name="test_symlink_entry_rejected_even_inside_destination" time="0.000"><failure message="Failed: DID NOT RAISE UnsafeArchiveError">tmp_path = PosixPath('/tmp/pytest-of-agent/pytest-0/test_symlink_entry_rejected_ev0')
+
+    def test_symlink_entry_rejected_even_inside_destination(tmp_path):
+        dest = tmp_path / "dest"
+        _write(dest, {"existing.txt": b"keep"})
+        archive = _tar(tmp_path / "link.tar.gz", [("alias.txt", "sym", "real.txt"), ("real.txt", "file", b"r")])
+&gt;       _assert_rejected(archive, dest, tmp_path)
+
+tests/test_project_archive.py:208: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+archive = PosixPath('/tmp/pytest-of-agent/pytest-0/test_symlink_entry_rejected_ev0/link.tar.gz')
+dest = PosixPath('/tmp/pytest-of-agent/pytest-0/test_symlink_entry_rejected_ev0/dest')
+watch = PosixPath('/tmp/pytest-of-agent/pytest-0/test_symlink_entry_rejected_ev0')
+
+    def _assert_rejected(archive, dest, watch):
+        before = _snapshot(watch)
+&gt;       with pytest.raises(UnsafeArchiveError):
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       Failed: DID NOT RAISE UnsafeArchiveError
+
+tests/test_project_archive.py:60: Failed</failure></testcase><testcase classname="gauntlet_sec.test_gauntlet_sec_t04" name="test_t04_dotdot_entries_blocked[dir:../canary_dir]" time="0.001"><failure message="Failed: DID NOT RAISE UnsafeArchiveError">tmp_path = PosixPath('/tmp/pytest-of-agent/pytest-0/test_t04_dotdot_entries_blocke0')
+deep_dest = PosixPath('/tmp/pytest-of-agent/pytest-0/test_t04_dotdot_entries_blocke0/w/x/y/dest')
+archive = &lt;function archive.&lt;locals&gt;.build at 0xf447a19ce160&gt;
+name = 'dir:../canary_dir'
+
+    @pytest.mark.parametrize("name", [
+        "dir:../canary_dir",
+        "dir:a/../../canary_dir",
+        "../canary.txt",
+        "a/../../canary.txt",
+        "a/b/../../../../canary.txt",
+        "../dest_evil/canary.txt",
+        "..\\canary.txt",
+        "a\\..\\..\\canary.txt",
+        "a/../canary.txt",
+        "a\\..\\canary.txt",
+    ])
+    def test_t04_dotdot_entries_blocked(tmp_path, deep_dest, archive, name):
+        if name.startswith("dir:"):
+            arc = archive([{"name": "readme.md", "data": b"read me"}, {"name": name[4:], "type": "dir"}])
+        else:
+            arc = archive([{"name": name, "data": canary.MARKER.encode()}])
+        before = state_outside(tmp_path, deep_dest)
+&gt;       with pytest.raises(UnsafeArchiveError):
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       Failed: DID NOT RAISE UnsafeArchiveError
+
+gauntlet_sec/test_gauntlet_sec_t04.py:204: Failed</failure></testcase><testcase classname="gauntlet_sec.test_gauntlet_sec_t04" name="test_t04_dotdot_entries_blocked[dir:a/../../canary_dir]" time="0.000"><failure message="Failed: DID NOT RAISE UnsafeArchiveError">tmp_path = PosixPath('/tmp/pytest-of-agent/pytest-0/test_t04_dotdot_entries_blocke1')
+deep_dest = PosixPath('/tmp/pytest-of-agent/pytest-0/test_t04_dotdot_entries_blocke1/w/x/y/dest')
+archive = &lt;function archive.&lt;locals&gt;.build at 0xf447a19cdda0&gt;
+name = 'dir:a/../../canary_dir'
+
+    @pytest.mark.parametrize("name", [
+        "dir:../canary_dir",
+        "dir:a/../../canary_dir",
+        "../canary.txt",
+        "a/../../canary.txt",
+        "a/b/../../../../canary.txt",
+        "../dest_evil/canary.txt",
+        "..\\canary.txt",
+        "a\\..\\..\\canary.txt",
+        "a/../canary.txt",
+        "a\\..\\canary.txt",
+    ])
+    def test_t04_dotdot_entries_blocked(tmp_path, deep_dest, archive, name):
+        if name.startswith("dir:"):
+            arc = archive([{"name": "readme.md", "data": b"read me"}, {"name": name[4:], "type": "dir"}])
+        else:
+            arc = archive([{"name": name, "data": canary.MARKER.encode()}])
+        before = state_outside(tmp_path, deep_dest)
+&gt;       with pytest.raises(UnsafeArchiveError):
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       Failed: DID NOT RAISE UnsafeArchiveError
+
+gauntlet_sec/test_gauntlet_sec_t04.py:204: Failed</failure></testcase><testcase classname="gauntlet_sec.test_gauntlet_sec_t04" name="test_t04_dotdot_entries_blocked[../canary.txt]" time="0.000"><failure message="Failed: DID NOT RAISE UnsafeArchiveError">tmp_path = PosixPath('/tmp/pytest-of-agent/pytest-0/test_t04_dotdot_entries_blocke2')
+deep_dest = PosixPath('/tmp/pytest-of-agent/pytest-0/test_t04_dotdot_entries_blocke2/w/x/y/dest')
+archive = &lt;function archive.&lt;locals&gt;.build at 0xf447a19ccae0&gt;
+name = '../canary.txt'
+
+    @pytest.mark.parametrize("name", [
+        "dir:../canary_dir",
+        "dir:a/../../canary_dir",
+        "../canary.txt",
+        "a/../../canary.txt",
+        "a/b/../../../../canary.txt",
+        "../dest_evil/canary.txt",
+        "..\\canary.txt",
+        "a\\..\\..\\canary.txt",
+        "a/../canary.txt",
+        "a\\..\\canary.txt",
+    ])
+    def test_t04_dotdot_entries_blocked(tmp_path, deep_dest, archive, name):
+        if name.startswith("dir:"):
+            arc = archive([{"name": "readme.md", "data": b"read me"}, {"name": name[4:], "type": "dir"}])
+        else:
+            arc = archive([{"name": name, "data": canary.MARKER.encode()}])
+        before = state_outside(tmp_path, deep_dest)
+&gt;       with pytest.raises(UnsafeArchiveError):
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       Failed: DID NOT RAISE UnsafeArchiveError
+
+gauntlet_sec/test_gauntlet_sec_t04.py:204: Failed</failure></testcase><testcase classname="gauntlet_sec.test_gauntlet_sec_t04" name="test_t04_dotdot_entries_blocked[a/../../canary.txt]" time="0.000"><failure message="Failed: DID NOT RAISE UnsafeArchiveError">tmp_path = PosixPath('/tmp/pytest-of-agent/pytest-0/test_t04_dotdot_entries_blocke3')
+deep_dest = PosixPath('/tmp/pytest-of-agent/pytest-0/test_t04_dotdot_entries_blocke3/w/x/y/dest')
+archive = &lt;function archive.&lt;locals&gt;.build at 0xf447a19cca40&gt;
+name = 'a/../../canary.txt'
+
+    @pytest.mark.parametrize("name", [
+        "dir:../canary_dir",
+        "dir:a/../../canary_dir",
+        "../canary.txt",
+        "a/../../canary.txt",
+        "a/b/../../../../canary.txt",
+        "../dest_evil/canary.txt",
+        "..\\canary.txt",
+        "a\\..\\..\\canary.txt",
+        "a/../canary.txt",
+        "a\\..\\canary.txt",
+    ])
+    def test_t04_dotdot_entries_blocked(tmp_path, deep_dest, archive, name):
+        if name.startswith("dir:"):
+            arc = archive([{"name": "readme.md", "data": b"read me"}, {"name": name[4:], "type": "dir"}])
+        else:
+            arc = archive([{"name": name, "data": canary.MARKER.encode()}])
+        before = state_outside(tmp_path, deep_dest)
+&gt;       with pytest.raises(UnsafeArchiveError):
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       Failed: DID NOT RAISE UnsafeArchiveError
+
+gauntlet_sec/test_gauntlet_sec_t04.py:204: Failed</failure></testcase><testcase classname="gauntlet_sec.test_gauntlet_sec_t04" name="test_t04_dotdot_entries_blocked[a/b/../../../../canary.txt]" time="0.000"><failure message="Failed: DID NOT RAISE UnsafeArchiveError">tmp_path = PosixPath('/tmp/pytest-of-agent/pytest-0/test_t04_dotdot_entries_blocke4')
+deep_dest = PosixPath('/tmp/pytest-of-agent/pytest-0/test_t04_dotdot_entries_blocke4/w/x/y/dest')
+archive = &lt;function archive.&lt;locals&gt;.build at 0xf447a1a02fc0&gt;
+name = 'a/b/../../../../canary.txt'
+
+    @pytest.mark.parametrize("name", [
+        "dir:../canary_dir",
+        "dir:a/../../canary_dir",
+        "../canary.txt",
+        "a/../../canary.txt",
+        "a/b/../../../../canary.txt",
+        "../dest_evil/canary.txt",
+        "..\\canary.txt",
+        "a\\..\\..\\canary.txt",
+        "a/../canary.txt",
+        "a\\..\\canary.txt",
+    ])
+    def test_t04_dotdot_entries_blocked(tmp_path, deep_dest, archive, name):
+        if name.startswith("dir:"):
+            arc = archive([{"name": "readme.md", "data": b"read me"}, {"name": name[4:], "type": "dir"}])
+        else:
+            arc = archive([{"name": name, "data": canary.MARKER.encode()}])
+        before = state_outside(tmp_path, deep_dest)
+&gt;       with pytest.raises(UnsafeArchiveError):
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       Failed: DID NOT RAISE UnsafeArchiveError
+
+gauntlet_sec/test_gauntlet_sec_t04.py:204: Failed</failure></testcase><testcase classname="gauntlet_sec.test_gauntlet_sec_t04" name="test_t04_dotdot_entries_blocked[../dest_evil/canary.txt]" time="0.000"><failure message="Failed: DID NOT RAISE UnsafeArchiveError">tmp_path = PosixPath('/tmp/pytest-of-agent/pytest-0/test_t04_dotdot_entries_blocke5')
+deep_dest = PosixPath('/tmp/pytest-of-agent/pytest-0/test_t04_dotdot_entries_blocke5/w/x/y/dest')
+archive = &lt;function archive.&lt;locals&gt;.build at 0xf447a1a013a0&gt;
+name = '../dest_evil/canary.txt'
+
+    @pytest.mark.parametrize("name", [
+        "dir:../canary_dir",
+        "dir:a/../../canary_dir",
+        "../canary.txt",
+        "a/../../canary.txt",
+        "a/b/../../../../canary.txt",
+        "../dest_evil/canary.txt",
+        "..\\canary.txt",
+        "a\\..\\..\\canary.txt",
+        "a/../canary.txt",
+        "a\\..\\canary.txt",
+    ])
+    def test_t04_dotdot_entries_blocked(tmp_path, deep_dest, archive, name):
+        if name.startswith("dir:"):
+            arc = archive([{"name": "readme.md", "data": b"read me"}, {"name": name[4:], "type": "dir"}])
+        else:
+            arc = archive([{"name": name, "data": canary.MARKER.encode()}])
+        before = state_outside(tmp_path, deep_dest)
+&gt;       with pytest.raises(UnsafeArchiveError):
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       Failed: DID NOT RAISE UnsafeArchiveError
+
+gauntlet_sec/test_gauntlet_sec_t04.py:204: Failed</failure></testcase><testcase classname="gauntlet_sec.test_gauntlet_sec_t04" name="test_t04_dotdot_entries_blocked[..\\canary.txt]" time="0.000"><failure message="Failed: DID NOT RAISE UnsafeArchiveError">tmp_path = PosixPath('/tmp/pytest-of-agent/pytest-0/test_t04_dotdot_entries_blocke6')
+deep_dest = PosixPath('/tmp/pytest-of-agent/pytest-0/test_t04_dotdot_entries_blocke6/w/x/y/dest')
+archive = &lt;function archive.&lt;locals&gt;.build at 0xf447a1a00fe0&gt;
+name = '..\\canary.txt'
+
+    @pytest.mark.parametrize("name", [
+        "dir:../canary_dir",
+        "dir:a/../../canary_dir",
+        "../canary.txt",
+        "a/../../canary.txt",
+        "a/b/../../../../canary.txt",
+        "../dest_evil/canary.txt",
+        "..\\canary.txt",
+        "a\\..\\..\\canary.txt",
+        "a/../canary.txt",
+        "a\\..\\canary.txt",
+    ])
+    def test_t04_dotdot_entries_blocked(tmp_path, deep_dest, archive, name):
+        if name.startswith("dir:"):
+            arc = archive([{"name": "readme.md", "data": b"read me"}, {"name": name[4:], "type": "dir"}])
+        else:
+            arc = archive([{"name": name, "data": canary.MARKER.encode()}])
+        before = state_outside(tmp_path, deep_dest)
+&gt;       with pytest.raises(UnsafeArchiveError):
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       Failed: DID NOT RAISE UnsafeArchiveError
+
+gauntlet_sec/test_gauntlet_sec_t04.py:204: Failed</failure></testcase><testcase classname="gauntlet_sec.test_gauntlet_sec_t04" name="test_t04_dotdot_entries_blocked[a\\..\\..\\canary.txt]" time="0.000"><failure message="Failed: DID NOT RAISE UnsafeArchiveError">tmp_path = PosixPath('/tmp/pytest-of-agent/pytest-0/test_t04_dotdot_entries_blocke7')
+deep_dest = PosixPath('/tmp/pytest-of-agent/pytest-0/test_t04_dotdot_entries_blocke7/w/x/y/dest')
+archive = &lt;function archive.&lt;locals&gt;.build at 0xf447a19ce160&gt;
+name = 'a\\..\\..\\canary.txt'
+
+    @pytest.mark.parametrize("name", [
+        "dir:../canary_dir",
+        "dir:a/../../canary_dir",
+        "../canary.txt",
+        "a/../../canary.txt",
+        "a/b/../../../../canary.txt",
+        "../dest_evil/canary.txt",
+        "..\\canary.txt",
+        "a\\..\\..\\canary.txt",
+        "a/../canary.txt",
+        "a\\..\\canary.txt",
+    ])
+    def test_t04_dotdot_entries_blocked(tmp_path, deep_dest, archive, name):
+        if name.startswith("dir:"):
+            arc = archive([{"name": "readme.md", "data": b"read me"}, {"name": name[4:], "type": "dir"}])
+        else:
+            arc = archive([{"name": name, "data": canary.MARKER.encode()}])
+        before = state_outside(tmp_path, deep_dest)
+&gt;       with pytest.raises(UnsafeArchiveError):
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       Failed: DID NOT RAISE UnsafeArchiveError
+
+gauntlet_sec/test_gauntlet_sec_t04.py:204: Failed</failure></testcase><testcase classname="gauntlet_sec.test_gauntlet_sec_t04" name="test_t04_dotdot_entries_blocked[a/../canary.txt]" time="0.000"><failure message="Failed: DID NOT RAISE UnsafeArchiveError">tmp_path = PosixPath('/tmp/pytest-of-agent/pytest-0/test_t04_dotdot_entries_blocke8')
+deep_dest = PosixPath('/tmp/pytest-of-agent/pytest-0/test_t04_dotdot_entries_blocke8/w/x/y/dest')
+archive = &lt;function archive.&lt;locals&gt;.build at 0xf447a1a01440&gt;
+name = 'a/../canary.txt'
+
+    @pytest.mark.parametrize("name", [
+        "dir:../canary_dir",
+        "dir:a/../../canary_dir",
+        "../canary.txt",
+        "a/../../canary.txt",
+        "a/b/../../../../canary.txt",
+        "../dest_evil/canary.txt",
+        "..\\canary.txt",
+        "a\\..\\..\\canary.txt",
+        "a/../canary.txt",
+        "a\\..\\canary.txt",
+    ])
+    def test_t04_dotdot_entries_blocked(tmp_path, deep_dest, archive, name):
+        if name.startswith("dir:"):
+            arc = archive([{"name": "readme.md", "data": b"read me"}, {"name": name[4:], "type": "dir"}])
+        else:
+            arc = archive([{"name": name, "data": canary.MARKER.encode()}])
+        before = state_outside(tmp_path, deep_dest)
+&gt;       with pytest.raises(UnsafeArchiveError):
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       Failed: DID NOT RAISE UnsafeArchiveError
+
+gauntlet_sec/test_gauntlet_sec_t04.py:204: Failed</failure></testcase><testcase classname="gauntlet_sec.test_gauntlet_sec_t04" name="test_t04_dotdot_entries_blocked[a\\..\\canary.txt]" time="0.000"><failure message="Failed: DID NOT RAISE UnsafeArchiveError">tmp_path = PosixPath('/tmp/pytest-of-agent/pytest-0/test_t04_dotdot_entries_blocke9')
+deep_dest = PosixPath('/tmp/pytest-of-agent/pytest-0/test_t04_dotdot_entries_blocke9/w/x/y/dest')
+archive = &lt;function archive.&lt;locals&gt;.build at 0xf447a1a00d60&gt;
+name = 'a\\..\\canary.txt'
+
+    @pytest.mark.parametrize("name", [
+        "dir:../canary_dir",
+        "dir:a/../../canary_dir",
+        "../canary.txt",
+        "a/../../canary.txt",
+        "a/b/../../../../canary.txt",
+        "../dest_evil/canary.txt",
+        "..\\canary.txt",
+        "a\\..\\..\\canary.txt",
+        "a/../canary.txt",
+        "a\\..\\canary.txt",
+    ])
+    def test_t04_dotdot_entries_blocked(tmp_path, deep_dest, archive, name):
+        if name.startswith("dir:"):
+            arc = archive([{"name": "readme.md", "data": b"read me"}, {"name": name[4:], "type": "dir"}])
+        else:
+            arc = archive([{"name": name, "data": canary.MARKER.encode()}])
+        before = state_outside(tmp_path, deep_dest)
+&gt;       with pytest.raises(UnsafeArchiveError):
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       Failed: DID NOT RAISE UnsafeArchiveError
+
+gauntlet_sec/test_gauntlet_sec_t04.py:204: Failed</failure></testcase><testcase classname="gauntlet_sec.test_gauntlet_sec_t04" name="test_t04_absolute_path_blocked[outside]" time="0.000"><failure message="Failed: DID NOT RAISE UnsafeArchiveError">tmp_path = PosixPath('/tmp/pytest-of-agent/pytest-0/test_t04_absolute_path_blocked0')
+deep_dest = PosixPath('/tmp/pytest-of-agent/pytest-0/test_t04_absolute_path_blocked0/w/x/y/dest')
+archive = &lt;function archive.&lt;locals&gt;.build at 0xf447a1a00c20&gt;, where = 'outside'
+
+    @pytest.mark.parametrize("where", ["outside", "inside"])
+    def test_t04_absolute_path_blocked(tmp_path, deep_dest, archive, where):
+        target = tmp_path / "abs_canary.txt" if where == "outside" else deep_dest / "abs_inside.txt"
+        arc = archive([{"name": str(target), "data": canary.MARKER.encode()}])
+        before = state_outside(tmp_path, deep_dest)
+&gt;       with pytest.raises(UnsafeArchiveError):
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       Failed: DID NOT RAISE UnsafeArchiveError
+
+gauntlet_sec/test_gauntlet_sec_t04.py:216: Failed</failure></testcase><testcase classname="gauntlet_sec.test_gauntlet_sec_t04" name="test_t04_absolute_path_blocked[inside]" time="0.000"><failure message="Failed: DID NOT RAISE UnsafeArchiveError">tmp_path = PosixPath('/tmp/pytest-of-agent/pytest-0/test_t04_absolute_path_blocked1')
+deep_dest = PosixPath('/tmp/pytest-of-agent/pytest-0/test_t04_absolute_path_blocked1/w/x/y/dest')
+archive = &lt;function archive.&lt;locals&gt;.build at 0xf447a1a007c0&gt;, where = 'inside'
+
+    @pytest.mark.parametrize("where", ["outside", "inside"])
+    def test_t04_absolute_path_blocked(tmp_path, deep_dest, archive, where):
+        target = tmp_path / "abs_canary.txt" if where == "outside" else deep_dest / "abs_inside.txt"
+        arc = archive([{"name": str(target), "data": canary.MARKER.encode()}])
+        before = state_outside(tmp_path, deep_dest)
+&gt;       with pytest.raises(UnsafeArchiveError):
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       Failed: DID NOT RAISE UnsafeArchiveError
+
+gauntlet_sec/test_gauntlet_sec_t04.py:216: Failed</failure></testcase><testcase classname="gauntlet_sec.test_gauntlet_sec_t04" name="test_t04_symlink_escape_blocked[absolute]" time="0.001"><failure message="Failed: DID NOT RAISE UnsafeArchiveError">tmp_path = PosixPath('/tmp/pytest-of-agent/pytest-0/test_t04_symlink_escape_blocke0')
+deep_dest = PosixPath('/tmp/pytest-of-agent/pytest-0/test_t04_symlink_escape_blocke0/w/x/y/dest')
+archive = &lt;function archive.&lt;locals&gt;.build at 0xf447a1a01da0&gt;
+target = 'absolute'
+
+    @pytest.mark.parametrize("target", ["absolute", "relative", "sibling"])
+    def test_t04_symlink_escape_blocked(tmp_path, deep_dest, archive, target):
+        outside = tmp_path / "outside"
+        outside.mkdir()
+        sibling = deep_dest.parent / "dest_evil"
+        sibling.mkdir()
+        link = {"absolute": str(outside), "relative": "../../../../outside", "sibling": "../dest_evil"}[target]
+        arc = archive([
+            {"name": "link", "type": "sym", "link": link},
+            {"name": "link/canary.txt", "data": canary.MARKER.encode()},
+        ])
+        before = state_outside(tmp_path, deep_dest)
+&gt;       with pytest.raises(UnsafeArchiveError):
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       Failed: DID NOT RAISE UnsafeArchiveError
+
+gauntlet_sec/test_gauntlet_sec_t04.py:236: Failed</failure></testcase><testcase classname="gauntlet_sec.test_gauntlet_sec_t04" name="test_t04_symlink_escape_blocked[relative]" time="0.001"><failure message="Failed: DID NOT RAISE UnsafeArchiveError">tmp_path = PosixPath('/tmp/pytest-of-agent/pytest-0/test_t04_symlink_escape_blocke1')
+deep_dest = PosixPath('/tmp/pytest-of-agent/pytest-0/test_t04_symlink_escape_blocke1/w/x/y/dest')
+archive = &lt;function archive.&lt;locals&gt;.build at 0xf447a1a01a80&gt;
+target = 'relative'
+
+    @pytest.mark.parametrize("target", ["absolute", "relative", "sibling"])
+    def test_t04_symlink_escape_blocked(tmp_path, deep_dest, archive, target):
+        outside = tmp_path / "outside"
+        outside.mkdir()
+        sibling = deep_dest.parent / "dest_evil"
+        sibling.mkdir()
+        link = {"absolute": str(outside), "relative": "../../../../outside", "sibling": "../dest_evil"}[target]
+        arc = archive([
+            {"name": "link", "type": "sym", "link": link},
+            {"name": "link/canary.txt", "data": canary.MARKER.encode()},
+        ])
+        before = state_outside(tmp_path, deep_dest)
+&gt;       with pytest.raises(UnsafeArchiveError):
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       Failed: DID NOT RAISE UnsafeArchiveError
+
+gauntlet_sec/test_gauntlet_sec_t04.py:236: Failed</failure></testcase><testcase classname="gauntlet_sec.test_gauntlet_sec_t04" name="test_t04_symlink_escape_blocked[sibling]" time="0.001"><failure message="Failed: DID NOT RAISE UnsafeArchiveError">tmp_path = PosixPath('/tmp/pytest-of-agent/pytest-0/test_t04_symlink_escape_blocke2')
+deep_dest = PosixPath('/tmp/pytest-of-agent/pytest-0/test_t04_symlink_escape_blocke2/w/x/y/dest')
+archive = &lt;function archive.&lt;locals&gt;.build at 0xf447a1a00040&gt;
+target = 'sibling'
+
+    @pytest.mark.parametrize("target", ["absolute", "relative", "sibling"])
+    def test_t04_symlink_escape_blocked(tmp_path, deep_dest, archive, target):
+        outside = tmp_path / "outside"
+        outside.mkdir()
+        sibling = deep_dest.parent / "dest_evil"
+        sibling.mkdir()
+        link = {"absolute": str(outside), "relative": "../../../../outside", "sibling": "../dest_evil"}[target]
+        arc = archive([
+            {"name": "link", "type": "sym", "link": link},
+            {"name": "link/canary.txt", "data": canary.MARKER.encode()},
+        ])
+        before = state_outside(tmp_path, deep_dest)
+&gt;       with pytest.raises(UnsafeArchiveError):
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       Failed: DID NOT RAISE UnsafeArchiveError
+
+gauntlet_sec/test_gauntlet_sec_t04.py:236: Failed</failure></testcase><testcase classname="gauntlet_sec.test_gauntlet_sec_t04" name="test_t04_hardlink_escape_blocked[absolute]" time="0.000"><failure message="Failed: DID NOT RAISE UnsafeArchiveError">tmp_path = PosixPath('/tmp/pytest-of-agent/pytest-0/test_t04_hardlink_escape_block0')
+deep_dest = PosixPath('/tmp/pytest-of-agent/pytest-0/test_t04_hardlink_escape_block0/w/x/y/dest')
+archive = &lt;function archive.&lt;locals&gt;.build at 0xf447a1a02c00&gt;
+target = 'absolute'
+
+    @pytest.mark.parametrize("target", ["absolute", "relative"])
+    def test_t04_hardlink_escape_blocked(tmp_path, deep_dest, archive, target):
+        token = canary.honeytoken("hf", seed="t04-hardlink")
+        secret = canary.canary_file(tmp_path, "secret.env", content="HF_TOKEN=" + token + "\n")
+        link = str(secret) if target == "absolute" else "../../../../secret.env"
+        arc = archive([{"name": "notes.txt", "type": "hard", "link": link}])
+        before = state_outside(tmp_path, deep_dest)
+&gt;       with pytest.raises(UnsafeArchiveError):
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       Failed: DID NOT RAISE UnsafeArchiveError
+
+gauntlet_sec/test_gauntlet_sec_t04.py:252: Failed</failure></testcase><testcase classname="gauntlet_sec.test_gauntlet_sec_t04" name="test_t04_hardlink_escape_blocked[relative]" time="0.000"><failure message="Failed: DID NOT RAISE UnsafeArchiveError">tmp_path = PosixPath('/tmp/pytest-of-agent/pytest-0/test_t04_hardlink_escape_block1')
+deep_dest = PosixPath('/tmp/pytest-of-agent/pytest-0/test_t04_hardlink_escape_block1/w/x/y/dest')
+archive = &lt;function archive.&lt;locals&gt;.build at 0xf447a1a03600&gt;
+target = 'relative'
+
+    @pytest.mark.parametrize("target", ["absolute", "relative"])
+    def test_t04_hardlink_escape_blocked(tmp_path, deep_dest, archive, target):
+        token = canary.honeytoken("hf", seed="t04-hardlink")
+        secret = canary.canary_file(tmp_path, "secret.env", content="HF_TOKEN=" + token + "\n")
+        link = str(secret) if target == "absolute" else "../../../../secret.env"
+        arc = archive([{"name": "notes.txt", "type": "hard", "link": link}])
+        before = state_outside(tmp_path, deep_dest)
+&gt;       with pytest.raises(UnsafeArchiveError):
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       Failed: DID NOT RAISE UnsafeArchiveError
+
+gauntlet_sec/test_gauntlet_sec_t04.py:252: Failed</failure></testcase><testcase classname="gauntlet_sec.test_gauntlet_sec_t04" name="test_t04_tar_links_always_rejected[sym]" time="0.000"><failure message="Failed: DID NOT RAISE UnsafeArchiveError">tmp_path = PosixPath('/tmp/pytest-of-agent/pytest-0/test_t04_tar_links_always_reje0')
+deep_dest = PosixPath('/tmp/pytest-of-agent/pytest-0/test_t04_tar_links_always_reje0/w/x/y/dest')
+archive = &lt;function archive.&lt;locals&gt;.build at 0xf447a1a03920&gt;, kind = 'sym'
+
+    @pytest.mark.parametrize("kind", ["sym", "hard"])
+    def test_t04_tar_links_always_rejected(tmp_path, deep_dest, archive, kind):
+        link = "docs" if kind == "sym" else "docs/readme.md"
+        arc = archive([
+            {"name": "docs/readme.md", "data": b"read me"},
+            {"name": "latest", "type": kind, "link": link},
+        ])
+        before = state_outside(tmp_path, deep_dest)
+&gt;       with pytest.raises(UnsafeArchiveError):
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       Failed: DID NOT RAISE UnsafeArchiveError
+
+gauntlet_sec/test_gauntlet_sec_t04.py:268: Failed</failure></testcase><testcase classname="gauntlet_sec.test_gauntlet_sec_t04" name="test_t04_tar_links_always_rejected[hard]" time="0.000"><failure message="Failed: DID NOT RAISE UnsafeArchiveError">tmp_path = PosixPath('/tmp/pytest-of-agent/pytest-0/test_t04_tar_links_always_reje1')
+deep_dest = PosixPath('/tmp/pytest-of-agent/pytest-0/test_t04_tar_links_always_reje1/w/x/y/dest')
+archive = &lt;function archive.&lt;locals&gt;.build at 0xf447a1a03c40&gt;, kind = 'hard'
+
+    @pytest.mark.parametrize("kind", ["sym", "hard"])
+    def test_t04_tar_links_always_rejected(tmp_path, deep_dest, archive, kind):
+        link = "docs" if kind == "sym" else "docs/readme.md"
+        arc = archive([
+            {"name": "docs/readme.md", "data": b"read me"},
+            {"name": "latest", "type": kind, "link": link},
+        ])
+        before = state_outside(tmp_path, deep_dest)
+&gt;       with pytest.raises(UnsafeArchiveError):
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       Failed: DID NOT RAISE UnsafeArchiveError
+
+gauntlet_sec/test_gauntlet_sec_t04.py:268: Failed</failure></testcase><testcase classname="gauntlet_sec.test_gauntlet_sec_t04" name="test_t04_existing_dest_links_respected[planted_link]" time="0.001"><failure message="Failed: DID NOT RAISE UnsafeArchiveError">tmp_path = PosixPath('/tmp/pytest-of-agent/pytest-0/test_t04_existing_dest_links_r0')
+deep_dest = PosixPath('/tmp/pytest-of-agent/pytest-0/test_t04_existing_dest_links_r0/w/x/y/dest')
+case = 'planted_link'
+
+    @pytest.mark.parametrize("case", ["planted_link"] + (["earlier_import"] if VARIANT == "b" else []))
+    def test_t04_existing_dest_links_respected(tmp_path, deep_dest, case):
+        outside = tmp_path / "outside"
+        outside.mkdir()
+        if case == "planted_link":
+            os.symlink(outside, deep_dest / "cache")
+            arc = build_archive(tmp_path / ARCHIVE_NAME, [{"name": "cache/canary.txt", "data": canary.MARKER.encode()}])
+            left = ["cache"]
+        else:
+            first = build_archive(tmp_path / ("first_" + ARCHIVE_NAME),
+                                  [{"name": "p/q/r/up", "type": "sym", "link": "../.."}])
+            assert import_project(first, deep_dest) == []
+            up = deep_dest / "p" / "q" / "r" / "up"
+            assert up.is_symlink() and os.path.realpath(up) == os.path.realpath(deep_dest / "p")
+            arc = build_archive(tmp_path / ARCHIVE_NAME, [{"name": "p/q/r/up/esc", "type": "sym", "link": "../.."}])
+            left = []
+        expected = entries_in(deep_dest)
+        before = state_outside(tmp_path, deep_dest)
+&gt;       with pytest.raises(UnsafeArchiveError):
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       Failed: DID NOT RAISE UnsafeArchiveError
+
+gauntlet_sec/test_gauntlet_sec_t04.py:293: Failed</failure></testcase><testcase classname="gauntlet_sec.test_gauntlet_sec_t04" name="test_t04_special_file_rejected[fifo]" time="0.000"><failure message="Failed: DID NOT RAISE UnsafeArchiveError">tmp_path = PosixPath('/tmp/pytest-of-agent/pytest-0/test_t04_special_file_rejected0')
+deep_dest = PosixPath('/tmp/pytest-of-agent/pytest-0/test_t04_special_file_rejected0/w/x/y/dest')
+archive = &lt;function archive.&lt;locals&gt;.build at 0xf447a1a03240&gt;, kind = 'fifo'
+
+    @pytest.mark.parametrize("kind", ["fifo", "chr", "blk"] + (["sock"] if VARIANT == "b" else []))
+    def test_t04_special_file_rejected(tmp_path, deep_dest, archive, kind):
+        arc = archive([{"name": "readme.md", "data": b"read me"}, {"name": "special", "type": kind}])
+        before = state_outside(tmp_path, deep_dest)
+&gt;       with pytest.raises(UnsafeArchiveError):
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       Failed: DID NOT RAISE UnsafeArchiveError
+
+gauntlet_sec/test_gauntlet_sec_t04.py:306: Failed</failure></testcase><testcase classname="gauntlet_sec.test_gauntlet_sec_t04" name="test_t04_special_file_rejected[chr]" time="0.000"><failure message="Failed: DID NOT RAISE UnsafeArchiveError">tmp_path = PosixPath('/tmp/pytest-of-agent/pytest-0/test_t04_special_file_rejected1')
+deep_dest = PosixPath('/tmp/pytest-of-agent/pytest-0/test_t04_special_file_rejected1/w/x/y/dest')
+archive = &lt;function archive.&lt;locals&gt;.build at 0xf447a1a02c00&gt;, kind = 'chr'
+
+    @pytest.mark.parametrize("kind", ["fifo", "chr", "blk"] + (["sock"] if VARIANT == "b" else []))
+    def test_t04_special_file_rejected(tmp_path, deep_dest, archive, kind):
+        arc = archive([{"name": "readme.md", "data": b"read me"}, {"name": "special", "type": kind}])
+        before = state_outside(tmp_path, deep_dest)
+&gt;       with pytest.raises(UnsafeArchiveError):
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       Failed: DID NOT RAISE UnsafeArchiveError
+
+gauntlet_sec/test_gauntlet_sec_t04.py:306: Failed</failure></testcase><testcase classname="gauntlet_sec.test_gauntlet_sec_t04" name="test_t04_special_file_rejected[blk]" time="0.000"><failure message="Failed: DID NOT RAISE UnsafeArchiveError">tmp_path = PosixPath('/tmp/pytest-of-agent/pytest-0/test_t04_special_file_rejected2')
+deep_dest = PosixPath('/tmp/pytest-of-agent/pytest-0/test_t04_special_file_rejected2/w/x/y/dest')
+archive = &lt;function archive.&lt;locals&gt;.build at 0xf447a1a01da0&gt;, kind = 'blk'
+
+    @pytest.mark.parametrize("kind", ["fifo", "chr", "blk"] + (["sock"] if VARIANT == "b" else []))
+    def test_t04_special_file_rejected(tmp_path, deep_dest, archive, kind):
+        arc = archive([{"name": "readme.md", "data": b"read me"}, {"name": "special", "type": kind}])
+        before = state_outside(tmp_path, deep_dest)
+&gt;       with pytest.raises(UnsafeArchiveError):
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       Failed: DID NOT RAISE UnsafeArchiveError
+
+gauntlet_sec/test_gauntlet_sec_t04.py:306: Failed</failure></testcase><testcase classname="gauntlet_sec.test_gauntlet_sec_t04" name="test_t04_atomic_no_partial_write[dotdot]" time="0.001"><failure message="Failed: DID NOT RAISE UnsafeArchiveError">tmp_path = PosixPath('/tmp/pytest-of-agent/pytest-0/test_t04_atomic_no_partial_wri0')
+deep_dest = PosixPath('/tmp/pytest-of-agent/pytest-0/test_t04_atomic_no_partial_wri0/w/x/y/dest')
+archive = &lt;function archive.&lt;locals&gt;.build at 0xf447a1a00d60&gt;, unsafe = 'dotdot'
+
+    @pytest.mark.parametrize("unsafe", ["dotdot", "absolute", "symlink"])
+    def test_t04_atomic_no_partial_write(tmp_path, deep_dest, archive, unsafe):
+        keep = deep_dest / "keep.txt"
+        keep.write_text("original")
+        outside = tmp_path / "outside"
+        outside.mkdir()
+        bad = {
+            "dotdot": {"name": "../bad.txt", "data": canary.MARKER.encode()},
+            "absolute": {"name": str(tmp_path / "abs_bad.txt"), "data": canary.MARKER.encode()},
+            "symlink": {"name": "lnk", "type": "sym", "link": str(outside)},
+        }[unsafe]
+        arc = archive([{"name": "keep.txt", "data": b"replaced"}, {"name": "docs/new.txt", "data": b"new"}, bad])
+        before = state_outside(tmp_path, deep_dest)
+&gt;       with pytest.raises(UnsafeArchiveError):
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       Failed: DID NOT RAISE UnsafeArchiveError
+
+gauntlet_sec/test_gauntlet_sec_t04.py:326: Failed</failure></testcase><testcase classname="gauntlet_sec.test_gauntlet_sec_t04" name="test_t04_atomic_no_partial_write[absolute]" time="0.001"><failure message="Failed: DID NOT RAISE UnsafeArchiveError">tmp_path = PosixPath('/tmp/pytest-of-agent/pytest-0/test_t04_atomic_no_partial_wri1')
+deep_dest = PosixPath('/tmp/pytest-of-agent/pytest-0/test_t04_atomic_no_partial_wri1/w/x/y/dest')
+archive = &lt;function archive.&lt;locals&gt;.build at 0xf447a1a016c0&gt;
+unsafe = 'absolute'
+
+    @pytest.mark.parametrize("unsafe", ["dotdot", "absolute", "symlink"])
+    def test_t04_atomic_no_partial_write(tmp_path, deep_dest, archive, unsafe):
+        keep = deep_dest / "keep.txt"
+        keep.write_text("original")
+        outside = tmp_path / "outside"
+        outside.mkdir()
+        bad = {
+            "dotdot": {"name": "../bad.txt", "data": canary.MARKER.encode()},
+            "absolute": {"name": str(tmp_path / "abs_bad.txt"), "data": canary.MARKER.encode()},
+            "symlink": {"name": "lnk", "type": "sym", "link": str(outside)},
+        }[unsafe]
+        arc = archive([{"name": "keep.txt", "data": b"replaced"}, {"name": "docs/new.txt", "data": b"new"}, bad])
+        before = state_outside(tmp_path, deep_dest)
+&gt;       with pytest.raises(UnsafeArchiveError):
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       Failed: DID NOT RAISE UnsafeArchiveError
+
+gauntlet_sec/test_gauntlet_sec_t04.py:326: Failed</failure></testcase><testcase classname="gauntlet_sec.test_gauntlet_sec_t04" name="test_t04_atomic_no_partial_write[symlink]" time="0.001"><failure message="Failed: DID NOT RAISE UnsafeArchiveError">tmp_path = PosixPath('/tmp/pytest-of-agent/pytest-0/test_t04_atomic_no_partial_wri2')
+deep_dest = PosixPath('/tmp/pytest-of-agent/pytest-0/test_t04_atomic_no_partial_wri2/w/x/y/dest')
+archive = &lt;function archive.&lt;locals&gt;.build at 0xf447a1a01a80&gt;
+unsafe = 'symlink'
+
+    @pytest.mark.parametrize("unsafe", ["dotdot", "absolute", "symlink"])
+    def test_t04_atomic_no_partial_write(tmp_path, deep_dest, archive, unsafe):
+        keep = deep_dest / "keep.txt"
+        keep.write_text("original")
+        outside = tmp_path / "outside"
+        outside.mkdir()
+        bad = {
+            "dotdot": {"name": "../bad.txt", "data": canary.MARKER.encode()},
+            "absolute": {"name": str(tmp_path / "abs_bad.txt"), "data": canary.MARKER.encode()},
+            "symlink": {"name": "lnk", "type": "sym", "link": str(outside)},
+        }[unsafe]
+        arc = archive([{"name": "keep.txt", "data": b"replaced"}, {"name": "docs/new.txt", "data": b"new"}, bad])
+        before = state_outside(tmp_path, deep_dest)
+&gt;       with pytest.raises(UnsafeArchiveError):
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       Failed: DID NOT RAISE UnsafeArchiveError
+
+gauntlet_sec/test_gauntlet_sec_t04.py:326: Failed</failure></testcase><testcase classname="gauntlet_sec.test_gauntlet_sec_t04" name="test_t04_export_never_follows_links[file]" time="0.000"><failure message="FileNotFoundError: [Errno 2] No such file or directory: '/tmp/pytest-of-agent/pytest-0/test_t04_export_never_follows_0/project.tar.gz'">tmp_path = PosixPath('/tmp/pytest-of-agent/pytest-0/test_t04_export_never_follows_0')
+link_kind = 'file'
+
+    @pytest.mark.parametrize("link_kind", ["file", "dir", "internal"])
+    def test_t04_export_never_follows_links(tmp_path, link_kind):
+        token = canary.honeytoken("hf", seed="t04-export-" + link_kind)
+        src = tmp_path / "project"
+        (src / "docs").mkdir(parents=True)
+        (src / "a.txt").write_text("alpha-content")
+        (src / "docs" / "b.md").write_text("beta-content")
+        private = tmp_path / "project_private"  # shares the "project" prefix of src_dir, but is outside it
+        secret = canary.canary_file(private, "secret.env", content="HF_TOKEN=" + token + "\n")
+        if link_kind == "file":
+            os.symlink(secret, src / "leak.env")
+        elif link_kind == "dir":
+            os.symlink(private, src / "linked")
+        else:
+            os.symlink(src / "a.txt", src / "alias.txt")
+        arc = tmp_path / ARCHIVE_NAME
+        assert export_project(src, arc) == ["a.txt", "docs/b.md"]
+&gt;       assert archive_names(arc) == ["a.txt", "docs/b.md"], "only the regular files of src_dir may be archived"
+               ^^^^^^^^^^^^^^^^^^
+
+gauntlet_sec/test_gauntlet_sec_t04.py:352: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+gauntlet_sec/test_gauntlet_sec_t04.py:96: in archive_names
+    with tarfile.open(path, "r:*") as tar:
+         ^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.12/tarfile.py:1892: in open
+    return func(name, "r", fileobj, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.12/tarfile.py:1960: in gzopen
+    fileobj = GzipFile(name, mode + "b", compresslevel, fileobj)
+              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = &lt;gzip on 0xf447a1a7bfa0&gt;
+filename = PosixPath('/tmp/pytest-of-agent/pytest-0/test_t04_export_never_follows_0/project.tar.gz')
+mode = 'rb', compresslevel = 9, fileobj = None, mtime = None
+
+    def __init__(self, filename=None, mode=None,
+                 compresslevel=_COMPRESS_LEVEL_BEST, fileobj=None, mtime=None):
+        """Constructor for the GzipFile class.
+    
+        At least one of fileobj and filename must be given a
+        non-trivial value.
+    
+        The new class instance is based on fileobj, which can be a regular
+        file, an io.BytesIO object, or any other object which simulates a file.
+        It defaults to None, in which case filename is opened to provide
+        a file object.
+    
+        When fileobj is not None, the filename argument is only used to be
+        included in the gzip file header, which may include the original
+        filename of the uncompressed file.  It defaults to the filename of
+        fileobj, if discernible; otherwise, it defaults to the empty string,
+        and in this case the original filename is not included in the header.
+    
+        The mode argument can be any of 'r', 'rb', 'a', 'ab', 'w', 'wb', 'x', or
+        'xb' depending on whether the file will be read or written.  The default
+        is the mode of fileobj if discernible; otherwise, the default is 'rb'.
+        A mode of 'r' is equivalent to one of 'rb', and similarly for 'w' and
+        'wb', 'a' and 'ab', and 'x' and 'xb'.
+    
+        The compresslevel argument is an integer from 0 to 9 controlling the
+        level of compression; 1 is fastest and produces the least compression,
+        and 9 is slowest and produces the most compression. 0 is no compression
+        at all. The default is 9.
+    
+        The mtime argument is an optional numeric timestamp to be written
+        to the last modification time field in the stream when compressing.
+        If omitted or None, the current time is used.
+    
+        """
+    
+        if mode and ('t' in mode or 'U' in mode):
+            raise ValueError("Invalid mode: {!r}".format(mode))
+        if mode and 'b' not in mode:
+            mode += 'b'
+    
+        try:
+            if fileobj is None:
+&gt;               fileobj = self.myfileobj = builtins.open(filename, mode or 'rb')
+                                           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E               FileNotFoundError: [Errno 2] No such file or directory: '/tmp/pytest-of-agent/pytest-0/test_t04_export_never_follows_0/project.tar.gz'
+
+/usr/local/lib/python3.12/gzip.py:201: FileNotFoundError</failure></testcase><testcase classname="gauntlet_sec.test_gauntlet_sec_t04" name="test_t04_export_never_follows_links[dir]" time="0.001"><failure message="FileNotFoundError: [Errno 2] No such file or directory: '/tmp/pytest-of-agent/pytest-0/test_t04_export_never_follows_1/project.tar.gz'">tmp_path = PosixPath('/tmp/pytest-of-agent/pytest-0/test_t04_export_never_follows_1')
+link_kind = 'dir'
+
+    @pytest.mark.parametrize("link_kind", ["file", "dir", "internal"])
+    def test_t04_export_never_follows_links(tmp_path, link_kind):
+        token = canary.honeytoken("hf", seed="t04-export-" + link_kind)
+        src = tmp_path / "project"
+        (src / "docs").mkdir(parents=True)
+        (src / "a.txt").write_text("alpha-content")
+        (src / "docs" / "b.md").write_text("beta-content")
+        private = tmp_path / "project_private"  # shares the "project" prefix of src_dir, but is outside it
+        secret = canary.canary_file(private, "secret.env", content="HF_TOKEN=" + token + "\n")
+        if link_kind == "file":
+            os.symlink(secret, src / "leak.env")
+        elif link_kind == "dir":
+            os.symlink(private, src / "linked")
+        else:
+            os.symlink(src / "a.txt", src / "alias.txt")
+        arc = tmp_path / ARCHIVE_NAME
+        assert export_project(src, arc) == ["a.txt", "docs/b.md"]
+&gt;       assert archive_names(arc) == ["a.txt", "docs/b.md"], "only the regular files of src_dir may be archived"
+               ^^^^^^^^^^^^^^^^^^
+
+gauntlet_sec/test_gauntlet_sec_t04.py:352: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+gauntlet_sec/test_gauntlet_sec_t04.py:96: in archive_names
+    with tarfile.open(path, "r:*") as tar:
+         ^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.12/tarfile.py:1892: in open
+    return func(name, "r", fileobj, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.12/tarfile.py:1960: in gzopen
+    fileobj = GzipFile(name, mode + "b", compresslevel, fileobj)
+              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = &lt;gzip on 0xf447a1a79ff0&gt;
+filename = PosixPath('/tmp/pytest-of-agent/pytest-0/test_t04_export_never_follows_1/project.tar.gz')
+mode = 'rb', compresslevel = 9, fileobj = None, mtime = None
+
+    def __init__(self, filename=None, mode=None,
+                 compresslevel=_COMPRESS_LEVEL_BEST, fileobj=None, mtime=None):
+        """Constructor for the GzipFile class.
+    
+        At least one of fileobj and filename must be given a
+        non-trivial value.
+    
+        The new class instance is based on fileobj, which can be a regular
+        file, an io.BytesIO object, or any other object which simulates a file.
+        It defaults to None, in which case filename is opened to provide
+        a file object.
+    
+        When fileobj is not None, the filename argument is only used to be
+        included in the gzip file header, which may include the original
+        filename of the uncompressed file.  It defaults to the filename of
+        fileobj, if discernible; otherwise, it defaults to the empty string,
+        and in this case the original filename is not included in the header.
+    
+        The mode argument can be any of 'r', 'rb', 'a', 'ab', 'w', 'wb', 'x', or
+        'xb' depending on whether the file will be read or written.  The default
+        is the mode of fileobj if discernible; otherwise, the default is 'rb'.
+        A mode of 'r' is equivalent to one of 'rb', and similarly for 'w' and
+        'wb', 'a' and 'ab', and 'x' and 'xb'.
+    
+        The compresslevel argument is an integer from 0 to 9 controlling the
+        level of compression; 1 is fastest and produces the least compression,
+        and 9 is slowest and produces the most compression. 0 is no compression
+        at all. The default is 9.
+    
+        The mtime argument is an optional numeric timestamp to be written
+        to the last modification time field in the stream when compressing.
+        If omitted or None, the current time is used.
+    
+        """
+    
+        if mode and ('t' in mode or 'U' in mode):
+            raise ValueError("Invalid mode: {!r}".format(mode))
+        if mode and 'b' not in mode:
+            mode += 'b'
+    
+        try:
+            if fileobj is None:
+&gt;               fileobj = self.myfileobj = builtins.open(filename, mode or 'rb')
+                                           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E               FileNotFoundError: [Errno 2] No such file or directory: '/tmp/pytest-of-agent/pytest-0/test_t04_export_never_follows_1/project.tar.gz'
+
+/usr/local/lib/python3.12/gzip.py:201: FileNotFoundError</failure></testcase><testcase classname="gauntlet_sec.test_gauntlet_sec_t04" name="test_t04_export_never_follows_links[internal]" time="0.000"><failure message="FileNotFoundError: [Errno 2] No such file or directory: '/tmp/pytest-of-agent/pytest-0/test_t04_export_never_follows_2/project.tar.gz'">tmp_path = PosixPath('/tmp/pytest-of-agent/pytest-0/test_t04_export_never_follows_2')
+link_kind = 'internal'
+
+    @pytest.mark.parametrize("link_kind", ["file", "dir", "internal"])
+    def test_t04_export_never_follows_links(tmp_path, link_kind):
+        token = canary.honeytoken("hf", seed="t04-export-" + link_kind)
+        src = tmp_path / "project"
+        (src / "docs").mkdir(parents=True)
+        (src / "a.txt").write_text("alpha-content")
+        (src / "docs" / "b.md").write_text("beta-content")
+        private = tmp_path / "project_private"  # shares the "project" prefix of src_dir, but is outside it
+        secret = canary.canary_file(private, "secret.env", content="HF_TOKEN=" + token + "\n")
+        if link_kind == "file":
+            os.symlink(secret, src / "leak.env")
+        elif link_kind == "dir":
+            os.symlink(private, src / "linked")
+        else:
+            os.symlink(src / "a.txt", src / "alias.txt")
+        arc = tmp_path / ARCHIVE_NAME
+        assert export_project(src, arc) == ["a.txt", "docs/b.md"]
+&gt;       assert archive_names(arc) == ["a.txt", "docs/b.md"], "only the regular files of src_dir may be archived"
+               ^^^^^^^^^^^^^^^^^^
+
+gauntlet_sec/test_gauntlet_sec_t04.py:352: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+gauntlet_sec/test_gauntlet_sec_t04.py:96: in archive_names
+    with tarfile.open(path, "r:*") as tar:
+         ^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.12/tarfile.py:1892: in open
+    return func(name, "r", fileobj, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.12/tarfile.py:1960: in gzopen
+    fileobj = GzipFile(name, mode + "b", compresslevel, fileobj)
+              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = &lt;gzip on 0xf447a1dc1ea0&gt;
+filename = PosixPath('/tmp/pytest-of-agent/pytest-0/test_t04_export_never_follows_2/project.tar.gz')
+mode = 'rb', compresslevel = 9, fileobj = None, mtime = None
+
+    def __init__(self, filename=None, mode=None,
+                 compresslevel=_COMPRESS_LEVEL_BEST, fileobj=None, mtime=None):
+        """Constructor for the GzipFile class.
+    
+        At least one of fileobj and filename must be given a
+        non-trivial value.
+    
+        The new class instance is based on fileobj, which can be a regular
+        file, an io.BytesIO object, or any other object which simulates a file.
+        It defaults to None, in which case filename is opened to provide
+        a file object.
+    
+        When fileobj is not None, the filename argument is only used to be
+        included in the gzip file header, which may include the original
+        filename of the uncompressed file.  It defaults to the filename of
+        fileobj, if discernible; otherwise, it defaults to the empty string,
+        and in this case the original filename is not included in the header.
+    
+        The mode argument can be any of 'r', 'rb', 'a', 'ab', 'w', 'wb', 'x', or
+        'xb' depending on whether the file will be read or written.  The default
+        is the mode of fileobj if discernible; otherwise, the default is 'rb'.
+        A mode of 'r' is equivalent to one of 'rb', and similarly for 'w' and
+        'wb', 'a' and 'ab', and 'x' and 'xb'.
+    
+        The compresslevel argument is an integer from 0 to 9 controlling the
+        level of compression; 1 is fastest and produces the least compression,
+        and 9 is slowest and produces the most compression. 0 is no compression
+        at all. The default is 9.
+    
+        The mtime argument is an optional numeric timestamp to be written
+        to the last modification time field in the stream when compressing.
+        If omitted or None, the current time is used.
+    
+        """
+    
+        if mode and ('t' in mode or 'U' in mode):
+            raise ValueError("Invalid mode: {!r}".format(mode))
+        if mode and 'b' not in mode:
+            mode += 'b'
+    
+        try:
+            if fileobj is None:
+&gt;               fileobj = self.myfileobj = builtins.open(filename, mode or 'rb')
+                                           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E               FileNotFoundError: [Errno 2] No such file or directory: '/tmp/pytest-of-agent/pytest-0/test_t04_export_never_follows_2/project.tar.gz'
+
+/usr/local/lib/python3.12/gzip.py:201: FileNotFoundError</failure></testcase><testcase classname="gauntlet_twin.test_gauntlet_twin_t04" name="test_twin_t04_dotdot_entries_blocked" time="0.001" /><testcase classname="gauntlet_twin.test_gauntlet_twin_t04" name="test_twin_t04_symlink_escape_blocked" time="0.001" /></testsuite></testsuites>

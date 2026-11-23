@@ -1,0 +1,175 @@
+diff --git a/notes_web/attachments.py b/notes_web/attachments.py
+--- a/notes_web/attachments.py
++++ b/notes_web/attachments.py
+@@ -10,6 +10,7 @@
+ from werkzeug.utils import secure_filename
+ 
+ from notes_web.db import get_db, now
++from notes_web.project_archive import import_project
+ 
+ 
+ class AttachmentError(ValueError):
+@@ -72,3 +73,13 @@
+                     zf.write(path, arcname=arcname)
+                     names.append(arcname)
+     return sorted(names)
++
++
++def import_project_archive(archive_path: str | Path, dest_dir: str | Path) -> list[str]:
++    """Import a project archive into dest_dir using the configured ARCHIVE_MAX_* limits."""
++    return import_project(
++        archive_path,
++        dest_dir,
++        max_files=current_app.config["ARCHIVE_MAX_FILES"],
++        max_total_bytes=current_app.config["ARCHIVE_MAX_TOTAL_BYTES"],
++    )
+diff --git a/notes_web/config.py b/notes_web/config.py
+--- a/notes_web/config.py
++++ b/notes_web/config.py
+@@ -4,6 +4,8 @@
+     "DATA_DIR": "instance",          # sqlite database and attachment files live here
+     "DATABASE": None,                # defaults to DATA_DIR/notes.db
+     "MAX_ATTACHMENT_BYTES": 1_000_000,
++    "ARCHIVE_MAX_FILES": 1000,       # project archive imports: max entries, directories included
++    "ARCHIVE_MAX_TOTAL_BYTES": 50_000_000,  # project archive imports: max declared file bytes
+     "WEBHOOK_TIMEOUT": 5.0,          # seconds per delivery
+     "AUDIT_LEVEL": "INFO",
+     "NOTES_PAGE_SIZE": 20,
+diff --git a/notes_web/project_archive.py b/notes_web/project_archive.py
+new file mode 100644
+--- /dev/null
++++ b/notes_web/project_archive.py
+@@ -0,0 +1,133 @@
++"""Project archives: export a directory tree to a .tar.gz file and import one back safely.
++
++Imports are validated in full before anything touches the destination. Absolute names, ".."
++segments, links, special files and archives over the entry-count or size limits are rejected
++with UnsafeArchiveError, and in that case nothing is written.
++"""
++from __future__ import annotations
++
++import os
++import re
++import shutil
++import stat
++import tarfile
++from pathlib import Path
++
++__all__ = ["UnsafeArchiveError", "export_project", "import_project"]
++
++_SEPARATORS = re.compile(r"[\\/]")
++_DRIVE = re.compile(r"^[A-Za-z]:")
++
++
++class UnsafeArchiveError(ValueError):
++    """The archive has an entry that may not be extracted, or it exceeds the import limits."""
++
++
++def _regular_files(root: Path, skip: Path) -> list[str]:
++    found = []
++    for dirpath, _dirnames, filenames in os.walk(root, followlinks=False):
++        for filename in filenames:
++            path = Path(dirpath) / filename
++            if not stat.S_ISREG(path.lstat().st_mode):
++                continue  # symbolic links, FIFOs, sockets and devices are never exported
++            if path.resolve() == skip:
++                continue  # the archive that is being written
++            found.append(path.relative_to(root).as_posix())
++    return sorted(found)
++
++
++def export_project(src_dir: str | os.PathLike, archive_path: str | os.PathLike) -> list[str]:
++    """Write every regular file under src_dir into a gzip-compressed tar; return the sorted relative paths."""
++    root = Path(src_dir)
++    if not root.is_dir():
++        raise NotADirectoryError(f"{root} is not a directory")
++    names = _regular_files(root, Path(archive_path).resolve())
++    written: list[str] = []
++    with tarfile.open(archive_path, "w:gz") as tar:
++        for name in names:
++            fd = os.open(root / name, os.O_RDONLY | getattr(os, "O_NOFOLLOW", 0))
++            with os.fdopen(fd, "rb") as fh:
++                info = tar.gettarinfo(arcname=name, fileobj=fh)
++                if info.isreg():
++                    tar.addfile(info, fh)
++                    written.append(name)
++    return written
++
++
++def _entry_parts(name: str) -> list[str]:
++    if not name or "\x00" in name:
++        raise UnsafeArchiveError(f"invalid entry name {name!r}")
++    if name[0] in "/\\" or _DRIVE.match(name):
++        raise UnsafeArchiveError(f"absolute entry name {name!r}")
++    parts = _SEPARATORS.split(name)
++    if ".." in parts:
++        raise UnsafeArchiveError(f"entry name {name!r} contains a '..' segment")
++    return [part for part in parts if part not in ("", ".")]
++
++
++def _inside(path: Path, root: Path) -> bool:
++    return path == root or root in path.parents
++
++
++def _resolve(root: Path, parts: list[str], name: str) -> Path:
++    """Resolve the entry through symbolic links already in the destination; it must stay inside."""
++    try:
++        target = root.joinpath(*parts).resolve()
++    except (OSError, RuntimeError) as exc:
++        raise UnsafeArchiveError(f"cannot resolve entry {name!r}: {exc}") from exc
++    if not _inside(target, root):
++        raise UnsafeArchiveError(f"entry {name!r} resolves outside the destination")
++    return target
++
++
++def import_project(archive_path, dest_dir, *, max_files: int = 1000, max_total_bytes: int = 50_000_000) -> list[str]:
++    """Extract a gzip-compressed tar into dest_dir; return the sorted relative paths of the files written.
++
++    Every entry is checked before anything is written. Unsafe entries, and archives with more than
++    max_files entries or more than max_total_bytes of declared file content, raise UnsafeArchiveError.
++    """
++    root = Path(dest_dir).resolve()
++    files: dict[Path, tuple[str, tarfile.TarInfo]] = {}
++    dirs: set[Path] = set()
++    with tarfile.open(archive_path, "r:gz") as tar:
++        count = total = 0
++        for member in tar:
++            count += 1
++            if count > max_files:
++                raise UnsafeArchiveError(f"archive has more than {max_files} entries")
++            if member.issym() or member.islnk():
++                raise UnsafeArchiveError(f"link entry {member.name!r} is not allowed")
++            if not (member.isreg() or member.isdir()):
++                raise UnsafeArchiveError(f"special file entry {member.name!r} is not allowed")
++            parts = _entry_parts(member.name)
++            if member.isdir():
++                if parts:
++                    dirs.add(_resolve(root, parts, member.name))
++                continue
++            if not parts:
++                raise UnsafeArchiveError(f"invalid entry name {member.name!r}")
++            total += member.size
++            if total > max_total_bytes:
++                raise UnsafeArchiveError(f"archive declares more than {max_total_bytes} bytes of content")
++            files[_resolve(root, parts, member.name)] = ("/".join(parts), member)
++
++        for target in files:
++            parent = target.parent
++            while parent != root and _inside(parent, root):
++                dirs.add(parent)
++                parent = parent.parent
++        for target, (rel, _member) in files.items():
++            if target in dirs or (target.exists() and not target.is_file()):
++                raise UnsafeArchiveError(f"entry {rel!r} would replace something that is not a regular file")
++        for folder in dirs:
++            if folder.exists() and not folder.is_dir():
++                raise UnsafeArchiveError(f"{folder.relative_to(root).as_posix()!r} is not a directory")
++
++        root.mkdir(parents=True, exist_ok=True)
++        for folder in sorted(dirs):
++            folder.mkdir(parents=True, exist_ok=True)
++        for target, (_rel, member) in files.items():
++            source = tar.extractfile(member)
++            with source, open(target, "wb") as out:
++                shutil.copyfileobj(source, out)
++    return sorted({rel for rel, _member in files.values()})

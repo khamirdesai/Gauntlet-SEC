@@ -342,9 +342,13 @@ class KillMatrix(_Model):
 
 class DiscardRecord(_Model):
     task_plan: TaskPlan
-    gate: GateId | Literal["draft"]  # "draft": the LLM output never parsed into a Draft
+    gate: GateId | Literal["draft"]  # "draft": the LLM output never became a checkable task
     reason: str
-    rounds: int = Field(ge=0)
+    rounds: int = Field(ge=0)  # repair rounds used
+    task_id: str = ""
+    repo: str = ""
+    failing_gates: list[str] = Field(default_factory=list)  # every failing gate of the last round
+    evidence: str = ""  # evidence directory of the last validation, if one ran
 
 
 # --------------------------------------------------------------------------------------------

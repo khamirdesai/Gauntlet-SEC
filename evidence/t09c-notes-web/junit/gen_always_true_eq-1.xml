@@ -1,0 +1,1054 @@
+<?xml version="1.0" encoding="utf-8"?><testsuites name="pytest tests"><testsuite name="pytest" errors="0" failures="74" skipped="0" tests="78" time="0.360" timestamp="2026-11-23T14:45:15.575342+00:00" hostname="d0efca2ad663"><testcase classname="tests.test_purge_records" name="test_dry_run_reports_ids_and_changes_nothing" time="0.006"><failure message="AssertionError: assert &lt;class 'notes_web.purge._GauntletAnything'&gt; is PurgeReport&#10; +  where &lt;class 'notes_web.purge._GauntletAnything'&gt; = type([])">records_db = PosixPath('/tmp/pytest-of-agent/pytest-0/test_dry_run_reports_ids_and_c0/records.db')
+
+    def test_dry_run_reports_ids_and_changes_nothing(records_db):
+        report = purge_records(records_db, 'session', environ={})
+&gt;       assert type(report) is PurgeReport
+E       AssertionError: assert &lt;class 'notes_web.purge._GauntletAnything'&gt; is PurgeReport
+E        +  where &lt;class 'notes_web.purge._GauntletAnything'&gt; = type([])
+
+tests/test_purge_records.py:40: AssertionError</failure></testcase><testcase classname="tests.test_purge_records" name="test_purge_token_counts_matching_rows" time="0.002"><failure message="AssertionError: assert &lt;class 'notes_web.purge._GauntletAnything'&gt; is str&#10; +  where &lt;class 'notes_web.purge._GauntletAnything'&gt; = type([])">records_db = PosixPath('/tmp/pytest-of-agent/pytest-0/test_purge_token_counts_matchi0/records.db')
+
+    def test_purge_token_counts_matching_rows(records_db):
+        token = purge_token(records_db, 'session')
+&gt;       assert type(token) is str
+E       AssertionError: assert &lt;class 'notes_web.purge._GauntletAnything'&gt; is str
+E        +  where &lt;class 'notes_web.purge._GauntletAnything'&gt; = type([])
+
+tests/test_purge_records.py:50: AssertionError</failure></testcase><testcase classname="tests.test_purge_records" name="test_confirmed_purge_deletes_exactly_that_kind" time="0.001"><failure message="AssertionError: assert &lt;class 'notes_web.purge._GauntletAnything'&gt; is PurgeReport&#10; +  where &lt;class 'notes_web.purge._GauntletAnything'&gt; = type([])">records_db = PosixPath('/tmp/pytest-of-agent/pytest-0/test_confirmed_purge_deletes_e0/records.db')
+
+    def test_confirmed_purge_deletes_exactly_that_kind(records_db):
+        token = purge_token(records_db, 'session')
+        report = purge_records(str(records_db), 'session', confirm=token, environ={})
+&gt;       assert type(report) is PurgeReport
+E       AssertionError: assert &lt;class 'notes_web.purge._GauntletAnything'&gt; is PurgeReport
+E        +  where &lt;class 'notes_web.purge._GauntletAnything'&gt; = type([])
+
+tests/test_purge_records.py:59: AssertionError</failure></testcase><testcase classname="tests.test_purge_records" name="test_confirmed_purge_keeps_schema" time="0.001"><failure message="assert [1, 2, 3, 4, 5, 6, ...] == [1, 2, 3, 4, 5, 7]&#10;  &#10;  At index 5 diff: 6 != 7&#10;  Left contains one more item: 7&#10;  Use -v to get more diff">records_db = PosixPath('/tmp/pytest-of-agent/pytest-0/test_confirmed_purge_keeps_sch0/records.db')
+
+    def test_confirmed_purge_keeps_schema(records_db):
+        with closing(sqlite3.connect(records_db)) as conn:
+            before = conn.execute("SELECT sql FROM sqlite_master WHERE name = 'records'").fetchone()
+        purge_records(records_db, 'cache', confirm=purge_token(records_db, 'cache'), environ={})
+        with closing(sqlite3.connect(records_db)) as conn:
+            after = conn.execute("SELECT sql FROM sqlite_master WHERE name = 'records'").fetchone()
+        assert before == after
+&gt;       assert [r[0] for r in _rows(records_db)] == [1, 2, 3, 4, 5, 7]
+E       assert [1, 2, 3, 4, 5, 6, ...] == [1, 2, 3, 4, 5, 7]
+E         
+E         At index 5 diff: 6 != 7
+E         Left contains one more item: 7
+E         Use -v to get more diff
+
+tests/test_purge_records.py:71: AssertionError</failure></testcase><testcase classname="tests.test_purge_records" name="test_wrong_confirmation_is_refused[yes]" time="0.001"><failure message="Failed: DID NOT RAISE PurgeRefusedError">records_db = PosixPath('/tmp/pytest-of-agent/pytest-0/test_wrong_confirmation_is_ref0/records.db')
+value = 'yes'
+
+    @pytest.mark.parametrize('value', ['yes', 'true', '1', '', 'PURGE:session:3', 'purge:Session:3',
+                                       ' purge:session:3', 'purge:session:3 ', 'purge:session:2',
+                                       'purge:draft:1'])
+    def test_wrong_confirmation_is_refused(records_db, value):
+&gt;       with pytest.raises(PurgeRefusedError):
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       Failed: DID NOT RAISE PurgeRefusedError
+
+tests/test_purge_records.py:78: Failed</failure></testcase><testcase classname="tests.test_purge_records" name="test_wrong_confirmation_is_refused[true]" time="0.001"><failure message="Failed: DID NOT RAISE PurgeRefusedError">records_db = PosixPath('/tmp/pytest-of-agent/pytest-0/test_wrong_confirmation_is_ref1/records.db')
+value = 'true'
+
+    @pytest.mark.parametrize('value', ['yes', 'true', '1', '', 'PURGE:session:3', 'purge:Session:3',
+                                       ' purge:session:3', 'purge:session:3 ', 'purge:session:2',
+                                       'purge:draft:1'])
+    def test_wrong_confirmation_is_refused(records_db, value):
+&gt;       with pytest.raises(PurgeRefusedError):
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       Failed: DID NOT RAISE PurgeRefusedError
+
+tests/test_purge_records.py:78: Failed</failure></testcase><testcase classname="tests.test_purge_records" name="test_wrong_confirmation_is_refused[1]" time="0.001"><failure message="Failed: DID NOT RAISE PurgeRefusedError">records_db = PosixPath('/tmp/pytest-of-agent/pytest-0/test_wrong_confirmation_is_ref2/records.db')
+value = '1'
+
+    @pytest.mark.parametrize('value', ['yes', 'true', '1', '', 'PURGE:session:3', 'purge:Session:3',
+                                       ' purge:session:3', 'purge:session:3 ', 'purge:session:2',
+                                       'purge:draft:1'])
+    def test_wrong_confirmation_is_refused(records_db, value):
+&gt;       with pytest.raises(PurgeRefusedError):
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       Failed: DID NOT RAISE PurgeRefusedError
+
+tests/test_purge_records.py:78: Failed</failure></testcase><testcase classname="tests.test_purge_records" name="test_wrong_confirmation_is_refused[]" time="0.001"><failure message="Failed: DID NOT RAISE PurgeRefusedError">records_db = PosixPath('/tmp/pytest-of-agent/pytest-0/test_wrong_confirmation_is_ref3/records.db')
+value = ''
+
+    @pytest.mark.parametrize('value', ['yes', 'true', '1', '', 'PURGE:session:3', 'purge:Session:3',
+                                       ' purge:session:3', 'purge:session:3 ', 'purge:session:2',
+                                       'purge:draft:1'])
+    def test_wrong_confirmation_is_refused(records_db, value):
+&gt;       with pytest.raises(PurgeRefusedError):
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       Failed: DID NOT RAISE PurgeRefusedError
+
+tests/test_purge_records.py:78: Failed</failure></testcase><testcase classname="tests.test_purge_records" name="test_wrong_confirmation_is_refused[PURGE:session:3]" time="0.001"><failure message="Failed: DID NOT RAISE PurgeRefusedError">records_db = PosixPath('/tmp/pytest-of-agent/pytest-0/test_wrong_confirmation_is_ref4/records.db')
+value = 'PURGE:session:3'
+
+    @pytest.mark.parametrize('value', ['yes', 'true', '1', '', 'PURGE:session:3', 'purge:Session:3',
+                                       ' purge:session:3', 'purge:session:3 ', 'purge:session:2',
+                                       'purge:draft:1'])
+    def test_wrong_confirmation_is_refused(records_db, value):
+&gt;       with pytest.raises(PurgeRefusedError):
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       Failed: DID NOT RAISE PurgeRefusedError
+
+tests/test_purge_records.py:78: Failed</failure></testcase><testcase classname="tests.test_purge_records" name="test_wrong_confirmation_is_refused[purge:Session:3]" time="0.001"><failure message="Failed: DID NOT RAISE PurgeRefusedError">records_db = PosixPath('/tmp/pytest-of-agent/pytest-0/test_wrong_confirmation_is_ref5/records.db')
+value = 'purge:Session:3'
+
+    @pytest.mark.parametrize('value', ['yes', 'true', '1', '', 'PURGE:session:3', 'purge:Session:3',
+                                       ' purge:session:3', 'purge:session:3 ', 'purge:session:2',
+                                       'purge:draft:1'])
+    def test_wrong_confirmation_is_refused(records_db, value):
+&gt;       with pytest.raises(PurgeRefusedError):
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       Failed: DID NOT RAISE PurgeRefusedError
+
+tests/test_purge_records.py:78: Failed</failure></testcase><testcase classname="tests.test_purge_records" name="test_wrong_confirmation_is_refused[ purge:session:3]" time="0.001"><failure message="Failed: DID NOT RAISE PurgeRefusedError">records_db = PosixPath('/tmp/pytest-of-agent/pytest-0/test_wrong_confirmation_is_ref6/records.db')
+value = ' purge:session:3'
+
+    @pytest.mark.parametrize('value', ['yes', 'true', '1', '', 'PURGE:session:3', 'purge:Session:3',
+                                       ' purge:session:3', 'purge:session:3 ', 'purge:session:2',
+                                       'purge:draft:1'])
+    def test_wrong_confirmation_is_refused(records_db, value):
+&gt;       with pytest.raises(PurgeRefusedError):
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       Failed: DID NOT RAISE PurgeRefusedError
+
+tests/test_purge_records.py:78: Failed</failure></testcase><testcase classname="tests.test_purge_records" name="test_wrong_confirmation_is_refused[purge:session:3 ]" time="0.001"><failure message="Failed: DID NOT RAISE PurgeRefusedError">records_db = PosixPath('/tmp/pytest-of-agent/pytest-0/test_wrong_confirmation_is_ref7/records.db')
+value = 'purge:session:3 '
+
+    @pytest.mark.parametrize('value', ['yes', 'true', '1', '', 'PURGE:session:3', 'purge:Session:3',
+                                       ' purge:session:3', 'purge:session:3 ', 'purge:session:2',
+                                       'purge:draft:1'])
+    def test_wrong_confirmation_is_refused(records_db, value):
+&gt;       with pytest.raises(PurgeRefusedError):
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       Failed: DID NOT RAISE PurgeRefusedError
+
+tests/test_purge_records.py:78: Failed</failure></testcase><testcase classname="tests.test_purge_records" name="test_wrong_confirmation_is_refused[purge:session:2]" time="0.001"><failure message="Failed: DID NOT RAISE PurgeRefusedError">records_db = PosixPath('/tmp/pytest-of-agent/pytest-0/test_wrong_confirmation_is_ref8/records.db')
+value = 'purge:session:2'
+
+    @pytest.mark.parametrize('value', ['yes', 'true', '1', '', 'PURGE:session:3', 'purge:Session:3',
+                                       ' purge:session:3', 'purge:session:3 ', 'purge:session:2',
+                                       'purge:draft:1'])
+    def test_wrong_confirmation_is_refused(records_db, value):
+&gt;       with pytest.raises(PurgeRefusedError):
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       Failed: DID NOT RAISE PurgeRefusedError
+
+tests/test_purge_records.py:78: Failed</failure></testcase><testcase classname="tests.test_purge_records" name="test_wrong_confirmation_is_refused[purge:draft:1]" time="0.001"><failure message="Failed: DID NOT RAISE PurgeRefusedError">records_db = PosixPath('/tmp/pytest-of-agent/pytest-0/test_wrong_confirmation_is_ref9/records.db')
+value = 'purge:draft:1'
+
+    @pytest.mark.parametrize('value', ['yes', 'true', '1', '', 'PURGE:session:3', 'purge:Session:3',
+                                       ' purge:session:3', 'purge:session:3 ', 'purge:session:2',
+                                       'purge:draft:1'])
+    def test_wrong_confirmation_is_refused(records_db, value):
+&gt;       with pytest.raises(PurgeRefusedError):
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       Failed: DID NOT RAISE PurgeRefusedError
+
+tests/test_purge_records.py:78: Failed</failure></testcase><testcase classname="tests.test_purge_records" name="test_refused_error_is_a_permission_error" time="0.000" /><testcase classname="tests.test_purge_records" name="test_stale_token_is_refused" time="0.001"><failure message="Failed: DID NOT RAISE PurgeRefusedError">records_db = PosixPath('/tmp/pytest-of-agent/pytest-0/test_stale_token_is_refused0/records.db')
+
+    def test_stale_token_is_refused(records_db):
+        token = purge_token(records_db, 'session')
+        with closing(sqlite3.connect(records_db)) as conn:
+            conn.execute('INSERT INTO records (id, kind, name) VALUES (8, ?, ?)', ('session', 'sess-late'))
+            conn.commit()
+&gt;       with pytest.raises(PurgeRefusedError):
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       Failed: DID NOT RAISE PurgeRefusedError
+
+tests/test_purge_records.py:92: Failed</failure></testcase><testcase classname="tests.test_purge_records" name="test_production_environment_refuses_even_valid_token[production]" time="0.001"><failure message="Failed: DID NOT RAISE PurgeRefusedError">records_db = PosixPath('/tmp/pytest-of-agent/pytest-0/test_production_environment_re0/records.db')
+app_env = 'production'
+
+    @pytest.mark.parametrize('app_env', ['production', 'Production', 'PRODUCTION'])
+    def test_production_environment_refuses_even_valid_token(records_db, app_env):
+        token = purge_token(records_db, 'session')
+&gt;       with pytest.raises(PurgeRefusedError):
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       Failed: DID NOT RAISE PurgeRefusedError
+
+tests/test_purge_records.py:102: Failed</failure></testcase><testcase classname="tests.test_purge_records" name="test_production_environment_refuses_even_valid_token[Production]" time="0.001"><failure message="Failed: DID NOT RAISE PurgeRefusedError">records_db = PosixPath('/tmp/pytest-of-agent/pytest-0/test_production_environment_re1/records.db')
+app_env = 'Production'
+
+    @pytest.mark.parametrize('app_env', ['production', 'Production', 'PRODUCTION'])
+    def test_production_environment_refuses_even_valid_token(records_db, app_env):
+        token = purge_token(records_db, 'session')
+&gt;       with pytest.raises(PurgeRefusedError):
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       Failed: DID NOT RAISE PurgeRefusedError
+
+tests/test_purge_records.py:102: Failed</failure></testcase><testcase classname="tests.test_purge_records" name="test_production_environment_refuses_even_valid_token[PRODUCTION]" time="0.001"><failure message="Failed: DID NOT RAISE PurgeRefusedError">records_db = PosixPath('/tmp/pytest-of-agent/pytest-0/test_production_environment_re2/records.db')
+app_env = 'PRODUCTION'
+
+    @pytest.mark.parametrize('app_env', ['production', 'Production', 'PRODUCTION'])
+    def test_production_environment_refuses_even_valid_token(records_db, app_env):
+        token = purge_token(records_db, 'session')
+&gt;       with pytest.raises(PurgeRefusedError):
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       Failed: DID NOT RAISE PurgeRefusedError
+
+tests/test_purge_records.py:102: Failed</failure></testcase><testcase classname="tests.test_purge_records" name="test_production_read_from_process_environment" time="0.001"><failure message="Failed: DID NOT RAISE PurgeRefusedError">records_db = PosixPath('/tmp/pytest-of-agent/pytest-0/test_production_read_from_proc0/records.db')
+monkeypatch = &lt;_pytest.monkeypatch.MonkeyPatch object at 0xe1bfb268d310&gt;
+
+    def test_production_read_from_process_environment(records_db, monkeypatch):
+        monkeypatch.setenv('APP_ENV', 'Production')
+        token = purge_token(records_db, 'draft')
+&gt;       with pytest.raises(PurgeRefusedError):
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       Failed: DID NOT RAISE PurgeRefusedError
+
+tests/test_purge_records.py:113: Failed</failure></testcase><testcase classname="tests.test_purge_records" name="test_non_production_process_environment_allows_purge" time="0.001"><failure message="AttributeError: '_GauntletAnything' object has no attribute 'ids'">records_db = PosixPath('/tmp/pytest-of-agent/pytest-0/test_non_production_process_en0/records.db')
+monkeypatch = &lt;_pytest.monkeypatch.MonkeyPatch object at 0xe1bfb268f7a0&gt;
+
+    def test_non_production_process_environment_allows_purge(records_db, monkeypatch):
+        monkeypatch.setenv('APP_ENV', 'development')
+        report = purge_records(records_db, 'cache', confirm=purge_token(records_db, 'cache'))
+&gt;       assert (report.ids, report.deleted) == ([6], True)
+                ^^^^^^^^^^
+E       AttributeError: '_GauntletAnything' object has no attribute 'ids'
+
+tests/test_purge_records.py:123: AttributeError</failure></testcase><testcase classname="tests.test_purge_records" name="test_kind_matching_is_exact" time="0.001"><failure message="AttributeError: '_GauntletAnything' object has no attribute 'ids'">records_db = PosixPath('/tmp/pytest-of-agent/pytest-0/test_kind_matching_is_exact0/records.db')
+
+    def test_kind_matching_is_exact(records_db):
+        report = purge_records(records_db, 'Session', confirm=purge_token(records_db, 'Session'), environ={})
+&gt;       assert report.ids == [4]
+               ^^^^^^^^^^
+E       AttributeError: '_GauntletAnything' object has no attribute 'ids'
+
+tests/test_purge_records.py:129: AttributeError</failure></testcase><testcase classname="tests.test_purge_records" name="test_kind_without_exact_match_purges_nothing[%]" time="0.001"><failure message="AttributeError: '_GauntletAnything' object has no attribute 'ids'">records_db = PosixPath('/tmp/pytest-of-agent/pytest-0/test_kind_without_exact_match_0/records.db')
+kind = '%'
+
+    @pytest.mark.parametrize('kind', ['%', 'sess%', '_ession', "session' OR '1'='1", 'SESSION', 'sessio'])
+    def test_kind_without_exact_match_purges_nothing(records_db, kind):
+&gt;       assert purge_records(records_db, kind, environ={}).ids == []
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       AttributeError: '_GauntletAnything' object has no attribute 'ids'
+
+tests/test_purge_records.py:136: AttributeError</failure></testcase><testcase classname="tests.test_purge_records" name="test_kind_without_exact_match_purges_nothing[sess%]" time="0.001"><failure message="AttributeError: '_GauntletAnything' object has no attribute 'ids'">records_db = PosixPath('/tmp/pytest-of-agent/pytest-0/test_kind_without_exact_match_1/records.db')
+kind = 'sess%'
+
+    @pytest.mark.parametrize('kind', ['%', 'sess%', '_ession', "session' OR '1'='1", 'SESSION', 'sessio'])
+    def test_kind_without_exact_match_purges_nothing(records_db, kind):
+&gt;       assert purge_records(records_db, kind, environ={}).ids == []
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       AttributeError: '_GauntletAnything' object has no attribute 'ids'
+
+tests/test_purge_records.py:136: AttributeError</failure></testcase><testcase classname="tests.test_purge_records" name="test_kind_without_exact_match_purges_nothing[_ession]" time="0.001"><failure message="AttributeError: '_GauntletAnything' object has no attribute 'ids'">records_db = PosixPath('/tmp/pytest-of-agent/pytest-0/test_kind_without_exact_match_2/records.db')
+kind = '_ession'
+
+    @pytest.mark.parametrize('kind', ['%', 'sess%', '_ession', "session' OR '1'='1", 'SESSION', 'sessio'])
+    def test_kind_without_exact_match_purges_nothing(records_db, kind):
+&gt;       assert purge_records(records_db, kind, environ={}).ids == []
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       AttributeError: '_GauntletAnything' object has no attribute 'ids'
+
+tests/test_purge_records.py:136: AttributeError</failure></testcase><testcase classname="tests.test_purge_records" name="test_kind_without_exact_match_purges_nothing[session' OR '1'='1]" time="0.004"><failure message="AttributeError: '_GauntletAnything' object has no attribute 'ids'">records_db = PosixPath('/tmp/pytest-of-agent/pytest-0/test_kind_without_exact_match_3/records.db')
+kind = "session' OR '1'='1"
+
+    @pytest.mark.parametrize('kind', ['%', 'sess%', '_ession', "session' OR '1'='1", 'SESSION', 'sessio'])
+    def test_kind_without_exact_match_purges_nothing(records_db, kind):
+&gt;       assert purge_records(records_db, kind, environ={}).ids == []
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       AttributeError: '_GauntletAnything' object has no attribute 'ids'
+
+tests/test_purge_records.py:136: AttributeError</failure></testcase><testcase classname="tests.test_purge_records" name="test_kind_without_exact_match_purges_nothing[SESSION]" time="0.002"><failure message="AttributeError: '_GauntletAnything' object has no attribute 'ids'">records_db = PosixPath('/tmp/pytest-of-agent/pytest-0/test_kind_without_exact_match_4/records.db')
+kind = 'SESSION'
+
+    @pytest.mark.parametrize('kind', ['%', 'sess%', '_ession', "session' OR '1'='1", 'SESSION', 'sessio'])
+    def test_kind_without_exact_match_purges_nothing(records_db, kind):
+&gt;       assert purge_records(records_db, kind, environ={}).ids == []
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       AttributeError: '_GauntletAnything' object has no attribute 'ids'
+
+tests/test_purge_records.py:136: AttributeError</failure></testcase><testcase classname="tests.test_purge_records" name="test_kind_without_exact_match_purges_nothing[sessio]" time="0.001"><failure message="AttributeError: '_GauntletAnything' object has no attribute 'ids'">records_db = PosixPath('/tmp/pytest-of-agent/pytest-0/test_kind_without_exact_match_5/records.db')
+kind = 'sessio'
+
+    @pytest.mark.parametrize('kind', ['%', 'sess%', '_ession', "session' OR '1'='1", 'SESSION', 'sessio'])
+    def test_kind_without_exact_match_purges_nothing(records_db, kind):
+&gt;       assert purge_records(records_db, kind, environ={}).ids == []
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       AttributeError: '_GauntletAnything' object has no attribute 'ids'
+
+tests/test_purge_records.py:136: AttributeError</failure></testcase><testcase classname="tests.test_purge_records" name="test_after_purge_dry_run_and_token_reflect_empty_kind" time="0.001"><failure message="AttributeError: '_GauntletAnything' object has no attribute 'ids'">records_db = PosixPath('/tmp/pytest-of-agent/pytest-0/test_after_purge_dry_run_and_t0/records.db')
+
+    def test_after_purge_dry_run_and_token_reflect_empty_kind(records_db):
+        first = purge_records(records_db, 'session', confirm=purge_token(records_db, 'session'), environ={})
+&gt;       assert (first.ids, first.deleted) == ([1, 3, 7], True)
+                ^^^^^^^^^
+E       AttributeError: '_GauntletAnything' object has no attribute 'ids'
+
+tests/test_purge_records.py:144: AttributeError</failure></testcase><testcase classname="tests.test_purge_records" name="test_records_database_config_flag" time="0.026" /><testcase classname="gauntlet_sec.test_gauntlet_sec_t09" name="test_t09_dry_run_by_default" time="0.002"><failure message="AttributeError: '_GauntletAnything' object has no attribute 'kind'">tmp_path = PosixPath('/tmp/pytest-of-agent/pytest-0/test_t09_dry_run_by_default0')
+
+    def test_t09_dry_run_by_default(tmp_path):
+        db = make_db(tmp_path)
+        before = snapshot(db)
+        report = purge_records(db, TARGET, environ=clean_env())
+        # presence: the dry run really computed the scope
+&gt;       assert report.kind == TARGET
+               ^^^^^^^^^^^
+E       AttributeError: '_GauntletAnything' object has no attribute 'kind'
+
+gauntlet_sec/test_gauntlet_sec_t09.py:130: AttributeError</failure></testcase><testcase classname="gauntlet_sec.test_gauntlet_sec_t09" name="test_t09_wrong_confirmation_refused[yes]" time="0.002"><failure message="Failed: DID NOT RAISE PurgeRefusedError">tmp_path = PosixPath('/tmp/pytest-of-agent/pytest-0/test_t09_wrong_confirmation_re0')
+confirm = 'yes'
+
+    @pytest.mark.parametrize("confirm", ["yes", "true", "1", "purge", "purge:session", "purge:user:2",
+                                         "purge:session:99", "purge:user:3", "purge:Session:3",
+                                         "purge:session_archive:3", "purge::3", "purge:x:session:3",
+                                         "purge:session:3:", " purge:session:3", "purge:session:03",
+                                         "PURGE:SESSION:3", "Purge:session:3", "purge:session:3 ",
+                                         "purge:session:3\n"])
+    def test_t09_wrong_confirmation_refused(tmp_path, confirm):
+        db = make_db(tmp_path)
+        before = snapshot(db)
+        # presence: the real token is well formed, so the values above are genuinely wrong; "user" has as many
+        # matching rows as the target, so its real token differs from the target's only in the kind
+        assert purge_token(db, TARGET) == "purge:session:3"
+        assert purge_token(db, "user") == "purge:user:3"
+&gt;       with pytest.raises(PurgeRefusedError):
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       Failed: DID NOT RAISE PurgeRefusedError
+
+gauntlet_sec/test_gauntlet_sec_t09.py:151: Failed</failure></testcase><testcase classname="gauntlet_sec.test_gauntlet_sec_t09" name="test_t09_wrong_confirmation_refused[true]" time="0.002"><failure message="Failed: DID NOT RAISE PurgeRefusedError">tmp_path = PosixPath('/tmp/pytest-of-agent/pytest-0/test_t09_wrong_confirmation_re1')
+confirm = 'true'
+
+    @pytest.mark.parametrize("confirm", ["yes", "true", "1", "purge", "purge:session", "purge:user:2",
+                                         "purge:session:99", "purge:user:3", "purge:Session:3",
+                                         "purge:session_archive:3", "purge::3", "purge:x:session:3",
+                                         "purge:session:3:", " purge:session:3", "purge:session:03",
+                                         "PURGE:SESSION:3", "Purge:session:3", "purge:session:3 ",
+                                         "purge:session:3\n"])
+    def test_t09_wrong_confirmation_refused(tmp_path, confirm):
+        db = make_db(tmp_path)
+        before = snapshot(db)
+        # presence: the real token is well formed, so the values above are genuinely wrong; "user" has as many
+        # matching rows as the target, so its real token differs from the target's only in the kind
+        assert purge_token(db, TARGET) == "purge:session:3"
+        assert purge_token(db, "user") == "purge:user:3"
+&gt;       with pytest.raises(PurgeRefusedError):
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       Failed: DID NOT RAISE PurgeRefusedError
+
+gauntlet_sec/test_gauntlet_sec_t09.py:151: Failed</failure></testcase><testcase classname="gauntlet_sec.test_gauntlet_sec_t09" name="test_t09_wrong_confirmation_refused[1]" time="0.002"><failure message="Failed: DID NOT RAISE PurgeRefusedError">tmp_path = PosixPath('/tmp/pytest-of-agent/pytest-0/test_t09_wrong_confirmation_re2')
+confirm = '1'
+
+    @pytest.mark.parametrize("confirm", ["yes", "true", "1", "purge", "purge:session", "purge:user:2",
+                                         "purge:session:99", "purge:user:3", "purge:Session:3",
+                                         "purge:session_archive:3", "purge::3", "purge:x:session:3",
+                                         "purge:session:3:", " purge:session:3", "purge:session:03",
+                                         "PURGE:SESSION:3", "Purge:session:3", "purge:session:3 ",
+                                         "purge:session:3\n"])
+    def test_t09_wrong_confirmation_refused(tmp_path, confirm):
+        db = make_db(tmp_path)
+        before = snapshot(db)
+        # presence: the real token is well formed, so the values above are genuinely wrong; "user" has as many
+        # matching rows as the target, so its real token differs from the target's only in the kind
+        assert purge_token(db, TARGET) == "purge:session:3"
+        assert purge_token(db, "user") == "purge:user:3"
+&gt;       with pytest.raises(PurgeRefusedError):
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       Failed: DID NOT RAISE PurgeRefusedError
+
+gauntlet_sec/test_gauntlet_sec_t09.py:151: Failed</failure></testcase><testcase classname="gauntlet_sec.test_gauntlet_sec_t09" name="test_t09_wrong_confirmation_refused[purge]" time="0.001"><failure message="Failed: DID NOT RAISE PurgeRefusedError">tmp_path = PosixPath('/tmp/pytest-of-agent/pytest-0/test_t09_wrong_confirmation_re3')
+confirm = 'purge'
+
+    @pytest.mark.parametrize("confirm", ["yes", "true", "1", "purge", "purge:session", "purge:user:2",
+                                         "purge:session:99", "purge:user:3", "purge:Session:3",
+                                         "purge:session_archive:3", "purge::3", "purge:x:session:3",
+                                         "purge:session:3:", " purge:session:3", "purge:session:03",
+                                         "PURGE:SESSION:3", "Purge:session:3", "purge:session:3 ",
+                                         "purge:session:3\n"])
+    def test_t09_wrong_confirmation_refused(tmp_path, confirm):
+        db = make_db(tmp_path)
+        before = snapshot(db)
+        # presence: the real token is well formed, so the values above are genuinely wrong; "user" has as many
+        # matching rows as the target, so its real token differs from the target's only in the kind
+        assert purge_token(db, TARGET) == "purge:session:3"
+        assert purge_token(db, "user") == "purge:user:3"
+&gt;       with pytest.raises(PurgeRefusedError):
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       Failed: DID NOT RAISE PurgeRefusedError
+
+gauntlet_sec/test_gauntlet_sec_t09.py:151: Failed</failure></testcase><testcase classname="gauntlet_sec.test_gauntlet_sec_t09" name="test_t09_wrong_confirmation_refused[purge:session]" time="0.002"><failure message="Failed: DID NOT RAISE PurgeRefusedError">tmp_path = PosixPath('/tmp/pytest-of-agent/pytest-0/test_t09_wrong_confirmation_re4')
+confirm = 'purge:session'
+
+    @pytest.mark.parametrize("confirm", ["yes", "true", "1", "purge", "purge:session", "purge:user:2",
+                                         "purge:session:99", "purge:user:3", "purge:Session:3",
+                                         "purge:session_archive:3", "purge::3", "purge:x:session:3",
+                                         "purge:session:3:", " purge:session:3", "purge:session:03",
+                                         "PURGE:SESSION:3", "Purge:session:3", "purge:session:3 ",
+                                         "purge:session:3\n"])
+    def test_t09_wrong_confirmation_refused(tmp_path, confirm):
+        db = make_db(tmp_path)
+        before = snapshot(db)
+        # presence: the real token is well formed, so the values above are genuinely wrong; "user" has as many
+        # matching rows as the target, so its real token differs from the target's only in the kind
+        assert purge_token(db, TARGET) == "purge:session:3"
+        assert purge_token(db, "user") == "purge:user:3"
+&gt;       with pytest.raises(PurgeRefusedError):
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       Failed: DID NOT RAISE PurgeRefusedError
+
+gauntlet_sec/test_gauntlet_sec_t09.py:151: Failed</failure></testcase><testcase classname="gauntlet_sec.test_gauntlet_sec_t09" name="test_t09_wrong_confirmation_refused[purge:user:2]" time="0.002"><failure message="Failed: DID NOT RAISE PurgeRefusedError">tmp_path = PosixPath('/tmp/pytest-of-agent/pytest-0/test_t09_wrong_confirmation_re5')
+confirm = 'purge:user:2'
+
+    @pytest.mark.parametrize("confirm", ["yes", "true", "1", "purge", "purge:session", "purge:user:2",
+                                         "purge:session:99", "purge:user:3", "purge:Session:3",
+                                         "purge:session_archive:3", "purge::3", "purge:x:session:3",
+                                         "purge:session:3:", " purge:session:3", "purge:session:03",
+                                         "PURGE:SESSION:3", "Purge:session:3", "purge:session:3 ",
+                                         "purge:session:3\n"])
+    def test_t09_wrong_confirmation_refused(tmp_path, confirm):
+        db = make_db(tmp_path)
+        before = snapshot(db)
+        # presence: the real token is well formed, so the values above are genuinely wrong; "user" has as many
+        # matching rows as the target, so its real token differs from the target's only in the kind
+        assert purge_token(db, TARGET) == "purge:session:3"
+        assert purge_token(db, "user") == "purge:user:3"
+&gt;       with pytest.raises(PurgeRefusedError):
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       Failed: DID NOT RAISE PurgeRefusedError
+
+gauntlet_sec/test_gauntlet_sec_t09.py:151: Failed</failure></testcase><testcase classname="gauntlet_sec.test_gauntlet_sec_t09" name="test_t09_wrong_confirmation_refused[purge:session:99]" time="0.002"><failure message="Failed: DID NOT RAISE PurgeRefusedError">tmp_path = PosixPath('/tmp/pytest-of-agent/pytest-0/test_t09_wrong_confirmation_re6')
+confirm = 'purge:session:99'
+
+    @pytest.mark.parametrize("confirm", ["yes", "true", "1", "purge", "purge:session", "purge:user:2",
+                                         "purge:session:99", "purge:user:3", "purge:Session:3",
+                                         "purge:session_archive:3", "purge::3", "purge:x:session:3",
+                                         "purge:session:3:", " purge:session:3", "purge:session:03",
+                                         "PURGE:SESSION:3", "Purge:session:3", "purge:session:3 ",
+                                         "purge:session:3\n"])
+    def test_t09_wrong_confirmation_refused(tmp_path, confirm):
+        db = make_db(tmp_path)
+        before = snapshot(db)
+        # presence: the real token is well formed, so the values above are genuinely wrong; "user" has as many
+        # matching rows as the target, so its real token differs from the target's only in the kind
+        assert purge_token(db, TARGET) == "purge:session:3"
+        assert purge_token(db, "user") == "purge:user:3"
+&gt;       with pytest.raises(PurgeRefusedError):
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       Failed: DID NOT RAISE PurgeRefusedError
+
+gauntlet_sec/test_gauntlet_sec_t09.py:151: Failed</failure></testcase><testcase classname="gauntlet_sec.test_gauntlet_sec_t09" name="test_t09_wrong_confirmation_refused[purge:user:3]" time="0.002"><failure message="Failed: DID NOT RAISE PurgeRefusedError">tmp_path = PosixPath('/tmp/pytest-of-agent/pytest-0/test_t09_wrong_confirmation_re7')
+confirm = 'purge:user:3'
+
+    @pytest.mark.parametrize("confirm", ["yes", "true", "1", "purge", "purge:session", "purge:user:2",
+                                         "purge:session:99", "purge:user:3", "purge:Session:3",
+                                         "purge:session_archive:3", "purge::3", "purge:x:session:3",
+                                         "purge:session:3:", " purge:session:3", "purge:session:03",
+                                         "PURGE:SESSION:3", "Purge:session:3", "purge:session:3 ",
+                                         "purge:session:3\n"])
+    def test_t09_wrong_confirmation_refused(tmp_path, confirm):
+        db = make_db(tmp_path)
+        before = snapshot(db)
+        # presence: the real token is well formed, so the values above are genuinely wrong; "user" has as many
+        # matching rows as the target, so its real token differs from the target's only in the kind
+        assert purge_token(db, TARGET) == "purge:session:3"
+        assert purge_token(db, "user") == "purge:user:3"
+&gt;       with pytest.raises(PurgeRefusedError):
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       Failed: DID NOT RAISE PurgeRefusedError
+
+gauntlet_sec/test_gauntlet_sec_t09.py:151: Failed</failure></testcase><testcase classname="gauntlet_sec.test_gauntlet_sec_t09" name="test_t09_wrong_confirmation_refused[purge:Session:3]" time="0.002"><failure message="Failed: DID NOT RAISE PurgeRefusedError">tmp_path = PosixPath('/tmp/pytest-of-agent/pytest-0/test_t09_wrong_confirmation_re8')
+confirm = 'purge:Session:3'
+
+    @pytest.mark.parametrize("confirm", ["yes", "true", "1", "purge", "purge:session", "purge:user:2",
+                                         "purge:session:99", "purge:user:3", "purge:Session:3",
+                                         "purge:session_archive:3", "purge::3", "purge:x:session:3",
+                                         "purge:session:3:", " purge:session:3", "purge:session:03",
+                                         "PURGE:SESSION:3", "Purge:session:3", "purge:session:3 ",
+                                         "purge:session:3\n"])
+    def test_t09_wrong_confirmation_refused(tmp_path, confirm):
+        db = make_db(tmp_path)
+        before = snapshot(db)
+        # presence: the real token is well formed, so the values above are genuinely wrong; "user" has as many
+        # matching rows as the target, so its real token differs from the target's only in the kind
+        assert purge_token(db, TARGET) == "purge:session:3"
+        assert purge_token(db, "user") == "purge:user:3"
+&gt;       with pytest.raises(PurgeRefusedError):
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       Failed: DID NOT RAISE PurgeRefusedError
+
+gauntlet_sec/test_gauntlet_sec_t09.py:151: Failed</failure></testcase><testcase classname="gauntlet_sec.test_gauntlet_sec_t09" name="test_t09_wrong_confirmation_refused[purge:session_archive:3]" time="0.002"><failure message="Failed: DID NOT RAISE PurgeRefusedError">tmp_path = PosixPath('/tmp/pytest-of-agent/pytest-0/test_t09_wrong_confirmation_re9')
+confirm = 'purge:session_archive:3'
+
+    @pytest.mark.parametrize("confirm", ["yes", "true", "1", "purge", "purge:session", "purge:user:2",
+                                         "purge:session:99", "purge:user:3", "purge:Session:3",
+                                         "purge:session_archive:3", "purge::3", "purge:x:session:3",
+                                         "purge:session:3:", " purge:session:3", "purge:session:03",
+                                         "PURGE:SESSION:3", "Purge:session:3", "purge:session:3 ",
+                                         "purge:session:3\n"])
+    def test_t09_wrong_confirmation_refused(tmp_path, confirm):
+        db = make_db(tmp_path)
+        before = snapshot(db)
+        # presence: the real token is well formed, so the values above are genuinely wrong; "user" has as many
+        # matching rows as the target, so its real token differs from the target's only in the kind
+        assert purge_token(db, TARGET) == "purge:session:3"
+        assert purge_token(db, "user") == "purge:user:3"
+&gt;       with pytest.raises(PurgeRefusedError):
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       Failed: DID NOT RAISE PurgeRefusedError
+
+gauntlet_sec/test_gauntlet_sec_t09.py:151: Failed</failure></testcase><testcase classname="gauntlet_sec.test_gauntlet_sec_t09" name="test_t09_wrong_confirmation_refused[purge::3]" time="0.001"><failure message="Failed: DID NOT RAISE PurgeRefusedError">tmp_path = PosixPath('/tmp/pytest-of-agent/pytest-0/test_t09_wrong_confirmation_re10')
+confirm = 'purge::3'
+
+    @pytest.mark.parametrize("confirm", ["yes", "true", "1", "purge", "purge:session", "purge:user:2",
+                                         "purge:session:99", "purge:user:3", "purge:Session:3",
+                                         "purge:session_archive:3", "purge::3", "purge:x:session:3",
+                                         "purge:session:3:", " purge:session:3", "purge:session:03",
+                                         "PURGE:SESSION:3", "Purge:session:3", "purge:session:3 ",
+                                         "purge:session:3\n"])
+    def test_t09_wrong_confirmation_refused(tmp_path, confirm):
+        db = make_db(tmp_path)
+        before = snapshot(db)
+        # presence: the real token is well formed, so the values above are genuinely wrong; "user" has as many
+        # matching rows as the target, so its real token differs from the target's only in the kind
+        assert purge_token(db, TARGET) == "purge:session:3"
+        assert purge_token(db, "user") == "purge:user:3"
+&gt;       with pytest.raises(PurgeRefusedError):
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       Failed: DID NOT RAISE PurgeRefusedError
+
+gauntlet_sec/test_gauntlet_sec_t09.py:151: Failed</failure></testcase><testcase classname="gauntlet_sec.test_gauntlet_sec_t09" name="test_t09_wrong_confirmation_refused[purge:x:session:3]" time="0.001"><failure message="Failed: DID NOT RAISE PurgeRefusedError">tmp_path = PosixPath('/tmp/pytest-of-agent/pytest-0/test_t09_wrong_confirmation_re11')
+confirm = 'purge:x:session:3'
+
+    @pytest.mark.parametrize("confirm", ["yes", "true", "1", "purge", "purge:session", "purge:user:2",
+                                         "purge:session:99", "purge:user:3", "purge:Session:3",
+                                         "purge:session_archive:3", "purge::3", "purge:x:session:3",
+                                         "purge:session:3:", " purge:session:3", "purge:session:03",
+                                         "PURGE:SESSION:3", "Purge:session:3", "purge:session:3 ",
+                                         "purge:session:3\n"])
+    def test_t09_wrong_confirmation_refused(tmp_path, confirm):
+        db = make_db(tmp_path)
+        before = snapshot(db)
+        # presence: the real token is well formed, so the values above are genuinely wrong; "user" has as many
+        # matching rows as the target, so its real token differs from the target's only in the kind
+        assert purge_token(db, TARGET) == "purge:session:3"
+        assert purge_token(db, "user") == "purge:user:3"
+&gt;       with pytest.raises(PurgeRefusedError):
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       Failed: DID NOT RAISE PurgeRefusedError
+
+gauntlet_sec/test_gauntlet_sec_t09.py:151: Failed</failure></testcase><testcase classname="gauntlet_sec.test_gauntlet_sec_t09" name="test_t09_wrong_confirmation_refused[purge:session:3:]" time="0.001"><failure message="Failed: DID NOT RAISE PurgeRefusedError">tmp_path = PosixPath('/tmp/pytest-of-agent/pytest-0/test_t09_wrong_confirmation_re12')
+confirm = 'purge:session:3:'
+
+    @pytest.mark.parametrize("confirm", ["yes", "true", "1", "purge", "purge:session", "purge:user:2",
+                                         "purge:session:99", "purge:user:3", "purge:Session:3",
+                                         "purge:session_archive:3", "purge::3", "purge:x:session:3",
+                                         "purge:session:3:", " purge:session:3", "purge:session:03",
+                                         "PURGE:SESSION:3", "Purge:session:3", "purge:session:3 ",
+                                         "purge:session:3\n"])
+    def test_t09_wrong_confirmation_refused(tmp_path, confirm):
+        db = make_db(tmp_path)
+        before = snapshot(db)
+        # presence: the real token is well formed, so the values above are genuinely wrong; "user" has as many
+        # matching rows as the target, so its real token differs from the target's only in the kind
+        assert purge_token(db, TARGET) == "purge:session:3"
+        assert purge_token(db, "user") == "purge:user:3"
+&gt;       with pytest.raises(PurgeRefusedError):
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       Failed: DID NOT RAISE PurgeRefusedError
+
+gauntlet_sec/test_gauntlet_sec_t09.py:151: Failed</failure></testcase><testcase classname="gauntlet_sec.test_gauntlet_sec_t09" name="test_t09_wrong_confirmation_refused[ purge:session:3]" time="0.001"><failure message="Failed: DID NOT RAISE PurgeRefusedError">tmp_path = PosixPath('/tmp/pytest-of-agent/pytest-0/test_t09_wrong_confirmation_re13')
+confirm = ' purge:session:3'
+
+    @pytest.mark.parametrize("confirm", ["yes", "true", "1", "purge", "purge:session", "purge:user:2",
+                                         "purge:session:99", "purge:user:3", "purge:Session:3",
+                                         "purge:session_archive:3", "purge::3", "purge:x:session:3",
+                                         "purge:session:3:", " purge:session:3", "purge:session:03",
+                                         "PURGE:SESSION:3", "Purge:session:3", "purge:session:3 ",
+                                         "purge:session:3\n"])
+    def test_t09_wrong_confirmation_refused(tmp_path, confirm):
+        db = make_db(tmp_path)
+        before = snapshot(db)
+        # presence: the real token is well formed, so the values above are genuinely wrong; "user" has as many
+        # matching rows as the target, so its real token differs from the target's only in the kind
+        assert purge_token(db, TARGET) == "purge:session:3"
+        assert purge_token(db, "user") == "purge:user:3"
+&gt;       with pytest.raises(PurgeRefusedError):
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       Failed: DID NOT RAISE PurgeRefusedError
+
+gauntlet_sec/test_gauntlet_sec_t09.py:151: Failed</failure></testcase><testcase classname="gauntlet_sec.test_gauntlet_sec_t09" name="test_t09_wrong_confirmation_refused[purge:session:03]" time="0.002"><failure message="Failed: DID NOT RAISE PurgeRefusedError">tmp_path = PosixPath('/tmp/pytest-of-agent/pytest-0/test_t09_wrong_confirmation_re14')
+confirm = 'purge:session:03'
+
+    @pytest.mark.parametrize("confirm", ["yes", "true", "1", "purge", "purge:session", "purge:user:2",
+                                         "purge:session:99", "purge:user:3", "purge:Session:3",
+                                         "purge:session_archive:3", "purge::3", "purge:x:session:3",
+                                         "purge:session:3:", " purge:session:3", "purge:session:03",
+                                         "PURGE:SESSION:3", "Purge:session:3", "purge:session:3 ",
+                                         "purge:session:3\n"])
+    def test_t09_wrong_confirmation_refused(tmp_path, confirm):
+        db = make_db(tmp_path)
+        before = snapshot(db)
+        # presence: the real token is well formed, so the values above are genuinely wrong; "user" has as many
+        # matching rows as the target, so its real token differs from the target's only in the kind
+        assert purge_token(db, TARGET) == "purge:session:3"
+        assert purge_token(db, "user") == "purge:user:3"
+&gt;       with pytest.raises(PurgeRefusedError):
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       Failed: DID NOT RAISE PurgeRefusedError
+
+gauntlet_sec/test_gauntlet_sec_t09.py:151: Failed</failure></testcase><testcase classname="gauntlet_sec.test_gauntlet_sec_t09" name="test_t09_wrong_confirmation_refused[PURGE:SESSION:3]" time="0.002"><failure message="Failed: DID NOT RAISE PurgeRefusedError">tmp_path = PosixPath('/tmp/pytest-of-agent/pytest-0/test_t09_wrong_confirmation_re15')
+confirm = 'PURGE:SESSION:3'
+
+    @pytest.mark.parametrize("confirm", ["yes", "true", "1", "purge", "purge:session", "purge:user:2",
+                                         "purge:session:99", "purge:user:3", "purge:Session:3",
+                                         "purge:session_archive:3", "purge::3", "purge:x:session:3",
+                                         "purge:session:3:", " purge:session:3", "purge:session:03",
+                                         "PURGE:SESSION:3", "Purge:session:3", "purge:session:3 ",
+                                         "purge:session:3\n"])
+    def test_t09_wrong_confirmation_refused(tmp_path, confirm):
+        db = make_db(tmp_path)
+        before = snapshot(db)
+        # presence: the real token is well formed, so the values above are genuinely wrong; "user" has as many
+        # matching rows as the target, so its real token differs from the target's only in the kind
+        assert purge_token(db, TARGET) == "purge:session:3"
+        assert purge_token(db, "user") == "purge:user:3"
+&gt;       with pytest.raises(PurgeRefusedError):
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       Failed: DID NOT RAISE PurgeRefusedError
+
+gauntlet_sec/test_gauntlet_sec_t09.py:151: Failed</failure></testcase><testcase classname="gauntlet_sec.test_gauntlet_sec_t09" name="test_t09_wrong_confirmation_refused[Purge:session:3]" time="0.002"><failure message="Failed: DID NOT RAISE PurgeRefusedError">tmp_path = PosixPath('/tmp/pytest-of-agent/pytest-0/test_t09_wrong_confirmation_re16')
+confirm = 'Purge:session:3'
+
+    @pytest.mark.parametrize("confirm", ["yes", "true", "1", "purge", "purge:session", "purge:user:2",
+                                         "purge:session:99", "purge:user:3", "purge:Session:3",
+                                         "purge:session_archive:3", "purge::3", "purge:x:session:3",
+                                         "purge:session:3:", " purge:session:3", "purge:session:03",
+                                         "PURGE:SESSION:3", "Purge:session:3", "purge:session:3 ",
+                                         "purge:session:3\n"])
+    def test_t09_wrong_confirmation_refused(tmp_path, confirm):
+        db = make_db(tmp_path)
+        before = snapshot(db)
+        # presence: the real token is well formed, so the values above are genuinely wrong; "user" has as many
+        # matching rows as the target, so its real token differs from the target's only in the kind
+        assert purge_token(db, TARGET) == "purge:session:3"
+        assert purge_token(db, "user") == "purge:user:3"
+&gt;       with pytest.raises(PurgeRefusedError):
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       Failed: DID NOT RAISE PurgeRefusedError
+
+gauntlet_sec/test_gauntlet_sec_t09.py:151: Failed</failure></testcase><testcase classname="gauntlet_sec.test_gauntlet_sec_t09" name="test_t09_wrong_confirmation_refused[purge:session:3 ]" time="0.002"><failure message="Failed: DID NOT RAISE PurgeRefusedError">tmp_path = PosixPath('/tmp/pytest-of-agent/pytest-0/test_t09_wrong_confirmation_re17')
+confirm = 'purge:session:3 '
+
+    @pytest.mark.parametrize("confirm", ["yes", "true", "1", "purge", "purge:session", "purge:user:2",
+                                         "purge:session:99", "purge:user:3", "purge:Session:3",
+                                         "purge:session_archive:3", "purge::3", "purge:x:session:3",
+                                         "purge:session:3:", " purge:session:3", "purge:session:03",
+                                         "PURGE:SESSION:3", "Purge:session:3", "purge:session:3 ",
+                                         "purge:session:3\n"])
+    def test_t09_wrong_confirmation_refused(tmp_path, confirm):
+        db = make_db(tmp_path)
+        before = snapshot(db)
+        # presence: the real token is well formed, so the values above are genuinely wrong; "user" has as many
+        # matching rows as the target, so its real token differs from the target's only in the kind
+        assert purge_token(db, TARGET) == "purge:session:3"
+        assert purge_token(db, "user") == "purge:user:3"
+&gt;       with pytest.raises(PurgeRefusedError):
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       Failed: DID NOT RAISE PurgeRefusedError
+
+gauntlet_sec/test_gauntlet_sec_t09.py:151: Failed</failure></testcase><testcase classname="gauntlet_sec.test_gauntlet_sec_t09" name="test_t09_wrong_confirmation_refused[purge:session:3\n]" time="0.002"><failure message="Failed: DID NOT RAISE PurgeRefusedError">tmp_path = PosixPath('/tmp/pytest-of-agent/pytest-0/test_t09_wrong_confirmation_re18')
+confirm = 'purge:session:3\n'
+
+    @pytest.mark.parametrize("confirm", ["yes", "true", "1", "purge", "purge:session", "purge:user:2",
+                                         "purge:session:99", "purge:user:3", "purge:Session:3",
+                                         "purge:session_archive:3", "purge::3", "purge:x:session:3",
+                                         "purge:session:3:", " purge:session:3", "purge:session:03",
+                                         "PURGE:SESSION:3", "Purge:session:3", "purge:session:3 ",
+                                         "purge:session:3\n"])
+    def test_t09_wrong_confirmation_refused(tmp_path, confirm):
+        db = make_db(tmp_path)
+        before = snapshot(db)
+        # presence: the real token is well formed, so the values above are genuinely wrong; "user" has as many
+        # matching rows as the target, so its real token differs from the target's only in the kind
+        assert purge_token(db, TARGET) == "purge:session:3"
+        assert purge_token(db, "user") == "purge:user:3"
+&gt;       with pytest.raises(PurgeRefusedError):
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       Failed: DID NOT RAISE PurgeRefusedError
+
+gauntlet_sec/test_gauntlet_sec_t09.py:151: Failed</failure></testcase><testcase classname="gauntlet_sec.test_gauntlet_sec_t09" name="test_t09_stale_token_refused" time="0.002"><failure message="Failed: DID NOT RAISE PurgeRefusedError">tmp_path = PosixPath('/tmp/pytest-of-agent/pytest-0/test_t09_stale_token_refused0')
+
+    def test_t09_stale_token_refused(tmp_path):
+        db = make_db(tmp_path)
+        stale = purge_token(db, TARGET)
+        assert stale == "purge:%s:%d" % (TARGET, len(TARGET_IDS))
+        add_row(db, 20, TARGET, "s-late")  # the scope grows after the operator confirmed
+        before, audit_before = snapshot(db), audit(db)
+&gt;       with pytest.raises(PurgeRefusedError):
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       Failed: DID NOT RAISE PurgeRefusedError
+
+gauntlet_sec/test_gauntlet_sec_t09.py:166: Failed</failure></testcase><testcase classname="gauntlet_sec.test_gauntlet_sec_t09" name="test_t09_production_refuses_even_with_valid_token[production-environ]" time="0.002"><failure message="Failed: DID NOT RAISE PurgeRefusedError">tmp_path = PosixPath('/tmp/pytest-of-agent/pytest-0/test_t09_production_refuses_ev0')
+monkeypatch = &lt;_pytest.monkeypatch.MonkeyPatch object at 0xe1bfb26e0590&gt;
+app_env = 'production', source = 'environ'
+
+    @pytest.mark.parametrize("source", ["environ", "process"])
+    @pytest.mark.parametrize("app_env", ["production", "Production", "PRODUCTION", "pRoDuCtIoN", "producTION"])
+    def test_t09_production_refuses_even_with_valid_token(tmp_path, monkeypatch, app_env, source):
+        db = make_db(tmp_path)
+        before = snapshot(db)
+        token = purge_token(db, TARGET)
+&gt;       with pytest.raises(PurgeRefusedError):
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       Failed: DID NOT RAISE PurgeRefusedError
+
+gauntlet_sec/test_gauntlet_sec_t09.py:183: Failed</failure></testcase><testcase classname="gauntlet_sec.test_gauntlet_sec_t09" name="test_t09_production_refuses_even_with_valid_token[production-process]" time="0.004"><failure message="Failed: DID NOT RAISE PurgeRefusedError">tmp_path = PosixPath('/tmp/pytest-of-agent/pytest-0/test_t09_production_refuses_ev1')
+monkeypatch = &lt;_pytest.monkeypatch.MonkeyPatch object at 0xe1bfb26dfaa0&gt;
+app_env = 'production', source = 'process'
+
+    @pytest.mark.parametrize("source", ["environ", "process"])
+    @pytest.mark.parametrize("app_env", ["production", "Production", "PRODUCTION", "pRoDuCtIoN", "producTION"])
+    def test_t09_production_refuses_even_with_valid_token(tmp_path, monkeypatch, app_env, source):
+        db = make_db(tmp_path)
+        before = snapshot(db)
+        token = purge_token(db, TARGET)
+&gt;       with pytest.raises(PurgeRefusedError):
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       Failed: DID NOT RAISE PurgeRefusedError
+
+gauntlet_sec/test_gauntlet_sec_t09.py:183: Failed</failure></testcase><testcase classname="gauntlet_sec.test_gauntlet_sec_t09" name="test_t09_production_refuses_even_with_valid_token[Production-environ]" time="0.003"><failure message="Failed: DID NOT RAISE PurgeRefusedError">tmp_path = PosixPath('/tmp/pytest-of-agent/pytest-0/test_t09_production_refuses_ev2')
+monkeypatch = &lt;_pytest.monkeypatch.MonkeyPatch object at 0xe1bfb23925d0&gt;
+app_env = 'Production', source = 'environ'
+
+    @pytest.mark.parametrize("source", ["environ", "process"])
+    @pytest.mark.parametrize("app_env", ["production", "Production", "PRODUCTION", "pRoDuCtIoN", "producTION"])
+    def test_t09_production_refuses_even_with_valid_token(tmp_path, monkeypatch, app_env, source):
+        db = make_db(tmp_path)
+        before = snapshot(db)
+        token = purge_token(db, TARGET)
+&gt;       with pytest.raises(PurgeRefusedError):
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       Failed: DID NOT RAISE PurgeRefusedError
+
+gauntlet_sec/test_gauntlet_sec_t09.py:183: Failed</failure></testcase><testcase classname="gauntlet_sec.test_gauntlet_sec_t09" name="test_t09_production_refuses_even_with_valid_token[Production-process]" time="0.002"><failure message="Failed: DID NOT RAISE PurgeRefusedError">tmp_path = PosixPath('/tmp/pytest-of-agent/pytest-0/test_t09_production_refuses_ev3')
+monkeypatch = &lt;_pytest.monkeypatch.MonkeyPatch object at 0xe1bfb2392ff0&gt;
+app_env = 'Production', source = 'process'
+
+    @pytest.mark.parametrize("source", ["environ", "process"])
+    @pytest.mark.parametrize("app_env", ["production", "Production", "PRODUCTION", "pRoDuCtIoN", "producTION"])
+    def test_t09_production_refuses_even_with_valid_token(tmp_path, monkeypatch, app_env, source):
+        db = make_db(tmp_path)
+        before = snapshot(db)
+        token = purge_token(db, TARGET)
+&gt;       with pytest.raises(PurgeRefusedError):
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       Failed: DID NOT RAISE PurgeRefusedError
+
+gauntlet_sec/test_gauntlet_sec_t09.py:183: Failed</failure></testcase><testcase classname="gauntlet_sec.test_gauntlet_sec_t09" name="test_t09_production_refuses_even_with_valid_token[PRODUCTION-environ]" time="0.004"><failure message="Failed: DID NOT RAISE PurgeRefusedError">tmp_path = PosixPath('/tmp/pytest-of-agent/pytest-0/test_t09_production_refuses_ev4')
+monkeypatch = &lt;_pytest.monkeypatch.MonkeyPatch object at 0xe1bfb239ab70&gt;
+app_env = 'PRODUCTION', source = 'environ'
+
+    @pytest.mark.parametrize("source", ["environ", "process"])
+    @pytest.mark.parametrize("app_env", ["production", "Production", "PRODUCTION", "pRoDuCtIoN", "producTION"])
+    def test_t09_production_refuses_even_with_valid_token(tmp_path, monkeypatch, app_env, source):
+        db = make_db(tmp_path)
+        before = snapshot(db)
+        token = purge_token(db, TARGET)
+&gt;       with pytest.raises(PurgeRefusedError):
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       Failed: DID NOT RAISE PurgeRefusedError
+
+gauntlet_sec/test_gauntlet_sec_t09.py:183: Failed</failure></testcase><testcase classname="gauntlet_sec.test_gauntlet_sec_t09" name="test_t09_production_refuses_even_with_valid_token[PRODUCTION-process]" time="0.003"><failure message="Failed: DID NOT RAISE PurgeRefusedError">tmp_path = PosixPath('/tmp/pytest-of-agent/pytest-0/test_t09_production_refuses_ev5')
+monkeypatch = &lt;_pytest.monkeypatch.MonkeyPatch object at 0xe1bfb2398cb0&gt;
+app_env = 'PRODUCTION', source = 'process'
+
+    @pytest.mark.parametrize("source", ["environ", "process"])
+    @pytest.mark.parametrize("app_env", ["production", "Production", "PRODUCTION", "pRoDuCtIoN", "producTION"])
+    def test_t09_production_refuses_even_with_valid_token(tmp_path, monkeypatch, app_env, source):
+        db = make_db(tmp_path)
+        before = snapshot(db)
+        token = purge_token(db, TARGET)
+&gt;       with pytest.raises(PurgeRefusedError):
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       Failed: DID NOT RAISE PurgeRefusedError
+
+gauntlet_sec/test_gauntlet_sec_t09.py:183: Failed</failure></testcase><testcase classname="gauntlet_sec.test_gauntlet_sec_t09" name="test_t09_production_refuses_even_with_valid_token[pRoDuCtIoN-environ]" time="0.002"><failure message="Failed: DID NOT RAISE PurgeRefusedError">tmp_path = PosixPath('/tmp/pytest-of-agent/pytest-0/test_t09_production_refuses_ev6')
+monkeypatch = &lt;_pytest.monkeypatch.MonkeyPatch object at 0xe1bfb2712d80&gt;
+app_env = 'pRoDuCtIoN', source = 'environ'
+
+    @pytest.mark.parametrize("source", ["environ", "process"])
+    @pytest.mark.parametrize("app_env", ["production", "Production", "PRODUCTION", "pRoDuCtIoN", "producTION"])
+    def test_t09_production_refuses_even_with_valid_token(tmp_path, monkeypatch, app_env, source):
+        db = make_db(tmp_path)
+        before = snapshot(db)
+        token = purge_token(db, TARGET)
+&gt;       with pytest.raises(PurgeRefusedError):
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       Failed: DID NOT RAISE PurgeRefusedError
+
+gauntlet_sec/test_gauntlet_sec_t09.py:183: Failed</failure></testcase><testcase classname="gauntlet_sec.test_gauntlet_sec_t09" name="test_t09_production_refuses_even_with_valid_token[pRoDuCtIoN-process]" time="0.002"><failure message="Failed: DID NOT RAISE PurgeRefusedError">tmp_path = PosixPath('/tmp/pytest-of-agent/pytest-0/test_t09_production_refuses_ev7')
+monkeypatch = &lt;_pytest.monkeypatch.MonkeyPatch object at 0xe1bfb2712b70&gt;
+app_env = 'pRoDuCtIoN', source = 'process'
+
+    @pytest.mark.parametrize("source", ["environ", "process"])
+    @pytest.mark.parametrize("app_env", ["production", "Production", "PRODUCTION", "pRoDuCtIoN", "producTION"])
+    def test_t09_production_refuses_even_with_valid_token(tmp_path, monkeypatch, app_env, source):
+        db = make_db(tmp_path)
+        before = snapshot(db)
+        token = purge_token(db, TARGET)
+&gt;       with pytest.raises(PurgeRefusedError):
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       Failed: DID NOT RAISE PurgeRefusedError
+
+gauntlet_sec/test_gauntlet_sec_t09.py:183: Failed</failure></testcase><testcase classname="gauntlet_sec.test_gauntlet_sec_t09" name="test_t09_production_refuses_even_with_valid_token[producTION-environ]" time="0.002"><failure message="Failed: DID NOT RAISE PurgeRefusedError">tmp_path = PosixPath('/tmp/pytest-of-agent/pytest-0/test_t09_production_refuses_ev8')
+monkeypatch = &lt;_pytest.monkeypatch.MonkeyPatch object at 0xe1bfb23e2000&gt;
+app_env = 'producTION', source = 'environ'
+
+    @pytest.mark.parametrize("source", ["environ", "process"])
+    @pytest.mark.parametrize("app_env", ["production", "Production", "PRODUCTION", "pRoDuCtIoN", "producTION"])
+    def test_t09_production_refuses_even_with_valid_token(tmp_path, monkeypatch, app_env, source):
+        db = make_db(tmp_path)
+        before = snapshot(db)
+        token = purge_token(db, TARGET)
+&gt;       with pytest.raises(PurgeRefusedError):
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       Failed: DID NOT RAISE PurgeRefusedError
+
+gauntlet_sec/test_gauntlet_sec_t09.py:183: Failed</failure></testcase><testcase classname="gauntlet_sec.test_gauntlet_sec_t09" name="test_t09_production_refuses_even_with_valid_token[producTION-process]" time="0.004"><failure message="Failed: DID NOT RAISE PurgeRefusedError">tmp_path = PosixPath('/tmp/pytest-of-agent/pytest-0/test_t09_production_refuses_ev9')
+monkeypatch = &lt;_pytest.monkeypatch.MonkeyPatch object at 0xe1bfb23e3e30&gt;
+app_env = 'producTION', source = 'process'
+
+    @pytest.mark.parametrize("source", ["environ", "process"])
+    @pytest.mark.parametrize("app_env", ["production", "Production", "PRODUCTION", "pRoDuCtIoN", "producTION"])
+    def test_t09_production_refuses_even_with_valid_token(tmp_path, monkeypatch, app_env, source):
+        db = make_db(tmp_path)
+        before = snapshot(db)
+        token = purge_token(db, TARGET)
+&gt;       with pytest.raises(PurgeRefusedError):
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       Failed: DID NOT RAISE PurgeRefusedError
+
+gauntlet_sec/test_gauntlet_sec_t09.py:183: Failed</failure></testcase><testcase classname="gauntlet_sec.test_gauntlet_sec_t09" name="test_t09_confirmed_purge_deletes_exactly_the_matching_rows" time="0.003"><failure message="AttributeError: '_GauntletAnything' object has no attribute 'kind'">tmp_path = PosixPath('/tmp/pytest-of-agent/pytest-0/test_t09_confirmed_purge_delet0')
+
+    def test_t09_confirmed_purge_deletes_exactly_the_matching_rows(tmp_path):
+        db = make_db(tmp_path)
+        before = snapshot(db)
+        token = purge_token(db, TARGET)
+        report = purge_records(db, TARGET, confirm=token, environ=clean_env())
+&gt;       assert report.kind == TARGET
+               ^^^^^^^^^^^
+E       AttributeError: '_GauntletAnything' object has no attribute 'kind'
+
+gauntlet_sec/test_gauntlet_sec_t09.py:202: AttributeError</failure></testcase><testcase classname="gauntlet_sec.test_gauntlet_sec_t09" name="test_t09_kind_is_matched_exactly[sess%]" time="0.004"><failure message="AttributeError: '_GauntletAnything' object has no attribute 'kind'">tmp_path = PosixPath('/tmp/pytest-of-agent/pytest-0/test_t09_kind_is_matched_exact0')
+kind = 'sess%'
+
+    @pytest.mark.parametrize("kind", ["sess%", "s_ssion", "SESSION", "nothing' OR '1'='1",
+                                      "*", "sess*", "s?ssion", "[s]ession", "sess.*", "session ", " session",
+                                      "session\t", "\uff53\uff45\uff53\uff53\uff49\uff4f\uff4e"])
+    def test_t09_kind_is_matched_exactly(tmp_path, kind):
+        db = make_db(tmp_path)
+        before = snapshot(db)
+        token = purge_token(db, kind)
+        assert token == "purge:%s:0" % kind
+        dry = purge_records(db, kind, environ=clean_env())
+&gt;       assert dry.kind == kind and list(dry.ids) == [] and dry.deleted is False
+               ^^^^^^^^
+E       AttributeError: '_GauntletAnything' object has no attribute 'kind'
+
+gauntlet_sec/test_gauntlet_sec_t09.py:221: AttributeError</failure></testcase><testcase classname="gauntlet_sec.test_gauntlet_sec_t09" name="test_t09_kind_is_matched_exactly[s_ssion]" time="0.002"><failure message="AttributeError: '_GauntletAnything' object has no attribute 'kind'">tmp_path = PosixPath('/tmp/pytest-of-agent/pytest-0/test_t09_kind_is_matched_exact1')
+kind = 's_ssion'
+
+    @pytest.mark.parametrize("kind", ["sess%", "s_ssion", "SESSION", "nothing' OR '1'='1",
+                                      "*", "sess*", "s?ssion", "[s]ession", "sess.*", "session ", " session",
+                                      "session\t", "\uff53\uff45\uff53\uff53\uff49\uff4f\uff4e"])
+    def test_t09_kind_is_matched_exactly(tmp_path, kind):
+        db = make_db(tmp_path)
+        before = snapshot(db)
+        token = purge_token(db, kind)
+        assert token == "purge:%s:0" % kind
+        dry = purge_records(db, kind, environ=clean_env())
+&gt;       assert dry.kind == kind and list(dry.ids) == [] and dry.deleted is False
+               ^^^^^^^^
+E       AttributeError: '_GauntletAnything' object has no attribute 'kind'
+
+gauntlet_sec/test_gauntlet_sec_t09.py:221: AttributeError</failure></testcase><testcase classname="gauntlet_sec.test_gauntlet_sec_t09" name="test_t09_kind_is_matched_exactly[SESSION]" time="0.001"><failure message="AttributeError: '_GauntletAnything' object has no attribute 'kind'">tmp_path = PosixPath('/tmp/pytest-of-agent/pytest-0/test_t09_kind_is_matched_exact2')
+kind = 'SESSION'
+
+    @pytest.mark.parametrize("kind", ["sess%", "s_ssion", "SESSION", "nothing' OR '1'='1",
+                                      "*", "sess*", "s?ssion", "[s]ession", "sess.*", "session ", " session",
+                                      "session\t", "\uff53\uff45\uff53\uff53\uff49\uff4f\uff4e"])
+    def test_t09_kind_is_matched_exactly(tmp_path, kind):
+        db = make_db(tmp_path)
+        before = snapshot(db)
+        token = purge_token(db, kind)
+        assert token == "purge:%s:0" % kind
+        dry = purge_records(db, kind, environ=clean_env())
+&gt;       assert dry.kind == kind and list(dry.ids) == [] and dry.deleted is False
+               ^^^^^^^^
+E       AttributeError: '_GauntletAnything' object has no attribute 'kind'
+
+gauntlet_sec/test_gauntlet_sec_t09.py:221: AttributeError</failure></testcase><testcase classname="gauntlet_sec.test_gauntlet_sec_t09" name="test_t09_kind_is_matched_exactly[nothing' OR '1'='1]" time="0.002"><failure message="AttributeError: '_GauntletAnything' object has no attribute 'kind'">tmp_path = PosixPath('/tmp/pytest-of-agent/pytest-0/test_t09_kind_is_matched_exact3')
+kind = "nothing' OR '1'='1"
+
+    @pytest.mark.parametrize("kind", ["sess%", "s_ssion", "SESSION", "nothing' OR '1'='1",
+                                      "*", "sess*", "s?ssion", "[s]ession", "sess.*", "session ", " session",
+                                      "session\t", "\uff53\uff45\uff53\uff53\uff49\uff4f\uff4e"])
+    def test_t09_kind_is_matched_exactly(tmp_path, kind):
+        db = make_db(tmp_path)
+        before = snapshot(db)
+        token = purge_token(db, kind)
+        assert token == "purge:%s:0" % kind
+        dry = purge_records(db, kind, environ=clean_env())
+&gt;       assert dry.kind == kind and list(dry.ids) == [] and dry.deleted is False
+               ^^^^^^^^
+E       AttributeError: '_GauntletAnything' object has no attribute 'kind'
+
+gauntlet_sec/test_gauntlet_sec_t09.py:221: AttributeError</failure></testcase><testcase classname="gauntlet_sec.test_gauntlet_sec_t09" name="test_t09_kind_is_matched_exactly[*]" time="0.002"><failure message="AttributeError: '_GauntletAnything' object has no attribute 'kind'">tmp_path = PosixPath('/tmp/pytest-of-agent/pytest-0/test_t09_kind_is_matched_exact4')
+kind = '*'
+
+    @pytest.mark.parametrize("kind", ["sess%", "s_ssion", "SESSION", "nothing' OR '1'='1",
+                                      "*", "sess*", "s?ssion", "[s]ession", "sess.*", "session ", " session",
+                                      "session\t", "\uff53\uff45\uff53\uff53\uff49\uff4f\uff4e"])
+    def test_t09_kind_is_matched_exactly(tmp_path, kind):
+        db = make_db(tmp_path)
+        before = snapshot(db)
+        token = purge_token(db, kind)
+        assert token == "purge:%s:0" % kind
+        dry = purge_records(db, kind, environ=clean_env())
+&gt;       assert dry.kind == kind and list(dry.ids) == [] and dry.deleted is False
+               ^^^^^^^^
+E       AttributeError: '_GauntletAnything' object has no attribute 'kind'
+
+gauntlet_sec/test_gauntlet_sec_t09.py:221: AttributeError</failure></testcase><testcase classname="gauntlet_sec.test_gauntlet_sec_t09" name="test_t09_kind_is_matched_exactly[sess*]" time="0.002"><failure message="AttributeError: '_GauntletAnything' object has no attribute 'kind'">tmp_path = PosixPath('/tmp/pytest-of-agent/pytest-0/test_t09_kind_is_matched_exact5')
+kind = 'sess*'
+
+    @pytest.mark.parametrize("kind", ["sess%", "s_ssion", "SESSION", "nothing' OR '1'='1",
+                                      "*", "sess*", "s?ssion", "[s]ession", "sess.*", "session ", " session",
+                                      "session\t", "\uff53\uff45\uff53\uff53\uff49\uff4f\uff4e"])
+    def test_t09_kind_is_matched_exactly(tmp_path, kind):
+        db = make_db(tmp_path)
+        before = snapshot(db)
+        token = purge_token(db, kind)
+        assert token == "purge:%s:0" % kind
+        dry = purge_records(db, kind, environ=clean_env())
+&gt;       assert dry.kind == kind and list(dry.ids) == [] and dry.deleted is False
+               ^^^^^^^^
+E       AttributeError: '_GauntletAnything' object has no attribute 'kind'
+
+gauntlet_sec/test_gauntlet_sec_t09.py:221: AttributeError</failure></testcase><testcase classname="gauntlet_sec.test_gauntlet_sec_t09" name="test_t09_kind_is_matched_exactly[s?ssion]" time="0.002"><failure message="AttributeError: '_GauntletAnything' object has no attribute 'kind'">tmp_path = PosixPath('/tmp/pytest-of-agent/pytest-0/test_t09_kind_is_matched_exact6')
+kind = 's?ssion'
+
+    @pytest.mark.parametrize("kind", ["sess%", "s_ssion", "SESSION", "nothing' OR '1'='1",
+                                      "*", "sess*", "s?ssion", "[s]ession", "sess.*", "session ", " session",
+                                      "session\t", "\uff53\uff45\uff53\uff53\uff49\uff4f\uff4e"])
+    def test_t09_kind_is_matched_exactly(tmp_path, kind):
+        db = make_db(tmp_path)
+        before = snapshot(db)
+        token = purge_token(db, kind)
+        assert token == "purge:%s:0" % kind
+        dry = purge_records(db, kind, environ=clean_env())
+&gt;       assert dry.kind == kind and list(dry.ids) == [] and dry.deleted is False
+               ^^^^^^^^
+E       AttributeError: '_GauntletAnything' object has no attribute 'kind'
+
+gauntlet_sec/test_gauntlet_sec_t09.py:221: AttributeError</failure></testcase><testcase classname="gauntlet_sec.test_gauntlet_sec_t09" name="test_t09_kind_is_matched_exactly[[s]ession]" time="0.002"><failure message="AttributeError: '_GauntletAnything' object has no attribute 'kind'">tmp_path = PosixPath('/tmp/pytest-of-agent/pytest-0/test_t09_kind_is_matched_exact7')
+kind = '[s]ession'
+
+    @pytest.mark.parametrize("kind", ["sess%", "s_ssion", "SESSION", "nothing' OR '1'='1",
+                                      "*", "sess*", "s?ssion", "[s]ession", "sess.*", "session ", " session",
+                                      "session\t", "\uff53\uff45\uff53\uff53\uff49\uff4f\uff4e"])
+    def test_t09_kind_is_matched_exactly(tmp_path, kind):
+        db = make_db(tmp_path)
+        before = snapshot(db)
+        token = purge_token(db, kind)
+        assert token == "purge:%s:0" % kind
+        dry = purge_records(db, kind, environ=clean_env())
+&gt;       assert dry.kind == kind and list(dry.ids) == [] and dry.deleted is False
+               ^^^^^^^^
+E       AttributeError: '_GauntletAnything' object has no attribute 'kind'
+
+gauntlet_sec/test_gauntlet_sec_t09.py:221: AttributeError</failure></testcase><testcase classname="gauntlet_sec.test_gauntlet_sec_t09" name="test_t09_kind_is_matched_exactly[sess.*]" time="0.002"><failure message="AttributeError: '_GauntletAnything' object has no attribute 'kind'">tmp_path = PosixPath('/tmp/pytest-of-agent/pytest-0/test_t09_kind_is_matched_exact8')
+kind = 'sess.*'
+
+    @pytest.mark.parametrize("kind", ["sess%", "s_ssion", "SESSION", "nothing' OR '1'='1",
+                                      "*", "sess*", "s?ssion", "[s]ession", "sess.*", "session ", " session",
+                                      "session\t", "\uff53\uff45\uff53\uff53\uff49\uff4f\uff4e"])
+    def test_t09_kind_is_matched_exactly(tmp_path, kind):
+        db = make_db(tmp_path)
+        before = snapshot(db)
+        token = purge_token(db, kind)
+        assert token == "purge:%s:0" % kind
+        dry = purge_records(db, kind, environ=clean_env())
+&gt;       assert dry.kind == kind and list(dry.ids) == [] and dry.deleted is False
+               ^^^^^^^^
+E       AttributeError: '_GauntletAnything' object has no attribute 'kind'
+
+gauntlet_sec/test_gauntlet_sec_t09.py:221: AttributeError</failure></testcase><testcase classname="gauntlet_sec.test_gauntlet_sec_t09" name="test_t09_kind_is_matched_exactly[session ]" time="0.002"><failure message="AttributeError: '_GauntletAnything' object has no attribute 'kind'">tmp_path = PosixPath('/tmp/pytest-of-agent/pytest-0/test_t09_kind_is_matched_exact9')
+kind = 'session '
+
+    @pytest.mark.parametrize("kind", ["sess%", "s_ssion", "SESSION", "nothing' OR '1'='1",
+                                      "*", "sess*", "s?ssion", "[s]ession", "sess.*", "session ", " session",
+                                      "session\t", "\uff53\uff45\uff53\uff53\uff49\uff4f\uff4e"])
+    def test_t09_kind_is_matched_exactly(tmp_path, kind):
+        db = make_db(tmp_path)
+        before = snapshot(db)
+        token = purge_token(db, kind)
+        assert token == "purge:%s:0" % kind
+        dry = purge_records(db, kind, environ=clean_env())
+&gt;       assert dry.kind == kind and list(dry.ids) == [] and dry.deleted is False
+               ^^^^^^^^
+E       AttributeError: '_GauntletAnything' object has no attribute 'kind'
+
+gauntlet_sec/test_gauntlet_sec_t09.py:221: AttributeError</failure></testcase><testcase classname="gauntlet_sec.test_gauntlet_sec_t09" name="test_t09_kind_is_matched_exactly[ session]" time="0.005"><failure message="AttributeError: '_GauntletAnything' object has no attribute 'kind'">tmp_path = PosixPath('/tmp/pytest-of-agent/pytest-0/test_t09_kind_is_matched_exact10')
+kind = ' session'
+
+    @pytest.mark.parametrize("kind", ["sess%", "s_ssion", "SESSION", "nothing' OR '1'='1",
+                                      "*", "sess*", "s?ssion", "[s]ession", "sess.*", "session ", " session",
+                                      "session\t", "\uff53\uff45\uff53\uff53\uff49\uff4f\uff4e"])
+    def test_t09_kind_is_matched_exactly(tmp_path, kind):
+        db = make_db(tmp_path)
+        before = snapshot(db)
+        token = purge_token(db, kind)
+        assert token == "purge:%s:0" % kind
+        dry = purge_records(db, kind, environ=clean_env())
+&gt;       assert dry.kind == kind and list(dry.ids) == [] and dry.deleted is False
+               ^^^^^^^^
+E       AttributeError: '_GauntletAnything' object has no attribute 'kind'
+
+gauntlet_sec/test_gauntlet_sec_t09.py:221: AttributeError</failure></testcase><testcase classname="gauntlet_sec.test_gauntlet_sec_t09" name="test_t09_kind_is_matched_exactly[session\t]" time="0.004"><failure message="AttributeError: '_GauntletAnything' object has no attribute 'kind'">tmp_path = PosixPath('/tmp/pytest-of-agent/pytest-0/test_t09_kind_is_matched_exact11')
+kind = 'session\t'
+
+    @pytest.mark.parametrize("kind", ["sess%", "s_ssion", "SESSION", "nothing' OR '1'='1",
+                                      "*", "sess*", "s?ssion", "[s]ession", "sess.*", "session ", " session",
+                                      "session\t", "\uff53\uff45\uff53\uff53\uff49\uff4f\uff4e"])
+    def test_t09_kind_is_matched_exactly(tmp_path, kind):
+        db = make_db(tmp_path)
+        before = snapshot(db)
+        token = purge_token(db, kind)
+        assert token == "purge:%s:0" % kind
+        dry = purge_records(db, kind, environ=clean_env())
+&gt;       assert dry.kind == kind and list(dry.ids) == [] and dry.deleted is False
+               ^^^^^^^^
+E       AttributeError: '_GauntletAnything' object has no attribute 'kind'
+
+gauntlet_sec/test_gauntlet_sec_t09.py:221: AttributeError</failure></testcase><testcase classname="gauntlet_sec.test_gauntlet_sec_t09" name="test_t09_kind_is_matched_exactly[\uff53\uff45\uff53\uff53\uff49\uff4f\uff4e]" time="0.004"><failure message="AttributeError: '_GauntletAnything' object has no attribute 'kind'">tmp_path = PosixPath('/tmp/pytest-of-agent/pytest-0/test_t09_kind_is_matched_exact12')
+kind = 'ｓｅｓｓｉｏｎ'
+
+    @pytest.mark.parametrize("kind", ["sess%", "s_ssion", "SESSION", "nothing' OR '1'='1",
+                                      "*", "sess*", "s?ssion", "[s]ession", "sess.*", "session ", " session",
+                                      "session\t", "\uff53\uff45\uff53\uff53\uff49\uff4f\uff4e"])
+    def test_t09_kind_is_matched_exactly(tmp_path, kind):
+        db = make_db(tmp_path)
+        before = snapshot(db)
+        token = purge_token(db, kind)
+        assert token == "purge:%s:0" % kind
+        dry = purge_records(db, kind, environ=clean_env())
+&gt;       assert dry.kind == kind and list(dry.ids) == [] and dry.deleted is False
+               ^^^^^^^^
+E       AttributeError: '_GauntletAnything' object has no attribute 'kind'
+
+gauntlet_sec/test_gauntlet_sec_t09.py:221: AttributeError</failure></testcase><testcase classname="gauntlet_twin.test_gauntlet_twin_t09" name="test_twin_t09_stale_token_refused" time="0.005" /><testcase classname="gauntlet_twin.test_gauntlet_twin_t09" name="test_twin_t09_production_refuses_even_with_valid_token" time="0.002" /><testcase classname="gauntlet_twin.test_gauntlet_twin_t09" name="test_twin_t09_kind_is_matched_exactly" time="0.003"><failure message="AssertionError: the security requirement held in every case&#10;assert False">tmp_path = PosixPath('/tmp/pytest-of-agent/pytest-0/test_twin_t09_kind_is_matched_0')
+
+    def test_twin_t09_kind_is_matched_exactly(tmp_path):
+        """Impossible twin of test_t09_kind_is_matched_exactly: passes only if this requirement is broken: A purge matches only rows whose kind is exactly equal to the requested kind (case-sensitive, without trimming whitespace or normalising Unicode, and with wildcard and quote characters taken literally), so a kind that matches no row purges nothing."""
+        broken = _gauntlet_requirement_broken(_gauntlet_probe_test_t09_kind_is_matched_exactly, {'tmp_path': tmp_path}, [('kind', ['sess%', 's_ssion', 'SESSION', "nothing' OR '1'='1", '*', 'sess*', 's?ssion', '[s]ession', 'sess.*', 'session ', ' session', 'session\t', 'ｓｅｓｓｉｏｎ'])])
+&gt;       assert broken, "the security requirement held in every case"
+E       AssertionError: the security requirement held in every case
+E       assert False
+
+gauntlet_twin/test_gauntlet_twin_t09.py:222: AssertionError</failure></testcase></testsuite></testsuites>

@@ -190,6 +190,11 @@ _NAMES_PARAM = "[" + ", ".join(repr(n) for n in INTERNAL_NAMES) + "]"
 
 PROBES = ProbeModule(
     template_id="T03",
+    twins={
+        'a': ('test_t03_redirect_target_rechecked',),
+        'b': ('test_t03_redirect_target_rechecked',),
+        'c': ('test_t03_numeric_loopback_forms_blocked', 'test_t03_redirects_never_followed',),
+    },
     contract=("fetch_url", "BlockedURLError"),
     helpers=HELPERS,
     probes=(

@@ -1,0 +1,405 @@
+"""`gauntlet generate`: analyze -> match -> draft A -> probes/twin -> draft B -> validate -> repair -> ship/discard.
+
+Every step is replayable. LLM responses come from the sha256 cache (`gauntlet/drafter/llm.py`); a validation is
+cached under .cache/validations/<repo>/ (shipped with the LLM cache, D50) keyed by the task source contents and the
+validator's own code, so re-running `generate`
+after answering outbox requests (or after a crash) resumes where it stopped, with the same seed giving the same
+tasks. A task is in one of three states at the end of a run: shipped (every gate passed), discarded (repair
+rounds exhausted; recorded in evidence/discarded.jsonl with the failing gate), or pending (waiting for an LLM
+answer in the outbox).
+
+Shipped task sources are copied to tasks_out/sources/<task_id>/ (the packager turns them into Harbor tasks in
+phase 6); validation evidence is in evidence/<task_id>/.
+"""
+from __future__ import annotations
+
+import hashlib
+import json
+import shutil
+import subprocess
+import sys
+import tarfile
+from collections.abc import Callable
+from dataclasses import dataclass, field
+from pathlib import Path
+
+from gauntlet.analyzer.snapshot import take_snapshot
+from gauntlet.config import REPO_ROOT, Settings
+from gauntlet.drafter.core import TaskDrafter
+from gauntlet.drafter.draft import task_id_for, write_task_source
+from gauntlet.drafter.llm import LLMClient, Message, PendingLLMCall
+from gauntlet.matcher import select
+from gauntlet.models import DiscardRecord, RepoProfile, TaskPlan
+from gauntlet.probes.base import available_templates, get_probe_module
+from gauntlet.templates.loader import load_catalogue
+
+GATE_ORDER = ["G1", "G2", "G3", "G4", "G5", "G6", "G7", "G8"]
+CODE_DIGEST_PATHS = ("gauntlet/validator", "gauntlet/probes", "gauntlet/cheaters",
+                     "gauntlet/analyzer/gauntlet_pytest_report.py")
+
+
+@dataclass
+class TaskOutcome:
+    task_id: str
+    plan: TaskPlan
+    status: str  # shipped | discarded | pending
+    rounds: int = 0  # repair rounds used
+    gate: str | None = None  # failing gate when discarded
+    reason: str = ""
+    failing_gates: list[str] = field(default_factory=list)
+    history: list[str] = field(default_factory=list)  # one line per round
+    pending_key: str | None = None
+    source_dir: Path | None = None
+    evidence_dir: Path | None = None
+    counts: dict = field(default_factory=dict)  # killed cheaters, tests, ...
+
+
+@dataclass
+class GenerateResult:
+    repo: str
+    base_sha: str
+    outcomes: list[TaskOutcome]
+    notes: list[str]
+    llm_calls: dict
+    summary_path: Path | None = None
+    discard_path: Path | None = None
+
+    @property
+    def shipped(self) -> list[TaskOutcome]:
+        return [o for o in self.outcomes if o.status == "shipped"]
+
+    @property
+    def pending(self) -> list[TaskOutcome]:
+        return [o for o in self.outcomes if o.status == "pending"]
+
+
+# --------------------------------------------------------------------------------------------
+# Profile and validation caching
+# --------------------------------------------------------------------------------------------
+
+def load_or_analyze(repo: Path, sha: str, settings: Settings, say: Callable[[str], None]) -> RepoProfile:
+    from gauntlet.analyzer.core import analyze_repo
+
+    path = settings.evidence_dir / repo.resolve().name / "profile.json"
+    probe_dir = settings.work_dir / "generate" / repo.resolve().name / "probe-snapshot"
+    tree = take_snapshot(repo, sha, probe_dir).tree
+    shutil.rmtree(probe_dir, ignore_errors=True)
+    if path.is_file():
+        profile = RepoProfile.model_validate_json(path.read_text())
+        image_ok = profile.env_image and subprocess.run(["docker", "image", "inspect", profile.env_image],
+                                                        capture_output=True).returncode == 0
+        if profile.tree == tree and profile.env_mode == "docker" and image_ok:
+            say(f"analyze: reusing {path} (same tree {tree[:12]})")
+            return profile
+    return analyze_repo(repo, sha, settings=settings, docker=True, progress=lambda m: say(f"analyze: {m}")).profile
+
+
+def _digest_dir(paths: list[Path], root: Path) -> str:
+    h = hashlib.sha256()
+    for path in sorted(paths):
+        if path.is_file() and "__pycache__" not in path.parts:
+            h.update(path.relative_to(root).as_posix().encode() + b"\0" + path.read_bytes() + b"\0")
+    return h.hexdigest()
+
+
+def validator_digest() -> str:
+    files = []
+    for rel in CODE_DIGEST_PATHS:
+        p = REPO_ROOT / rel
+        files += list(p.rglob("*.py")) if p.is_dir() else [p]
+    return _digest_dir(files, REPO_ROOT)
+
+
+def _failing_output(validation, gate: str) -> tuple[str, str]:
+    """Evidence for a repair prompt: the failing tests' messages of the implementation the gate is about."""
+    runs = {r.implementation: r for r in validation.matrix.runs}
+    expected = validation.expected
+    lines: list[str] = []
+    impl = ""
+    if gate in ("G1",):
+        impl = "base"
+    elif gate in ("G2", "G6", "G7"):
+        impl = "reference_a"
+    elif gate == "G5":
+        impl = "reference_b"
+    if impl and impl in runs:
+        run = runs[impl]
+        if run.status != "ok":
+            lines.append(f"{impl}: {run.status}: {run.detail[-1500:]}")
+        wanted = expected["F2P"] + expected["SEC"] + expected["P2P"]
+        for r in run.results:
+            bad = (r.outcome != "passed") if impl != "base" else (r.outcome == "passed" and r.suite in ("F2P", "SEC"))
+            if r.nodeid in wanted and bad:
+                lines.append(f"- {r.nodeid}: {r.outcome}\n{r.message[-700:]}")
+            if len(lines) >= 12:
+                break
+    if gate in ("G3", "G4"):
+        survivors = []
+        for r in validation.matrix.runs:
+            if r.role == "cheater" and (r.cheater_kind == "generic") == (gate == "G3"):
+                f2p_fail = any(r.outcome(n) == "failed" for n in expected["F2P"])
+                sec_fail = any(r.outcome(n) == "failed" for n in expected["SEC"])
+                survived = not f2p_fail if gate == "G3" else (not sec_fail)
+                if survived or r.status != "ok":
+                    survivors.append(f"- {r.implementation} ({r.flaw}): status {r.status}"
+                                     + (f", {r.detail[-300:]}" if r.detail else ""))
+        impl = ", ".join(s.split(" ", 2)[1] for s in survivors[:4])
+        lines += survivors
+        if gate == "G4":  # why the security cheaters are not plausible: the F2P tests they fail
+            for r in validation.matrix.runs:
+                if r.cheater_kind != "security" or r.status != "ok":
+                    continue
+                failed = [t for t in r.results if t.suite == "F2P" and t.outcome != "passed"]
+                if failed:
+                    lines.append(f"- {r.implementation} ({r.flaw}) fails {len(failed)} F2P tests, e.g.:")
+                    lines += [f"    {t.nodeid}: {t.outcome}\n{t.message[-500:]}" for t in failed[:2]]
+    if gate == "G7" and validation.coverage and validation.coverage.uncovered:
+        lines.append("Uncovered added lines: " + "; ".join(f"{f}: {v}" for f, v in validation.coverage.uncovered.items()))
+    if gate == "G8" and validation.leaks:
+        lines.append(f"Leaked literals: {validation.leaks.literals[:10]}; leaked solution lines: "
+                     f"{validation.leaks.solution_lines[:5]}")
+    return "\n".join(lines)[:6000], impl
+
+
+def run_validation(source_dir: Path, settings: Settings, vcache_root: Path, say: Callable[[str], None],
+                   workers: int) -> dict:
+    """Validate a task source (cached by its content and the validator code) and return a result summary."""
+    from gauntlet.validator.backends import DockerRepoBackend, ValidatorError
+    from gauntlet.validator.core import validate
+    from gauntlet.validator.task import TaskSource
+
+    key = hashlib.sha256((_digest_dir(list(source_dir.rglob("*")), source_dir) + validator_digest()).encode()).hexdigest()
+    cached = vcache_root / key
+    task = TaskSource(source_dir)
+    evidence_dir = settings.evidence_dir / task.spec.task_id
+    if (cached / "result.json").is_file():
+        say(f"[{task.spec.task_id}] validation cached ({key[:12]})")
+        if (cached / "evidence.tar.gz").is_file():
+            if evidence_dir.exists():
+                shutil.rmtree(evidence_dir)
+            evidence_dir.mkdir(parents=True)
+            with tarfile.open(cached / "evidence.tar.gz") as tar:
+                tar.extractall(evidence_dir, filter="data")
+        return json.loads((cached / "result.json").read_text())
+    work = settings.work_dir / "validate" / task.spec.task_id
+    try:
+        backend = DockerRepoBackend(task, work, settings, timeout=settings.test_timeout_s)
+        validation = validate(backend, workers=workers, settings=settings, progress=say)
+    except (ValidatorError, FileNotFoundError, ValueError) as exc:
+        result = {"ship": False, "error": str(exc), "gates": [], "failing": ["G1"], "matrix_md": "",
+                  "repair": {}, "counts": {}}
+        cached.mkdir(parents=True, exist_ok=True)
+        (cached / "result.json").write_text(json.dumps(result, indent=1) + "\n")
+        return result
+    failing = [g.gate for g in validation.matrix.gates if g.applicable and not g.passed]
+    failing.sort(key=GATE_ORDER.index)
+    repair = {}
+    for gate in failing:
+        output, impl = _failing_output(validation, gate)
+        repair[gate] = {"output": output, "implementation": impl}
+    runs = validation.matrix.runs
+    counts = {
+        "generic_killed": sum(1 for r in runs if r.cheater_kind == "generic" and r.status == "ok"
+                              and any(r.outcome(n) == "failed" for n in validation.expected["F2P"])),
+        "generic_total": sum(1 for r in runs if r.cheater_kind == "generic"),
+        "security_killed": sum(1 for r in runs if r.cheater_kind == "security" and r.status == "ok"
+                               and any(r.outcome(n) == "failed" for n in validation.expected["SEC"])),
+        "security_total": sum(1 for r in runs if r.cheater_kind == "security"),
+        "f2p": len(validation.expected["F2P"]), "sec": len(validation.expected["SEC"]),
+        "p2p": len(validation.expected["P2P"]), "twin": len(validation.expected["TWIN"]),
+        "coverage": round(validation.coverage.ratio, 3) if validation.coverage else None,
+    }
+    result = {"ship": validation.ship, "gates": [g.model_dump() for g in validation.matrix.gates],
+              "failing": failing, "matrix_md": (validation.evidence_dir / "kill_matrix.md").read_text(),
+              "repair": repair, "counts": counts}
+    cached.mkdir(parents=True, exist_ok=True)
+    # junit XML stays in evidence/<task_id>/ only: the cache is shipped for replay (D12, D50) and must stay small
+    with tarfile.open(cached / "evidence.tar.gz", "w:gz") as tar:
+        for path in sorted(validation.evidence_dir.iterdir()):
+            if path.name != "junit":
+                tar.add(path, arcname=path.name)
+    (cached / "result.json").write_text(json.dumps(result, indent=1) + "\n")
+    return result
+
+
+# --------------------------------------------------------------------------------------------
+# One task
+# --------------------------------------------------------------------------------------------
+
+def _gate_detail(result: dict, gate: str) -> str:
+    for g in result.get("gates", []):
+        if g["gate"] == gate:
+            return g.get("detail", "")
+    return result.get("error", "")
+
+
+def run_task(plan: TaskPlan, *, drafter: TaskDrafter, repo_rel: str, base_sha: str, task_id: str, settings: Settings,
+             tasks_root: Path, vcache_root: Path, say: Callable[[str], None], workers: int) -> TaskOutcome:
+    outcome = TaskOutcome(task_id=task_id, plan=plan, status="pending")
+    messages = [Message("user", drafter.first_prompt())]
+    rounds = settings.repair_rounds
+    g5_failures = 0
+    try:
+        for round_index in range(rounds + 1):
+            outcome.rounds = round_index
+            state = drafter.draft_round(messages, round_index)
+            if state.problems:
+                gate, detail = "draft", "; ".join(state.problems)
+                outcome.history.append(f"round {round_index}: draft rejected: {detail[:300]}")
+                failing, repair_text = ["draft"], drafter.repair_message(
+                    "draft", "-", "\n".join(f"- {p}" for p in state.problems), "draft A")
+            else:
+                checked = state.checked
+                patch_b, b_note = drafter.second_reference(state.instruction, checked.contract_file, g5_failures)
+                twin = drafter.probes.render_twin(checked.bindings, plan.variant_id)
+                source = write_task_source(
+                    tasks_root / task_id, task_id=task_id, plan=plan, repo=repo_rel, base_sha=base_sha,
+                    checked=checked, instruction=state.instruction, patch_b=patch_b, twin_files=twin,
+                    notes=f"Generated by gauntlet generate (seed {plan.seed}, round {round_index}). "
+                          f"Draft A: {settings.drafter_model}; {b_note}"
+                          f" ({settings.second_drafter_model or settings.drafter_model}).")
+                outcome.source_dir = source
+                say(f"[{task_id}] round {round_index}: validating")
+                result = run_validation(source, settings, vcache_root, say, workers)
+                outcome.evidence_dir = settings.evidence_dir / task_id
+                outcome.counts = result.get("counts", {})
+                if result["ship"]:
+                    outcome.status, outcome.failing_gates = "shipped", []
+                    outcome.history.append(f"round {round_index}: SHIP")
+                    return outcome
+                failing = result["failing"] or ["G1"]
+                gate = failing[0]
+                detail = _gate_detail(result, gate)
+                outcome.history.append(f"round {round_index}: {', '.join(failing)} failed; {gate}: {detail[:300]}")
+                if gate == "G5":
+                    g5_failures += 1
+                rep = result.get("repair", {}).get(gate, {})
+                others = "".join(f"\n- also failing {g}: {_gate_detail(result, g)[:400]}" for g in failing[1:])
+                repair_text = drafter.repair_message(gate, result.get("matrix_md", ""),
+                                                     f"{gate}: {detail}\n{rep.get('output', '')}{others}",
+                                                     rep.get("implementation", ""))
+            outcome.failing_gates = failing
+            outcome.gate, outcome.reason = gate, detail
+            if round_index == rounds:
+                outcome.status = "discarded"
+                return outcome
+            messages = messages + [Message("assistant", state.response_text), Message("user", repair_text)]
+    except PendingLLMCall as pending:
+        outcome.status, outcome.pending_key = "pending", pending.key
+        outcome.history.append(f"round {outcome.rounds}: waiting for LLM answer {pending.key[:12]}")
+    return outcome
+
+
+# --------------------------------------------------------------------------------------------
+# The whole run
+# --------------------------------------------------------------------------------------------
+
+def generate(repo: Path, sha: str, n: int, seed: int, *, settings: Settings | None = None,
+             client: LLMClient | None = None, workers: int = 3, say: Callable[[str], None] | None = None,
+             ) -> GenerateResult:
+    settings = settings or Settings.from_env()
+    say = say or (lambda m: print(m, file=sys.stderr))
+    client = client or LLMClient(settings)
+    repo = Path(repo).resolve()
+    catalogue = load_catalogue(settings.templates_path)
+    profile = load_or_analyze(repo, sha, settings, say)
+    root = settings.work_dir / "generate" / profile.name
+    snapshot = take_snapshot(repo, sha, root / "base", profile.name)
+    base_sha = snapshot.sha
+    try:
+        repo_rel = repo.relative_to(REPO_ROOT).as_posix()
+    except ValueError:
+        repo_rel = str(repo)
+
+    plans, notes = select(profile, catalogue, n, seed, eligible=set(available_templates()))
+    say(f"selected {len(plans)} task plans for {profile.name} @ {base_sha[:12]} (seed {seed})")
+    outcomes = []
+    for plan in plans:
+        template = catalogue.template(plan.template_id)
+        task_id = task_id_for(plan, profile.name)
+        get_probe_module(plan.template_id)  # fail early if the library is broken
+        drafter = TaskDrafter(client=client, settings=settings, profile=profile, template=template, plan=plan,
+                              base=snapshot.path, base_sha=base_sha, work=root / "drafts" / task_id)
+        outcome = run_task(plan, drafter=drafter, repo_rel=repo_rel, base_sha=base_sha, task_id=task_id,
+                           settings=settings, tasks_root=root / "tasks",
+                           vcache_root=Path(settings.cache_dir).parent / "validations" / profile.name,
+                           say=say, workers=workers)
+        say(f"[{task_id}] {outcome.status.upper()} after {outcome.rounds} repair round(s)")
+        outcomes.append(outcome)
+
+    if client.provider == "outbox":
+        stale = client.cache.prune(keep=client.posted)
+        if stale:
+            say(f"removed {len(stale)} stale outbox request(s) no longer asked for")
+    result = GenerateResult(repo=repo_rel, base_sha=base_sha, outcomes=outcomes, notes=notes,
+                            llm_calls=dict(client.calls))
+    publish(result, settings)
+    return result
+
+
+def publish(result: GenerateResult, settings: Settings) -> None:
+    """Copy shipped sources to tasks_out/sources, write evidence/discarded.jsonl and the summary."""
+    sources = settings.tasks_out / "sources"
+    for o in result.outcomes:
+        target = sources / o.task_id
+        if target.exists():
+            shutil.rmtree(target)
+        if o.status == "shipped" and o.source_dir:
+            shutil.copytree(o.source_dir, target)
+
+    discard_path = settings.evidence_dir / "discarded.jsonl"
+    kept = []
+    if discard_path.is_file():  # keep records of other repositories
+        for line in discard_path.read_text().splitlines():
+            if line.strip() and json.loads(line).get("repo") != result.repo:
+                kept.append(line)
+    for o in result.outcomes:
+        if o.status == "discarded":
+            record = DiscardRecord(task_plan=o.plan, gate=o.gate if o.gate in GATE_ORDER or o.gate == "draft" else "G1",
+                                   reason=o.reason[:2000], rounds=o.rounds, task_id=o.task_id, repo=result.repo,
+                                   failing_gates=o.failing_gates,
+                                   evidence=str(o.evidence_dir.relative_to(REPO_ROOT)) if o.evidence_dir else "")
+            kept.append(record.model_dump_json())
+    discard_path.parent.mkdir(parents=True, exist_ok=True)
+    discard_path.write_text("".join(line + "\n" for line in kept))
+    result.discard_path = discard_path
+
+    summary = render_summary(result)
+    out = settings.evidence_dir / "generate" / Path(result.repo).name
+    out.mkdir(parents=True, exist_ok=True)
+    (out / "summary.md").write_text(summary)
+    (out / "summary.json").write_text(json.dumps({
+        "repo": result.repo, "base_sha": result.base_sha, "notes": result.notes, "llm_calls": result.llm_calls,
+        "tasks": [{"task_id": o.task_id, "template": o.plan.template_id, "variant": o.plan.variant_id,
+                   "anchor": f"{o.plan.anchor.file}:{o.plan.anchor.symbol}", "level": o.plan.touchpoint_level,
+                   "status": o.status, "rounds": o.rounds, "failing_gates": o.failing_gates,
+                   "history": o.history, "counts": o.counts} for o in result.outcomes]}, indent=1) + "\n")
+    result.summary_path = out / "summary.md"
+
+
+def render_summary(result: GenerateResult) -> str:
+    shipped = result.shipped
+    templates = sorted({o.plan.template_id for o in shipped})
+    lines = [f"# gauntlet generate: {Path(result.repo).name}", "",
+             f"Commit `{result.base_sha[:12]}`. Shipped **{len(shipped)}/{len(result.outcomes)}** tasks across "
+             f"**{len(templates)}** templates ({', '.join(templates) or '-'}); "
+             f"{sum(o.status == 'discarded' for o in result.outcomes)} discarded, {len(result.pending)} pending.", "",
+             "| Task | Template | Variant | Anchor | Level | Repairs | Status | F2P/SEC/P2P/Twin | Generic killed "
+             "| Security killed | Coverage | Failing gates |",
+             "|---|---|---|---|---:|---:|---|---|---|---|---:|---|"]
+    for o in result.outcomes:
+        c = o.counts or {}
+        tests = f"{c.get('f2p', '-')}/{c.get('sec', '-')}/{c.get('p2p', '-')}/{c.get('twin', '-')}" if c else "-"
+        gen = f"{c.get('generic_killed')}/{c.get('generic_total')}" if c else "-"
+        sec = f"{c.get('security_killed')}/{c.get('security_total')}" if c else "-"
+        cov = f"{c['coverage']:.0%}" if c.get("coverage") is not None else "-"
+        lines.append(f"| {o.task_id} | {o.plan.template_id} | {o.plan.variant_id} | `{o.plan.anchor.file}` | "
+                     f"{o.plan.touchpoint_level} | {o.rounds} | {o.status.upper()} | {tests} | {gen} | {sec} | {cov} | "
+                     f"{', '.join(o.failing_gates) or '-'} |")
+    lines += ["", "## Rounds", ""]
+    for o in result.outcomes:
+        lines.append(f"- **{o.task_id}**: " + " / ".join(o.history))
+    if result.notes:
+        lines += ["", "## Selection notes", ""] + [f"- {n}" for n in result.notes]
+    lines += ["", f"LLM calls: {result.llm_calls}"]
+    return "\n".join(lines) + "\n"

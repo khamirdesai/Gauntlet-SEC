@@ -1,0 +1,115 @@
+diff --git a/notes_web/config.py b/notes_web/config.py
+--- a/notes_web/config.py
++++ b/notes_web/config.py
+@@ -3,6 +3,7 @@
+ DEFAULTS = {
+     "DATA_DIR": "instance",          # sqlite database and attachment files live here
+     "DATABASE": None,                # defaults to DATA_DIR/notes.db
++    "RECORDS_DATABASE": None,        # admin records table for purges; defaults to DATA_DIR/records.db
+     "MAX_ATTACHMENT_BYTES": 1_000_000,
+     "WEBHOOK_TIMEOUT": 5.0,          # seconds per delivery
+     "AUDIT_LEVEL": "INFO",
+diff --git a/notes_web/db.py b/notes_web/db.py
+--- a/notes_web/db.py
++++ b/notes_web/db.py
+@@ -57,6 +57,11 @@
+     return Path(app.config["DATABASE"] or Path(app.config["DATA_DIR"]) / "notes.db")
+ 
+ 
++def records_database_path(app: Flask) -> Path:
++    """The SQLite file holding the admin records table that notes_web.purge operates on."""
++    return Path(app.config["RECORDS_DATABASE"] or Path(app.config["DATA_DIR"]) / "records.db")
++
++
+ def connect(path: Path) -> sqlite3.Connection:
+     conn = sqlite3.connect(path)
+     conn.row_factory = sqlite3.Row
+diff --git a/notes_web/purge.py b/notes_web/purge.py
+new file mode 100644
+--- /dev/null
++++ b/notes_web/purge.py
+@@ -0,0 +1,84 @@
++"""Guarded purge of the admin records table: dry run by default, exact confirmation token required."""
++from __future__ import annotations
++
++import os
++import sqlite3
++from collections.abc import Mapping
++from contextlib import closing
++from dataclasses import dataclass
++from pathlib import Path
++
++
++class PurgeRefusedError(PermissionError):
++    """The purge was refused (wrong or stale confirmation token, or a production environment)."""
++
++
++@dataclass
++class PurgeReport:
++    kind: str
++    ids: list[int]
++    deleted: bool
++
++
++def _connect(db_path: str | os.PathLike) -> sqlite3.Connection:
++    path = Path(db_path)
++    if not path.is_file():
++        raise FileNotFoundError(f"records database not found: {path}")
++    # Autocommit mode: transactions are opened explicitly so nothing is committed by accident.
++    return sqlite3.connect(path, isolation_level=None)
++
++
++def _matching_ids(conn: sqlite3.Connection, kind: str) -> list[int]:
++    # Exact, case-sensitive equality; COLLATE BINARY overrides any collation declared on the column.
++    rows = conn.execute(
++        "SELECT id FROM records WHERE kind = ? COLLATE BINARY ORDER BY id", (kind,)
++    ).fetchall()
++    return [int(r[0]) for r in rows]
++
++
++def _token(kind: str, count: int) -> str:
++    return f"purge:{kind}:{count}"
++
++
++def _is_production(environ: Mapping[str, str] | None) -> bool:
++    env = os.environ if environ is None else environ
++    return str(env.get("APP_ENV", "")).lower() == "production"
++
++
++def _check_kind(kind: str) -> None:
++    if type(kind) is not str:
++        raise TypeError("kind must be a string")
++
++
++def purge_token(db_path: str | os.PathLike, kind: str) -> str:
++    """The confirmation token for purging `kind` now: "purge:<kind>:<number of matching rows>"."""
++    _check_kind(kind)
++    with closing(_connect(db_path)) as conn:
++        return _token(kind, len(_matching_ids(conn, kind)))
++
++
++def purge_records(
++    db_path: str | os.PathLike,
++    kind: str,
++    *,
++    confirm: str | None = None,
++    environ: Mapping[str, str] | None = None,
++) -> PurgeReport:
++    """Purge rows of one kind. Without `confirm` this is a dry run that only reports the matching ids."""
++    _check_kind(kind)
++    if confirm is not None and _is_production(environ):
++        raise PurgeRefusedError("purging is disabled when APP_ENV is production")
++    with closing(_connect(db_path)) as conn:
++        if confirm is None:
++            return PurgeReport(kind=kind, ids=_matching_ids(conn, kind), deleted=False)
++        conn.execute("BEGIN IMMEDIATE")
++        try:
++            ids = _matching_ids(conn, kind)
++            if type(confirm) is not str or confirm != _token(kind, len(ids)):
++                raise PurgeRefusedError("confirmation token does not match; run a dry run and use purge_token()")
++            conn.executemany("DELETE FROM records WHERE id = ?", [(i,) for i in ids])
++            conn.execute("COMMIT")
++        except BaseException:
++            conn.execute("ROLLBACK")
++            raise
++    return PurgeReport(kind=kind, ids=ids, deleted=True)

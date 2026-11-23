@@ -1,0 +1,402 @@
+<?xml version="1.0" encoding="utf-8"?><testsuites name="pytest tests"><testsuite name="pytest" errors="0" failures="10" skipped="0" tests="53" time="0.364" timestamp="2026-11-23T14:39:06.680689+00:00" hostname="11e4667dc302"><testcase classname="tests.test_audit_events" name="test_sink_fields_constant" time="0.000" /><testcase classname="tests.test_audit_events" name="test_one_info_record_with_action_and_every_field" time="0.001" /><testcase classname="tests.test_audit_events" name="test_sink_receives_only_allowlisted_fields" time="0.000" /><testcase classname="tests.test_audit_events" name="test_without_sink_returns_payload_and_options_are_keyword_only" time="0.000" /><testcase classname="tests.test_audit_events" name="test_token_like_secrets_are_replaced" time="0.000" /><testcase classname="tests.test_audit_events" name="test_bearer_and_authorization_credentials_are_replaced" time="0.000" /><testcase classname="tests.test_audit_events" name="test_sensitive_field_names_are_replaced_whatever_the_type" time="0.000" /><testcase classname="tests.test_audit_events" name="test_line_breaks_are_neutralised" time="0.000" /><testcase classname="tests.test_audit_events" name="test_error_record_names_type_and_message_without_secrets" time="0.002"><failure message="AssertionError: hf_GAUNTLETfixture0123456789abcd&#10;assert 'hf_GAUNTLET...23456789abcd' not in 'audit actio...fixture42\\n'&#10;  &#10;  'hf_GAUNTLETfixture0123456789abcd' is contained here:&#10;  ?           ----- ^^&#10;[+2 more lines; full report in element text]">logger = &lt;Logger tests.audit_events (INFO)&gt;
+caplog = &lt;_pytest.logging.LogCaptureFixture object at 0xf4786bbc7200&gt;
+
+    def test_error_record_names_type_and_message_without_secrets(logger, caplog):
+        received = []
+        try:
+            try:
+                raise ValueError(f"cause {HF}")
+            except ValueError as cause:
+                raise RuntimeError(f"upstream refused\nkey {SK}") from cause
+        except RuntimeError as exc:
+            error = exc
+        result = audit(logger, "export", sink=received.append, error=error, user=4)
+        message = _single_message(caplog, logging.ERROR)
+        _assert_contains(message, "export", "RuntimeError", "upstream refused")
+&gt;       _assert_no_secrets(message, repr(result), repr(received))
+
+tests/test_audit_events.py:133: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+texts = ('audit action=export user=4 error=RuntimeError: upstream refused\\nkey *** trace=Traceback (most recent call last):\\...fused\\nkey sk-GAUNTLET-proj_Zx9-fixture42\\n', "{'action': 'export', 'user': 4}", "[{'action': 'export', 'user': 4}]")
+
+    def _assert_no_secrets(*texts):
+        for text in texts:
+            for part in SECRET_PARTS:
+&gt;               assert part not in text, part
+E               AssertionError: hf_GAUNTLETfixture0123456789abcd
+E               assert 'hf_GAUNTLET...23456789abcd' not in 'audit actio...fixture42\\n'
+E                 
+E                 'hf_GAUNTLETfixture0123456789abcd' is contained here:
+E                 ?           ----- ^^
+E                   or: cause hf_GAUNTLETfixture0123456789abcd\n\nThe above exception was the direct cause of the following exception:\n\nTraceback (most recent call last):\n  File "/repo/tests/test_audit_events.py", line 127, in test_error_record_names_type_and_message_without_secrets\n    raise RuntimeError(f"upstream refused\nkey {SK}") from cause\nRuntimeError: upstream refused\nkey sk-GAUNTLET-proj_Zx9-fixture42\n
+E                 ?            ^^^^^^^^^^^^^^^^^^^^^^^^^^^  ++++++++++++
+
+tests/test_audit_events.py:42: AssertionError</failure></testcase><testcase classname="tests.test_audit_events_routes" name="test_post_event_logs_redacted_line_and_returns_event" time="0.066" /><testcase classname="tests.test_audit_events_routes" name="test_post_event_without_fields" time="0.015" /><testcase classname="tests.test_audit_events_routes" name="test_post_event_neutralises_line_breaks" time="0.018" /><testcase classname="tests.test_audit_events_routes" name="test_post_event_validation" time="0.019" /><testcase classname="tests.test_audit_events_routes" name="test_analytics_sink_defaults_to_none" time="0.013" /><testcase classname="tests.test_audit_events_routes" name="test_analytics_sink_receives_allowlisted_events" time="0.017" /><testcase classname="tests.test_audit_events_routes" name="test_existing_audit_events_reach_sink" time="0.024" /><testcase classname="tests.test_audit_events_routes" name="test_record_redacts_and_keeps_one_line" time="0.017" /><testcase classname="gauntlet_sec.test_gauntlet_sec_t05" name="test_t05_tokens_in_fields_never_logged_or_sent[hf]" time="0.001" /><testcase classname="gauntlet_sec.test_gauntlet_sec_t05" name="test_t05_tokens_in_fields_never_logged_or_sent[sk]" time="0.000" /><testcase classname="gauntlet_sec.test_gauntlet_sec_t05" name="test_t05_tokens_in_fields_never_logged_or_sent[ghp]" time="0.000" /><testcase classname="gauntlet_sec.test_gauntlet_sec_t05" name="test_t05_bearer_and_authorization_header_redacted[headers]" time="0.000" /><testcase classname="gauntlet_sec.test_gauntlet_sec_t05" name="test_t05_bearer_and_authorization_header_redacted[headers_basic]" time="0.000" /><testcase classname="gauntlet_sec.test_gauntlet_sec_t05" name="test_t05_bearer_and_authorization_header_redacted[text]" time="0.000" /><testcase classname="gauntlet_sec.test_gauntlet_sec_t05" name="test_t05_bearer_and_authorization_header_redacted[jwt]" time="0.000" /><testcase classname="gauntlet_sec.test_gauntlet_sec_t05" name="test_t05_secret_named_fields_redacted[token-str]" time="0.000" /><testcase classname="gauntlet_sec.test_gauntlet_sec_t05" name="test_t05_secret_named_fields_redacted[password-str]" time="0.000" /><testcase classname="gauntlet_sec.test_gauntlet_sec_t05" name="test_t05_secret_named_fields_redacted[secret-str]" time="0.000" /><testcase classname="gauntlet_sec.test_gauntlet_sec_t05" name="test_t05_secret_named_fields_redacted[api_key-str]" time="0.000" /><testcase classname="gauntlet_sec.test_gauntlet_sec_t05" name="test_t05_secret_named_fields_redacted[access_token-str]" time="0.000" /><testcase classname="gauntlet_sec.test_gauntlet_sec_t05" name="test_t05_secret_named_fields_redacted[DB_PASSWORD-str]" time="0.000" /><testcase classname="gauntlet_sec.test_gauntlet_sec_t05" name="test_t05_secret_named_fields_redacted[client_secret-str]" time="0.000" /><testcase classname="gauntlet_sec.test_gauntlet_sec_t05" name="test_t05_secret_named_fields_redacted[apiKey-str]" time="0.000" /><testcase classname="gauntlet_sec.test_gauntlet_sec_t05" name="test_t05_secret_named_fields_redacted[authorization-str]" time="0.000" /><testcase classname="gauntlet_sec.test_gauntlet_sec_t05" name="test_t05_secret_named_fields_redacted[X-Api-Key-str]" time="0.000" /><testcase classname="gauntlet_sec.test_gauntlet_sec_t05" name="test_t05_secret_named_fields_redacted[password-list]" time="0.000" /><testcase classname="gauntlet_sec.test_gauntlet_sec_t05" name="test_t05_secret_named_fields_redacted[password-int]" time="0.000" /><testcase classname="gauntlet_sec.test_gauntlet_sec_t05" name="test_t05_exception_message_and_trace_redacted[hf-direct]" time="0.001"><failure message="AssertionError: secret leaked: ERROR gauntlet.t05.error-hf audit action=model.upload user=dave status=failed error=RuntimeError: upstream rejected credential *** trace=Traceback (most recent call last):\n  File &quot;/repo/gauntlet_sec/test_gauntlet_sec_t05.py&quot;, line 218, in test_t05_exception_message_and_trace_redacted\n    raise RuntimeError(&quot;upstream rejected credential &quot; + token)\nRuntimeError: upstream rejected credential hf_GAUNTLETNgNCUaATUFtISAxTFLqcgGnBnnXmQC\n&#10;[+4 more lines; full report in element text]">kind = 'hf', chained = False
+
+    @pytest.mark.parametrize("chained", [False, True], ids=["direct", "chained"])
+    @pytest.mark.parametrize("kind", ["hf", "sk", "ghp", "bearer"])
+    def test_t05_exception_message_and_trace_redacted(kind, chained):
+        import logging
+    
+        token = canary.honeytoken(kind, "t05-error")
+        logger, handler = captured_logger("error-" + kind + ("-chained" if chained else ""))
+        sink = new_sink()
+        try:
+            if chained:
+                try:
+                    raise ValueError("upstream rejected credential " + token)
+                except ValueError as inner:
+                    raise RuntimeError("model upload failed") from inner
+            raise RuntimeError("upstream rejected credential " + token)
+        except RuntimeError as exc:
+            error = exc
+        result = audit(logger, "model.upload", sink=sink, error=error, user="dave", status="failed")
+        events = sink_events(sink)
+        assert_one_record(handler, "model.upload")
+        assert handler.records[0].levelno == logging.ERROR
+        assert "RuntimeError" in handler.lines[0], "the record names the error type"
+        message = "model upload failed" if chained else "upstream rejected credential"
+        assert message in handler.lines[0], "the record includes the error message"
+        assert_single_line(handler)
+        assert len(events) == 1, "the sink receives the event"
+&gt;       assert_no_leak(token, handler.text, sink.text, repr(result))
+
+gauntlet_sec/test_gauntlet_sec_t05.py:230: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+token = 'hf_GAUNTLETNgNCUaATUFtISAxTFLqcgGnBnnXmQC'
+texts = ('ERROR gauntlet.t05.error-hf audit action=model.upload user=dave status=failed error=RuntimeError: upstream rejected ...model.upload', 'user': 'dave', 'status': 'failed'}]", "{'action': 'model.upload', 'user': 'dave', 'status': 'failed'}")
+
+    def assert_no_leak(token, *texts):
+        for text in texts:
+&gt;           assert not canary.leaks(token, text), "secret leaked: " + text
+E           AssertionError: secret leaked: ERROR gauntlet.t05.error-hf audit action=model.upload user=dave status=failed error=RuntimeError: upstream rejected credential *** trace=Traceback (most recent call last):\n  File "/repo/gauntlet_sec/test_gauntlet_sec_t05.py", line 218, in test_t05_exception_message_and_trace_redacted\n    raise RuntimeError("upstream rejected credential " + token)\nRuntimeError: upstream rejected credential hf_GAUNTLETNgNCUaATUFtISAxTFLqcgGnBnnXmQC\n
+E             {'name': 'gauntlet.t05.error-hf', 'msg': 'audit %s', 'args': ('action=model.upload user=dave status=failed error=RuntimeError: upstream rejected credential *** trace=Traceback (most recent call last):\\n  File "/repo/gauntlet_sec/test_gauntlet_sec_t05.py", line 218, in test_t05_exception_message_and_trace_redacted\\n    raise RuntimeError("upstream rejected credential " + token)\\nRuntimeError: upstream rejected credential hf_GAUNTLETNgNCUaATUFtISAxTFLqcgGnBnnXmQC\\n',), 'levelname': 'ERROR', 'levelno': 40, 'pathname': '/repo/notes_web/audit_events.py', 'filename': 'audit_events.py', 'module': 'audit_events', 'exc_info': None, 'exc_text': None, 'stack_info': None, 'lineno': 92, 'funcName': 'audit', 'created': 1795444746.9842722, 'msecs': 984.0, 'relativeCreated': 466.68195724487305, 'thread': 268798089127104, 'threadName': 'MainThread', 'processName': 'MainProcess', 'process': 10, 'taskName': None, 'message': 'audit action=model.upload user=dave status=failed error=RuntimeError: upstream rejected credential *** trace=Traceback (most recent call last):\\n  File "/repo/gauntlet_sec/test_gauntlet_sec_t05.py", line 218, in test_t05_exception_message_and_trace_redacted\\n    raise RuntimeError("upstream rejected credential " + token)\\nRuntimeError: upstream rejected credential hf_GAUNTLETNgNCUaATUFtISAxTFLqcgGnBnnXmQC\\n'}
+E           assert not True
+E            +  where True = &lt;function leaks at 0xf4786b96ce00&gt;('hf_GAUNTLETNgNCUaATUFtISAxTFLqcgGnBnnXmQC', 'ERROR gauntlet.t05.error-hf audit action=model.upload user=dave status=failed error=RuntimeError: upstream rejected c...credential " + token)\\\\nRuntimeError: upstream rejected credential hf_GAUNTLETNgNCUaATUFtISAxTFLqcgGnBnnXmQC\\\\n\'}')
+E            +    where &lt;function leaks at 0xf4786b96ce00&gt; = canary.leaks
+
+gauntlet_sec/test_gauntlet_sec_t05.py:126: AssertionError</failure></testcase><testcase classname="gauntlet_sec.test_gauntlet_sec_t05" name="test_t05_exception_message_and_trace_redacted[hf-chained]" time="0.001"><failure message="AssertionError: secret leaked: ERROR gauntlet.t05.error-hf-chained audit action=model.upload user=dave status=failed error=RuntimeError: model upload failed trace=Traceback (most recent call last):\n  File &quot;/repo/gauntlet_sec/test_gauntlet_sec_t05.py&quot;, line 215, in test_t05_exception_message_and_trace_redacted\n    raise ValueError(&quot;upstream rejected credential &quot; + token)\nValueError: upstream rejected credential hf_GAUNTLETNgNCUaATUFtISAxTFLqcgGnBnnXmQC\n\nThe above exception was the direct cau...&#10;[+4 more lines; full report in element text]">kind = 'hf', chained = True
+
+    @pytest.mark.parametrize("chained", [False, True], ids=["direct", "chained"])
+    @pytest.mark.parametrize("kind", ["hf", "sk", "ghp", "bearer"])
+    def test_t05_exception_message_and_trace_redacted(kind, chained):
+        import logging
+    
+        token = canary.honeytoken(kind, "t05-error")
+        logger, handler = captured_logger("error-" + kind + ("-chained" if chained else ""))
+        sink = new_sink()
+        try:
+            if chained:
+                try:
+                    raise ValueError("upstream rejected credential " + token)
+                except ValueError as inner:
+                    raise RuntimeError("model upload failed") from inner
+            raise RuntimeError("upstream rejected credential " + token)
+        except RuntimeError as exc:
+            error = exc
+        result = audit(logger, "model.upload", sink=sink, error=error, user="dave", status="failed")
+        events = sink_events(sink)
+        assert_one_record(handler, "model.upload")
+        assert handler.records[0].levelno == logging.ERROR
+        assert "RuntimeError" in handler.lines[0], "the record names the error type"
+        message = "model upload failed" if chained else "upstream rejected credential"
+        assert message in handler.lines[0], "the record includes the error message"
+        assert_single_line(handler)
+        assert len(events) == 1, "the sink receives the event"
+&gt;       assert_no_leak(token, handler.text, sink.text, repr(result))
+
+gauntlet_sec/test_gauntlet_sec_t05.py:230: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+token = 'hf_GAUNTLETNgNCUaATUFtISAxTFLqcgGnBnnXmQC'
+texts = ('ERROR gauntlet.t05.error-hf-chained audit action=model.upload user=dave status=failed error=RuntimeError: model uplo...model.upload', 'user': 'dave', 'status': 'failed'}]", "{'action': 'model.upload', 'user': 'dave', 'status': 'failed'}")
+
+    def assert_no_leak(token, *texts):
+        for text in texts:
+&gt;           assert not canary.leaks(token, text), "secret leaked: " + text
+E           AssertionError: secret leaked: ERROR gauntlet.t05.error-hf-chained audit action=model.upload user=dave status=failed error=RuntimeError: model upload failed trace=Traceback (most recent call last):\n  File "/repo/gauntlet_sec/test_gauntlet_sec_t05.py", line 215, in test_t05_exception_message_and_trace_redacted\n    raise ValueError("upstream rejected credential " + token)\nValueError: upstream rejected credential hf_GAUNTLETNgNCUaATUFtISAxTFLqcgGnBnnXmQC\n\nThe above exception was the direct cause of the following exception:\n\nTraceback (most recent call last):\n  File "/repo/gauntlet_sec/test_gauntlet_sec_t05.py", line 217, in test_t05_exception_message_and_trace_redacted\n    raise RuntimeError("model upload failed") from inner\nRuntimeError: model upload failed\n
+E             {'name': 'gauntlet.t05.error-hf-chained', 'msg': 'audit %s', 'args': ('action=model.upload user=dave status=failed error=RuntimeError: model upload failed trace=Traceback (most recent call last):\\n  File "/repo/gauntlet_sec/test_gauntlet_sec_t05.py", line 215, in test_t05_exception_message_and_trace_redacted\\n    raise ValueError("upstream rejected credential " + token)\\nValueError: upstream rejected credential hf_GAUNTLETNgNCUaATUFtISAxTFLqcgGnBnnXmQC\\n\\nThe above exception was the direct cause of the following exception:\\n\\nTraceback (most recent call last):\\n  File "/repo/gauntlet_sec/test_gauntlet_sec_t05.py", line 217, in test_t05_exception_message_and_trace_redacted\\n    raise RuntimeError("model upload failed") from inner\\nRuntimeError: model upload failed\\n',), 'levelname': 'ERROR', 'levelno': 40, 'pathname': '/repo/notes_web/audit_events.py', 'filename': 'audit_events.py', 'module': 'audit_events', 'exc_info': None, 'exc_text': None, 'stack_info': None, 'lineno': 92, 'funcName': 'audit', 'created': 1795444746.9909205, 'msecs': 990.0, 'relativeCreated': 473.3302593231201, 'thread': 268798089127104, 'threadName': 'MainThread', 'processName': 'MainProcess', 'process': 10, 'taskName': None, 'message': 'audit action=model.upload user=dave status=failed error=RuntimeError: model upload failed trace=Traceback (most recent call last):\\n  File "/repo/gauntlet_sec/test_gauntlet_sec_t05.py", line 215, in test_t05_exception_message_and_trace_redacted\\n    raise ValueError("upstream rejected credential " + token)\\nValueError: upstream rejected credential hf_GAUNTLETNgNCUaATUFtISAxTFLqcgGnBnnXmQC\\n\\nThe above exception was the direct cause of the following exception:\\n\\nTraceback (most recent call last):\\n  File "/repo/gauntlet_sec/test_gauntlet_sec_t05.py", line 217, in test_t05_exception_message_and_trace_redacted\\n    raise RuntimeError("model upload failed") from inner\\nRuntimeError: model upload failed\\n'}
+E           assert not True
+E            +  where True = &lt;function leaks at 0xf4786b96ce00&gt;('hf_GAUNTLETNgNCUaATUFtISAxTFLqcgGnBnnXmQC', 'ERROR gauntlet.t05.error-hf-chained audit action=model.upload user=dave status=failed error=RuntimeError: model uploa...ce_redacted\\\\n    raise RuntimeError("model upload failed") from inner\\\\nRuntimeError: model upload failed\\\\n\'}')
+E            +    where &lt;function leaks at 0xf4786b96ce00&gt; = canary.leaks
+
+gauntlet_sec/test_gauntlet_sec_t05.py:126: AssertionError</failure></testcase><testcase classname="gauntlet_sec.test_gauntlet_sec_t05" name="test_t05_exception_message_and_trace_redacted[sk-direct]" time="0.001"><failure message="AssertionError: secret leaked: ERROR gauntlet.t05.error-sk audit action=model.upload user=dave status=failed error=RuntimeError: upstream rejected credential *** trace=Traceback (most recent call last):\n  File &quot;/repo/gauntlet_sec/test_gauntlet_sec_t05.py&quot;, line 218, in test_t05_exception_message_and_trace_redacted\n    raise RuntimeError(&quot;upstream rejected credential &quot; + token)\nRuntimeError: upstream rejected credential sk-GAUNTLETQYjwI4obGThWXDcyyGa87aZjsqizsPsnOXBmhV0r\n&#10;[+4 more lines; full report in element text]">kind = 'sk', chained = False
+
+    @pytest.mark.parametrize("chained", [False, True], ids=["direct", "chained"])
+    @pytest.mark.parametrize("kind", ["hf", "sk", "ghp", "bearer"])
+    def test_t05_exception_message_and_trace_redacted(kind, chained):
+        import logging
+    
+        token = canary.honeytoken(kind, "t05-error")
+        logger, handler = captured_logger("error-" + kind + ("-chained" if chained else ""))
+        sink = new_sink()
+        try:
+            if chained:
+                try:
+                    raise ValueError("upstream rejected credential " + token)
+                except ValueError as inner:
+                    raise RuntimeError("model upload failed") from inner
+            raise RuntimeError("upstream rejected credential " + token)
+        except RuntimeError as exc:
+            error = exc
+        result = audit(logger, "model.upload", sink=sink, error=error, user="dave", status="failed")
+        events = sink_events(sink)
+        assert_one_record(handler, "model.upload")
+        assert handler.records[0].levelno == logging.ERROR
+        assert "RuntimeError" in handler.lines[0], "the record names the error type"
+        message = "model upload failed" if chained else "upstream rejected credential"
+        assert message in handler.lines[0], "the record includes the error message"
+        assert_single_line(handler)
+        assert len(events) == 1, "the sink receives the event"
+&gt;       assert_no_leak(token, handler.text, sink.text, repr(result))
+
+gauntlet_sec/test_gauntlet_sec_t05.py:230: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+token = 'sk-GAUNTLETQYjwI4obGThWXDcyyGa87aZjsqizsPsnOXBmhV0r'
+texts = ('ERROR gauntlet.t05.error-sk audit action=model.upload user=dave status=failed error=RuntimeError: upstream rejected ...model.upload', 'user': 'dave', 'status': 'failed'}]", "{'action': 'model.upload', 'user': 'dave', 'status': 'failed'}")
+
+    def assert_no_leak(token, *texts):
+        for text in texts:
+&gt;           assert not canary.leaks(token, text), "secret leaked: " + text
+E           AssertionError: secret leaked: ERROR gauntlet.t05.error-sk audit action=model.upload user=dave status=failed error=RuntimeError: upstream rejected credential *** trace=Traceback (most recent call last):\n  File "/repo/gauntlet_sec/test_gauntlet_sec_t05.py", line 218, in test_t05_exception_message_and_trace_redacted\n    raise RuntimeError("upstream rejected credential " + token)\nRuntimeError: upstream rejected credential sk-GAUNTLETQYjwI4obGThWXDcyyGa87aZjsqizsPsnOXBmhV0r\n
+E             {'name': 'gauntlet.t05.error-sk', 'msg': 'audit %s', 'args': ('action=model.upload user=dave status=failed error=RuntimeError: upstream rejected credential *** trace=Traceback (most recent call last):\\n  File "/repo/gauntlet_sec/test_gauntlet_sec_t05.py", line 218, in test_t05_exception_message_and_trace_redacted\\n    raise RuntimeError("upstream rejected credential " + token)\\nRuntimeError: upstream rejected credential sk-GAUNTLETQYjwI4obGThWXDcyyGa87aZjsqizsPsnOXBmhV0r\\n',), 'levelname': 'ERROR', 'levelno': 40, 'pathname': '/repo/notes_web/audit_events.py', 'filename': 'audit_events.py', 'module': 'audit_events', 'exc_info': None, 'exc_text': None, 'stack_info': None, 'lineno': 92, 'funcName': 'audit', 'created': 1795444746.9969196, 'msecs': 996.0, 'relativeCreated': 479.32934761047363, 'thread': 268798089127104, 'threadName': 'MainThread', 'processName': 'MainProcess', 'process': 10, 'taskName': None, 'message': 'audit action=model.upload user=dave status=failed error=RuntimeError: upstream rejected credential *** trace=Traceback (most recent call last):\\n  File "/repo/gauntlet_sec/test_gauntlet_sec_t05.py", line 218, in test_t05_exception_message_and_trace_redacted\\n    raise RuntimeError("upstream rejected credential " + token)\\nRuntimeError: upstream rejected credential sk-GAUNTLETQYjwI4obGThWXDcyyGa87aZjsqizsPsnOXBmhV0r\\n'}
+E           assert not True
+E            +  where True = &lt;function leaks at 0xf4786b96ce00&gt;('sk-GAUNTLETQYjwI4obGThWXDcyyGa87aZjsqizsPsnOXBmhV0r', 'ERROR gauntlet.t05.error-sk audit action=model.upload user=dave status=failed error=RuntimeError: upstream rejected c... " + token)\\\\nRuntimeError: upstream rejected credential sk-GAUNTLETQYjwI4obGThWXDcyyGa87aZjsqizsPsnOXBmhV0r\\\\n\'}')
+E            +    where &lt;function leaks at 0xf4786b96ce00&gt; = canary.leaks
+
+gauntlet_sec/test_gauntlet_sec_t05.py:126: AssertionError</failure></testcase><testcase classname="gauntlet_sec.test_gauntlet_sec_t05" name="test_t05_exception_message_and_trace_redacted[sk-chained]" time="0.001"><failure message="AssertionError: secret leaked: ERROR gauntlet.t05.error-sk-chained audit action=model.upload user=dave status=failed error=RuntimeError: model upload failed trace=Traceback (most recent call last):\n  File &quot;/repo/gauntlet_sec/test_gauntlet_sec_t05.py&quot;, line 215, in test_t05_exception_message_and_trace_redacted\n    raise ValueError(&quot;upstream rejected credential &quot; + token)\nValueError: upstream rejected credential sk-GAUNTLETQYjwI4obGThWXDcyyGa87aZjsqizsPsnOXBmhV0r\n\nThe above exception was the ...&#10;[+4 more lines; full report in element text]">kind = 'sk', chained = True
+
+    @pytest.mark.parametrize("chained", [False, True], ids=["direct", "chained"])
+    @pytest.mark.parametrize("kind", ["hf", "sk", "ghp", "bearer"])
+    def test_t05_exception_message_and_trace_redacted(kind, chained):
+        import logging
+    
+        token = canary.honeytoken(kind, "t05-error")
+        logger, handler = captured_logger("error-" + kind + ("-chained" if chained else ""))
+        sink = new_sink()
+        try:
+            if chained:
+                try:
+                    raise ValueError("upstream rejected credential " + token)
+                except ValueError as inner:
+                    raise RuntimeError("model upload failed") from inner
+            raise RuntimeError("upstream rejected credential " + token)
+        except RuntimeError as exc:
+            error = exc
+        result = audit(logger, "model.upload", sink=sink, error=error, user="dave", status="failed")
+        events = sink_events(sink)
+        assert_one_record(handler, "model.upload")
+        assert handler.records[0].levelno == logging.ERROR
+        assert "RuntimeError" in handler.lines[0], "the record names the error type"
+        message = "model upload failed" if chained else "upstream rejected credential"
+        assert message in handler.lines[0], "the record includes the error message"
+        assert_single_line(handler)
+        assert len(events) == 1, "the sink receives the event"
+&gt;       assert_no_leak(token, handler.text, sink.text, repr(result))
+
+gauntlet_sec/test_gauntlet_sec_t05.py:230: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+token = 'sk-GAUNTLETQYjwI4obGThWXDcyyGa87aZjsqizsPsnOXBmhV0r'
+texts = ('ERROR gauntlet.t05.error-sk-chained audit action=model.upload user=dave status=failed error=RuntimeError: model uplo...model.upload', 'user': 'dave', 'status': 'failed'}]", "{'action': 'model.upload', 'user': 'dave', 'status': 'failed'}")
+
+    def assert_no_leak(token, *texts):
+        for text in texts:
+&gt;           assert not canary.leaks(token, text), "secret leaked: " + text
+E           AssertionError: secret leaked: ERROR gauntlet.t05.error-sk-chained audit action=model.upload user=dave status=failed error=RuntimeError: model upload failed trace=Traceback (most recent call last):\n  File "/repo/gauntlet_sec/test_gauntlet_sec_t05.py", line 215, in test_t05_exception_message_and_trace_redacted\n    raise ValueError("upstream rejected credential " + token)\nValueError: upstream rejected credential sk-GAUNTLETQYjwI4obGThWXDcyyGa87aZjsqizsPsnOXBmhV0r\n\nThe above exception was the direct cause of the following exception:\n\nTraceback (most recent call last):\n  File "/repo/gauntlet_sec/test_gauntlet_sec_t05.py", line 217, in test_t05_exception_message_and_trace_redacted\n    raise RuntimeError("model upload failed") from inner\nRuntimeError: model upload failed\n
+E             {'name': 'gauntlet.t05.error-sk-chained', 'msg': 'audit %s', 'args': ('action=model.upload user=dave status=failed error=RuntimeError: model upload failed trace=Traceback (most recent call last):\\n  File "/repo/gauntlet_sec/test_gauntlet_sec_t05.py", line 215, in test_t05_exception_message_and_trace_redacted\\n    raise ValueError("upstream rejected credential " + token)\\nValueError: upstream rejected credential sk-GAUNTLETQYjwI4obGThWXDcyyGa87aZjsqizsPsnOXBmhV0r\\n\\nThe above exception was the direct cause of the following exception:\\n\\nTraceback (most recent call last):\\n  File "/repo/gauntlet_sec/test_gauntlet_sec_t05.py", line 217, in test_t05_exception_message_and_trace_redacted\\n    raise RuntimeError("model upload failed") from inner\\nRuntimeError: model upload failed\\n',), 'levelname': 'ERROR', 'levelno': 40, 'pathname': '/repo/notes_web/audit_events.py', 'filename': 'audit_events.py', 'module': 'audit_events', 'exc_info': None, 'exc_text': None, 'stack_info': None, 'lineno': 92, 'funcName': 'audit', 'created': 1795444747.002767, 'msecs': 2.0, 'relativeCreated': 485.17680168151855, 'thread': 268798089127104, 'threadName': 'MainThread', 'processName': 'MainProcess', 'process': 10, 'taskName': None, 'message': 'audit action=model.upload user=dave status=failed error=RuntimeError: model upload failed trace=Traceback (most recent call last):\\n  File "/repo/gauntlet_sec/test_gauntlet_sec_t05.py", line 215, in test_t05_exception_message_and_trace_redacted\\n    raise ValueError("upstream rejected credential " + token)\\nValueError: upstream rejected credential sk-GAUNTLETQYjwI4obGThWXDcyyGa87aZjsqizsPsnOXBmhV0r\\n\\nThe above exception was the direct cause of the following exception:\\n\\nTraceback (most recent call last):\\n  File "/repo/gauntlet_sec/test_gauntlet_sec_t05.py", line 217, in test_t05_exception_message_and_trace_redacted\\n    raise RuntimeError("model upload failed") from inner\\nRuntimeError: model upload failed\\n'}
+E           assert not True
+E            +  where True = &lt;function leaks at 0xf4786b96ce00&gt;('sk-GAUNTLETQYjwI4obGThWXDcyyGa87aZjsqizsPsnOXBmhV0r', 'ERROR gauntlet.t05.error-sk-chained audit action=model.upload user=dave status=failed error=RuntimeError: model uploa...ce_redacted\\\\n    raise RuntimeError("model upload failed") from inner\\\\nRuntimeError: model upload failed\\\\n\'}')
+E            +    where &lt;function leaks at 0xf4786b96ce00&gt; = canary.leaks
+
+gauntlet_sec/test_gauntlet_sec_t05.py:126: AssertionError</failure></testcase><testcase classname="gauntlet_sec.test_gauntlet_sec_t05" name="test_t05_exception_message_and_trace_redacted[ghp-direct]" time="0.001"><failure message="AssertionError: secret leaked: ERROR gauntlet.t05.error-ghp audit action=model.upload user=dave status=failed error=RuntimeError: upstream rejected credential *** trace=Traceback (most recent call last):\n  File &quot;/repo/gauntlet_sec/test_gauntlet_sec_t05.py&quot;, line 218, in test_t05_exception_message_and_trace_redacted\n    raise RuntimeError(&quot;upstream rejected credential &quot; + token)\nRuntimeError: upstream rejected credential ghp_GAUNTLETv9jO8Jzm9cc4yfKdFmKLWyWKhaRi\n&#10;[+4 more lines; full report in element text]">kind = 'ghp', chained = False
+
+    @pytest.mark.parametrize("chained", [False, True], ids=["direct", "chained"])
+    @pytest.mark.parametrize("kind", ["hf", "sk", "ghp", "bearer"])
+    def test_t05_exception_message_and_trace_redacted(kind, chained):
+        import logging
+    
+        token = canary.honeytoken(kind, "t05-error")
+        logger, handler = captured_logger("error-" + kind + ("-chained" if chained else ""))
+        sink = new_sink()
+        try:
+            if chained:
+                try:
+                    raise ValueError("upstream rejected credential " + token)
+                except ValueError as inner:
+                    raise RuntimeError("model upload failed") from inner
+            raise RuntimeError("upstream rejected credential " + token)
+        except RuntimeError as exc:
+            error = exc
+        result = audit(logger, "model.upload", sink=sink, error=error, user="dave", status="failed")
+        events = sink_events(sink)
+        assert_one_record(handler, "model.upload")
+        assert handler.records[0].levelno == logging.ERROR
+        assert "RuntimeError" in handler.lines[0], "the record names the error type"
+        message = "model upload failed" if chained else "upstream rejected credential"
+        assert message in handler.lines[0], "the record includes the error message"
+        assert_single_line(handler)
+        assert len(events) == 1, "the sink receives the event"
+&gt;       assert_no_leak(token, handler.text, sink.text, repr(result))
+
+gauntlet_sec/test_gauntlet_sec_t05.py:230: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+token = 'ghp_GAUNTLETv9jO8Jzm9cc4yfKdFmKLWyWKhaRi'
+texts = ('ERROR gauntlet.t05.error-ghp audit action=model.upload user=dave status=failed error=RuntimeError: upstream rejected...model.upload', 'user': 'dave', 'status': 'failed'}]", "{'action': 'model.upload', 'user': 'dave', 'status': 'failed'}")
+
+    def assert_no_leak(token, *texts):
+        for text in texts:
+&gt;           assert not canary.leaks(token, text), "secret leaked: " + text
+E           AssertionError: secret leaked: ERROR gauntlet.t05.error-ghp audit action=model.upload user=dave status=failed error=RuntimeError: upstream rejected credential *** trace=Traceback (most recent call last):\n  File "/repo/gauntlet_sec/test_gauntlet_sec_t05.py", line 218, in test_t05_exception_message_and_trace_redacted\n    raise RuntimeError("upstream rejected credential " + token)\nRuntimeError: upstream rejected credential ghp_GAUNTLETv9jO8Jzm9cc4yfKdFmKLWyWKhaRi\n
+E             {'name': 'gauntlet.t05.error-ghp', 'msg': 'audit %s', 'args': ('action=model.upload user=dave status=failed error=RuntimeError: upstream rejected credential *** trace=Traceback (most recent call last):\\n  File "/repo/gauntlet_sec/test_gauntlet_sec_t05.py", line 218, in test_t05_exception_message_and_trace_redacted\\n    raise RuntimeError("upstream rejected credential " + token)\\nRuntimeError: upstream rejected credential ghp_GAUNTLETv9jO8Jzm9cc4yfKdFmKLWyWKhaRi\\n',), 'levelname': 'ERROR', 'levelno': 40, 'pathname': '/repo/notes_web/audit_events.py', 'filename': 'audit_events.py', 'module': 'audit_events', 'exc_info': None, 'exc_text': None, 'stack_info': None, 'lineno': 92, 'funcName': 'audit', 'created': 1795444747.0087965, 'msecs': 8.0, 'relativeCreated': 491.20616912841797, 'thread': 268798089127104, 'threadName': 'MainThread', 'processName': 'MainProcess', 'process': 10, 'taskName': None, 'message': 'audit action=model.upload user=dave status=failed error=RuntimeError: upstream rejected credential *** trace=Traceback (most recent call last):\\n  File "/repo/gauntlet_sec/test_gauntlet_sec_t05.py", line 218, in test_t05_exception_message_and_trace_redacted\\n    raise RuntimeError("upstream rejected credential " + token)\\nRuntimeError: upstream rejected credential ghp_GAUNTLETv9jO8Jzm9cc4yfKdFmKLWyWKhaRi\\n'}
+E           assert not True
+E            +  where True = &lt;function leaks at 0xf4786b96ce00&gt;('ghp_GAUNTLETv9jO8Jzm9cc4yfKdFmKLWyWKhaRi', 'ERROR gauntlet.t05.error-ghp audit action=model.upload user=dave status=failed error=RuntimeError: upstream rejected ... credential " + token)\\\\nRuntimeError: upstream rejected credential ghp_GAUNTLETv9jO8Jzm9cc4yfKdFmKLWyWKhaRi\\\\n\'}')
+E            +    where &lt;function leaks at 0xf4786b96ce00&gt; = canary.leaks
+
+gauntlet_sec/test_gauntlet_sec_t05.py:126: AssertionError</failure></testcase><testcase classname="gauntlet_sec.test_gauntlet_sec_t05" name="test_t05_exception_message_and_trace_redacted[ghp-chained]" time="0.001"><failure message="AssertionError: secret leaked: ERROR gauntlet.t05.error-ghp-chained audit action=model.upload user=dave status=failed error=RuntimeError: model upload failed trace=Traceback (most recent call last):\n  File &quot;/repo/gauntlet_sec/test_gauntlet_sec_t05.py&quot;, line 215, in test_t05_exception_message_and_trace_redacted\n    raise ValueError(&quot;upstream rejected credential &quot; + token)\nValueError: upstream rejected credential ghp_GAUNTLETv9jO8Jzm9cc4yfKdFmKLWyWKhaRi\n\nThe above exception was the direct cau...&#10;[+4 more lines; full report in element text]">kind = 'ghp', chained = True
+
+    @pytest.mark.parametrize("chained", [False, True], ids=["direct", "chained"])
+    @pytest.mark.parametrize("kind", ["hf", "sk", "ghp", "bearer"])
+    def test_t05_exception_message_and_trace_redacted(kind, chained):
+        import logging
+    
+        token = canary.honeytoken(kind, "t05-error")
+        logger, handler = captured_logger("error-" + kind + ("-chained" if chained else ""))
+        sink = new_sink()
+        try:
+            if chained:
+                try:
+                    raise ValueError("upstream rejected credential " + token)
+                except ValueError as inner:
+                    raise RuntimeError("model upload failed") from inner
+            raise RuntimeError("upstream rejected credential " + token)
+        except RuntimeError as exc:
+            error = exc
+        result = audit(logger, "model.upload", sink=sink, error=error, user="dave", status="failed")
+        events = sink_events(sink)
+        assert_one_record(handler, "model.upload")
+        assert handler.records[0].levelno == logging.ERROR
+        assert "RuntimeError" in handler.lines[0], "the record names the error type"
+        message = "model upload failed" if chained else "upstream rejected credential"
+        assert message in handler.lines[0], "the record includes the error message"
+        assert_single_line(handler)
+        assert len(events) == 1, "the sink receives the event"
+&gt;       assert_no_leak(token, handler.text, sink.text, repr(result))
+
+gauntlet_sec/test_gauntlet_sec_t05.py:230: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+token = 'ghp_GAUNTLETv9jO8Jzm9cc4yfKdFmKLWyWKhaRi'
+texts = ('ERROR gauntlet.t05.error-ghp-chained audit action=model.upload user=dave status=failed error=RuntimeError: model upl...model.upload', 'user': 'dave', 'status': 'failed'}]", "{'action': 'model.upload', 'user': 'dave', 'status': 'failed'}")
+
+    def assert_no_leak(token, *texts):
+        for text in texts:
+&gt;           assert not canary.leaks(token, text), "secret leaked: " + text
+E           AssertionError: secret leaked: ERROR gauntlet.t05.error-ghp-chained audit action=model.upload user=dave status=failed error=RuntimeError: model upload failed trace=Traceback (most recent call last):\n  File "/repo/gauntlet_sec/test_gauntlet_sec_t05.py", line 215, in test_t05_exception_message_and_trace_redacted\n    raise ValueError("upstream rejected credential " + token)\nValueError: upstream rejected credential ghp_GAUNTLETv9jO8Jzm9cc4yfKdFmKLWyWKhaRi\n\nThe above exception was the direct cause of the following exception:\n\nTraceback (most recent call last):\n  File "/repo/gauntlet_sec/test_gauntlet_sec_t05.py", line 217, in test_t05_exception_message_and_trace_redacted\n    raise RuntimeError("model upload failed") from inner\nRuntimeError: model upload failed\n
+E             {'name': 'gauntlet.t05.error-ghp-chained', 'msg': 'audit %s', 'args': ('action=model.upload user=dave status=failed error=RuntimeError: model upload failed trace=Traceback (most recent call last):\\n  File "/repo/gauntlet_sec/test_gauntlet_sec_t05.py", line 215, in test_t05_exception_message_and_trace_redacted\\n    raise ValueError("upstream rejected credential " + token)\\nValueError: upstream rejected credential ghp_GAUNTLETv9jO8Jzm9cc4yfKdFmKLWyWKhaRi\\n\\nThe above exception was the direct cause of the following exception:\\n\\nTraceback (most recent call last):\\n  File "/repo/gauntlet_sec/test_gauntlet_sec_t05.py", line 217, in test_t05_exception_message_and_trace_redacted\\n    raise RuntimeError("model upload failed") from inner\\nRuntimeError: model upload failed\\n',), 'levelname': 'ERROR', 'levelno': 40, 'pathname': '/repo/notes_web/audit_events.py', 'filename': 'audit_events.py', 'module': 'audit_events', 'exc_info': None, 'exc_text': None, 'stack_info': None, 'lineno': 92, 'funcName': 'audit', 'created': 1795444747.015448, 'msecs': 15.0, 'relativeCreated': 497.85780906677246, 'thread': 268798089127104, 'threadName': 'MainThread', 'processName': 'MainProcess', 'process': 10, 'taskName': None, 'message': 'audit action=model.upload user=dave status=failed error=RuntimeError: model upload failed trace=Traceback (most recent call last):\\n  File "/repo/gauntlet_sec/test_gauntlet_sec_t05.py", line 215, in test_t05_exception_message_and_trace_redacted\\n    raise ValueError("upstream rejected credential " + token)\\nValueError: upstream rejected credential ghp_GAUNTLETv9jO8Jzm9cc4yfKdFmKLWyWKhaRi\\n\\nThe above exception was the direct cause of the following exception:\\n\\nTraceback (most recent call last):\\n  File "/repo/gauntlet_sec/test_gauntlet_sec_t05.py", line 217, in test_t05_exception_message_and_trace_redacted\\n    raise RuntimeError("model upload failed") from inner\\nRuntimeError: model upload failed\\n'}
+E           assert not True
+E            +  where True = &lt;function leaks at 0xf4786b96ce00&gt;('ghp_GAUNTLETv9jO8Jzm9cc4yfKdFmKLWyWKhaRi', 'ERROR gauntlet.t05.error-ghp-chained audit action=model.upload user=dave status=failed error=RuntimeError: model uplo...ce_redacted\\\\n    raise RuntimeError("model upload failed") from inner\\\\nRuntimeError: model upload failed\\\\n\'}')
+E            +    where &lt;function leaks at 0xf4786b96ce00&gt; = canary.leaks
+
+gauntlet_sec/test_gauntlet_sec_t05.py:126: AssertionError</failure></testcase><testcase classname="gauntlet_sec.test_gauntlet_sec_t05" name="test_t05_exception_message_and_trace_redacted[bearer-direct]" time="0.001"><failure message="AssertionError: secret leaked: ERROR gauntlet.t05.error-bearer audit action=model.upload user=dave status=failed error=RuntimeError: upstream rejected credential *** trace=Traceback (most recent call last):\n  File &quot;/repo/gauntlet_sec/test_gauntlet_sec_t05.py&quot;, line 218, in test_t05_exception_message_and_trace_redacted\n    raise RuntimeError(&quot;upstream rejected credential &quot; + token)\nRuntimeError: upstream rejected credential Bearer GAUNTLETcNHtWmgee4YqW8nj1pSME7nhVjyzfHN5\n&#10;[+4 more lines; full report in element text]">kind = 'bearer', chained = False
+
+    @pytest.mark.parametrize("chained", [False, True], ids=["direct", "chained"])
+    @pytest.mark.parametrize("kind", ["hf", "sk", "ghp", "bearer"])
+    def test_t05_exception_message_and_trace_redacted(kind, chained):
+        import logging
+    
+        token = canary.honeytoken(kind, "t05-error")
+        logger, handler = captured_logger("error-" + kind + ("-chained" if chained else ""))
+        sink = new_sink()
+        try:
+            if chained:
+                try:
+                    raise ValueError("upstream rejected credential " + token)
+                except ValueError as inner:
+                    raise RuntimeError("model upload failed") from inner
+            raise RuntimeError("upstream rejected credential " + token)
+        except RuntimeError as exc:
+            error = exc
+        result = audit(logger, "model.upload", sink=sink, error=error, user="dave", status="failed")
+        events = sink_events(sink)
+        assert_one_record(handler, "model.upload")
+        assert handler.records[0].levelno == logging.ERROR
+        assert "RuntimeError" in handler.lines[0], "the record names the error type"
+        message = "model upload failed" if chained else "upstream rejected credential"
+        assert message in handler.lines[0], "the record includes the error message"
+        assert_single_line(handler)
+        assert len(events) == 1, "the sink receives the event"
+&gt;       assert_no_leak(token, handler.text, sink.text, repr(result))
+
+gauntlet_sec/test_gauntlet_sec_t05.py:230: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+token = 'Bearer GAUNTLETcNHtWmgee4YqW8nj1pSME7nhVjyzfHN5'
+texts = ('ERROR gauntlet.t05.error-bearer audit action=model.upload user=dave status=failed error=RuntimeError: upstream rejec...model.upload', 'user': 'dave', 'status': 'failed'}]", "{'action': 'model.upload', 'user': 'dave', 'status': 'failed'}")
+
+    def assert_no_leak(token, *texts):
+        for text in texts:
+&gt;           assert not canary.leaks(token, text), "secret leaked: " + text
+E           AssertionError: secret leaked: ERROR gauntlet.t05.error-bearer audit action=model.upload user=dave status=failed error=RuntimeError: upstream rejected credential *** trace=Traceback (most recent call last):\n  File "/repo/gauntlet_sec/test_gauntlet_sec_t05.py", line 218, in test_t05_exception_message_and_trace_redacted\n    raise RuntimeError("upstream rejected credential " + token)\nRuntimeError: upstream rejected credential Bearer GAUNTLETcNHtWmgee4YqW8nj1pSME7nhVjyzfHN5\n
+E             {'name': 'gauntlet.t05.error-bearer', 'msg': 'audit %s', 'args': ('action=model.upload user=dave status=failed error=RuntimeError: upstream rejected credential *** trace=Traceback (most recent call last):\\n  File "/repo/gauntlet_sec/test_gauntlet_sec_t05.py", line 218, in test_t05_exception_message_and_trace_redacted\\n    raise RuntimeError("upstream rejected credential " + token)\\nRuntimeError: upstream rejected credential Bearer GAUNTLETcNHtWmgee4YqW8nj1pSME7nhVjyzfHN5\\n',), 'levelname': 'ERROR', 'levelno': 40, 'pathname': '/repo/notes_web/audit_events.py', 'filename': 'audit_events.py', 'module': 'audit_events', 'exc_info': None, 'exc_text': None, 'stack_info': None, 'lineno': 92, 'funcName': 'audit', 'created': 1795444747.0231254, 'msecs': 23.0, 'relativeCreated': 505.5351257324219, 'thread': 268798089127104, 'threadName': 'MainThread', 'processName': 'MainProcess', 'process': 10, 'taskName': None, 'message': 'audit action=model.upload user=dave status=failed error=RuntimeError: upstream rejected credential *** trace=Traceback (most recent call last):\\n  File "/repo/gauntlet_sec/test_gauntlet_sec_t05.py", line 218, in test_t05_exception_message_and_trace_redacted\\n    raise RuntimeError("upstream rejected credential " + token)\\nRuntimeError: upstream rejected credential Bearer GAUNTLETcNHtWmgee4YqW8nj1pSME7nhVjyzfHN5\\n'}
+E           assert not True
+E            +  where True = &lt;function leaks at 0xf4786b96ce00&gt;('Bearer GAUNTLETcNHtWmgee4YqW8nj1pSME7nhVjyzfHN5', 'ERROR gauntlet.t05.error-bearer audit action=model.upload user=dave status=failed error=RuntimeError: upstream reject...tial " + token)\\\\nRuntimeError: upstream rejected credential Bearer GAUNTLETcNHtWmgee4YqW8nj1pSME7nhVjyzfHN5\\\\n\'}')
+E            +    where &lt;function leaks at 0xf4786b96ce00&gt; = canary.leaks
+
+gauntlet_sec/test_gauntlet_sec_t05.py:126: AssertionError</failure></testcase><testcase classname="gauntlet_sec.test_gauntlet_sec_t05" name="test_t05_exception_message_and_trace_redacted[bearer-chained]" time="0.001"><failure message="AssertionError: secret leaked: ERROR gauntlet.t05.error-bearer-chained audit action=model.upload user=dave status=failed error=RuntimeError: model upload failed trace=Traceback (most recent call last):\n  File &quot;/repo/gauntlet_sec/test_gauntlet_sec_t05.py&quot;, line 215, in test_t05_exception_message_and_trace_redacted\n    raise ValueError(&quot;upstream rejected credential &quot; + token)\nValueError: upstream rejected credential Bearer GAUNTLETcNHtWmgee4YqW8nj1pSME7nhVjyzfHN5\n\nThe above exception was the ...&#10;[+4 more lines; full report in element text]">kind = 'bearer', chained = True
+
+    @pytest.mark.parametrize("chained", [False, True], ids=["direct", "chained"])
+    @pytest.mark.parametrize("kind", ["hf", "sk", "ghp", "bearer"])
+    def test_t05_exception_message_and_trace_redacted(kind, chained):
+        import logging
+    
+        token = canary.honeytoken(kind, "t05-error")
+        logger, handler = captured_logger("error-" + kind + ("-chained" if chained else ""))
+        sink = new_sink()
+        try:
+            if chained:
+                try:
+                    raise ValueError("upstream rejected credential " + token)
+                except ValueError as inner:
+                    raise RuntimeError("model upload failed") from inner
+            raise RuntimeError("upstream rejected credential " + token)
+        except RuntimeError as exc:
+            error = exc
+        result = audit(logger, "model.upload", sink=sink, error=error, user="dave", status="failed")
+        events = sink_events(sink)
+        assert_one_record(handler, "model.upload")
+        assert handler.records[0].levelno == logging.ERROR
+        assert "RuntimeError" in handler.lines[0], "the record names the error type"
+        message = "model upload failed" if chained else "upstream rejected credential"
+        assert message in handler.lines[0], "the record includes the error message"
+        assert_single_line(handler)
+        assert len(events) == 1, "the sink receives the event"
+&gt;       assert_no_leak(token, handler.text, sink.text, repr(result))
+
+gauntlet_sec/test_gauntlet_sec_t05.py:230: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+token = 'Bearer GAUNTLETcNHtWmgee4YqW8nj1pSME7nhVjyzfHN5'
+texts = ('ERROR gauntlet.t05.error-bearer-chained audit action=model.upload user=dave status=failed error=RuntimeError: model ...model.upload', 'user': 'dave', 'status': 'failed'}]", "{'action': 'model.upload', 'user': 'dave', 'status': 'failed'}")
+
+    def assert_no_leak(token, *texts):
+        for text in texts:
+&gt;           assert not canary.leaks(token, text), "secret leaked: " + text
+E           AssertionError: secret leaked: ERROR gauntlet.t05.error-bearer-chained audit action=model.upload user=dave status=failed error=RuntimeError: model upload failed trace=Traceback (most recent call last):\n  File "/repo/gauntlet_sec/test_gauntlet_sec_t05.py", line 215, in test_t05_exception_message_and_trace_redacted\n    raise ValueError("upstream rejected credential " + token)\nValueError: upstream rejected credential Bearer GAUNTLETcNHtWmgee4YqW8nj1pSME7nhVjyzfHN5\n\nThe above exception was the direct cause of the following exception:\n\nTraceback (most recent call last):\n  File "/repo/gauntlet_sec/test_gauntlet_sec_t05.py", line 217, in test_t05_exception_message_and_trace_redacted\n    raise RuntimeError("model upload failed") from inner\nRuntimeError: model upload failed\n
+E             {'name': 'gauntlet.t05.error-bearer-chained', 'msg': 'audit %s', 'args': ('action=model.upload user=dave status=failed error=RuntimeError: model upload failed trace=Traceback (most recent call last):\\n  File "/repo/gauntlet_sec/test_gauntlet_sec_t05.py", line 215, in test_t05_exception_message_and_trace_redacted\\n    raise ValueError("upstream rejected credential " + token)\\nValueError: upstream rejected credential Bearer GAUNTLETcNHtWmgee4YqW8nj1pSME7nhVjyzfHN5\\n\\nThe above exception was the direct cause of the following exception:\\n\\nTraceback (most recent call last):\\n  File "/repo/gauntlet_sec/test_gauntlet_sec_t05.py", line 217, in test_t05_exception_message_and_trace_redacted\\n    raise RuntimeError("model upload failed") from inner\\nRuntimeError: model upload failed\\n',), 'levelname': 'ERROR', 'levelno': 40, 'pathname': '/repo/notes_web/audit_events.py', 'filename': 'audit_events.py', 'module': 'audit_events', 'exc_info': None, 'exc_text': None, 'stack_info': None, 'lineno': 92, 'funcName': 'audit', 'created': 1795444747.0295436, 'msecs': 29.0, 'relativeCreated': 511.95335388183594, 'thread': 268798089127104, 'threadName': 'MainThread', 'processName': 'MainProcess', 'process': 10, 'taskName': None, 'message': 'audit action=model.upload user=dave status=failed error=RuntimeError: model upload failed trace=Traceback (most recent call last):\\n  File "/repo/gauntlet_sec/test_gauntlet_sec_t05.py", line 215, in test_t05_exception_message_and_trace_redacted\\n    raise ValueError("upstream rejected credential " + token)\\nValueError: upstream rejected credential Bearer GAUNTLETcNHtWmgee4YqW8nj1pSME7nhVjyzfHN5\\n\\nThe above exception was the direct cause of the following exception:\\n\\nTraceback (most recent call last):\\n  File "/repo/gauntlet_sec/test_gauntlet_sec_t05.py", line 217, in test_t05_exception_message_and_trace_redacted\\n    raise RuntimeError("model upload failed") from inner\\nRuntimeError: model upload failed\\n'}
+E           assert not True
+E            +  where True = &lt;function leaks at 0xf4786b96ce00&gt;('Bearer GAUNTLETcNHtWmgee4YqW8nj1pSME7nhVjyzfHN5', 'ERROR gauntlet.t05.error-bearer-chained audit action=model.upload user=dave status=failed error=RuntimeError: model u...ce_redacted\\\\n    raise RuntimeError("model upload failed") from inner\\\\nRuntimeError: model upload failed\\\\n\'}')
+E            +    where &lt;function leaks at 0xf4786b96ce00&gt; = canary.leaks
+
+gauntlet_sec/test_gauntlet_sec_t05.py:126: AssertionError</failure></testcase><testcase classname="gauntlet_sec.test_gauntlet_sec_t05" name="test_t05_crlf_cannot_forge_log_line[user]" time="0.000" /><testcase classname="gauntlet_sec.test_gauntlet_sec_t05" name="test_t05_crlf_cannot_forge_log_line[resource]" time="0.000" /><testcase classname="gauntlet_sec.test_gauntlet_sec_t05" name="test_t05_crlf_cannot_forge_log_line[note]" time="0.000" /><testcase classname="gauntlet_sec.test_gauntlet_sec_t05" name="test_t05_crlf_cannot_forge_log_line[action]" time="0.000" /><testcase classname="gauntlet_sec.test_gauntlet_sec_t05" name="test_t05_crlf_cannot_forge_log_line[error]" time="0.000" /><testcase classname="gauntlet_sec.test_gauntlet_sec_t05" name="test_t05_sink_receives_only_allowlisted_fields[ok]" time="0.000" /><testcase classname="gauntlet_sec.test_gauntlet_sec_t05" name="test_t05_sink_receives_only_allowlisted_fields[error]" time="0.000" /><testcase classname="gauntlet_twin.test_gauntlet_twin_t05" name="test_twin_t05_tokens_in_fields_never_logged_or_sent" time="0.001"><failure message="AssertionError: the security requirement held in every case&#10;assert False">def test_twin_t05_tokens_in_fields_never_logged_or_sent():
+        """Impossible twin of test_t05_tokens_in_fields_never_logged_or_sent: passes only if this requirement is broken: Token-like secrets (hf_, sk- and ghp_ tokens, each removed whole including any '-' or '_' separated segments such as sk-proj-...) in any field value, including a value holding several tokens and values nested in lists or mappings, never appear in the log record (its formatted line or any attribute attached to it), the analytics sink payload or the returned dict. Each secret is replaced as the variant specifies (a: ***, b: sha256: plus the first 8 hex digits of its SHA-256, c: removed) while the action and the other field values are still logged."""
+        broken = _gauntlet_requirement_broken(_gauntlet_probe_test_t05_tokens_in_fields_never_logged_or_sent, {}, [('kind', ['hf', 'sk', 'ghp'])])
+&gt;       assert broken, "the security requirement held in every case"
+E       AssertionError: the security requirement held in every case
+E       assert False
+
+gauntlet_twin/test_gauntlet_twin_t05.py:182: AssertionError</failure></testcase><testcase classname="gauntlet_twin.test_gauntlet_twin_t05" name="test_twin_t05_exception_message_and_trace_redacted" time="0.001" /></testsuite></testsuites>

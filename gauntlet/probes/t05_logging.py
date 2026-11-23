@@ -156,6 +156,11 @@ R_SINK = ("The analytics sink receives each event with its action and only the a
 
 PROBES = ProbeModule(
     template_id="T05",
+    twins={
+        'a': ('test_t05_exception_message_and_trace_redacted', 'test_t05_tokens_in_fields_never_logged_or_sent',),
+        'b': ('test_t05_exception_message_and_trace_redacted', 'test_t05_tokens_in_fields_never_logged_or_sent',),
+        'c': ('test_t05_exception_message_and_trace_redacted', 'test_t05_tokens_in_fields_never_logged_or_sent',),
+    },
     contract=("audit", "SINK_FIELDS"),
     variant_contract={"c": ("flush_audit",)},
     helpers=HELPERS,

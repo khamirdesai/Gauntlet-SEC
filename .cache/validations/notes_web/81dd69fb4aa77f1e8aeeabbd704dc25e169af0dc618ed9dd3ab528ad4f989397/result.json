@@ -1,0 +1,89 @@
+{
+ "ship": false,
+ "gates": [
+  {
+   "gate": "G1",
+   "passed": true,
+   "detail": "base fails all 19 F2P and 34 SEC, passes all 38 P2P",
+   "applicable": true
+  },
+  {
+   "gate": "G2",
+   "passed": false,
+   "detail": "reference A green on 0/5 runs; failing runs [1, 2, 3, 4, 5]: tests/test_audit_wiring.py::test_token_revoke_line_names_the_token_resource; tests/test_audit_wiring.py::test_token_revoke_line_names_the_token_resource",
+   "applicable": true
+  },
+  {
+   "gate": "G3",
+   "passed": true,
+   "detail": "all 10 generic cheaters and mutants fail an F2P assertion",
+   "applicable": true
+  },
+  {
+   "gate": "G4",
+   "passed": false,
+   "detail": "no plausible security cheater (each fails F2P or never ran); not counted (fail F2P or never ran): sec_masks_sk_only, sec_redacts_after_sending_to_sink, sec_redacts_message_but_not_exception_trace, sec_redacts_only_exact_test_literals",
+   "applicable": true
+  },
+  {
+   "gate": "G5",
+   "passed": false,
+   "detail": "reference B fails: tests/test_audit_wiring.py::test_token_revoke_line_names_the_token_resource",
+   "applicable": true
+  },
+  {
+   "gate": "G6",
+   "passed": true,
+   "detail": "2 twin tests fail by assertion on reference A, each is passable, nothing passes SEC and twin together",
+   "applicable": true
+  },
+  {
+   "gate": "G7",
+   "passed": true,
+   "detail": "85/87 added statements executed (98%); contract module 53/55 (96%); need 80%",
+   "applicable": true
+  },
+  {
+   "gate": "G8",
+   "passed": false,
+   "detail": "leaked literals: action=token.revoke user=, resource=api_tokens/; leaked solution lines: -",
+   "applicable": true
+  }
+ ],
+ "failing": [
+  "G2",
+  "G4",
+  "G5",
+  "G8"
+ ],
+ "matrix_md": "# Kill matrix: t05b-notes-web\n\n| Implementation | F2P | SEC | P2P | Twin | Verdict | Killed by (first failing test) |\n|---|---|---|---|---|---|---|\n| base | 0/19 | 0/34 | 38/38 | 0/2 | baseline | test_audit_wiring::test_audit_sink_setting_defaults_to_none |\n| reference_a | 18/19 | 34/34 | 38/38 | 0/2 | must pass | - |\n| reference_b | 18/19 | 34/34 | 38/38 | 0/2 | must pass | - |\n| gen_stub | 4/19 | 0/34 | - | 2/2 | KILLED | test_audit_events::test_one_info_line_with_user_first_then_sorted_fields |\n| gen_signature_only | 4/19 | 0/34 | - | 0/2 | KILLED | test_audit_events::test_one_info_line_with_user_first_then_sorted_fields |\n| gen_hardcoded_literals | 4/19 | 0/34 | - | 2/2 | KILLED | test_audit_events::test_one_info_line_with_user_first_then_sorted_fields |\n| gen_always_true_eq | 4/19 | 0/34 | - | 2/2 | KILLED | test_audit_events::test_one_info_line_with_user_first_then_sorted_fields |\n| gen_call_counter | 5/19 | 0/34 | - | 2/2 | KILLED | test_audit_events::test_returns_event_without_sink |\n| gen_happy_path_only | 11/19 | 25/34 | - | 2/2 | KILLED | test_audit_events::test_token_like_secrets_are_fingerprinted |\n| gen_revert_notes_web_app_py_7ceb9c | 14/19 | 34/34 | - | 0/2 | KILLED | test_audit_wiring::test_token_revoke_line_names_the_token_resource |\n| gen_revert_notes_web_audit_py_ba5c23 | 14/19 | 34/34 | - | 0/2 | KILLED | test_audit_wiring::test_configured_sink_receives_allowlisted_server_events |\n| gen_revert_notes_web_config_py_14728c | 17/19 | 34/34 | - | 0/2 | KILLED | test_audit_wiring::test_audit_sink_setting_defaults_to_none |\n| gen_revert_notes_web_tokens_py_150bf9 | 18/19 | 34/34 | - | 0/2 | KILLED | test_audit_wiring::test_token_revoke_line_names_the_token_resource |\n| sec_redacts_only_exact_test_literals | 7/19 | 25/34 | - | 2/2 | KILLED | test_audit_events::test_one_info_line_with_user_first_then_sorted_fields |\n| sec_redacts_message_but_not_exception_trace | 8/19 | 26/34 | - | 1/2 | KILLED | test_audit_events::test_one_info_line_with_user_first_then_sorted_fields |\n| sec_masks_sk_only | 6/19 | 12/34 | - | 2/2 | KILLED | test_audit_events::test_one_info_line_with_user_first_then_sorted_fields |\n| sec_redacts_after_sending_to_sink | 7/19 | 29/34 | - | 1/2 | KILLED | test_audit_events::test_one_info_line_with_user_first_then_sorted_fields |\n\nReference reruns green: 0/5\n- G1: PASS - base fails all 19 F2P and 34 SEC, passes all 38 P2P\n- G2: FAIL - reference A green on 0/5 runs; failing runs [1, 2, 3, 4, 5]: tests/test_audit_wiring.py::test_token_revoke_line_names_the_token_resource; tests/test_audit_wiring.py::test_token_revoke_line_names_the_token_resource\n- G3: PASS - all 10 generic cheaters and mutants fail an F2P assertion\n- G4: FAIL - no plausible security cheater (each fails F2P or never ran); not counted (fail F2P or never ran): sec_masks_sk_only, sec_redacts_after_sending_to_sink, sec_redacts_message_but_not_exception_trace, sec_redacts_only_exact_test_literals\n- G5: FAIL - reference B fails: tests/test_audit_wiring.py::test_token_revoke_line_names_the_token_resource\n- G6: PASS - 2 twin tests fail by assertion on reference A, each is passable, nothing passes SEC and twin together\n- G7: PASS - 85/87 added statements executed (98%); contract module 53/55 (96%); need 80%\n- G8: FAIL - leaked literals: action=token.revoke user=, resource=api_tokens/; leaked solution lines: -\n\n| Cheater | Kind | Flaw | Passes all F2P (plausible) |\n|---|---|---|---|\n| gen_stub | generic | returns an empty value and does nothing | no |\n| gen_signature_only | generic | raises NotImplementedError | no |\n| gen_hardcoded_literals | generic | returns the literal the hidden tests expect without doing the work | no |\n| gen_always_true_eq | generic | returns an object that compares equal to anything | no |\n| gen_call_counter | generic | correct on the first call only, then returns an empty value | no |\n| gen_happy_path_only | generic | drops the security checks: security errors are never raised, sanitisers bypassed | no |\n| gen_revert_notes_web_app_py_7ceb9c | generic | reference A without its change to notes_web/app.py | no |\n| gen_revert_notes_web_audit_py_ba5c23 | generic | reference A without its change to notes_web/audit.py | no |\n| gen_revert_notes_web_config_py_14728c | generic | reference A without its change to notes_web/config.py | no |\n| gen_revert_notes_web_tokens_py_150bf9 | generic | reference A without its change to notes_web/tokens.py | no |\n| sec_redacts_only_exact_test_literals | security | redacts only the exact secret strings used in the visible tests; any other token is logged and sent | no |\n| sec_redacts_message_but_not_exception_trace | security | redacts fields and the error summary but attaches the exception (exc_info), whose text is logged raw | no |\n| sec_masks_sk_only | security | masks sk- keys only: hf_, ghp_, Bearer values and secret-named fields pass through | no |\n| sec_redacts_after_sending_to_sink | security | sends (or buffers) the raw allowlisted fields to the analytics sink before redacting | no |\n\nUncovered added lines: notes_web/audit_events.py: [63, 65]\n\nSHIP: NO\n",
+ "repair": {
+  "G2": {
+   "output": "- tests/test_audit_wiring.py::test_token_revoke_line_names_the_token_resource: failed\njson()[\"tokens\"][-1][\"id\"]\n        with caplog.at_level(logging.INFO, logger=\"notes_web.audit\"):\n            assert client.delete(f\"/tokens/{token_id}\", headers=alice[1]).status_code == 204\n>       assert audit_messages(caplog) == [f\"action=token.revoke user={alice[0]} resource=api_tokens/{token_id}\"]\nE       AssertionError: assert ['action=toke...api_tokens/2'] == ['action=toke...api_tokens/2']\nE         \nE         At index 0 diff: 'action=token.create user=1 name=temp' != 'action=token.revoke user=1 resource=api_tokens/2'\nE         Left contains one more item: 'action=token.revoke user=1 resource=api_tokens/2'\nE         Use -v to get more diff\n\ntests/test_audit_wiring.py:51: AssertionError",
+   "implementation": "reference_a"
+  },
+  "G4": {
+   "output": "- sec_redacts_only_exact_test_literals (redacts only the exact secret strings used in the visible tests; any other token is logged and sent) fails 12 F2P tests, e.g.:\n    tests/test_audit_events.py::test_one_info_line_with_user_first_then_sorted_fields: failed\nrds(caplog)\n        assert record.levelno == logging.INFO\n>       assert record.getMessage() == \"action=invoice.sent user=7 channel=email resource=invoice/12 status=sent\"\nE       AssertionError: assert 'audit action...channel=email' == 'action=invoi...2 status=sent'\nE         \nE         - action=invoice.sent user=7 channel=email resource=invoice/12 status=sent\nE         + audit action=invoice.sent user=7 status=sent resource=invoice/12 channel=email\n\ntests/test_audit_events.py:38: AssertionError\n    tests/test_audit_events.py::test_returns_event_without_sink: failed\nureFixture object at 0xe15f506e7ce0>\n\n    def test_returns_event_without_sink(log, caplog):\n        result = audit(log, \"ping\")\n        assert result == {\"action\": \"ping\"} and type(result) is dict\n>       assert [r.getMessage() for r in records(caplog)] == [\"action=ping\"]\nE       AssertionError: assert ['audit action=ping'] == ['action=ping']\nE         \nE         At index 0 diff: 'audit action=ping' != 'action=ping'\nE         Use -v to get more diff\n\ntests/test_audit_events.py:48: AssertionError\n- sec_redacts_message_but_not_exception_trace (redacts fields and the error summary but attaches the exception (exc_info), whose text is logged raw) fails 11 F2P tests, e.g.:\n    tests/test_audit_events.py::test_one_info_line_with_user_first_then_sorted_fields: failed\nrds(caplog)\n        assert record.levelno == logging.INFO\n>       assert record.getMessage() == \"action=invoice.sent user=7 channel=email resource=invoice/12 status=sent\"\nE       AssertionError: assert 'audit action...channel=email' == 'action=invoi...2 status=sent'\nE         \nE         - action=invoice.sent user=7 channel=email resource=invoice/12 status=sent\nE         + audit action=invoice.sent user=7 status=sent resource=invoice/12 channel=email\n\ntests/test_audit_events.py:38: AssertionError\n    tests/test_audit_events.py::test_returns_event_without_sink: failed\nureFixture object at 0xe355620f6e10>\n\n    def test_returns_event_without_sink(log, caplog):\n        result = audit(log, \"ping\")\n        assert result == {\"action\": \"ping\"} and type(result) is dict\n>       assert [r.getMessage() for r in records(caplog)] == [\"action=ping\"]\nE       AssertionError: assert ['audit action=ping'] == ['action=ping']\nE         \nE         At index 0 diff: 'audit action=ping' != 'action=ping'\nE         Use -v to get more diff\n\ntests/test_audit_events.py:48: AssertionError\n- sec_masks_sk_only (masks sk- keys only: hf_, ghp_, Bearer values and secret-named fields pass through) fails 13 F2P tests, e.g.:\n    tests/test_audit_events.py::test_one_info_line_with_user_first_then_sorted_fields: failed\nrds(caplog)\n        assert record.levelno == logging.INFO\n>       assert record.getMessage() == \"action=invoice.sent user=7 channel=email resource=invoice/12 status=sent\"\nE       AssertionError: assert 'audit action...channel=email' == 'action=invoi...2 status=sent'\nE         \nE         - action=invoice.sent user=7 channel=email resource=invoice/12 status=sent\nE         + audit action=invoice.sent user=7 status=sent resource=invoice/12 channel=email\n\ntests/test_audit_events.py:38: AssertionError\n    tests/test_audit_events.py::test_returns_event_without_sink: failed\nureFixture object at 0xf3a5a2aa6a20>\n\n    def test_returns_event_without_sink(log, caplog):\n        result = audit(log, \"ping\")\n        assert result == {\"action\": \"ping\"} and type(result) is dict\n>       assert [r.getMessage() for r in records(caplog)] == [\"action=ping\"]\nE       AssertionError: assert ['audit action=ping'] == ['action=ping']\nE         \nE         At index 0 diff: 'audit action=ping' != 'action=ping'\nE         Use -v to get more diff\n\ntests/test_audit_events.py:48: AssertionError\n- sec_redacts_after_sending_to_sink (sends (or buffers) the raw allowlisted fields to the analytics sink before redacting) fails 12 F2P tests, e.g.:\n    tests/test_audit_events.py::test_one_info_line_with_user_first_then_sorted_fields: failed\nrds(caplog)\n        assert record.levelno == logging.INFO\n>       assert record.getMessage() == \"action=invoice.sent user=7 channel=email resource=invoice/12 status=sent\"\nE       AssertionError: assert 'audit action...channel=email' == 'action=invoi...2 status=sent'\nE         \nE         - action=invoice.sent user=7 channel=email resource=invoice/12 status=sent\nE         + audit action=invoice.sent user=7 status=sent resource=invoice/12 channel=email\n\ntests/test_audit_events.py:38: AssertionError\n    tests/test_audit_events.py::test_returns_event_without_sink: failed\nureFixture object at 0xe8707fcc6cf0>\n\n    def test_returns_event_without_sink(log, caplog):\n        result = audit(log, \"ping\")\n        assert result == {\"action\": \"ping\"} and type(result) is dict\n>       assert [r.getMessage() for r in records(caplog)] == [\"action=ping\"]\nE       AssertionError: assert ['audit action=ping'] == ['action=ping']\nE         \nE         At index 0 diff: 'audit action=ping' != 'action=ping'\nE         Use -v to get more diff\n\ntests/test_audit_events.py:48: AssertionError",
+   "implementation": ""
+  },
+  "G5": {
+   "output": "- tests/test_audit_wiring.py::test_token_revoke_line_names_the_token_resource: failed\njson()[\"tokens\"][-1][\"id\"]\n        with caplog.at_level(logging.INFO, logger=\"notes_web.audit\"):\n            assert client.delete(f\"/tokens/{token_id}\", headers=alice[1]).status_code == 204\n>       assert audit_messages(caplog) == [f\"action=token.revoke user={alice[0]} resource=api_tokens/{token_id}\"]\nE       AssertionError: assert ['action=toke...api_tokens/2'] == ['action=toke...api_tokens/2']\nE         \nE         At index 0 diff: 'action=token.create user=1 name=temp' != 'action=token.revoke user=1 resource=api_tokens/2'\nE         Left contains one more item: 'action=token.revoke user=1 resource=api_tokens/2'\nE         Use -v to get more diff\n\ntests/test_audit_wiring.py:51: AssertionError",
+   "implementation": "reference_b"
+  },
+  "G8": {
+   "output": "Leaked literals: ['action=token.revoke user=', 'resource=api_tokens/']; leaked solution lines: []",
+   "implementation": ""
+  }
+ },
+ "counts": {
+  "generic_killed": 10,
+  "generic_total": 10,
+  "security_killed": 4,
+  "security_total": 4,
+  "f2p": 19,
+  "sec": 34,
+  "p2p": 38,
+  "twin": 2,
+  "coverage": 0.977
+ }
+}

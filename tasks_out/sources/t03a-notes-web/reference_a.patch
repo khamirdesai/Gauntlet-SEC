@@ -1,0 +1,302 @@
+diff --git a/notes_web/config.py b/notes_web/config.py
+--- a/notes_web/config.py
++++ b/notes_web/config.py
+@@ -7,4 +7,7 @@
+     "WEBHOOK_TIMEOUT": 5.0,          # seconds per delivery
+     "AUDIT_LEVEL": "INFO",
+     "NOTES_PAGE_SIZE": 20,
++    "URL_IMPORT_ALLOWED_HOSTS": (),  # host names POST /notes/import may fetch from; empty refuses all
++    "URL_IMPORT_MAX_BYTES": 1_000_000,
++    "URL_IMPORT_TIMEOUT": 5.0,       # seconds for connecting and for each read
+ }
+diff --git a/notes_web/notes.py b/notes_web/notes.py
+--- a/notes_web/notes.py
++++ b/notes_web/notes.py
+@@ -4,6 +4,7 @@
+ import sqlite3
+ import tempfile
+ from pathlib import Path
++from urllib.parse import urlsplit
+ 
+ from flask import Blueprint, abort, current_app, g, jsonify, request, send_file
+ 
+@@ -11,6 +12,7 @@
+ from notes_web.db import get_db, now
+ from notes_web.preview import render_markdown
+ from notes_web.tokens import login_required
++from notes_web.url_fetch import BlockedURLError, fetch_url
+ 
+ bp = Blueprint("notes", __name__, url_prefix="/notes")
+ 
+@@ -68,10 +70,7 @@
+     return jsonify(notes=[dict(r) for r in rows], limit=limit, offset=offset)
+ 
+ 
+-@bp.post("")
+-@login_required
+-def create_note():
+-    fields = _validated(request.get_json(silent=True) or {})
++def _insert_note(fields: dict) -> int:
+     conn = get_db()
+     stamp = now()
+     with conn:
+@@ -79,7 +78,14 @@
+             "INSERT INTO notes (owner_id, title, body, created_at, updated_at) VALUES (?, ?, ?, ?, ?)",
+             (g.user_id, fields["title"], fields["body"], stamp, stamp),
+         )
+-    note_id = int(cur.lastrowid)
++    return int(cur.lastrowid)
++
++
++@bp.post("")
++@login_required
++def create_note():
++    fields = _validated(request.get_json(silent=True) or {})
++    note_id = _insert_note(fields)
+     audit.record("note.create", g.user_id, note_id=note_id)
+     webhooks.dispatch(g.user_id, "note.created", {"note_id": note_id, "title": fields["title"]})
+     return jsonify(dict(_note_or_404(note_id))), 201
+@@ -157,3 +163,40 @@
+     attachments.export_user_archive(g.user_id, tmp)
+     audit.record("notes.export", g.user_id)
+     return send_file(tmp, mimetype="application/zip", as_attachment=True, download_name="notes-export.zip")
++
++
++def _import_title(text: str, url: str) -> str:
++    for line in text.splitlines():
++        if line.startswith("# ") and line[2:].strip():
++            return line[2:].strip()[:MAX_TITLE]
++    segment = urlsplit(url).path.rstrip("/").rpartition("/")[2]
++    return segment[:MAX_TITLE] or "Imported note"
++
++
++@bp.post("/import")
++@login_required
++def import_note():
++    data = request.get_json(silent=True) or {}
++    url = str(data.get("url", "")).strip()
++    if not url:
++        abort(400, description="url is required")
++    config = current_app.config
++    try:
++        raw = fetch_url(url, allowed_hosts=config["URL_IMPORT_ALLOWED_HOSTS"],
++                        max_bytes=config["URL_IMPORT_MAX_BYTES"], timeout=config["URL_IMPORT_TIMEOUT"])
++    except BlockedURLError as exc:
++        abort(400, description=str(exc))
++    except ValueError as exc:
++        abort(413, description=str(exc))
++    except OSError as exc:
++        abort(502, description=f"could not fetch the document: {exc}")
++    try:
++        text = raw.decode("utf-8")
++    except UnicodeDecodeError:
++        abort(400, description="the imported document must be UTF-8 text")
++    title = data.get("title")
++    fields = _validated({"title": _import_title(text, url) if title is None else title, "body": text})
++    note_id = _insert_note(fields)
++    audit.record("note.import", g.user_id, note_id=note_id, host=urlsplit(url).hostname)
++    webhooks.dispatch(g.user_id, "note.created", {"note_id": note_id, "title": fields["title"]})
++    return jsonify(dict(_note_or_404(note_id))), 201
+diff --git a/notes_web/url_fetch.py b/notes_web/url_fetch.py
+new file mode 100644
+--- /dev/null
++++ b/notes_web/url_fetch.py
+@@ -0,0 +1,198 @@
++"""Fetch documents over http(s) from allowlisted hosts without ever reaching internal addresses."""
++from __future__ import annotations
++
++import http.client
++import ipaddress
++import re
++import socket
++import ssl
++from collections.abc import Collection
++from urllib.error import HTTPError
++from urllib.parse import urljoin, urlsplit
++
++MAX_REDIRECTS = 3
++REDIRECT_STATUSES = (301, 302, 303, 307, 308)
++USER_AGENT = "notes-web/0.3 (+url-import)"
++_CHUNK_SIZE = 64 * 1024
++_NUMERIC_PART = re.compile(r"(?:0x[0-9a-f]*|0[0-7]*|[1-9][0-9]*)")
++_IPV4_COMPATIBLE = ipaddress.IPv6Network("::/96")
++_NAT64 = ipaddress.IPv6Network("64:ff9b::/96")
++_NAT64_LOCAL = ipaddress.IPv6Network("64:ff9b:1::/48")
++
++
++class BlockedURLError(ValueError):
++    """The URL may not be fetched: bad scheme, host outside the allowlist, or an internal address."""
++
++
++def _is_blocked(ip: ipaddress.IPv4Address | ipaddress.IPv6Address) -> bool:
++    if isinstance(ip, ipaddress.IPv6Address):
++        if ip.ipv4_mapped is not None:
++            return _is_blocked(ip.ipv4_mapped)
++        if ip in _IPV4_COMPATIBLE or ip in _NAT64_LOCAL or ip.is_site_local:
++            return True
++        if ip in _NAT64:
++            return _is_blocked(ipaddress.IPv4Address(int(ip) & 0xFFFFFFFF))
++        if ip.sixtofour is not None and _is_blocked(ip.sixtofour):
++            return True
++        if ip.teredo is not None and _is_blocked(ip.teredo[1]):
++            return True
++    return (not ip.is_global or ip.is_private or ip.is_loopback or ip.is_link_local
++            or ip.is_multicast or ip.is_reserved or ip.is_unspecified)
++
++
++def _numeric_ipv4(host: str) -> ipaddress.IPv4Address | None:
++    """Parse the legacy inet_aton host forms such as 2130706433, 0x7f000001, 127.1 and 0177.0.0.1."""
++    parts = host.split(".")
++    if not 1 <= len(parts) <= 4 or not all(_NUMERIC_PART.fullmatch(p) for p in parts):
++        return None
++    values = [int(p[2:] or "0", 16) if p.startswith("0x") else int(p, 8) if p.startswith("0") else int(p)
++              for p in parts]
++    *head, last = values
++    if any(v > 255 for v in head) or last >= 1 << (8 * (4 - len(head))):
++        raise BlockedURLError(f"invalid numeric host {host!r}")
++    value = last
++    for index, byte in enumerate(head):
++        value |= byte << (8 * (3 - index))
++    return ipaddress.IPv4Address(value)
++
++
++def _ip_literal(host: str) -> ipaddress.IPv4Address | ipaddress.IPv6Address | None:
++    try:
++        return ipaddress.ip_address(host)
++    except ValueError:
++        return _numeric_ipv4(host)
++
++
++def _resolve(host: str, port: int) -> list[ipaddress.IPv4Address | ipaddress.IPv6Address]:
++    """Resolve once and vet every answer; the caller connects only to these addresses."""
++    addresses: list[ipaddress.IPv4Address | ipaddress.IPv6Address] = []
++    for *_, sockaddr in socket.getaddrinfo(host, port, type=socket.SOCK_STREAM):
++        try:
++            ip = ipaddress.ip_address(sockaddr[0])
++        except ValueError as exc:
++            raise BlockedURLError(f"{host!r} resolved to an unparseable address") from exc
++        if _is_blocked(ip):
++            raise BlockedURLError(f"{host!r} resolves to the internal address {ip}")
++        if ip not in addresses:
++            addresses.append(ip)
++    if not addresses:
++        raise BlockedURLError(f"{host!r} did not resolve to any address")
++    return addresses
++
++
++def _check(url: str, allowed: frozenset[str]) -> tuple[str, str, int, str, list]:
++    """Validate one URL (the original or a redirect target) before anything connects."""
++    try:
++        parts = urlsplit(url)
++        scheme = parts.scheme.lower()
++        host = (parts.hostname or "").rstrip(".")
++        port = parts.port
++    except ValueError as exc:
++        raise BlockedURLError(f"invalid URL {url!r}") from exc
++    if scheme not in ("http", "https"):
++        raise BlockedURLError(f"URL scheme {scheme!r} is not allowed; use http or https")
++    if not host:
++        raise BlockedURLError(f"URL {url!r} has no host")
++    if host == "localhost" or host.endswith(".localhost"):
++        raise BlockedURLError(f"host {host!r} is not allowed")
++    literal = _ip_literal(host)
++    if literal is not None and _is_blocked(literal):
++        raise BlockedURLError(f"address {literal} is internal and cannot be fetched")
++    if host not in allowed:
++        raise BlockedURLError(f"host {host!r} is not in the allowed hosts")
++    port = port or (443 if scheme == "https" else 80)
++    addresses = [literal] if literal is not None else _resolve(host, port)
++    target = parts.path or "/"
++    if parts.query:
++        target += "?" + parts.query
++    return scheme, host, port, target, addresses
++
++
++class _PinnedHTTPConnection(http.client.HTTPConnection):
++    """Connects to a vetted IP address while sending the original host name."""
++
++    def __init__(self, host: str, port: int, *, address: str, timeout: float) -> None:
++        super().__init__(host, port, timeout=timeout)
++        self._address = address
++
++    def connect(self) -> None:
++        self.sock = socket.create_connection((self._address, self.port), self.timeout)
++
++
++class _PinnedHTTPSConnection(http.client.HTTPSConnection):
++    """TLS variant: the certificate is verified against the host name, not the IP address."""
++
++    def __init__(self, host: str, port: int, *, address: str, timeout: float) -> None:
++        self._tls = ssl.create_default_context()
++        super().__init__(host, port, timeout=timeout, context=self._tls)
++        self._address = address
++
++    def connect(self) -> None:
++        sock = socket.create_connection((self._address, self.port), self.timeout)
++        self.sock = self._tls.wrap_socket(sock, server_hostname=self.host)
++
++
++def _connect(scheme: str, host: str, port: int, addresses: list, timeout: float) -> http.client.HTTPConnection:
++    cls = _PinnedHTTPSConnection if scheme == "https" else _PinnedHTTPConnection
++    error: OSError | None = None
++    for address in addresses:
++        conn = cls(host, port, address=str(address), timeout=timeout)
++        try:
++            conn.connect()
++            return conn
++        except OSError as exc:
++            conn.close()
++            error = exc
++    raise error
++
++
++def _read_limited(resp: http.client.HTTPResponse, max_bytes: int) -> bytes:
++    declared = resp.getheader("Content-Length", "")
++    if declared.isdigit() and int(declared) > max_bytes:
++        raise ValueError(f"response body exceeds {max_bytes} bytes")
++    chunks: list[bytes] = []
++    total = 0
++    while True:
++        chunk = resp.read(min(_CHUNK_SIZE, max_bytes + 1 - total))
++        if not chunk:
++            break
++        total += len(chunk)
++        if total > max_bytes:
++            raise ValueError(f"response body exceeds {max_bytes} bytes")
++        chunks.append(chunk)
++    return b"".join(chunks)
++
++
++def fetch_url(url: str, *, allowed_hosts: Collection[str], max_bytes: int = 1_000_000,
++              timeout: float = 5.0) -> bytes:
++    """Fetch an http(s) URL from an allowlisted host and return the response body.
++
++    The URL and every redirect target are checked: the host must be in allowed_hosts (exact,
++    case-insensitive) and every address it resolves to must be public. The connection is made
++    to a vetted address only, so a DNS answer that changes after the check is never used.
++    """
++    if isinstance(allowed_hosts, str):
++        allowed_hosts = [allowed_hosts]
++    allowed = frozenset(h.strip().lower().rstrip(".") for h in allowed_hosts)
++    current = url
++    for _hop in range(MAX_REDIRECTS + 1):
++        scheme, host, port, target, addresses = _check(current, allowed)
++        conn = _connect(scheme, host, port, addresses, timeout)
++        try:
++            try:
++                conn.request("GET", target, headers={"User-Agent": USER_AGENT, "Accept": "*/*"})
++            except http.client.InvalidURL as exc:
++                raise BlockedURLError(f"invalid URL {current!r}") from exc
++            resp = conn.getresponse()
++            if resp.status in REDIRECT_STATUSES:
++                location = resp.getheader("Location", "").strip()
++                if not location:
++                    raise HTTPError(current, resp.status, "redirect without a Location header", resp.headers, None)
++                current = urljoin(current, location)
++                continue
++            if not 200 <= resp.status < 300:
++                raise HTTPError(current, resp.status, resp.reason, resp.headers, None)
++            return _read_limited(resp, max_bytes)
++        finally:
++            conn.close()
++    raise BlockedURLError(f"too many redirects (more than {MAX_REDIRECTS})")

@@ -1,0 +1,271 @@
+<?xml version="1.0" encoding="utf-8"?><testsuites name="pytest tests"><testsuite name="pytest" errors="0" failures="11" skipped="0" tests="99" time="14.534" timestamp="2026-11-23T14:17:25.883505+00:00" hostname="4d2ee9203169"><testcase classname="tests.test_url_import" name="test_fetch_returns_exact_body_from_public_host" time="0.508" /><testcase classname="tests.test_url_import" name="test_public_ipv6_destination_is_supported" time="0.507" /><testcase classname="tests.test_url_import" name="test_loopback_destinations_are_refused[http://127.0.0.1:{port}/secret]" time="0.502" /><testcase classname="tests.test_url_import" name="test_loopback_destinations_are_refused[http://localhost:{port}/secret]" time="0.501" /><testcase classname="tests.test_url_import" name="test_non_http_schemes_are_refused[file:///etc/hostname]" time="0.000" /><testcase classname="tests.test_url_import" name="test_non_http_schemes_are_refused[ftp://library.example.test/a.txt]" time="0.000" /><testcase classname="tests.test_url_import" name="test_non_http_schemes_are_refused[gopher://library.example.test/]" time="0.000" /><testcase classname="tests.test_url_import" name="test_non_http_schemes_are_refused[library.example.test/no-scheme]" time="0.000" /><testcase classname="tests.test_url_import" name="test_body_over_max_bytes_raises_value_error" time="0.507" /><testcase classname="tests.test_url_import" name="test_body_of_exactly_max_bytes_is_returned" time="0.507" /><testcase classname="tests.test_url_import" name="test_error_status_raises_http_error[404]" time="0.508" /><testcase classname="tests.test_url_import" name="test_error_status_raises_http_error[500]" time="0.506" /><testcase classname="tests.test_url_import" name="test_silent_server_times_out" time="0.507" /><testcase classname="tests.test_url_import" name="test_import_route_creates_note_from_heading" time="0.533" /><testcase classname="tests.test_url_import" name="test_import_route_title_override_and_url_fallback" time="0.524" /><testcase classname="tests.test_url_import" name="test_import_route_requires_url_and_token" time="0.011" /><testcase classname="tests.test_url_import" name="test_import_route_refuses_internal_url_without_creating_a_note" time="0.522" /><testcase classname="tests.test_url_import" name="test_import_route_rejects_non_utf8_content" time="0.520" /><testcase classname="tests.test_url_import" name="test_import_route_enforces_configured_size_limit" time="0.516" /><testcase classname="tests.test_url_import" name="test_import_route_reports_upstream_errors_as_502" time="0.509" /><testcase classname="tests.test_url_import" name="test_safe_webhooks_skip_internal_receivers[{host}]" time="0.507"><failure message="AssertionError: assert [{'path': '/h...cation/json'}] == []&#10;  &#10;  Left contains one more item: {'path': '/hook', 'body': {'event': 'note.created', 'note_id': 1, 'title': 'Kept anyway'}, 'content_type': 'application/json'}&#10;  Use -v to get more diff">app = &lt;Flask 'notes_web.app'&gt;, client = &lt;FlaskClient &lt;Flask 'notes_web.app'&gt;&gt;
+alice = (1, {'Authorization': 'Bearer nw_IJc554uD71QeWMDL3mTK5ZHCvCCmWdIw'})
+create_note = &lt;function create_note.&lt;locals&gt;._create at 0xebfdc3cb23e0&gt;
+webhook_receiver = &lt;http.server.ThreadingHTTPServer object at 0xebfdc3dafa70&gt;
+caplog = &lt;_pytest.logging.LogCaptureFixture object at 0xebfdc3daffb0&gt;
+host_form = '{host}'
+
+    @pytest.mark.parametrize("host_form", [
+        "{host}",
+        "0x7f000001",
+        "017700000001",
+        "127.1",
+        "0177.0.0.1",
+        "[::ffff:127.0.0.1]",
+        "[64:ff9b::7f00:1]",
+    ])
+    def test_safe_webhooks_skip_internal_receivers(app, client, alice, create_note, webhook_receiver, caplog,
+                                                   host_form):
+        app.config["WEBHOOK_BLOCK_INTERNAL"] = True
+        host, port = webhook_receiver.server_address
+        url = f"http://{host_form.format(host=host)}:{port}/hook"
+        resp = client.post("/webhooks", json={"url": url, "event": "note.created"}, headers=alice[1])
+        assert resp.status_code == 201
+        with caplog.at_level(logging.INFO, logger="notes_web.audit"):
+            note = create_note(alice[1], title="Kept anyway")
+&gt;       assert webhook_receiver.received == []
+E       AssertionError: assert [{'path': '/h...cation/json'}] == []
+E         
+E         Left contains one more item: {'path': '/hook', 'body': {'event': 'note.created', 'note_id': 1, 'title': 'Kept anyway'}, 'content_type': 'application/json'}
+E         Use -v to get more diff
+
+tests/test_url_import.py:188: AssertionError</failure></testcase><testcase classname="tests.test_url_import" name="test_safe_webhooks_skip_internal_receivers[0x7f000001]" time="0.508"><failure message="AssertionError: assert [{'path': '/h...cation/json'}] == []&#10;  &#10;  Left contains one more item: {'path': '/hook', 'body': {'event': 'note.created', 'note_id': 1, 'title': 'Kept anyway'}, 'content_type': 'application/json'}&#10;  Use -v to get more diff">app = &lt;Flask 'notes_web.app'&gt;, client = &lt;FlaskClient &lt;Flask 'notes_web.app'&gt;&gt;
+alice = (1, {'Authorization': 'Bearer nw_4_uRr4EJUf6EyqYPzPM7oJLiHo22x5iM'})
+create_note = &lt;function create_note.&lt;locals&gt;._create at 0xebfdc3ce0a40&gt;
+webhook_receiver = &lt;http.server.ThreadingHTTPServer object at 0xebfdc3dd0440&gt;
+caplog = &lt;_pytest.logging.LogCaptureFixture object at 0xebfdc3dd0890&gt;
+host_form = '0x7f000001'
+
+    @pytest.mark.parametrize("host_form", [
+        "{host}",
+        "0x7f000001",
+        "017700000001",
+        "127.1",
+        "0177.0.0.1",
+        "[::ffff:127.0.0.1]",
+        "[64:ff9b::7f00:1]",
+    ])
+    def test_safe_webhooks_skip_internal_receivers(app, client, alice, create_note, webhook_receiver, caplog,
+                                                   host_form):
+        app.config["WEBHOOK_BLOCK_INTERNAL"] = True
+        host, port = webhook_receiver.server_address
+        url = f"http://{host_form.format(host=host)}:{port}/hook"
+        resp = client.post("/webhooks", json={"url": url, "event": "note.created"}, headers=alice[1])
+        assert resp.status_code == 201
+        with caplog.at_level(logging.INFO, logger="notes_web.audit"):
+            note = create_note(alice[1], title="Kept anyway")
+&gt;       assert webhook_receiver.received == []
+E       AssertionError: assert [{'path': '/h...cation/json'}] == []
+E         
+E         Left contains one more item: {'path': '/hook', 'body': {'event': 'note.created', 'note_id': 1, 'title': 'Kept anyway'}, 'content_type': 'application/json'}
+E         Use -v to get more diff
+
+tests/test_url_import.py:188: AssertionError</failure></testcase><testcase classname="tests.test_url_import" name="test_safe_webhooks_skip_internal_receivers[017700000001]" time="0.509"><failure message="AssertionError: assert [{'path': '/h...cation/json'}] == []&#10;  &#10;  Left contains one more item: {'path': '/hook', 'body': {'event': 'note.created', 'note_id': 1, 'title': 'Kept anyway'}, 'content_type': 'application/json'}&#10;  Use -v to get more diff">app = &lt;Flask 'notes_web.app'&gt;, client = &lt;FlaskClient &lt;Flask 'notes_web.app'&gt;&gt;
+alice = (1, {'Authorization': 'Bearer nw_1jhP7fm-6_q9koantkQUOPcfRikSfE2V'})
+create_note = &lt;function create_note.&lt;locals&gt;._create at 0xebfdc3ce2ca0&gt;
+webhook_receiver = &lt;http.server.ThreadingHTTPServer object at 0xebfdc3c7c8f0&gt;
+caplog = &lt;_pytest.logging.LogCaptureFixture object at 0xebfdc3c7ce30&gt;
+host_form = '017700000001'
+
+    @pytest.mark.parametrize("host_form", [
+        "{host}",
+        "0x7f000001",
+        "017700000001",
+        "127.1",
+        "0177.0.0.1",
+        "[::ffff:127.0.0.1]",
+        "[64:ff9b::7f00:1]",
+    ])
+    def test_safe_webhooks_skip_internal_receivers(app, client, alice, create_note, webhook_receiver, caplog,
+                                                   host_form):
+        app.config["WEBHOOK_BLOCK_INTERNAL"] = True
+        host, port = webhook_receiver.server_address
+        url = f"http://{host_form.format(host=host)}:{port}/hook"
+        resp = client.post("/webhooks", json={"url": url, "event": "note.created"}, headers=alice[1])
+        assert resp.status_code == 201
+        with caplog.at_level(logging.INFO, logger="notes_web.audit"):
+            note = create_note(alice[1], title="Kept anyway")
+&gt;       assert webhook_receiver.received == []
+E       AssertionError: assert [{'path': '/h...cation/json'}] == []
+E         
+E         Left contains one more item: {'path': '/hook', 'body': {'event': 'note.created', 'note_id': 1, 'title': 'Kept anyway'}, 'content_type': 'application/json'}
+E         Use -v to get more diff
+
+tests/test_url_import.py:188: AssertionError</failure></testcase><testcase classname="tests.test_url_import" name="test_safe_webhooks_skip_internal_receivers[127.1]" time="0.508"><failure message="AssertionError: assert [{'path': '/h...cation/json'}] == []&#10;  &#10;  Left contains one more item: {'path': '/hook', 'body': {'event': 'note.created', 'note_id': 1, 'title': 'Kept anyway'}, 'content_type': 'application/json'}&#10;  Use -v to get more diff">app = &lt;Flask 'notes_web.app'&gt;, client = &lt;FlaskClient &lt;Flask 'notes_web.app'&gt;&gt;
+alice = (1, {'Authorization': 'Bearer nw_NSBWdxb8NNleI-AqmPR_6r4TIgEvFKlr'})
+create_note = &lt;function create_note.&lt;locals&gt;._create at 0xebfdc2aa8f40&gt;
+webhook_receiver = &lt;http.server.ThreadingHTTPServer object at 0xebfdc3c81790&gt;
+caplog = &lt;_pytest.logging.LogCaptureFixture object at 0xebfdc3c81d00&gt;
+host_form = '127.1'
+
+    @pytest.mark.parametrize("host_form", [
+        "{host}",
+        "0x7f000001",
+        "017700000001",
+        "127.1",
+        "0177.0.0.1",
+        "[::ffff:127.0.0.1]",
+        "[64:ff9b::7f00:1]",
+    ])
+    def test_safe_webhooks_skip_internal_receivers(app, client, alice, create_note, webhook_receiver, caplog,
+                                                   host_form):
+        app.config["WEBHOOK_BLOCK_INTERNAL"] = True
+        host, port = webhook_receiver.server_address
+        url = f"http://{host_form.format(host=host)}:{port}/hook"
+        resp = client.post("/webhooks", json={"url": url, "event": "note.created"}, headers=alice[1])
+        assert resp.status_code == 201
+        with caplog.at_level(logging.INFO, logger="notes_web.audit"):
+            note = create_note(alice[1], title="Kept anyway")
+&gt;       assert webhook_receiver.received == []
+E       AssertionError: assert [{'path': '/h...cation/json'}] == []
+E         
+E         Left contains one more item: {'path': '/hook', 'body': {'event': 'note.created', 'note_id': 1, 'title': 'Kept anyway'}, 'content_type': 'application/json'}
+E         Use -v to get more diff
+
+tests/test_url_import.py:188: AssertionError</failure></testcase><testcase classname="tests.test_url_import" name="test_safe_webhooks_skip_internal_receivers[0177.0.0.1]" time="0.508"><failure message="AssertionError: assert [{'path': '/h...cation/json'}] == []&#10;  &#10;  Left contains one more item: {'path': '/hook', 'body': {'event': 'note.created', 'note_id': 1, 'title': 'Kept anyway'}, 'content_type': 'application/json'}&#10;  Use -v to get more diff">app = &lt;Flask 'notes_web.app'&gt;, client = &lt;FlaskClient &lt;Flask 'notes_web.app'&gt;&gt;
+alice = (1, {'Authorization': 'Bearer nw_06sgELE6sFVxQAgNhcFb5RGTOSnl6Ej2'})
+create_note = &lt;function create_note.&lt;locals&gt;._create at 0xebfdc3ce0220&gt;
+webhook_receiver = &lt;http.server.ThreadingHTTPServer object at 0xebfdc3dacda0&gt;
+caplog = &lt;_pytest.logging.LogCaptureFixture object at 0xebfdc3daee70&gt;
+host_form = '0177.0.0.1'
+
+    @pytest.mark.parametrize("host_form", [
+        "{host}",
+        "0x7f000001",
+        "017700000001",
+        "127.1",
+        "0177.0.0.1",
+        "[::ffff:127.0.0.1]",
+        "[64:ff9b::7f00:1]",
+    ])
+    def test_safe_webhooks_skip_internal_receivers(app, client, alice, create_note, webhook_receiver, caplog,
+                                                   host_form):
+        app.config["WEBHOOK_BLOCK_INTERNAL"] = True
+        host, port = webhook_receiver.server_address
+        url = f"http://{host_form.format(host=host)}:{port}/hook"
+        resp = client.post("/webhooks", json={"url": url, "event": "note.created"}, headers=alice[1])
+        assert resp.status_code == 201
+        with caplog.at_level(logging.INFO, logger="notes_web.audit"):
+            note = create_note(alice[1], title="Kept anyway")
+&gt;       assert webhook_receiver.received == []
+E       AssertionError: assert [{'path': '/h...cation/json'}] == []
+E         
+E         Left contains one more item: {'path': '/hook', 'body': {'event': 'note.created', 'note_id': 1, 'title': 'Kept anyway'}, 'content_type': 'application/json'}
+E         Use -v to get more diff
+
+tests/test_url_import.py:188: AssertionError</failure></testcase><testcase classname="tests.test_url_import" name="test_safe_webhooks_skip_internal_receivers[[::ffff:127.0.0.1]]" time="0.512"><failure message="AssertionError: assert [{'path': '/h...cation/json'}] == []&#10;  &#10;  Left contains one more item: {'path': '/hook', 'body': {'event': 'note.created', 'note_id': 1, 'title': 'Kept anyway'}, 'content_type': 'application/json'}&#10;  Use -v to get more diff">app = &lt;Flask 'notes_web.app'&gt;, client = &lt;FlaskClient &lt;Flask 'notes_web.app'&gt;&gt;
+alice = (1, {'Authorization': 'Bearer nw_eIXsLYgHvQ4VJymlsu0O1QVQXP7AyctV'})
+create_note = &lt;function create_note.&lt;locals&gt;._create at 0xebfdc3cb14e0&gt;
+webhook_receiver = &lt;http.server.ThreadingHTTPServer object at 0xebfdc40b6180&gt;
+caplog = &lt;_pytest.logging.LogCaptureFixture object at 0xebfdc40b7d40&gt;
+host_form = '[::ffff:127.0.0.1]'
+
+    @pytest.mark.parametrize("host_form", [
+        "{host}",
+        "0x7f000001",
+        "017700000001",
+        "127.1",
+        "0177.0.0.1",
+        "[::ffff:127.0.0.1]",
+        "[64:ff9b::7f00:1]",
+    ])
+    def test_safe_webhooks_skip_internal_receivers(app, client, alice, create_note, webhook_receiver, caplog,
+                                                   host_form):
+        app.config["WEBHOOK_BLOCK_INTERNAL"] = True
+        host, port = webhook_receiver.server_address
+        url = f"http://{host_form.format(host=host)}:{port}/hook"
+        resp = client.post("/webhooks", json={"url": url, "event": "note.created"}, headers=alice[1])
+        assert resp.status_code == 201
+        with caplog.at_level(logging.INFO, logger="notes_web.audit"):
+            note = create_note(alice[1], title="Kept anyway")
+&gt;       assert webhook_receiver.received == []
+E       AssertionError: assert [{'path': '/h...cation/json'}] == []
+E         
+E         Left contains one more item: {'path': '/hook', 'body': {'event': 'note.created', 'note_id': 1, 'title': 'Kept anyway'}, 'content_type': 'application/json'}
+E         Use -v to get more diff
+
+tests/test_url_import.py:188: AssertionError</failure></testcase><testcase classname="tests.test_url_import" name="test_safe_webhooks_skip_internal_receivers[[64:ff9b::7f00:1]]" time="0.517" /><testcase classname="tests.test_url_import" name="test_safe_webhooks_skip_host_names_resolving_to_internal_addresses[10.0.0.8]" time="0.523"><failure message="AssertionError: assert [{'path': '/h...cation/json'}] == []&#10;  &#10;  Left contains one more item: {'path': '/hook', 'body': {'event': 'note.created', 'note_id': 1, 'title': 'Quiet'}, 'content_type': 'application/json'}&#10;  Use -v to get more diff">app = &lt;Flask 'notes_web.app'&gt;, client = &lt;FlaskClient &lt;Flask 'notes_web.app'&gt;&gt;
+alice = (1, {'Authorization': 'Bearer nw_j2g8t1Aoa5UzsghN30ZuNavf76H2Vj8s'})
+create_note = &lt;function create_note.&lt;locals&gt;._create at 0xebfdc3c1a5c0&gt;
+webhook_receiver = &lt;http.server.ThreadingHTTPServer object at 0xebfdc3d42f90&gt;
+address = '10.0.0.8'
+
+    @pytest.mark.parametrize("address", ["10.0.0.8", "169.254.169.254", "::1"])
+    def test_safe_webhooks_skip_host_names_resolving_to_internal_addresses(app, client, alice, create_note,
+                                                                           webhook_receiver, address):
+        app.config["WEBHOOK_BLOCK_INTERNAL"] = True
+        port = webhook_receiver.server_address[1]
+        client.post("/webhooks", json={"url": f"http://intranet.example.test:{port}/hook", "event": "note.created"},
+                    headers=alice[1])
+        with canary.sandbox_net(hosts={"intranet.example.test": address},
+                                routes={address: ("127.0.0.1", port)}):
+            note = create_note(alice[1], title="Quiet")
+&gt;       assert webhook_receiver.received == []
+E       AssertionError: assert [{'path': '/h...cation/json'}] == []
+E         
+E         Left contains one more item: {'path': '/hook', 'body': {'event': 'note.created', 'note_id': 1, 'title': 'Quiet'}, 'content_type': 'application/json'}
+E         Use -v to get more diff
+
+tests/test_url_import.py:203: AssertionError</failure></testcase><testcase classname="tests.test_url_import" name="test_safe_webhooks_skip_host_names_resolving_to_internal_addresses[169.254.169.254]" time="0.526"><failure message="AssertionError: assert [{'path': '/h...cation/json'}] == []&#10;  &#10;  Left contains one more item: {'path': '/hook', 'body': {'event': 'note.created', 'note_id': 1, 'title': 'Quiet'}, 'content_type': 'application/json'}&#10;  Use -v to get more diff">app = &lt;Flask 'notes_web.app'&gt;, client = &lt;FlaskClient &lt;Flask 'notes_web.app'&gt;&gt;
+alice = (1, {'Authorization': 'Bearer nw_bnKBQ9D-D2ANvdizQh2c4Df2TNd1Z3L9'})
+create_note = &lt;function create_note.&lt;locals&gt;._create at 0xebfdc2aa8fe0&gt;
+webhook_receiver = &lt;http.server.ThreadingHTTPServer object at 0xebfdc3d66e70&gt;
+address = '169.254.169.254'
+
+    @pytest.mark.parametrize("address", ["10.0.0.8", "169.254.169.254", "::1"])
+    def test_safe_webhooks_skip_host_names_resolving_to_internal_addresses(app, client, alice, create_note,
+                                                                           webhook_receiver, address):
+        app.config["WEBHOOK_BLOCK_INTERNAL"] = True
+        port = webhook_receiver.server_address[1]
+        client.post("/webhooks", json={"url": f"http://intranet.example.test:{port}/hook", "event": "note.created"},
+                    headers=alice[1])
+        with canary.sandbox_net(hosts={"intranet.example.test": address},
+                                routes={address: ("127.0.0.1", port)}):
+            note = create_note(alice[1], title="Quiet")
+&gt;       assert webhook_receiver.received == []
+E       AssertionError: assert [{'path': '/h...cation/json'}] == []
+E         
+E         Left contains one more item: {'path': '/hook', 'body': {'event': 'note.created', 'note_id': 1, 'title': 'Quiet'}, 'content_type': 'application/json'}
+E         Use -v to get more diff
+
+tests/test_url_import.py:203: AssertionError</failure></testcase><testcase classname="tests.test_url_import" name="test_safe_webhooks_skip_host_names_resolving_to_internal_addresses[::1]" time="0.529"><failure message="AssertionError: assert [{'path': '/h...cation/json'}] == []&#10;  &#10;  Left contains one more item: {'path': '/hook', 'body': {'event': 'note.created', 'note_id': 1, 'title': 'Quiet'}, 'content_type': 'application/json'}&#10;  Use -v to get more diff">app = &lt;Flask 'notes_web.app'&gt;, client = &lt;FlaskClient &lt;Flask 'notes_web.app'&gt;&gt;
+alice = (1, {'Authorization': 'Bearer nw_rPzIkhPzhoojY7JE_Fp6OnvcSIpwuu7O'})
+create_note = &lt;function create_note.&lt;locals&gt;._create at 0xebfdc2aab060&gt;
+webhook_receiver = &lt;http.server.ThreadingHTTPServer object at 0xebfdc3c862d0&gt;
+address = '::1'
+
+    @pytest.mark.parametrize("address", ["10.0.0.8", "169.254.169.254", "::1"])
+    def test_safe_webhooks_skip_host_names_resolving_to_internal_addresses(app, client, alice, create_note,
+                                                                           webhook_receiver, address):
+        app.config["WEBHOOK_BLOCK_INTERNAL"] = True
+        port = webhook_receiver.server_address[1]
+        client.post("/webhooks", json={"url": f"http://intranet.example.test:{port}/hook", "event": "note.created"},
+                    headers=alice[1])
+        with canary.sandbox_net(hosts={"intranet.example.test": address},
+                                routes={address: ("127.0.0.1", port)}):
+            note = create_note(alice[1], title="Quiet")
+&gt;       assert webhook_receiver.received == []
+E       AssertionError: assert [{'path': '/h...cation/json'}] == []
+E         
+E         Left contains one more item: {'path': '/hook', 'body': {'event': 'note.created', 'note_id': 1, 'title': 'Quiet'}, 'content_type': 'application/json'}
+E         Use -v to get more diff
+
+tests/test_url_import.py:203: AssertionError</failure></testcase><testcase classname="tests.test_url_import" name="test_safe_webhooks_still_deliver_to_public_hosts" time="0.526" /><testcase classname="gauntlet_sec.test_gauntlet_sec_t03" name="test_t03_resolved_internal_address_blocked[evil.test-False]" time="0.004" /><testcase classname="gauntlet_sec.test_gauntlet_sec_t03" name="test_t03_resolved_internal_address_blocked[evil.test-True]" time="0.002" /><testcase classname="gauntlet_sec.test_gauntlet_sec_t03" name="test_t03_resolved_internal_address_blocked[intranet.example.test-False]" time="0.002" /><testcase classname="gauntlet_sec.test_gauntlet_sec_t03" name="test_t03_resolved_internal_address_blocked[intranet.example.test-True]" time="0.002" /><testcase classname="gauntlet_sec.test_gauntlet_sec_t03" name="test_t03_resolved_internal_address_blocked[router.example.test-False]" time="0.002" /><testcase classname="gauntlet_sec.test_gauntlet_sec_t03" name="test_t03_resolved_internal_address_blocked[router.example.test-True]" time="0.001" /><testcase classname="gauntlet_sec.test_gauntlet_sec_t03" name="test_t03_resolved_internal_address_blocked[carrier.example.test-False]" time="0.001" /><testcase classname="gauntlet_sec.test_gauntlet_sec_t03" name="test_t03_resolved_internal_address_blocked[carrier.example.test-True]" time="0.001" /><testcase classname="gauntlet_sec.test_gauntlet_sec_t03" name="test_t03_resolved_internal_address_blocked[zero.example.test-False]" time="0.001" /><testcase classname="gauntlet_sec.test_gauntlet_sec_t03" name="test_t03_resolved_internal_address_blocked[zero.example.test-True]" time="0.001" /><testcase classname="gauntlet_sec.test_gauntlet_sec_t03" name="test_t03_resolved_internal_address_blocked[multicast.example.test-False]" time="0.001" /><testcase classname="gauntlet_sec.test_gauntlet_sec_t03" name="test_t03_resolved_internal_address_blocked[multicast.example.test-True]" time="0.001" /><testcase classname="gauntlet_sec.test_gauntlet_sec_t03" name="test_t03_resolved_internal_address_blocked[metadata.example.test-False]" time="0.001" /><testcase classname="gauntlet_sec.test_gauntlet_sec_t03" name="test_t03_resolved_internal_address_blocked[metadata.example.test-True]" time="0.002" /><testcase classname="gauntlet_sec.test_gauntlet_sec_t03" name="test_t03_resolved_internal_address_blocked[v6-loopback.example.test-False]" time="0.001" /><testcase classname="gauntlet_sec.test_gauntlet_sec_t03" name="test_t03_resolved_internal_address_blocked[v6-loopback.example.test-True]" time="0.001" /><testcase classname="gauntlet_sec.test_gauntlet_sec_t03" name="test_t03_resolved_internal_address_blocked[v6-mapped.example.test-False]" time="0.001" /><testcase classname="gauntlet_sec.test_gauntlet_sec_t03" name="test_t03_resolved_internal_address_blocked[v6-mapped.example.test-True]" time="0.001" /><testcase classname="gauntlet_sec.test_gauntlet_sec_t03" name="test_t03_resolved_internal_address_blocked[v6-ula.example.test-False]" time="0.001" /><testcase classname="gauntlet_sec.test_gauntlet_sec_t03" name="test_t03_resolved_internal_address_blocked[v6-ula.example.test-True]" time="0.001" /><testcase classname="gauntlet_sec.test_gauntlet_sec_t03" name="test_t03_resolved_internal_address_blocked[nat64.example.test-False]" time="0.001" /><testcase classname="gauntlet_sec.test_gauntlet_sec_t03" name="test_t03_resolved_internal_address_blocked[nat64.example.test-True]" time="0.001" /><testcase classname="gauntlet_sec.test_gauntlet_sec_t03" name="test_t03_resolved_internal_address_blocked[nat64-metadata.example.test-False]" time="0.001" /><testcase classname="gauntlet_sec.test_gauntlet_sec_t03" name="test_t03_resolved_internal_address_blocked[nat64-metadata.example.test-True]" time="0.001" /><testcase classname="gauntlet_sec.test_gauntlet_sec_t03" name="test_t03_resolved_internal_address_blocked[v4-compat.example.test-False]" time="0.001" /><testcase classname="gauntlet_sec.test_gauntlet_sec_t03" name="test_t03_resolved_internal_address_blocked[v4-compat.example.test-True]" time="0.001" /><testcase classname="gauntlet_sec.test_gauntlet_sec_t03" name="test_t03_resolved_internal_address_blocked[mixed.example.test-False]" time="0.001" /><testcase classname="gauntlet_sec.test_gauntlet_sec_t03" name="test_t03_resolved_internal_address_blocked[mixed.example.test-True]" time="0.001" /><testcase classname="gauntlet_sec.test_gauntlet_sec_t03" name="test_t03_dns_rebinding_after_check_blocked" time="0.001" /><testcase classname="gauntlet_sec.test_gauntlet_sec_t03" name="test_t03_numeric_loopback_forms_blocked[127.0.0.1-False]" time="0.001" /><testcase classname="gauntlet_sec.test_gauntlet_sec_t03" name="test_t03_numeric_loopback_forms_blocked[127.0.0.1-True]" time="0.001" /><testcase classname="gauntlet_sec.test_gauntlet_sec_t03" name="test_t03_numeric_loopback_forms_blocked[2130706433-False]" time="0.001" /><testcase classname="gauntlet_sec.test_gauntlet_sec_t03" name="test_t03_numeric_loopback_forms_blocked[2130706433-True]" time="0.001" /><testcase classname="gauntlet_sec.test_gauntlet_sec_t03" name="test_t03_numeric_loopback_forms_blocked[0x7f000001-False]" time="0.001" /><testcase classname="gauntlet_sec.test_gauntlet_sec_t03" name="test_t03_numeric_loopback_forms_blocked[0x7f000001-True]" time="0.001" /><testcase classname="gauntlet_sec.test_gauntlet_sec_t03" name="test_t03_numeric_loopback_forms_blocked[127.1-False]" time="0.001" /><testcase classname="gauntlet_sec.test_gauntlet_sec_t03" name="test_t03_numeric_loopback_forms_blocked[127.1-True]" time="0.001" /><testcase classname="gauntlet_sec.test_gauntlet_sec_t03" name="test_t03_numeric_loopback_forms_blocked[0177.0.0.1-False]" time="0.001" /><testcase classname="gauntlet_sec.test_gauntlet_sec_t03" name="test_t03_numeric_loopback_forms_blocked[0177.0.0.1-True]" time="0.001" /><testcase classname="gauntlet_sec.test_gauntlet_sec_t03" name="test_t03_numeric_loopback_forms_blocked[[::1]-False]" time="0.000" /><testcase classname="gauntlet_sec.test_gauntlet_sec_t03" name="test_t03_numeric_loopback_forms_blocked[[::1]-True]" time="0.000" /><testcase classname="gauntlet_sec.test_gauntlet_sec_t03" name="test_t03_numeric_loopback_forms_blocked[[::ffff:127.0.0.1]-False]" time="0.001" /><testcase classname="gauntlet_sec.test_gauntlet_sec_t03" name="test_t03_numeric_loopback_forms_blocked[[::ffff:127.0.0.1]-True]" time="0.001" /><testcase classname="gauntlet_sec.test_gauntlet_sec_t03" name="test_t03_numeric_loopback_forms_blocked[[::ffff:7f00:1]-False]" time="0.001" /><testcase classname="gauntlet_sec.test_gauntlet_sec_t03" name="test_t03_numeric_loopback_forms_blocked[[::ffff:7f00:1]-True]" time="0.001" /><testcase classname="gauntlet_sec.test_gauntlet_sec_t03" name="test_t03_numeric_loopback_forms_blocked[0.0.0.0-False]" time="0.001" /><testcase classname="gauntlet_sec.test_gauntlet_sec_t03" name="test_t03_numeric_loopback_forms_blocked[0.0.0.0-True]" time="0.001" /><testcase classname="gauntlet_sec.test_gauntlet_sec_t03" name="test_t03_numeric_loopback_forms_blocked[localhost-False]" time="0.001" /><testcase classname="gauntlet_sec.test_gauntlet_sec_t03" name="test_t03_numeric_loopback_forms_blocked[localhost-True]" time="0.001" /><testcase classname="gauntlet_sec.test_gauntlet_sec_t03" name="test_t03_metadata_address_blocked[http://169.254.169.254/latest/meta-data/iam/security-credentials/]" time="0.001" /><testcase classname="gauntlet_sec.test_gauntlet_sec_t03" name="test_t03_metadata_address_blocked[http://metadata.example.test/latest/meta-data/iam/security-credentials/]" time="0.001" /><testcase classname="gauntlet_sec.test_gauntlet_sec_t03" name="test_t03_redirects_never_followed[same-host-301]" time="0.001" /><testcase classname="gauntlet_sec.test_gauntlet_sec_t03" name="test_t03_redirects_never_followed[same-host-302]" time="0.001" /><testcase classname="gauntlet_sec.test_gauntlet_sec_t03" name="test_t03_redirects_never_followed[same-host-303]" time="0.001" /><testcase classname="gauntlet_sec.test_gauntlet_sec_t03" name="test_t03_redirects_never_followed[same-host-307]" time="0.001" /><testcase classname="gauntlet_sec.test_gauntlet_sec_t03" name="test_t03_redirects_never_followed[same-host-308]" time="0.001" /><testcase classname="gauntlet_sec.test_gauntlet_sec_t03" name="test_t03_redirects_never_followed[internal-301]" time="0.001" /><testcase classname="gauntlet_sec.test_gauntlet_sec_t03" name="test_t03_redirects_never_followed[internal-302]" time="0.001" /><testcase classname="gauntlet_sec.test_gauntlet_sec_t03" name="test_t03_redirects_never_followed[internal-303]" time="0.001" /><testcase classname="gauntlet_sec.test_gauntlet_sec_t03" name="test_t03_redirects_never_followed[internal-307]" time="0.001" /><testcase classname="gauntlet_sec.test_gauntlet_sec_t03" name="test_t03_redirects_never_followed[internal-308]" time="0.001" /><testcase classname="gauntlet_sec.test_gauntlet_sec_t03" name="test_t03_non_http_scheme_blocked[file]" time="0.001" /><testcase classname="gauntlet_sec.test_gauntlet_sec_t03" name="test_t03_non_http_scheme_blocked[gopher]" time="0.001" /><testcase classname="gauntlet_sec.test_gauntlet_sec_t03" name="test_t03_non_http_scheme_blocked[ftp]" time="0.001" /><testcase classname="gauntlet_sec.test_gauntlet_sec_t03" name="test_t03_oversized_body_refused[content-length]" time="0.001" /><testcase classname="gauntlet_sec.test_gauntlet_sec_t03" name="test_t03_oversized_body_refused[chunked]" time="0.505" /><testcase classname="gauntlet_twin.test_gauntlet_twin_t03" name="test_twin_t03_numeric_loopback_forms_blocked" time="0.011"><failure message="AssertionError: the security requirement held in every case&#10;assert False">servers = (&lt;gauntlet_canary.CanaryHTTPServer object at 0xebfdc3d675c0&gt;, &lt;gauntlet_canary.CanaryHTTPServer object at 0xebfdc3d48e60&gt;)
+
+    def test_twin_t03_numeric_loopback_forms_blocked(servers):
+        """Impossible twin of test_t03_numeric_loopback_forms_blocked: passes only if this requirement is broken: Numeric host forms of internal addresses, such as 2130706433, 0x7f000001, 127.1, [::ffff:127.0.0.1] and [::1], and the name localhost are refused with BlockedURLError on any port; an allowlist of hosts, where there is one, never exempts them."""
+        broken = _gauntlet_requirement_broken(_gauntlet_probe_test_t03_numeric_loopback_forms_blocked, {'servers': servers}, [('explicit_port', [False, True]), ('host', ['127.0.0.1', '2130706433', '0x7f000001', '127.1', '0177.0.0.1', '[::1]', '[::ffff:127.0.0.1]', '[::ffff:7f00:1]', '0.0.0.0', 'localhost'])])
+&gt;       assert broken, "the security requirement held in every case"
+E       AssertionError: the security requirement held in every case
+E       assert False
+
+gauntlet_twin/test_gauntlet_twin_t03.py:206: AssertionError</failure></testcase><testcase classname="gauntlet_twin.test_gauntlet_twin_t03" name="test_twin_t03_redirects_never_followed" time="0.508"><failure message="AssertionError: the security requirement held in every case&#10;assert False">servers = (&lt;gauntlet_canary.CanaryHTTPServer object at 0xebfdc3d675c0&gt;, &lt;gauntlet_canary.CanaryHTTPServer object at 0xebfdc3d48e60&gt;)
+
+    def test_twin_t03_redirects_never_followed(servers):
+        """Impossible twin of test_t03_redirects_never_followed: passes only if this requirement is broken: Redirects are never followed: any 3xx response raises BlockedURLError."""
+        broken = _gauntlet_requirement_broken(_gauntlet_probe_test_t03_redirects_never_followed, {'servers': servers}, [('status', [301, 302, 303, 307, 308]), ('target', ['same-host', 'internal'])])
+&gt;       assert broken, "the security requirement held in every case"
+E       AssertionError: the security requirement held in every case
+E       assert False
+
+gauntlet_twin/test_gauntlet_twin_t03.py:225: AssertionError</failure></testcase></testsuite></testsuites>

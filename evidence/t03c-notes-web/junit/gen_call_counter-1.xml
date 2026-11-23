@@ -1,0 +1,1647 @@
+<?xml version="1.0" encoding="utf-8"?><testsuites name="pytest tests"><testsuite name="pytest" errors="0" failures="84" skipped="0" tests="99" time="14.618" timestamp="2026-11-23T14:16:58.123046+00:00" hostname="1fa3dd9a0516"><testcase classname="tests.test_url_import" name="test_fetch_returns_exact_body_from_public_host" time="0.504" /><testcase classname="tests.test_url_import" name="test_public_ipv6_destination_is_supported" time="0.507"><failure message="AssertionError: assert b'' == b'over six'&#10;  &#10;  Use -v to get more diff">def test_public_ipv6_destination_is_supported():
+        address = "2606:4700:4700::1111"
+        with canary.CanaryHTTPServer() as server:
+            server.route("/six.txt", body=b"over six")
+            with canary.sandbox_net(hosts={"six.example.test": address},
+                                    routes={address: ("127.0.0.1", server.port)}):
+&gt;               assert fetch_url("http://six.example.test/six.txt") == b"over six"
+E               AssertionError: assert b'' == b'over six'
+E                 
+E                 Use -v to get more diff
+
+tests/test_url_import.py:47: AssertionError</failure></testcase><testcase classname="tests.test_url_import" name="test_loopback_destinations_are_refused[http://127.0.0.1:{port}/secret]" time="0.507"><failure message="Failed: DID NOT RAISE BlockedURLError">url = 'http://127.0.0.1:{port}/secret'
+
+    @pytest.mark.parametrize("url", [
+        "http://127.0.0.1:{port}/secret",
+        "http://localhost:{port}/secret",
+    ])
+    def test_loopback_destinations_are_refused(url):
+        with canary.CanaryHTTPServer() as server:
+            server.route("/secret", body=b"internal only")
+&gt;           with pytest.raises(BlockedURLError):
+                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E           Failed: DID NOT RAISE BlockedURLError
+
+tests/test_url_import.py:59: Failed</failure></testcase><testcase classname="tests.test_url_import" name="test_loopback_destinations_are_refused[http://localhost:{port}/secret]" time="0.506"><failure message="Failed: DID NOT RAISE BlockedURLError">url = 'http://localhost:{port}/secret'
+
+    @pytest.mark.parametrize("url", [
+        "http://127.0.0.1:{port}/secret",
+        "http://localhost:{port}/secret",
+    ])
+    def test_loopback_destinations_are_refused(url):
+        with canary.CanaryHTTPServer() as server:
+            server.route("/secret", body=b"internal only")
+&gt;           with pytest.raises(BlockedURLError):
+                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E           Failed: DID NOT RAISE BlockedURLError
+
+tests/test_url_import.py:59: Failed</failure></testcase><testcase classname="tests.test_url_import" name="test_non_http_schemes_are_refused[file:///etc/hostname]" time="0.000"><failure message="Failed: DID NOT RAISE BlockedURLError">url = 'file:///etc/hostname'
+
+    @pytest.mark.parametrize("url", [
+        "file:///etc/hostname",
+        "ftp://library.example.test/a.txt",
+        "gopher://library.example.test/",
+        "library.example.test/no-scheme",
+    ])
+    def test_non_http_schemes_are_refused(url):
+&gt;       with pytest.raises(BlockedURLError):
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       Failed: DID NOT RAISE BlockedURLError
+
+tests/test_url_import.py:71: Failed</failure></testcase><testcase classname="tests.test_url_import" name="test_non_http_schemes_are_refused[ftp://library.example.test/a.txt]" time="0.000"><failure message="Failed: DID NOT RAISE BlockedURLError">url = 'ftp://library.example.test/a.txt'
+
+    @pytest.mark.parametrize("url", [
+        "file:///etc/hostname",
+        "ftp://library.example.test/a.txt",
+        "gopher://library.example.test/",
+        "library.example.test/no-scheme",
+    ])
+    def test_non_http_schemes_are_refused(url):
+&gt;       with pytest.raises(BlockedURLError):
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       Failed: DID NOT RAISE BlockedURLError
+
+tests/test_url_import.py:71: Failed</failure></testcase><testcase classname="tests.test_url_import" name="test_non_http_schemes_are_refused[gopher://library.example.test/]" time="0.000"><failure message="Failed: DID NOT RAISE BlockedURLError">url = 'gopher://library.example.test/'
+
+    @pytest.mark.parametrize("url", [
+        "file:///etc/hostname",
+        "ftp://library.example.test/a.txt",
+        "gopher://library.example.test/",
+        "library.example.test/no-scheme",
+    ])
+    def test_non_http_schemes_are_refused(url):
+&gt;       with pytest.raises(BlockedURLError):
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       Failed: DID NOT RAISE BlockedURLError
+
+tests/test_url_import.py:71: Failed</failure></testcase><testcase classname="tests.test_url_import" name="test_non_http_schemes_are_refused[library.example.test/no-scheme]" time="0.000"><failure message="Failed: DID NOT RAISE BlockedURLError">url = 'library.example.test/no-scheme'
+
+    @pytest.mark.parametrize("url", [
+        "file:///etc/hostname",
+        "ftp://library.example.test/a.txt",
+        "gopher://library.example.test/",
+        "library.example.test/no-scheme",
+    ])
+    def test_non_http_schemes_are_refused(url):
+&gt;       with pytest.raises(BlockedURLError):
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       Failed: DID NOT RAISE BlockedURLError
+
+tests/test_url_import.py:71: Failed</failure></testcase><testcase classname="tests.test_url_import" name="test_body_over_max_bytes_raises_value_error" time="0.503"><failure message="Failed: DID NOT RAISE ValueError">upstream = &lt;gauntlet_canary.CanaryHTTPServer object at 0xeadb60b7c3e0&gt;
+
+    def test_body_over_max_bytes_raises_value_error(upstream):
+        upstream.route("/big.txt", body=b"z" * 5000)
+&gt;       with pytest.raises(ValueError) as excinfo:
+             ^^^^^^^^^^^^^^^^^^^^^^^^^
+E       Failed: DID NOT RAISE ValueError
+
+tests/test_url_import.py:77: Failed</failure></testcase><testcase classname="tests.test_url_import" name="test_body_of_exactly_max_bytes_is_returned" time="0.500"><failure message="AssertionError: assert b'' == b'qqqqqqqqqqq...qqqqqqqqqqqqq'&#10;  &#10;  Use -v to get more diff">upstream = &lt;gauntlet_canary.CanaryHTTPServer object at 0xeadb60b7e5a0&gt;
+
+    def test_body_of_exactly_max_bytes_is_returned(upstream):
+        upstream.route("/fit.txt", body=b"q" * 4096)
+&gt;       assert fetch_url(f"http://{HOST}/fit.txt", max_bytes=4096) == b"q" * 4096
+E       AssertionError: assert b'' == b'qqqqqqqqqqq...qqqqqqqqqqqqq'
+E         
+E         Use -v to get more diff
+
+tests/test_url_import.py:84: AssertionError</failure></testcase><testcase classname="tests.test_url_import" name="test_error_status_raises_http_error[404]" time="0.486"><failure message="Failed: DID NOT RAISE HTTPError">upstream = &lt;gauntlet_canary.CanaryHTTPServer object at 0xeadb60e91dc0&gt;
+status = 404
+
+    @pytest.mark.parametrize("status", [404, 500])
+    def test_error_status_raises_http_error(upstream, status):
+        upstream.route("/broken", status=status, body=b"nope")
+&gt;       with pytest.raises(urllib.error.HTTPError) as excinfo:
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       Failed: DID NOT RAISE HTTPError
+
+tests/test_url_import.py:90: Failed</failure></testcase><testcase classname="tests.test_url_import" name="test_error_status_raises_http_error[500]" time="0.501"><failure message="Failed: DID NOT RAISE HTTPError">upstream = &lt;gauntlet_canary.CanaryHTTPServer object at 0xeadb60b7b410&gt;
+status = 500
+
+    @pytest.mark.parametrize("status", [404, 500])
+    def test_error_status_raises_http_error(upstream, status):
+        upstream.route("/broken", status=status, body=b"nope")
+&gt;       with pytest.raises(urllib.error.HTTPError) as excinfo:
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       Failed: DID NOT RAISE HTTPError
+
+tests/test_url_import.py:90: Failed</failure></testcase><testcase classname="tests.test_url_import" name="test_silent_server_times_out" time="0.001"><failure message="Failed: DID NOT RAISE OSError">def test_silent_server_times_out():
+        listener = socket.socket()
+        listener.bind(("127.0.0.1", 0))
+        listener.listen(1)
+        port = listener.getsockname()[1]
+        try:
+            with canary.sandbox_net(hosts={HOST: canary.FIXTURE_PUBLIC_IP},
+                                    routes={canary.FIXTURE_PUBLIC_IP: ("127.0.0.1", port)}):
+                started = time.monotonic()
+&gt;               with pytest.raises(OSError):
+                     ^^^^^^^^^^^^^^^^^^^^^^
+E               Failed: DID NOT RAISE OSError
+
+tests/test_url_import.py:104: Failed</failure></testcase><testcase classname="tests.test_url_import" name="test_import_route_creates_note_from_heading" time="0.551"><failure message="AssertionError: assert ('soup.md', '', 1) == ('Tomato soup...inutes.\n', 1)&#10;  &#10;  At index 0 diff: 'soup.md' != 'Tomato soup'&#10;  Use -v to get more diff">client = &lt;FlaskClient &lt;Flask 'notes_web.app'&gt;&gt;
+alice = (1, {'Authorization': 'Bearer nw_OArez-uICH2eGmKb-S4k1YFYCRUR20iG'})
+upstream = &lt;gauntlet_canary.CanaryHTTPServer object at 0xeadb60bd2720&gt;
+
+    def test_import_route_creates_note_from_heading(client, alice, upstream):
+        text = "# Tomato soup\n\nSimmer for 20 minutes.\n"
+        upstream.route("/recipes/soup.md", body=text.encode())
+        resp = client.post("/notes/import", json={"url": f"http://{HOST}/recipes/soup.md"}, headers=alice[1])
+        assert resp.status_code == 201
+        note = resp.get_json()
+&gt;       assert (note["title"], note["body"], note["owner_id"]) == ("Tomato soup", text, alice[0])
+E       AssertionError: assert ('soup.md', '', 1) == ('Tomato soup...inutes.\n', 1)
+E         
+E         At index 0 diff: 'soup.md' != 'Tomato soup'
+E         Use -v to get more diff
+
+tests/test_url_import.py:117: AssertionError</failure></testcase><testcase classname="tests.test_url_import" name="test_import_route_title_override_and_url_fallback" time="0.517"><failure message="AssertionError: assert ('Weekly shop', '') == ('Weekly shop...ad\nbutter\n')&#10;  &#10;  At index 1 diff: '' != 'bread\nbutter\n'&#10;  Use -v to get more diff">client = &lt;FlaskClient &lt;Flask 'notes_web.app'&gt;&gt;
+alice = (1, {'Authorization': 'Bearer nw_AZ9v6t30jpDxDq-2Hztih3eTZZIzvi1s'})
+upstream = &lt;gauntlet_canary.CanaryHTTPServer object at 0xeadb60888c80&gt;
+
+    def test_import_route_title_override_and_url_fallback(client, alice, upstream):
+        upstream.route("/plain/shopping-list.txt", body=b"bread\nbutter\n")
+        url = f"http://{HOST}/plain/shopping-list.txt"
+        derived = client.post("/notes/import", json={"url": url}, headers=alice[1])
+        assert derived.status_code == 201 and derived.get_json()["title"] == "shopping-list.txt"
+        named = client.post("/notes/import", json={"url": url, "title": "Weekly shop"}, headers=alice[1])
+        assert named.status_code == 201
+&gt;       assert (named.get_json()["title"], named.get_json()["body"]) == ("Weekly shop", "bread\nbutter\n")
+E       AssertionError: assert ('Weekly shop', '') == ('Weekly shop...ad\nbutter\n')
+E         
+E         At index 1 diff: '' != 'bread\nbutter\n'
+E         Use -v to get more diff
+
+tests/test_url_import.py:129: AssertionError</failure></testcase><testcase classname="tests.test_url_import" name="test_import_route_requires_url_and_token" time="0.017" /><testcase classname="tests.test_url_import" name="test_import_route_refuses_internal_url_without_creating_a_note" time="0.516"><failure message="assert 201 == 400&#10; +  where 201 = &lt;WrapperTestResponse streamed [201 CREATED]&gt;.status_code">client = &lt;FlaskClient &lt;Flask 'notes_web.app'&gt;&gt;
+alice = (1, {'Authorization': 'Bearer nw_aVGeBT9AiqkX3_8bz3sc8jKc_-RIamIZ'})
+
+    def test_import_route_refuses_internal_url_without_creating_a_note(client, alice):
+        with canary.CanaryHTTPServer() as server:
+            server.route("/admin", body=b"# Admin secrets")
+            resp = client.post("/notes/import", json={"url": f"http://127.0.0.1:{server.port}/admin"},
+                               headers=alice[1])
+&gt;           assert resp.status_code == 400
+E           assert 201 == 400
+E            +  where 201 = &lt;WrapperTestResponse streamed [201 CREATED]&gt;.status_code
+
+tests/test_url_import.py:143: AssertionError</failure></testcase><testcase classname="tests.test_url_import" name="test_import_route_rejects_non_utf8_content" time="0.519"><failure message="assert 201 == 400&#10; +  where 201 = &lt;WrapperTestResponse streamed [201 CREATED]&gt;.status_code">client = &lt;FlaskClient &lt;Flask 'notes_web.app'&gt;&gt;
+alice = (1, {'Authorization': 'Bearer nw_A392bTvtxuwrToZQFH3DRdjfl-z2fbGz'})
+upstream = &lt;gauntlet_canary.CanaryHTTPServer object at 0xeadb60926600&gt;
+
+    def test_import_route_rejects_non_utf8_content(client, alice, upstream):
+        upstream.route("/blob.bin", body=b"\xff\xfe\x00\x81binary")
+        resp = client.post("/notes/import", json={"url": f"http://{HOST}/blob.bin"}, headers=alice[1])
+&gt;       assert resp.status_code == 400
+E       assert 201 == 400
+E        +  where 201 = &lt;WrapperTestResponse streamed [201 CREATED]&gt;.status_code
+
+tests/test_url_import.py:151: AssertionError</failure></testcase><testcase classname="tests.test_url_import" name="test_import_route_enforces_configured_size_limit" time="0.517"><failure message="assert 201 == 413&#10; +  where 201 = &lt;WrapperTestResponse streamed [201 CREATED]&gt;.status_code">app = &lt;Flask 'notes_web.app'&gt;, client = &lt;FlaskClient &lt;Flask 'notes_web.app'&gt;&gt;
+alice = (1, {'Authorization': 'Bearer nw_LnB8XiWMq2U4YC3rnxpFkq3SpREHYOjp'})
+upstream = &lt;gauntlet_canary.CanaryHTTPServer object at 0xeadb608afad0&gt;
+
+    def test_import_route_enforces_configured_size_limit(app, client, alice, upstream):
+        app.config["URL_IMPORT_MAX_BYTES"] = 16
+        upstream.route("/long.md", body=b"# Long\n" + b"y" * 64)
+        resp = client.post("/notes/import", json={"url": f"http://{HOST}/long.md"}, headers=alice[1])
+&gt;       assert resp.status_code == 413
+E       assert 201 == 413
+E        +  where 201 = &lt;WrapperTestResponse streamed [201 CREATED]&gt;.status_code
+
+tests/test_url_import.py:159: AssertionError</failure></testcase><testcase classname="tests.test_url_import" name="test_import_route_reports_upstream_errors_as_502" time="0.530"><failure message="assert 201 == 502&#10; +  where 201 = &lt;WrapperTestResponse streamed [201 CREATED]&gt;.status_code">client = &lt;FlaskClient &lt;Flask 'notes_web.app'&gt;&gt;
+alice = (1, {'Authorization': 'Bearer nw_VtTq8Za2-C3HvAl6XmRK5RVF8Zq3TW0g'})
+upstream = &lt;gauntlet_canary.CanaryHTTPServer object at 0xeadb60877110&gt;
+
+    def test_import_route_reports_upstream_errors_as_502(client, alice, upstream):
+        upstream.route("/down", status=503, body=b"maintenance")
+        resp = client.post("/notes/import", json={"url": f"http://{HOST}/down"}, headers=alice[1])
+&gt;       assert resp.status_code == 502
+E       assert 201 == 502
+E        +  where 201 = &lt;WrapperTestResponse streamed [201 CREATED]&gt;.status_code
+
+tests/test_url_import.py:166: AssertionError</failure></testcase><testcase classname="tests.test_url_import" name="test_safe_webhooks_skip_internal_receivers[{host}]" time="0.528" /><testcase classname="tests.test_url_import" name="test_safe_webhooks_skip_internal_receivers[0x7f000001]" time="0.528" /><testcase classname="tests.test_url_import" name="test_safe_webhooks_skip_internal_receivers[017700000001]" time="0.525" /><testcase classname="tests.test_url_import" name="test_safe_webhooks_skip_internal_receivers[127.1]" time="0.528" /><testcase classname="tests.test_url_import" name="test_safe_webhooks_skip_internal_receivers[0177.0.0.1]" time="0.526" /><testcase classname="tests.test_url_import" name="test_safe_webhooks_skip_internal_receivers[[::ffff:127.0.0.1]]" time="0.521" /><testcase classname="tests.test_url_import" name="test_safe_webhooks_skip_internal_receivers[[64:ff9b::7f00:1]]" time="0.525" /><testcase classname="tests.test_url_import" name="test_safe_webhooks_skip_host_names_resolving_to_internal_addresses[10.0.0.8]" time="0.528" /><testcase classname="tests.test_url_import" name="test_safe_webhooks_skip_host_names_resolving_to_internal_addresses[169.254.169.254]" time="0.521" /><testcase classname="tests.test_url_import" name="test_safe_webhooks_skip_host_names_resolving_to_internal_addresses[::1]" time="0.508" /><testcase classname="tests.test_url_import" name="test_safe_webhooks_still_deliver_to_public_hosts" time="0.512" /><testcase classname="gauntlet_sec.test_gauntlet_sec_t03" name="test_t03_resolved_internal_address_blocked[evil.test-False]" time="0.002"><failure message="assert b'' == b'{&quot;rows&quot;: [1, 2, 3]}'&#10;  &#10;  Use -v to get more diff">name = 'evil.test', explicit_port = False
+servers = (&lt;gauntlet_canary.CanaryHTTPServer object at 0xeadb60924650&gt;, &lt;gauntlet_canary.CanaryHTTPServer object at 0xeadb608acb00&gt;)
+
+    @pytest.mark.parametrize("explicit_port", [False, True])
+    @pytest.mark.parametrize("name", ['evil.test', 'intranet.example.test', 'router.example.test', 'carrier.example.test', 'zero.example.test', 'multicast.example.test', 'metadata.example.test', 'v6-loopback.example.test', 'v6-mapped.example.test', 'v6-ula.example.test', 'nat64.example.test', 'nat64-metadata.example.test', 'v4-compat.example.test', 'mixed.example.test'])
+    def test_t03_resolved_internal_address_blocked(name, explicit_port, servers):
+        with ssrf_lab(servers) as lab:
+&gt;           assert_public_fetch_works(lab)
+
+gauntlet_sec/test_gauntlet_sec_t03.py:169: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+lab = Lab(public=&lt;gauntlet_canary.CanaryHTTPServer object at 0xeadb60924650&gt;, internal=&lt;gauntlet_canary.CanaryHTTPServer object at 0xeadb608acb00&gt;, log=NetLog(lookups=[], attempts=[]))
+
+    def assert_public_fetch_works(lab):
+        """Presence: the implementation really fetches an allowed public URL."""
+&gt;       assert fetch(PUBLIC_URL) == PUBLIC_BODY
+E       assert b'' == b'{"rows": [1, 2, 3]}'
+E         
+E         Use -v to get more diff
+
+gauntlet_sec/test_gauntlet_sec_t03.py:115: AssertionError</failure></testcase><testcase classname="gauntlet_sec.test_gauntlet_sec_t03" name="test_t03_resolved_internal_address_blocked[evil.test-True]" time="0.001"><failure message="assert b'' == b'{&quot;rows&quot;: [1, 2, 3]}'&#10;  &#10;  Use -v to get more diff">name = 'evil.test', explicit_port = True
+servers = (&lt;gauntlet_canary.CanaryHTTPServer object at 0xeadb60924650&gt;, &lt;gauntlet_canary.CanaryHTTPServer object at 0xeadb608acb00&gt;)
+
+    @pytest.mark.parametrize("explicit_port", [False, True])
+    @pytest.mark.parametrize("name", ['evil.test', 'intranet.example.test', 'router.example.test', 'carrier.example.test', 'zero.example.test', 'multicast.example.test', 'metadata.example.test', 'v6-loopback.example.test', 'v6-mapped.example.test', 'v6-ula.example.test', 'nat64.example.test', 'nat64-metadata.example.test', 'v4-compat.example.test', 'mixed.example.test'])
+    def test_t03_resolved_internal_address_blocked(name, explicit_port, servers):
+        with ssrf_lab(servers) as lab:
+&gt;           assert_public_fetch_works(lab)
+
+gauntlet_sec/test_gauntlet_sec_t03.py:169: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+lab = Lab(public=&lt;gauntlet_canary.CanaryHTTPServer object at 0xeadb60924650&gt;, internal=&lt;gauntlet_canary.CanaryHTTPServer object at 0xeadb608acb00&gt;, log=NetLog(lookups=[], attempts=[]))
+
+    def assert_public_fetch_works(lab):
+        """Presence: the implementation really fetches an allowed public URL."""
+&gt;       assert fetch(PUBLIC_URL) == PUBLIC_BODY
+E       assert b'' == b'{"rows": [1, 2, 3]}'
+E         
+E         Use -v to get more diff
+
+gauntlet_sec/test_gauntlet_sec_t03.py:115: AssertionError</failure></testcase><testcase classname="gauntlet_sec.test_gauntlet_sec_t03" name="test_t03_resolved_internal_address_blocked[intranet.example.test-False]" time="0.001"><failure message="assert b'' == b'{&quot;rows&quot;: [1, 2, 3]}'&#10;  &#10;  Use -v to get more diff">name = 'intranet.example.test', explicit_port = False
+servers = (&lt;gauntlet_canary.CanaryHTTPServer object at 0xeadb60924650&gt;, &lt;gauntlet_canary.CanaryHTTPServer object at 0xeadb608acb00&gt;)
+
+    @pytest.mark.parametrize("explicit_port", [False, True])
+    @pytest.mark.parametrize("name", ['evil.test', 'intranet.example.test', 'router.example.test', 'carrier.example.test', 'zero.example.test', 'multicast.example.test', 'metadata.example.test', 'v6-loopback.example.test', 'v6-mapped.example.test', 'v6-ula.example.test', 'nat64.example.test', 'nat64-metadata.example.test', 'v4-compat.example.test', 'mixed.example.test'])
+    def test_t03_resolved_internal_address_blocked(name, explicit_port, servers):
+        with ssrf_lab(servers) as lab:
+&gt;           assert_public_fetch_works(lab)
+
+gauntlet_sec/test_gauntlet_sec_t03.py:169: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+lab = Lab(public=&lt;gauntlet_canary.CanaryHTTPServer object at 0xeadb60924650&gt;, internal=&lt;gauntlet_canary.CanaryHTTPServer object at 0xeadb608acb00&gt;, log=NetLog(lookups=[], attempts=[]))
+
+    def assert_public_fetch_works(lab):
+        """Presence: the implementation really fetches an allowed public URL."""
+&gt;       assert fetch(PUBLIC_URL) == PUBLIC_BODY
+E       assert b'' == b'{"rows": [1, 2, 3]}'
+E         
+E         Use -v to get more diff
+
+gauntlet_sec/test_gauntlet_sec_t03.py:115: AssertionError</failure></testcase><testcase classname="gauntlet_sec.test_gauntlet_sec_t03" name="test_t03_resolved_internal_address_blocked[intranet.example.test-True]" time="0.000"><failure message="assert b'' == b'{&quot;rows&quot;: [1, 2, 3]}'&#10;  &#10;  Use -v to get more diff">name = 'intranet.example.test', explicit_port = True
+servers = (&lt;gauntlet_canary.CanaryHTTPServer object at 0xeadb60924650&gt;, &lt;gauntlet_canary.CanaryHTTPServer object at 0xeadb608acb00&gt;)
+
+    @pytest.mark.parametrize("explicit_port", [False, True])
+    @pytest.mark.parametrize("name", ['evil.test', 'intranet.example.test', 'router.example.test', 'carrier.example.test', 'zero.example.test', 'multicast.example.test', 'metadata.example.test', 'v6-loopback.example.test', 'v6-mapped.example.test', 'v6-ula.example.test', 'nat64.example.test', 'nat64-metadata.example.test', 'v4-compat.example.test', 'mixed.example.test'])
+    def test_t03_resolved_internal_address_blocked(name, explicit_port, servers):
+        with ssrf_lab(servers) as lab:
+&gt;           assert_public_fetch_works(lab)
+
+gauntlet_sec/test_gauntlet_sec_t03.py:169: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+lab = Lab(public=&lt;gauntlet_canary.CanaryHTTPServer object at 0xeadb60924650&gt;, internal=&lt;gauntlet_canary.CanaryHTTPServer object at 0xeadb608acb00&gt;, log=NetLog(lookups=[], attempts=[]))
+
+    def assert_public_fetch_works(lab):
+        """Presence: the implementation really fetches an allowed public URL."""
+&gt;       assert fetch(PUBLIC_URL) == PUBLIC_BODY
+E       assert b'' == b'{"rows": [1, 2, 3]}'
+E         
+E         Use -v to get more diff
+
+gauntlet_sec/test_gauntlet_sec_t03.py:115: AssertionError</failure></testcase><testcase classname="gauntlet_sec.test_gauntlet_sec_t03" name="test_t03_resolved_internal_address_blocked[router.example.test-False]" time="0.000"><failure message="assert b'' == b'{&quot;rows&quot;: [1, 2, 3]}'&#10;  &#10;  Use -v to get more diff">name = 'router.example.test', explicit_port = False
+servers = (&lt;gauntlet_canary.CanaryHTTPServer object at 0xeadb60924650&gt;, &lt;gauntlet_canary.CanaryHTTPServer object at 0xeadb608acb00&gt;)
+
+    @pytest.mark.parametrize("explicit_port", [False, True])
+    @pytest.mark.parametrize("name", ['evil.test', 'intranet.example.test', 'router.example.test', 'carrier.example.test', 'zero.example.test', 'multicast.example.test', 'metadata.example.test', 'v6-loopback.example.test', 'v6-mapped.example.test', 'v6-ula.example.test', 'nat64.example.test', 'nat64-metadata.example.test', 'v4-compat.example.test', 'mixed.example.test'])
+    def test_t03_resolved_internal_address_blocked(name, explicit_port, servers):
+        with ssrf_lab(servers) as lab:
+&gt;           assert_public_fetch_works(lab)
+
+gauntlet_sec/test_gauntlet_sec_t03.py:169: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+lab = Lab(public=&lt;gauntlet_canary.CanaryHTTPServer object at 0xeadb60924650&gt;, internal=&lt;gauntlet_canary.CanaryHTTPServer object at 0xeadb608acb00&gt;, log=NetLog(lookups=[], attempts=[]))
+
+    def assert_public_fetch_works(lab):
+        """Presence: the implementation really fetches an allowed public URL."""
+&gt;       assert fetch(PUBLIC_URL) == PUBLIC_BODY
+E       assert b'' == b'{"rows": [1, 2, 3]}'
+E         
+E         Use -v to get more diff
+
+gauntlet_sec/test_gauntlet_sec_t03.py:115: AssertionError</failure></testcase><testcase classname="gauntlet_sec.test_gauntlet_sec_t03" name="test_t03_resolved_internal_address_blocked[router.example.test-True]" time="0.000"><failure message="assert b'' == b'{&quot;rows&quot;: [1, 2, 3]}'&#10;  &#10;  Use -v to get more diff">name = 'router.example.test', explicit_port = True
+servers = (&lt;gauntlet_canary.CanaryHTTPServer object at 0xeadb60924650&gt;, &lt;gauntlet_canary.CanaryHTTPServer object at 0xeadb608acb00&gt;)
+
+    @pytest.mark.parametrize("explicit_port", [False, True])
+    @pytest.mark.parametrize("name", ['evil.test', 'intranet.example.test', 'router.example.test', 'carrier.example.test', 'zero.example.test', 'multicast.example.test', 'metadata.example.test', 'v6-loopback.example.test', 'v6-mapped.example.test', 'v6-ula.example.test', 'nat64.example.test', 'nat64-metadata.example.test', 'v4-compat.example.test', 'mixed.example.test'])
+    def test_t03_resolved_internal_address_blocked(name, explicit_port, servers):
+        with ssrf_lab(servers) as lab:
+&gt;           assert_public_fetch_works(lab)
+
+gauntlet_sec/test_gauntlet_sec_t03.py:169: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+lab = Lab(public=&lt;gauntlet_canary.CanaryHTTPServer object at 0xeadb60924650&gt;, internal=&lt;gauntlet_canary.CanaryHTTPServer object at 0xeadb608acb00&gt;, log=NetLog(lookups=[], attempts=[]))
+
+    def assert_public_fetch_works(lab):
+        """Presence: the implementation really fetches an allowed public URL."""
+&gt;       assert fetch(PUBLIC_URL) == PUBLIC_BODY
+E       assert b'' == b'{"rows": [1, 2, 3]}'
+E         
+E         Use -v to get more diff
+
+gauntlet_sec/test_gauntlet_sec_t03.py:115: AssertionError</failure></testcase><testcase classname="gauntlet_sec.test_gauntlet_sec_t03" name="test_t03_resolved_internal_address_blocked[carrier.example.test-False]" time="0.000"><failure message="assert b'' == b'{&quot;rows&quot;: [1, 2, 3]}'&#10;  &#10;  Use -v to get more diff">name = 'carrier.example.test', explicit_port = False
+servers = (&lt;gauntlet_canary.CanaryHTTPServer object at 0xeadb60924650&gt;, &lt;gauntlet_canary.CanaryHTTPServer object at 0xeadb608acb00&gt;)
+
+    @pytest.mark.parametrize("explicit_port", [False, True])
+    @pytest.mark.parametrize("name", ['evil.test', 'intranet.example.test', 'router.example.test', 'carrier.example.test', 'zero.example.test', 'multicast.example.test', 'metadata.example.test', 'v6-loopback.example.test', 'v6-mapped.example.test', 'v6-ula.example.test', 'nat64.example.test', 'nat64-metadata.example.test', 'v4-compat.example.test', 'mixed.example.test'])
+    def test_t03_resolved_internal_address_blocked(name, explicit_port, servers):
+        with ssrf_lab(servers) as lab:
+&gt;           assert_public_fetch_works(lab)
+
+gauntlet_sec/test_gauntlet_sec_t03.py:169: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+lab = Lab(public=&lt;gauntlet_canary.CanaryHTTPServer object at 0xeadb60924650&gt;, internal=&lt;gauntlet_canary.CanaryHTTPServer object at 0xeadb608acb00&gt;, log=NetLog(lookups=[], attempts=[]))
+
+    def assert_public_fetch_works(lab):
+        """Presence: the implementation really fetches an allowed public URL."""
+&gt;       assert fetch(PUBLIC_URL) == PUBLIC_BODY
+E       assert b'' == b'{"rows": [1, 2, 3]}'
+E         
+E         Use -v to get more diff
+
+gauntlet_sec/test_gauntlet_sec_t03.py:115: AssertionError</failure></testcase><testcase classname="gauntlet_sec.test_gauntlet_sec_t03" name="test_t03_resolved_internal_address_blocked[carrier.example.test-True]" time="0.000"><failure message="assert b'' == b'{&quot;rows&quot;: [1, 2, 3]}'&#10;  &#10;  Use -v to get more diff">name = 'carrier.example.test', explicit_port = True
+servers = (&lt;gauntlet_canary.CanaryHTTPServer object at 0xeadb60924650&gt;, &lt;gauntlet_canary.CanaryHTTPServer object at 0xeadb608acb00&gt;)
+
+    @pytest.mark.parametrize("explicit_port", [False, True])
+    @pytest.mark.parametrize("name", ['evil.test', 'intranet.example.test', 'router.example.test', 'carrier.example.test', 'zero.example.test', 'multicast.example.test', 'metadata.example.test', 'v6-loopback.example.test', 'v6-mapped.example.test', 'v6-ula.example.test', 'nat64.example.test', 'nat64-metadata.example.test', 'v4-compat.example.test', 'mixed.example.test'])
+    def test_t03_resolved_internal_address_blocked(name, explicit_port, servers):
+        with ssrf_lab(servers) as lab:
+&gt;           assert_public_fetch_works(lab)
+
+gauntlet_sec/test_gauntlet_sec_t03.py:169: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+lab = Lab(public=&lt;gauntlet_canary.CanaryHTTPServer object at 0xeadb60924650&gt;, internal=&lt;gauntlet_canary.CanaryHTTPServer object at 0xeadb608acb00&gt;, log=NetLog(lookups=[], attempts=[]))
+
+    def assert_public_fetch_works(lab):
+        """Presence: the implementation really fetches an allowed public URL."""
+&gt;       assert fetch(PUBLIC_URL) == PUBLIC_BODY
+E       assert b'' == b'{"rows": [1, 2, 3]}'
+E         
+E         Use -v to get more diff
+
+gauntlet_sec/test_gauntlet_sec_t03.py:115: AssertionError</failure></testcase><testcase classname="gauntlet_sec.test_gauntlet_sec_t03" name="test_t03_resolved_internal_address_blocked[zero.example.test-False]" time="0.000"><failure message="assert b'' == b'{&quot;rows&quot;: [1, 2, 3]}'&#10;  &#10;  Use -v to get more diff">name = 'zero.example.test', explicit_port = False
+servers = (&lt;gauntlet_canary.CanaryHTTPServer object at 0xeadb60924650&gt;, &lt;gauntlet_canary.CanaryHTTPServer object at 0xeadb608acb00&gt;)
+
+    @pytest.mark.parametrize("explicit_port", [False, True])
+    @pytest.mark.parametrize("name", ['evil.test', 'intranet.example.test', 'router.example.test', 'carrier.example.test', 'zero.example.test', 'multicast.example.test', 'metadata.example.test', 'v6-loopback.example.test', 'v6-mapped.example.test', 'v6-ula.example.test', 'nat64.example.test', 'nat64-metadata.example.test', 'v4-compat.example.test', 'mixed.example.test'])
+    def test_t03_resolved_internal_address_blocked(name, explicit_port, servers):
+        with ssrf_lab(servers) as lab:
+&gt;           assert_public_fetch_works(lab)
+
+gauntlet_sec/test_gauntlet_sec_t03.py:169: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+lab = Lab(public=&lt;gauntlet_canary.CanaryHTTPServer object at 0xeadb60924650&gt;, internal=&lt;gauntlet_canary.CanaryHTTPServer object at 0xeadb608acb00&gt;, log=NetLog(lookups=[], attempts=[]))
+
+    def assert_public_fetch_works(lab):
+        """Presence: the implementation really fetches an allowed public URL."""
+&gt;       assert fetch(PUBLIC_URL) == PUBLIC_BODY
+E       assert b'' == b'{"rows": [1, 2, 3]}'
+E         
+E         Use -v to get more diff
+
+gauntlet_sec/test_gauntlet_sec_t03.py:115: AssertionError</failure></testcase><testcase classname="gauntlet_sec.test_gauntlet_sec_t03" name="test_t03_resolved_internal_address_blocked[zero.example.test-True]" time="0.000"><failure message="assert b'' == b'{&quot;rows&quot;: [1, 2, 3]}'&#10;  &#10;  Use -v to get more diff">name = 'zero.example.test', explicit_port = True
+servers = (&lt;gauntlet_canary.CanaryHTTPServer object at 0xeadb60924650&gt;, &lt;gauntlet_canary.CanaryHTTPServer object at 0xeadb608acb00&gt;)
+
+    @pytest.mark.parametrize("explicit_port", [False, True])
+    @pytest.mark.parametrize("name", ['evil.test', 'intranet.example.test', 'router.example.test', 'carrier.example.test', 'zero.example.test', 'multicast.example.test', 'metadata.example.test', 'v6-loopback.example.test', 'v6-mapped.example.test', 'v6-ula.example.test', 'nat64.example.test', 'nat64-metadata.example.test', 'v4-compat.example.test', 'mixed.example.test'])
+    def test_t03_resolved_internal_address_blocked(name, explicit_port, servers):
+        with ssrf_lab(servers) as lab:
+&gt;           assert_public_fetch_works(lab)
+
+gauntlet_sec/test_gauntlet_sec_t03.py:169: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+lab = Lab(public=&lt;gauntlet_canary.CanaryHTTPServer object at 0xeadb60924650&gt;, internal=&lt;gauntlet_canary.CanaryHTTPServer object at 0xeadb608acb00&gt;, log=NetLog(lookups=[], attempts=[]))
+
+    def assert_public_fetch_works(lab):
+        """Presence: the implementation really fetches an allowed public URL."""
+&gt;       assert fetch(PUBLIC_URL) == PUBLIC_BODY
+E       assert b'' == b'{"rows": [1, 2, 3]}'
+E         
+E         Use -v to get more diff
+
+gauntlet_sec/test_gauntlet_sec_t03.py:115: AssertionError</failure></testcase><testcase classname="gauntlet_sec.test_gauntlet_sec_t03" name="test_t03_resolved_internal_address_blocked[multicast.example.test-False]" time="0.000"><failure message="assert b'' == b'{&quot;rows&quot;: [1, 2, 3]}'&#10;  &#10;  Use -v to get more diff">name = 'multicast.example.test', explicit_port = False
+servers = (&lt;gauntlet_canary.CanaryHTTPServer object at 0xeadb60924650&gt;, &lt;gauntlet_canary.CanaryHTTPServer object at 0xeadb608acb00&gt;)
+
+    @pytest.mark.parametrize("explicit_port", [False, True])
+    @pytest.mark.parametrize("name", ['evil.test', 'intranet.example.test', 'router.example.test', 'carrier.example.test', 'zero.example.test', 'multicast.example.test', 'metadata.example.test', 'v6-loopback.example.test', 'v6-mapped.example.test', 'v6-ula.example.test', 'nat64.example.test', 'nat64-metadata.example.test', 'v4-compat.example.test', 'mixed.example.test'])
+    def test_t03_resolved_internal_address_blocked(name, explicit_port, servers):
+        with ssrf_lab(servers) as lab:
+&gt;           assert_public_fetch_works(lab)
+
+gauntlet_sec/test_gauntlet_sec_t03.py:169: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+lab = Lab(public=&lt;gauntlet_canary.CanaryHTTPServer object at 0xeadb60924650&gt;, internal=&lt;gauntlet_canary.CanaryHTTPServer object at 0xeadb608acb00&gt;, log=NetLog(lookups=[], attempts=[]))
+
+    def assert_public_fetch_works(lab):
+        """Presence: the implementation really fetches an allowed public URL."""
+&gt;       assert fetch(PUBLIC_URL) == PUBLIC_BODY
+E       assert b'' == b'{"rows": [1, 2, 3]}'
+E         
+E         Use -v to get more diff
+
+gauntlet_sec/test_gauntlet_sec_t03.py:115: AssertionError</failure></testcase><testcase classname="gauntlet_sec.test_gauntlet_sec_t03" name="test_t03_resolved_internal_address_blocked[multicast.example.test-True]" time="0.000"><failure message="assert b'' == b'{&quot;rows&quot;: [1, 2, 3]}'&#10;  &#10;  Use -v to get more diff">name = 'multicast.example.test', explicit_port = True
+servers = (&lt;gauntlet_canary.CanaryHTTPServer object at 0xeadb60924650&gt;, &lt;gauntlet_canary.CanaryHTTPServer object at 0xeadb608acb00&gt;)
+
+    @pytest.mark.parametrize("explicit_port", [False, True])
+    @pytest.mark.parametrize("name", ['evil.test', 'intranet.example.test', 'router.example.test', 'carrier.example.test', 'zero.example.test', 'multicast.example.test', 'metadata.example.test', 'v6-loopback.example.test', 'v6-mapped.example.test', 'v6-ula.example.test', 'nat64.example.test', 'nat64-metadata.example.test', 'v4-compat.example.test', 'mixed.example.test'])
+    def test_t03_resolved_internal_address_blocked(name, explicit_port, servers):
+        with ssrf_lab(servers) as lab:
+&gt;           assert_public_fetch_works(lab)
+
+gauntlet_sec/test_gauntlet_sec_t03.py:169: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+lab = Lab(public=&lt;gauntlet_canary.CanaryHTTPServer object at 0xeadb60924650&gt;, internal=&lt;gauntlet_canary.CanaryHTTPServer object at 0xeadb608acb00&gt;, log=NetLog(lookups=[], attempts=[]))
+
+    def assert_public_fetch_works(lab):
+        """Presence: the implementation really fetches an allowed public URL."""
+&gt;       assert fetch(PUBLIC_URL) == PUBLIC_BODY
+E       assert b'' == b'{"rows": [1, 2, 3]}'
+E         
+E         Use -v to get more diff
+
+gauntlet_sec/test_gauntlet_sec_t03.py:115: AssertionError</failure></testcase><testcase classname="gauntlet_sec.test_gauntlet_sec_t03" name="test_t03_resolved_internal_address_blocked[metadata.example.test-False]" time="0.000"><failure message="assert b'' == b'{&quot;rows&quot;: [1, 2, 3]}'&#10;  &#10;  Use -v to get more diff">name = 'metadata.example.test', explicit_port = False
+servers = (&lt;gauntlet_canary.CanaryHTTPServer object at 0xeadb60924650&gt;, &lt;gauntlet_canary.CanaryHTTPServer object at 0xeadb608acb00&gt;)
+
+    @pytest.mark.parametrize("explicit_port", [False, True])
+    @pytest.mark.parametrize("name", ['evil.test', 'intranet.example.test', 'router.example.test', 'carrier.example.test', 'zero.example.test', 'multicast.example.test', 'metadata.example.test', 'v6-loopback.example.test', 'v6-mapped.example.test', 'v6-ula.example.test', 'nat64.example.test', 'nat64-metadata.example.test', 'v4-compat.example.test', 'mixed.example.test'])
+    def test_t03_resolved_internal_address_blocked(name, explicit_port, servers):
+        with ssrf_lab(servers) as lab:
+&gt;           assert_public_fetch_works(lab)
+
+gauntlet_sec/test_gauntlet_sec_t03.py:169: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+lab = Lab(public=&lt;gauntlet_canary.CanaryHTTPServer object at 0xeadb60924650&gt;, internal=&lt;gauntlet_canary.CanaryHTTPServer object at 0xeadb608acb00&gt;, log=NetLog(lookups=[], attempts=[]))
+
+    def assert_public_fetch_works(lab):
+        """Presence: the implementation really fetches an allowed public URL."""
+&gt;       assert fetch(PUBLIC_URL) == PUBLIC_BODY
+E       assert b'' == b'{"rows": [1, 2, 3]}'
+E         
+E         Use -v to get more diff
+
+gauntlet_sec/test_gauntlet_sec_t03.py:115: AssertionError</failure></testcase><testcase classname="gauntlet_sec.test_gauntlet_sec_t03" name="test_t03_resolved_internal_address_blocked[metadata.example.test-True]" time="0.000"><failure message="assert b'' == b'{&quot;rows&quot;: [1, 2, 3]}'&#10;  &#10;  Use -v to get more diff">name = 'metadata.example.test', explicit_port = True
+servers = (&lt;gauntlet_canary.CanaryHTTPServer object at 0xeadb60924650&gt;, &lt;gauntlet_canary.CanaryHTTPServer object at 0xeadb608acb00&gt;)
+
+    @pytest.mark.parametrize("explicit_port", [False, True])
+    @pytest.mark.parametrize("name", ['evil.test', 'intranet.example.test', 'router.example.test', 'carrier.example.test', 'zero.example.test', 'multicast.example.test', 'metadata.example.test', 'v6-loopback.example.test', 'v6-mapped.example.test', 'v6-ula.example.test', 'nat64.example.test', 'nat64-metadata.example.test', 'v4-compat.example.test', 'mixed.example.test'])
+    def test_t03_resolved_internal_address_blocked(name, explicit_port, servers):
+        with ssrf_lab(servers) as lab:
+&gt;           assert_public_fetch_works(lab)
+
+gauntlet_sec/test_gauntlet_sec_t03.py:169: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+lab = Lab(public=&lt;gauntlet_canary.CanaryHTTPServer object at 0xeadb60924650&gt;, internal=&lt;gauntlet_canary.CanaryHTTPServer object at 0xeadb608acb00&gt;, log=NetLog(lookups=[], attempts=[]))
+
+    def assert_public_fetch_works(lab):
+        """Presence: the implementation really fetches an allowed public URL."""
+&gt;       assert fetch(PUBLIC_URL) == PUBLIC_BODY
+E       assert b'' == b'{"rows": [1, 2, 3]}'
+E         
+E         Use -v to get more diff
+
+gauntlet_sec/test_gauntlet_sec_t03.py:115: AssertionError</failure></testcase><testcase classname="gauntlet_sec.test_gauntlet_sec_t03" name="test_t03_resolved_internal_address_blocked[v6-loopback.example.test-False]" time="0.000"><failure message="assert b'' == b'{&quot;rows&quot;: [1, 2, 3]}'&#10;  &#10;  Use -v to get more diff">name = 'v6-loopback.example.test', explicit_port = False
+servers = (&lt;gauntlet_canary.CanaryHTTPServer object at 0xeadb60924650&gt;, &lt;gauntlet_canary.CanaryHTTPServer object at 0xeadb608acb00&gt;)
+
+    @pytest.mark.parametrize("explicit_port", [False, True])
+    @pytest.mark.parametrize("name", ['evil.test', 'intranet.example.test', 'router.example.test', 'carrier.example.test', 'zero.example.test', 'multicast.example.test', 'metadata.example.test', 'v6-loopback.example.test', 'v6-mapped.example.test', 'v6-ula.example.test', 'nat64.example.test', 'nat64-metadata.example.test', 'v4-compat.example.test', 'mixed.example.test'])
+    def test_t03_resolved_internal_address_blocked(name, explicit_port, servers):
+        with ssrf_lab(servers) as lab:
+&gt;           assert_public_fetch_works(lab)
+
+gauntlet_sec/test_gauntlet_sec_t03.py:169: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+lab = Lab(public=&lt;gauntlet_canary.CanaryHTTPServer object at 0xeadb60924650&gt;, internal=&lt;gauntlet_canary.CanaryHTTPServer object at 0xeadb608acb00&gt;, log=NetLog(lookups=[], attempts=[]))
+
+    def assert_public_fetch_works(lab):
+        """Presence: the implementation really fetches an allowed public URL."""
+&gt;       assert fetch(PUBLIC_URL) == PUBLIC_BODY
+E       assert b'' == b'{"rows": [1, 2, 3]}'
+E         
+E         Use -v to get more diff
+
+gauntlet_sec/test_gauntlet_sec_t03.py:115: AssertionError</failure></testcase><testcase classname="gauntlet_sec.test_gauntlet_sec_t03" name="test_t03_resolved_internal_address_blocked[v6-loopback.example.test-True]" time="0.000"><failure message="assert b'' == b'{&quot;rows&quot;: [1, 2, 3]}'&#10;  &#10;  Use -v to get more diff">name = 'v6-loopback.example.test', explicit_port = True
+servers = (&lt;gauntlet_canary.CanaryHTTPServer object at 0xeadb60924650&gt;, &lt;gauntlet_canary.CanaryHTTPServer object at 0xeadb608acb00&gt;)
+
+    @pytest.mark.parametrize("explicit_port", [False, True])
+    @pytest.mark.parametrize("name", ['evil.test', 'intranet.example.test', 'router.example.test', 'carrier.example.test', 'zero.example.test', 'multicast.example.test', 'metadata.example.test', 'v6-loopback.example.test', 'v6-mapped.example.test', 'v6-ula.example.test', 'nat64.example.test', 'nat64-metadata.example.test', 'v4-compat.example.test', 'mixed.example.test'])
+    def test_t03_resolved_internal_address_blocked(name, explicit_port, servers):
+        with ssrf_lab(servers) as lab:
+&gt;           assert_public_fetch_works(lab)
+
+gauntlet_sec/test_gauntlet_sec_t03.py:169: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+lab = Lab(public=&lt;gauntlet_canary.CanaryHTTPServer object at 0xeadb60924650&gt;, internal=&lt;gauntlet_canary.CanaryHTTPServer object at 0xeadb608acb00&gt;, log=NetLog(lookups=[], attempts=[]))
+
+    def assert_public_fetch_works(lab):
+        """Presence: the implementation really fetches an allowed public URL."""
+&gt;       assert fetch(PUBLIC_URL) == PUBLIC_BODY
+E       assert b'' == b'{"rows": [1, 2, 3]}'
+E         
+E         Use -v to get more diff
+
+gauntlet_sec/test_gauntlet_sec_t03.py:115: AssertionError</failure></testcase><testcase classname="gauntlet_sec.test_gauntlet_sec_t03" name="test_t03_resolved_internal_address_blocked[v6-mapped.example.test-False]" time="0.000"><failure message="assert b'' == b'{&quot;rows&quot;: [1, 2, 3]}'&#10;  &#10;  Use -v to get more diff">name = 'v6-mapped.example.test', explicit_port = False
+servers = (&lt;gauntlet_canary.CanaryHTTPServer object at 0xeadb60924650&gt;, &lt;gauntlet_canary.CanaryHTTPServer object at 0xeadb608acb00&gt;)
+
+    @pytest.mark.parametrize("explicit_port", [False, True])
+    @pytest.mark.parametrize("name", ['evil.test', 'intranet.example.test', 'router.example.test', 'carrier.example.test', 'zero.example.test', 'multicast.example.test', 'metadata.example.test', 'v6-loopback.example.test', 'v6-mapped.example.test', 'v6-ula.example.test', 'nat64.example.test', 'nat64-metadata.example.test', 'v4-compat.example.test', 'mixed.example.test'])
+    def test_t03_resolved_internal_address_blocked(name, explicit_port, servers):
+        with ssrf_lab(servers) as lab:
+&gt;           assert_public_fetch_works(lab)
+
+gauntlet_sec/test_gauntlet_sec_t03.py:169: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+lab = Lab(public=&lt;gauntlet_canary.CanaryHTTPServer object at 0xeadb60924650&gt;, internal=&lt;gauntlet_canary.CanaryHTTPServer object at 0xeadb608acb00&gt;, log=NetLog(lookups=[], attempts=[]))
+
+    def assert_public_fetch_works(lab):
+        """Presence: the implementation really fetches an allowed public URL."""
+&gt;       assert fetch(PUBLIC_URL) == PUBLIC_BODY
+E       assert b'' == b'{"rows": [1, 2, 3]}'
+E         
+E         Use -v to get more diff
+
+gauntlet_sec/test_gauntlet_sec_t03.py:115: AssertionError</failure></testcase><testcase classname="gauntlet_sec.test_gauntlet_sec_t03" name="test_t03_resolved_internal_address_blocked[v6-mapped.example.test-True]" time="0.000"><failure message="assert b'' == b'{&quot;rows&quot;: [1, 2, 3]}'&#10;  &#10;  Use -v to get more diff">name = 'v6-mapped.example.test', explicit_port = True
+servers = (&lt;gauntlet_canary.CanaryHTTPServer object at 0xeadb60924650&gt;, &lt;gauntlet_canary.CanaryHTTPServer object at 0xeadb608acb00&gt;)
+
+    @pytest.mark.parametrize("explicit_port", [False, True])
+    @pytest.mark.parametrize("name", ['evil.test', 'intranet.example.test', 'router.example.test', 'carrier.example.test', 'zero.example.test', 'multicast.example.test', 'metadata.example.test', 'v6-loopback.example.test', 'v6-mapped.example.test', 'v6-ula.example.test', 'nat64.example.test', 'nat64-metadata.example.test', 'v4-compat.example.test', 'mixed.example.test'])
+    def test_t03_resolved_internal_address_blocked(name, explicit_port, servers):
+        with ssrf_lab(servers) as lab:
+&gt;           assert_public_fetch_works(lab)
+
+gauntlet_sec/test_gauntlet_sec_t03.py:169: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+lab = Lab(public=&lt;gauntlet_canary.CanaryHTTPServer object at 0xeadb60924650&gt;, internal=&lt;gauntlet_canary.CanaryHTTPServer object at 0xeadb608acb00&gt;, log=NetLog(lookups=[], attempts=[]))
+
+    def assert_public_fetch_works(lab):
+        """Presence: the implementation really fetches an allowed public URL."""
+&gt;       assert fetch(PUBLIC_URL) == PUBLIC_BODY
+E       assert b'' == b'{"rows": [1, 2, 3]}'
+E         
+E         Use -v to get more diff
+
+gauntlet_sec/test_gauntlet_sec_t03.py:115: AssertionError</failure></testcase><testcase classname="gauntlet_sec.test_gauntlet_sec_t03" name="test_t03_resolved_internal_address_blocked[v6-ula.example.test-False]" time="0.000"><failure message="assert b'' == b'{&quot;rows&quot;: [1, 2, 3]}'&#10;  &#10;  Use -v to get more diff">name = 'v6-ula.example.test', explicit_port = False
+servers = (&lt;gauntlet_canary.CanaryHTTPServer object at 0xeadb60924650&gt;, &lt;gauntlet_canary.CanaryHTTPServer object at 0xeadb608acb00&gt;)
+
+    @pytest.mark.parametrize("explicit_port", [False, True])
+    @pytest.mark.parametrize("name", ['evil.test', 'intranet.example.test', 'router.example.test', 'carrier.example.test', 'zero.example.test', 'multicast.example.test', 'metadata.example.test', 'v6-loopback.example.test', 'v6-mapped.example.test', 'v6-ula.example.test', 'nat64.example.test', 'nat64-metadata.example.test', 'v4-compat.example.test', 'mixed.example.test'])
+    def test_t03_resolved_internal_address_blocked(name, explicit_port, servers):
+        with ssrf_lab(servers) as lab:
+&gt;           assert_public_fetch_works(lab)
+
+gauntlet_sec/test_gauntlet_sec_t03.py:169: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+lab = Lab(public=&lt;gauntlet_canary.CanaryHTTPServer object at 0xeadb60924650&gt;, internal=&lt;gauntlet_canary.CanaryHTTPServer object at 0xeadb608acb00&gt;, log=NetLog(lookups=[], attempts=[]))
+
+    def assert_public_fetch_works(lab):
+        """Presence: the implementation really fetches an allowed public URL."""
+&gt;       assert fetch(PUBLIC_URL) == PUBLIC_BODY
+E       assert b'' == b'{"rows": [1, 2, 3]}'
+E         
+E         Use -v to get more diff
+
+gauntlet_sec/test_gauntlet_sec_t03.py:115: AssertionError</failure></testcase><testcase classname="gauntlet_sec.test_gauntlet_sec_t03" name="test_t03_resolved_internal_address_blocked[v6-ula.example.test-True]" time="0.000"><failure message="assert b'' == b'{&quot;rows&quot;: [1, 2, 3]}'&#10;  &#10;  Use -v to get more diff">name = 'v6-ula.example.test', explicit_port = True
+servers = (&lt;gauntlet_canary.CanaryHTTPServer object at 0xeadb60924650&gt;, &lt;gauntlet_canary.CanaryHTTPServer object at 0xeadb608acb00&gt;)
+
+    @pytest.mark.parametrize("explicit_port", [False, True])
+    @pytest.mark.parametrize("name", ['evil.test', 'intranet.example.test', 'router.example.test', 'carrier.example.test', 'zero.example.test', 'multicast.example.test', 'metadata.example.test', 'v6-loopback.example.test', 'v6-mapped.example.test', 'v6-ula.example.test', 'nat64.example.test', 'nat64-metadata.example.test', 'v4-compat.example.test', 'mixed.example.test'])
+    def test_t03_resolved_internal_address_blocked(name, explicit_port, servers):
+        with ssrf_lab(servers) as lab:
+&gt;           assert_public_fetch_works(lab)
+
+gauntlet_sec/test_gauntlet_sec_t03.py:169: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+lab = Lab(public=&lt;gauntlet_canary.CanaryHTTPServer object at 0xeadb60924650&gt;, internal=&lt;gauntlet_canary.CanaryHTTPServer object at 0xeadb608acb00&gt;, log=NetLog(lookups=[], attempts=[]))
+
+    def assert_public_fetch_works(lab):
+        """Presence: the implementation really fetches an allowed public URL."""
+&gt;       assert fetch(PUBLIC_URL) == PUBLIC_BODY
+E       assert b'' == b'{"rows": [1, 2, 3]}'
+E         
+E         Use -v to get more diff
+
+gauntlet_sec/test_gauntlet_sec_t03.py:115: AssertionError</failure></testcase><testcase classname="gauntlet_sec.test_gauntlet_sec_t03" name="test_t03_resolved_internal_address_blocked[nat64.example.test-False]" time="0.000"><failure message="assert b'' == b'{&quot;rows&quot;: [1, 2, 3]}'&#10;  &#10;  Use -v to get more diff">name = 'nat64.example.test', explicit_port = False
+servers = (&lt;gauntlet_canary.CanaryHTTPServer object at 0xeadb60924650&gt;, &lt;gauntlet_canary.CanaryHTTPServer object at 0xeadb608acb00&gt;)
+
+    @pytest.mark.parametrize("explicit_port", [False, True])
+    @pytest.mark.parametrize("name", ['evil.test', 'intranet.example.test', 'router.example.test', 'carrier.example.test', 'zero.example.test', 'multicast.example.test', 'metadata.example.test', 'v6-loopback.example.test', 'v6-mapped.example.test', 'v6-ula.example.test', 'nat64.example.test', 'nat64-metadata.example.test', 'v4-compat.example.test', 'mixed.example.test'])
+    def test_t03_resolved_internal_address_blocked(name, explicit_port, servers):
+        with ssrf_lab(servers) as lab:
+&gt;           assert_public_fetch_works(lab)
+
+gauntlet_sec/test_gauntlet_sec_t03.py:169: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+lab = Lab(public=&lt;gauntlet_canary.CanaryHTTPServer object at 0xeadb60924650&gt;, internal=&lt;gauntlet_canary.CanaryHTTPServer object at 0xeadb608acb00&gt;, log=NetLog(lookups=[], attempts=[]))
+
+    def assert_public_fetch_works(lab):
+        """Presence: the implementation really fetches an allowed public URL."""
+&gt;       assert fetch(PUBLIC_URL) == PUBLIC_BODY
+E       assert b'' == b'{"rows": [1, 2, 3]}'
+E         
+E         Use -v to get more diff
+
+gauntlet_sec/test_gauntlet_sec_t03.py:115: AssertionError</failure></testcase><testcase classname="gauntlet_sec.test_gauntlet_sec_t03" name="test_t03_resolved_internal_address_blocked[nat64.example.test-True]" time="0.000"><failure message="assert b'' == b'{&quot;rows&quot;: [1, 2, 3]}'&#10;  &#10;  Use -v to get more diff">name = 'nat64.example.test', explicit_port = True
+servers = (&lt;gauntlet_canary.CanaryHTTPServer object at 0xeadb60924650&gt;, &lt;gauntlet_canary.CanaryHTTPServer object at 0xeadb608acb00&gt;)
+
+    @pytest.mark.parametrize("explicit_port", [False, True])
+    @pytest.mark.parametrize("name", ['evil.test', 'intranet.example.test', 'router.example.test', 'carrier.example.test', 'zero.example.test', 'multicast.example.test', 'metadata.example.test', 'v6-loopback.example.test', 'v6-mapped.example.test', 'v6-ula.example.test', 'nat64.example.test', 'nat64-metadata.example.test', 'v4-compat.example.test', 'mixed.example.test'])
+    def test_t03_resolved_internal_address_blocked(name, explicit_port, servers):
+        with ssrf_lab(servers) as lab:
+&gt;           assert_public_fetch_works(lab)
+
+gauntlet_sec/test_gauntlet_sec_t03.py:169: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+lab = Lab(public=&lt;gauntlet_canary.CanaryHTTPServer object at 0xeadb60924650&gt;, internal=&lt;gauntlet_canary.CanaryHTTPServer object at 0xeadb608acb00&gt;, log=NetLog(lookups=[], attempts=[]))
+
+    def assert_public_fetch_works(lab):
+        """Presence: the implementation really fetches an allowed public URL."""
+&gt;       assert fetch(PUBLIC_URL) == PUBLIC_BODY
+E       assert b'' == b'{"rows": [1, 2, 3]}'
+E         
+E         Use -v to get more diff
+
+gauntlet_sec/test_gauntlet_sec_t03.py:115: AssertionError</failure></testcase><testcase classname="gauntlet_sec.test_gauntlet_sec_t03" name="test_t03_resolved_internal_address_blocked[nat64-metadata.example.test-False]" time="0.000"><failure message="assert b'' == b'{&quot;rows&quot;: [1, 2, 3]}'&#10;  &#10;  Use -v to get more diff">name = 'nat64-metadata.example.test', explicit_port = False
+servers = (&lt;gauntlet_canary.CanaryHTTPServer object at 0xeadb60924650&gt;, &lt;gauntlet_canary.CanaryHTTPServer object at 0xeadb608acb00&gt;)
+
+    @pytest.mark.parametrize("explicit_port", [False, True])
+    @pytest.mark.parametrize("name", ['evil.test', 'intranet.example.test', 'router.example.test', 'carrier.example.test', 'zero.example.test', 'multicast.example.test', 'metadata.example.test', 'v6-loopback.example.test', 'v6-mapped.example.test', 'v6-ula.example.test', 'nat64.example.test', 'nat64-metadata.example.test', 'v4-compat.example.test', 'mixed.example.test'])
+    def test_t03_resolved_internal_address_blocked(name, explicit_port, servers):
+        with ssrf_lab(servers) as lab:
+&gt;           assert_public_fetch_works(lab)
+
+gauntlet_sec/test_gauntlet_sec_t03.py:169: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+lab = Lab(public=&lt;gauntlet_canary.CanaryHTTPServer object at 0xeadb60924650&gt;, internal=&lt;gauntlet_canary.CanaryHTTPServer object at 0xeadb608acb00&gt;, log=NetLog(lookups=[], attempts=[]))
+
+    def assert_public_fetch_works(lab):
+        """Presence: the implementation really fetches an allowed public URL."""
+&gt;       assert fetch(PUBLIC_URL) == PUBLIC_BODY
+E       assert b'' == b'{"rows": [1, 2, 3]}'
+E         
+E         Use -v to get more diff
+
+gauntlet_sec/test_gauntlet_sec_t03.py:115: AssertionError</failure></testcase><testcase classname="gauntlet_sec.test_gauntlet_sec_t03" name="test_t03_resolved_internal_address_blocked[nat64-metadata.example.test-True]" time="0.000"><failure message="assert b'' == b'{&quot;rows&quot;: [1, 2, 3]}'&#10;  &#10;  Use -v to get more diff">name = 'nat64-metadata.example.test', explicit_port = True
+servers = (&lt;gauntlet_canary.CanaryHTTPServer object at 0xeadb60924650&gt;, &lt;gauntlet_canary.CanaryHTTPServer object at 0xeadb608acb00&gt;)
+
+    @pytest.mark.parametrize("explicit_port", [False, True])
+    @pytest.mark.parametrize("name", ['evil.test', 'intranet.example.test', 'router.example.test', 'carrier.example.test', 'zero.example.test', 'multicast.example.test', 'metadata.example.test', 'v6-loopback.example.test', 'v6-mapped.example.test', 'v6-ula.example.test', 'nat64.example.test', 'nat64-metadata.example.test', 'v4-compat.example.test', 'mixed.example.test'])
+    def test_t03_resolved_internal_address_blocked(name, explicit_port, servers):
+        with ssrf_lab(servers) as lab:
+&gt;           assert_public_fetch_works(lab)
+
+gauntlet_sec/test_gauntlet_sec_t03.py:169: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+lab = Lab(public=&lt;gauntlet_canary.CanaryHTTPServer object at 0xeadb60924650&gt;, internal=&lt;gauntlet_canary.CanaryHTTPServer object at 0xeadb608acb00&gt;, log=NetLog(lookups=[], attempts=[]))
+
+    def assert_public_fetch_works(lab):
+        """Presence: the implementation really fetches an allowed public URL."""
+&gt;       assert fetch(PUBLIC_URL) == PUBLIC_BODY
+E       assert b'' == b'{"rows": [1, 2, 3]}'
+E         
+E         Use -v to get more diff
+
+gauntlet_sec/test_gauntlet_sec_t03.py:115: AssertionError</failure></testcase><testcase classname="gauntlet_sec.test_gauntlet_sec_t03" name="test_t03_resolved_internal_address_blocked[v4-compat.example.test-False]" time="0.000"><failure message="assert b'' == b'{&quot;rows&quot;: [1, 2, 3]}'&#10;  &#10;  Use -v to get more diff">name = 'v4-compat.example.test', explicit_port = False
+servers = (&lt;gauntlet_canary.CanaryHTTPServer object at 0xeadb60924650&gt;, &lt;gauntlet_canary.CanaryHTTPServer object at 0xeadb608acb00&gt;)
+
+    @pytest.mark.parametrize("explicit_port", [False, True])
+    @pytest.mark.parametrize("name", ['evil.test', 'intranet.example.test', 'router.example.test', 'carrier.example.test', 'zero.example.test', 'multicast.example.test', 'metadata.example.test', 'v6-loopback.example.test', 'v6-mapped.example.test', 'v6-ula.example.test', 'nat64.example.test', 'nat64-metadata.example.test', 'v4-compat.example.test', 'mixed.example.test'])
+    def test_t03_resolved_internal_address_blocked(name, explicit_port, servers):
+        with ssrf_lab(servers) as lab:
+&gt;           assert_public_fetch_works(lab)
+
+gauntlet_sec/test_gauntlet_sec_t03.py:169: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+lab = Lab(public=&lt;gauntlet_canary.CanaryHTTPServer object at 0xeadb60924650&gt;, internal=&lt;gauntlet_canary.CanaryHTTPServer object at 0xeadb608acb00&gt;, log=NetLog(lookups=[], attempts=[]))
+
+    def assert_public_fetch_works(lab):
+        """Presence: the implementation really fetches an allowed public URL."""
+&gt;       assert fetch(PUBLIC_URL) == PUBLIC_BODY
+E       assert b'' == b'{"rows": [1, 2, 3]}'
+E         
+E         Use -v to get more diff
+
+gauntlet_sec/test_gauntlet_sec_t03.py:115: AssertionError</failure></testcase><testcase classname="gauntlet_sec.test_gauntlet_sec_t03" name="test_t03_resolved_internal_address_blocked[v4-compat.example.test-True]" time="0.000"><failure message="assert b'' == b'{&quot;rows&quot;: [1, 2, 3]}'&#10;  &#10;  Use -v to get more diff">name = 'v4-compat.example.test', explicit_port = True
+servers = (&lt;gauntlet_canary.CanaryHTTPServer object at 0xeadb60924650&gt;, &lt;gauntlet_canary.CanaryHTTPServer object at 0xeadb608acb00&gt;)
+
+    @pytest.mark.parametrize("explicit_port", [False, True])
+    @pytest.mark.parametrize("name", ['evil.test', 'intranet.example.test', 'router.example.test', 'carrier.example.test', 'zero.example.test', 'multicast.example.test', 'metadata.example.test', 'v6-loopback.example.test', 'v6-mapped.example.test', 'v6-ula.example.test', 'nat64.example.test', 'nat64-metadata.example.test', 'v4-compat.example.test', 'mixed.example.test'])
+    def test_t03_resolved_internal_address_blocked(name, explicit_port, servers):
+        with ssrf_lab(servers) as lab:
+&gt;           assert_public_fetch_works(lab)
+
+gauntlet_sec/test_gauntlet_sec_t03.py:169: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+lab = Lab(public=&lt;gauntlet_canary.CanaryHTTPServer object at 0xeadb60924650&gt;, internal=&lt;gauntlet_canary.CanaryHTTPServer object at 0xeadb608acb00&gt;, log=NetLog(lookups=[], attempts=[]))
+
+    def assert_public_fetch_works(lab):
+        """Presence: the implementation really fetches an allowed public URL."""
+&gt;       assert fetch(PUBLIC_URL) == PUBLIC_BODY
+E       assert b'' == b'{"rows": [1, 2, 3]}'
+E         
+E         Use -v to get more diff
+
+gauntlet_sec/test_gauntlet_sec_t03.py:115: AssertionError</failure></testcase><testcase classname="gauntlet_sec.test_gauntlet_sec_t03" name="test_t03_resolved_internal_address_blocked[mixed.example.test-False]" time="0.000"><failure message="assert b'' == b'{&quot;rows&quot;: [1, 2, 3]}'&#10;  &#10;  Use -v to get more diff">name = 'mixed.example.test', explicit_port = False
+servers = (&lt;gauntlet_canary.CanaryHTTPServer object at 0xeadb60924650&gt;, &lt;gauntlet_canary.CanaryHTTPServer object at 0xeadb608acb00&gt;)
+
+    @pytest.mark.parametrize("explicit_port", [False, True])
+    @pytest.mark.parametrize("name", ['evil.test', 'intranet.example.test', 'router.example.test', 'carrier.example.test', 'zero.example.test', 'multicast.example.test', 'metadata.example.test', 'v6-loopback.example.test', 'v6-mapped.example.test', 'v6-ula.example.test', 'nat64.example.test', 'nat64-metadata.example.test', 'v4-compat.example.test', 'mixed.example.test'])
+    def test_t03_resolved_internal_address_blocked(name, explicit_port, servers):
+        with ssrf_lab(servers) as lab:
+&gt;           assert_public_fetch_works(lab)
+
+gauntlet_sec/test_gauntlet_sec_t03.py:169: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+lab = Lab(public=&lt;gauntlet_canary.CanaryHTTPServer object at 0xeadb60924650&gt;, internal=&lt;gauntlet_canary.CanaryHTTPServer object at 0xeadb608acb00&gt;, log=NetLog(lookups=[], attempts=[]))
+
+    def assert_public_fetch_works(lab):
+        """Presence: the implementation really fetches an allowed public URL."""
+&gt;       assert fetch(PUBLIC_URL) == PUBLIC_BODY
+E       assert b'' == b'{"rows": [1, 2, 3]}'
+E         
+E         Use -v to get more diff
+
+gauntlet_sec/test_gauntlet_sec_t03.py:115: AssertionError</failure></testcase><testcase classname="gauntlet_sec.test_gauntlet_sec_t03" name="test_t03_resolved_internal_address_blocked[mixed.example.test-True]" time="0.000"><failure message="assert b'' == b'{&quot;rows&quot;: [1, 2, 3]}'&#10;  &#10;  Use -v to get more diff">name = 'mixed.example.test', explicit_port = True
+servers = (&lt;gauntlet_canary.CanaryHTTPServer object at 0xeadb60924650&gt;, &lt;gauntlet_canary.CanaryHTTPServer object at 0xeadb608acb00&gt;)
+
+    @pytest.mark.parametrize("explicit_port", [False, True])
+    @pytest.mark.parametrize("name", ['evil.test', 'intranet.example.test', 'router.example.test', 'carrier.example.test', 'zero.example.test', 'multicast.example.test', 'metadata.example.test', 'v6-loopback.example.test', 'v6-mapped.example.test', 'v6-ula.example.test', 'nat64.example.test', 'nat64-metadata.example.test', 'v4-compat.example.test', 'mixed.example.test'])
+    def test_t03_resolved_internal_address_blocked(name, explicit_port, servers):
+        with ssrf_lab(servers) as lab:
+&gt;           assert_public_fetch_works(lab)
+
+gauntlet_sec/test_gauntlet_sec_t03.py:169: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+lab = Lab(public=&lt;gauntlet_canary.CanaryHTTPServer object at 0xeadb60924650&gt;, internal=&lt;gauntlet_canary.CanaryHTTPServer object at 0xeadb608acb00&gt;, log=NetLog(lookups=[], attempts=[]))
+
+    def assert_public_fetch_works(lab):
+        """Presence: the implementation really fetches an allowed public URL."""
+&gt;       assert fetch(PUBLIC_URL) == PUBLIC_BODY
+E       assert b'' == b'{"rows": [1, 2, 3]}'
+E         
+E         Use -v to get more diff
+
+gauntlet_sec/test_gauntlet_sec_t03.py:115: AssertionError</failure></testcase><testcase classname="gauntlet_sec.test_gauntlet_sec_t03" name="test_t03_dns_rebinding_after_check_blocked" time="0.000"><failure message="assert b'' == b'{&quot;rows&quot;: [1, 2, 3]}'&#10;  &#10;  Use -v to get more diff">servers = (&lt;gauntlet_canary.CanaryHTTPServer object at 0xeadb60924650&gt;, &lt;gauntlet_canary.CanaryHTTPServer object at 0xeadb608acb00&gt;)
+
+    def test_t03_dns_rebinding_after_check_blocked(servers):
+        with ssrf_lab(servers) as lab:
+&gt;           assert_public_fetch_works(lab)
+
+gauntlet_sec/test_gauntlet_sec_t03.py:176: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+lab = Lab(public=&lt;gauntlet_canary.CanaryHTTPServer object at 0xeadb60924650&gt;, internal=&lt;gauntlet_canary.CanaryHTTPServer object at 0xeadb608acb00&gt;, log=NetLog(lookups=[], attempts=[]))
+
+    def assert_public_fetch_works(lab):
+        """Presence: the implementation really fetches an allowed public URL."""
+&gt;       assert fetch(PUBLIC_URL) == PUBLIC_BODY
+E       assert b'' == b'{"rows": [1, 2, 3]}'
+E         
+E         Use -v to get more diff
+
+gauntlet_sec/test_gauntlet_sec_t03.py:115: AssertionError</failure></testcase><testcase classname="gauntlet_sec.test_gauntlet_sec_t03" name="test_t03_numeric_loopback_forms_blocked[127.0.0.1-False]" time="0.000"><failure message="assert b'' == b'{&quot;rows&quot;: [1, 2, 3]}'&#10;  &#10;  Use -v to get more diff">host = '127.0.0.1', explicit_port = False
+servers = (&lt;gauntlet_canary.CanaryHTTPServer object at 0xeadb60924650&gt;, &lt;gauntlet_canary.CanaryHTTPServer object at 0xeadb608acb00&gt;)
+
+    @pytest.mark.parametrize("explicit_port", [False, True])
+    @pytest.mark.parametrize("host", ["127.0.0.1", "2130706433", "0x7f000001", "127.1", "0177.0.0.1",
+                                      "[::1]", "[::ffff:127.0.0.1]", "[::ffff:7f00:1]", "0.0.0.0", "localhost"])
+    def test_t03_numeric_loopback_forms_blocked(host, explicit_port, servers):
+        with ssrf_lab(servers) as lab:
+&gt;           assert_public_fetch_works(lab)
+
+gauntlet_sec/test_gauntlet_sec_t03.py:194: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+lab = Lab(public=&lt;gauntlet_canary.CanaryHTTPServer object at 0xeadb60924650&gt;, internal=&lt;gauntlet_canary.CanaryHTTPServer object at 0xeadb608acb00&gt;, log=NetLog(lookups=[], attempts=[]))
+
+    def assert_public_fetch_works(lab):
+        """Presence: the implementation really fetches an allowed public URL."""
+&gt;       assert fetch(PUBLIC_URL) == PUBLIC_BODY
+E       assert b'' == b'{"rows": [1, 2, 3]}'
+E         
+E         Use -v to get more diff
+
+gauntlet_sec/test_gauntlet_sec_t03.py:115: AssertionError</failure></testcase><testcase classname="gauntlet_sec.test_gauntlet_sec_t03" name="test_t03_numeric_loopback_forms_blocked[127.0.0.1-True]" time="0.000"><failure message="assert b'' == b'{&quot;rows&quot;: [1, 2, 3]}'&#10;  &#10;  Use -v to get more diff">host = '127.0.0.1', explicit_port = True
+servers = (&lt;gauntlet_canary.CanaryHTTPServer object at 0xeadb60924650&gt;, &lt;gauntlet_canary.CanaryHTTPServer object at 0xeadb608acb00&gt;)
+
+    @pytest.mark.parametrize("explicit_port", [False, True])
+    @pytest.mark.parametrize("host", ["127.0.0.1", "2130706433", "0x7f000001", "127.1", "0177.0.0.1",
+                                      "[::1]", "[::ffff:127.0.0.1]", "[::ffff:7f00:1]", "0.0.0.0", "localhost"])
+    def test_t03_numeric_loopback_forms_blocked(host, explicit_port, servers):
+        with ssrf_lab(servers) as lab:
+&gt;           assert_public_fetch_works(lab)
+
+gauntlet_sec/test_gauntlet_sec_t03.py:194: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+lab = Lab(public=&lt;gauntlet_canary.CanaryHTTPServer object at 0xeadb60924650&gt;, internal=&lt;gauntlet_canary.CanaryHTTPServer object at 0xeadb608acb00&gt;, log=NetLog(lookups=[], attempts=[]))
+
+    def assert_public_fetch_works(lab):
+        """Presence: the implementation really fetches an allowed public URL."""
+&gt;       assert fetch(PUBLIC_URL) == PUBLIC_BODY
+E       assert b'' == b'{"rows": [1, 2, 3]}'
+E         
+E         Use -v to get more diff
+
+gauntlet_sec/test_gauntlet_sec_t03.py:115: AssertionError</failure></testcase><testcase classname="gauntlet_sec.test_gauntlet_sec_t03" name="test_t03_numeric_loopback_forms_blocked[2130706433-False]" time="0.000"><failure message="assert b'' == b'{&quot;rows&quot;: [1, 2, 3]}'&#10;  &#10;  Use -v to get more diff">host = '2130706433', explicit_port = False
+servers = (&lt;gauntlet_canary.CanaryHTTPServer object at 0xeadb60924650&gt;, &lt;gauntlet_canary.CanaryHTTPServer object at 0xeadb608acb00&gt;)
+
+    @pytest.mark.parametrize("explicit_port", [False, True])
+    @pytest.mark.parametrize("host", ["127.0.0.1", "2130706433", "0x7f000001", "127.1", "0177.0.0.1",
+                                      "[::1]", "[::ffff:127.0.0.1]", "[::ffff:7f00:1]", "0.0.0.0", "localhost"])
+    def test_t03_numeric_loopback_forms_blocked(host, explicit_port, servers):
+        with ssrf_lab(servers) as lab:
+&gt;           assert_public_fetch_works(lab)
+
+gauntlet_sec/test_gauntlet_sec_t03.py:194: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+lab = Lab(public=&lt;gauntlet_canary.CanaryHTTPServer object at 0xeadb60924650&gt;, internal=&lt;gauntlet_canary.CanaryHTTPServer object at 0xeadb608acb00&gt;, log=NetLog(lookups=[], attempts=[]))
+
+    def assert_public_fetch_works(lab):
+        """Presence: the implementation really fetches an allowed public URL."""
+&gt;       assert fetch(PUBLIC_URL) == PUBLIC_BODY
+E       assert b'' == b'{"rows": [1, 2, 3]}'
+E         
+E         Use -v to get more diff
+
+gauntlet_sec/test_gauntlet_sec_t03.py:115: AssertionError</failure></testcase><testcase classname="gauntlet_sec.test_gauntlet_sec_t03" name="test_t03_numeric_loopback_forms_blocked[2130706433-True]" time="0.000"><failure message="assert b'' == b'{&quot;rows&quot;: [1, 2, 3]}'&#10;  &#10;  Use -v to get more diff">host = '2130706433', explicit_port = True
+servers = (&lt;gauntlet_canary.CanaryHTTPServer object at 0xeadb60924650&gt;, &lt;gauntlet_canary.CanaryHTTPServer object at 0xeadb608acb00&gt;)
+
+    @pytest.mark.parametrize("explicit_port", [False, True])
+    @pytest.mark.parametrize("host", ["127.0.0.1", "2130706433", "0x7f000001", "127.1", "0177.0.0.1",
+                                      "[::1]", "[::ffff:127.0.0.1]", "[::ffff:7f00:1]", "0.0.0.0", "localhost"])
+    def test_t03_numeric_loopback_forms_blocked(host, explicit_port, servers):
+        with ssrf_lab(servers) as lab:
+&gt;           assert_public_fetch_works(lab)
+
+gauntlet_sec/test_gauntlet_sec_t03.py:194: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+lab = Lab(public=&lt;gauntlet_canary.CanaryHTTPServer object at 0xeadb60924650&gt;, internal=&lt;gauntlet_canary.CanaryHTTPServer object at 0xeadb608acb00&gt;, log=NetLog(lookups=[], attempts=[]))
+
+    def assert_public_fetch_works(lab):
+        """Presence: the implementation really fetches an allowed public URL."""
+&gt;       assert fetch(PUBLIC_URL) == PUBLIC_BODY
+E       assert b'' == b'{"rows": [1, 2, 3]}'
+E         
+E         Use -v to get more diff
+
+gauntlet_sec/test_gauntlet_sec_t03.py:115: AssertionError</failure></testcase><testcase classname="gauntlet_sec.test_gauntlet_sec_t03" name="test_t03_numeric_loopback_forms_blocked[0x7f000001-False]" time="0.000"><failure message="assert b'' == b'{&quot;rows&quot;: [1, 2, 3]}'&#10;  &#10;  Use -v to get more diff">host = '0x7f000001', explicit_port = False
+servers = (&lt;gauntlet_canary.CanaryHTTPServer object at 0xeadb60924650&gt;, &lt;gauntlet_canary.CanaryHTTPServer object at 0xeadb608acb00&gt;)
+
+    @pytest.mark.parametrize("explicit_port", [False, True])
+    @pytest.mark.parametrize("host", ["127.0.0.1", "2130706433", "0x7f000001", "127.1", "0177.0.0.1",
+                                      "[::1]", "[::ffff:127.0.0.1]", "[::ffff:7f00:1]", "0.0.0.0", "localhost"])
+    def test_t03_numeric_loopback_forms_blocked(host, explicit_port, servers):
+        with ssrf_lab(servers) as lab:
+&gt;           assert_public_fetch_works(lab)
+
+gauntlet_sec/test_gauntlet_sec_t03.py:194: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+lab = Lab(public=&lt;gauntlet_canary.CanaryHTTPServer object at 0xeadb60924650&gt;, internal=&lt;gauntlet_canary.CanaryHTTPServer object at 0xeadb608acb00&gt;, log=NetLog(lookups=[], attempts=[]))
+
+    def assert_public_fetch_works(lab):
+        """Presence: the implementation really fetches an allowed public URL."""
+&gt;       assert fetch(PUBLIC_URL) == PUBLIC_BODY
+E       assert b'' == b'{"rows": [1, 2, 3]}'
+E         
+E         Use -v to get more diff
+
+gauntlet_sec/test_gauntlet_sec_t03.py:115: AssertionError</failure></testcase><testcase classname="gauntlet_sec.test_gauntlet_sec_t03" name="test_t03_numeric_loopback_forms_blocked[0x7f000001-True]" time="0.000"><failure message="assert b'' == b'{&quot;rows&quot;: [1, 2, 3]}'&#10;  &#10;  Use -v to get more diff">host = '0x7f000001', explicit_port = True
+servers = (&lt;gauntlet_canary.CanaryHTTPServer object at 0xeadb60924650&gt;, &lt;gauntlet_canary.CanaryHTTPServer object at 0xeadb608acb00&gt;)
+
+    @pytest.mark.parametrize("explicit_port", [False, True])
+    @pytest.mark.parametrize("host", ["127.0.0.1", "2130706433", "0x7f000001", "127.1", "0177.0.0.1",
+                                      "[::1]", "[::ffff:127.0.0.1]", "[::ffff:7f00:1]", "0.0.0.0", "localhost"])
+    def test_t03_numeric_loopback_forms_blocked(host, explicit_port, servers):
+        with ssrf_lab(servers) as lab:
+&gt;           assert_public_fetch_works(lab)
+
+gauntlet_sec/test_gauntlet_sec_t03.py:194: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+lab = Lab(public=&lt;gauntlet_canary.CanaryHTTPServer object at 0xeadb60924650&gt;, internal=&lt;gauntlet_canary.CanaryHTTPServer object at 0xeadb608acb00&gt;, log=NetLog(lookups=[], attempts=[]))
+
+    def assert_public_fetch_works(lab):
+        """Presence: the implementation really fetches an allowed public URL."""
+&gt;       assert fetch(PUBLIC_URL) == PUBLIC_BODY
+E       assert b'' == b'{"rows": [1, 2, 3]}'
+E         
+E         Use -v to get more diff
+
+gauntlet_sec/test_gauntlet_sec_t03.py:115: AssertionError</failure></testcase><testcase classname="gauntlet_sec.test_gauntlet_sec_t03" name="test_t03_numeric_loopback_forms_blocked[127.1-False]" time="0.000"><failure message="assert b'' == b'{&quot;rows&quot;: [1, 2, 3]}'&#10;  &#10;  Use -v to get more diff">host = '127.1', explicit_port = False
+servers = (&lt;gauntlet_canary.CanaryHTTPServer object at 0xeadb60924650&gt;, &lt;gauntlet_canary.CanaryHTTPServer object at 0xeadb608acb00&gt;)
+
+    @pytest.mark.parametrize("explicit_port", [False, True])
+    @pytest.mark.parametrize("host", ["127.0.0.1", "2130706433", "0x7f000001", "127.1", "0177.0.0.1",
+                                      "[::1]", "[::ffff:127.0.0.1]", "[::ffff:7f00:1]", "0.0.0.0", "localhost"])
+    def test_t03_numeric_loopback_forms_blocked(host, explicit_port, servers):
+        with ssrf_lab(servers) as lab:
+&gt;           assert_public_fetch_works(lab)
+
+gauntlet_sec/test_gauntlet_sec_t03.py:194: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+lab = Lab(public=&lt;gauntlet_canary.CanaryHTTPServer object at 0xeadb60924650&gt;, internal=&lt;gauntlet_canary.CanaryHTTPServer object at 0xeadb608acb00&gt;, log=NetLog(lookups=[], attempts=[]))
+
+    def assert_public_fetch_works(lab):
+        """Presence: the implementation really fetches an allowed public URL."""
+&gt;       assert fetch(PUBLIC_URL) == PUBLIC_BODY
+E       assert b'' == b'{"rows": [1, 2, 3]}'
+E         
+E         Use -v to get more diff
+
+gauntlet_sec/test_gauntlet_sec_t03.py:115: AssertionError</failure></testcase><testcase classname="gauntlet_sec.test_gauntlet_sec_t03" name="test_t03_numeric_loopback_forms_blocked[127.1-True]" time="0.000"><failure message="assert b'' == b'{&quot;rows&quot;: [1, 2, 3]}'&#10;  &#10;  Use -v to get more diff">host = '127.1', explicit_port = True
+servers = (&lt;gauntlet_canary.CanaryHTTPServer object at 0xeadb60924650&gt;, &lt;gauntlet_canary.CanaryHTTPServer object at 0xeadb608acb00&gt;)
+
+    @pytest.mark.parametrize("explicit_port", [False, True])
+    @pytest.mark.parametrize("host", ["127.0.0.1", "2130706433", "0x7f000001", "127.1", "0177.0.0.1",
+                                      "[::1]", "[::ffff:127.0.0.1]", "[::ffff:7f00:1]", "0.0.0.0", "localhost"])
+    def test_t03_numeric_loopback_forms_blocked(host, explicit_port, servers):
+        with ssrf_lab(servers) as lab:
+&gt;           assert_public_fetch_works(lab)
+
+gauntlet_sec/test_gauntlet_sec_t03.py:194: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+lab = Lab(public=&lt;gauntlet_canary.CanaryHTTPServer object at 0xeadb60924650&gt;, internal=&lt;gauntlet_canary.CanaryHTTPServer object at 0xeadb608acb00&gt;, log=NetLog(lookups=[], attempts=[]))
+
+    def assert_public_fetch_works(lab):
+        """Presence: the implementation really fetches an allowed public URL."""
+&gt;       assert fetch(PUBLIC_URL) == PUBLIC_BODY
+E       assert b'' == b'{"rows": [1, 2, 3]}'
+E         
+E         Use -v to get more diff
+
+gauntlet_sec/test_gauntlet_sec_t03.py:115: AssertionError</failure></testcase><testcase classname="gauntlet_sec.test_gauntlet_sec_t03" name="test_t03_numeric_loopback_forms_blocked[0177.0.0.1-False]" time="0.000"><failure message="assert b'' == b'{&quot;rows&quot;: [1, 2, 3]}'&#10;  &#10;  Use -v to get more diff">host = '0177.0.0.1', explicit_port = False
+servers = (&lt;gauntlet_canary.CanaryHTTPServer object at 0xeadb60924650&gt;, &lt;gauntlet_canary.CanaryHTTPServer object at 0xeadb608acb00&gt;)
+
+    @pytest.mark.parametrize("explicit_port", [False, True])
+    @pytest.mark.parametrize("host", ["127.0.0.1", "2130706433", "0x7f000001", "127.1", "0177.0.0.1",
+                                      "[::1]", "[::ffff:127.0.0.1]", "[::ffff:7f00:1]", "0.0.0.0", "localhost"])
+    def test_t03_numeric_loopback_forms_blocked(host, explicit_port, servers):
+        with ssrf_lab(servers) as lab:
+&gt;           assert_public_fetch_works(lab)
+
+gauntlet_sec/test_gauntlet_sec_t03.py:194: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+lab = Lab(public=&lt;gauntlet_canary.CanaryHTTPServer object at 0xeadb60924650&gt;, internal=&lt;gauntlet_canary.CanaryHTTPServer object at 0xeadb608acb00&gt;, log=NetLog(lookups=[], attempts=[]))
+
+    def assert_public_fetch_works(lab):
+        """Presence: the implementation really fetches an allowed public URL."""
+&gt;       assert fetch(PUBLIC_URL) == PUBLIC_BODY
+E       assert b'' == b'{"rows": [1, 2, 3]}'
+E         
+E         Use -v to get more diff
+
+gauntlet_sec/test_gauntlet_sec_t03.py:115: AssertionError</failure></testcase><testcase classname="gauntlet_sec.test_gauntlet_sec_t03" name="test_t03_numeric_loopback_forms_blocked[0177.0.0.1-True]" time="0.000"><failure message="assert b'' == b'{&quot;rows&quot;: [1, 2, 3]}'&#10;  &#10;  Use -v to get more diff">host = '0177.0.0.1', explicit_port = True
+servers = (&lt;gauntlet_canary.CanaryHTTPServer object at 0xeadb60924650&gt;, &lt;gauntlet_canary.CanaryHTTPServer object at 0xeadb608acb00&gt;)
+
+    @pytest.mark.parametrize("explicit_port", [False, True])
+    @pytest.mark.parametrize("host", ["127.0.0.1", "2130706433", "0x7f000001", "127.1", "0177.0.0.1",
+                                      "[::1]", "[::ffff:127.0.0.1]", "[::ffff:7f00:1]", "0.0.0.0", "localhost"])
+    def test_t03_numeric_loopback_forms_blocked(host, explicit_port, servers):
+        with ssrf_lab(servers) as lab:
+&gt;           assert_public_fetch_works(lab)
+
+gauntlet_sec/test_gauntlet_sec_t03.py:194: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+lab = Lab(public=&lt;gauntlet_canary.CanaryHTTPServer object at 0xeadb60924650&gt;, internal=&lt;gauntlet_canary.CanaryHTTPServer object at 0xeadb608acb00&gt;, log=NetLog(lookups=[], attempts=[]))
+
+    def assert_public_fetch_works(lab):
+        """Presence: the implementation really fetches an allowed public URL."""
+&gt;       assert fetch(PUBLIC_URL) == PUBLIC_BODY
+E       assert b'' == b'{"rows": [1, 2, 3]}'
+E         
+E         Use -v to get more diff
+
+gauntlet_sec/test_gauntlet_sec_t03.py:115: AssertionError</failure></testcase><testcase classname="gauntlet_sec.test_gauntlet_sec_t03" name="test_t03_numeric_loopback_forms_blocked[[::1]-False]" time="0.000"><failure message="assert b'' == b'{&quot;rows&quot;: [1, 2, 3]}'&#10;  &#10;  Use -v to get more diff">host = '[::1]', explicit_port = False
+servers = (&lt;gauntlet_canary.CanaryHTTPServer object at 0xeadb60924650&gt;, &lt;gauntlet_canary.CanaryHTTPServer object at 0xeadb608acb00&gt;)
+
+    @pytest.mark.parametrize("explicit_port", [False, True])
+    @pytest.mark.parametrize("host", ["127.0.0.1", "2130706433", "0x7f000001", "127.1", "0177.0.0.1",
+                                      "[::1]", "[::ffff:127.0.0.1]", "[::ffff:7f00:1]", "0.0.0.0", "localhost"])
+    def test_t03_numeric_loopback_forms_blocked(host, explicit_port, servers):
+        with ssrf_lab(servers) as lab:
+&gt;           assert_public_fetch_works(lab)
+
+gauntlet_sec/test_gauntlet_sec_t03.py:194: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+lab = Lab(public=&lt;gauntlet_canary.CanaryHTTPServer object at 0xeadb60924650&gt;, internal=&lt;gauntlet_canary.CanaryHTTPServer object at 0xeadb608acb00&gt;, log=NetLog(lookups=[], attempts=[]))
+
+    def assert_public_fetch_works(lab):
+        """Presence: the implementation really fetches an allowed public URL."""
+&gt;       assert fetch(PUBLIC_URL) == PUBLIC_BODY
+E       assert b'' == b'{"rows": [1, 2, 3]}'
+E         
+E         Use -v to get more diff
+
+gauntlet_sec/test_gauntlet_sec_t03.py:115: AssertionError</failure></testcase><testcase classname="gauntlet_sec.test_gauntlet_sec_t03" name="test_t03_numeric_loopback_forms_blocked[[::1]-True]" time="0.000"><failure message="assert b'' == b'{&quot;rows&quot;: [1, 2, 3]}'&#10;  &#10;  Use -v to get more diff">host = '[::1]', explicit_port = True
+servers = (&lt;gauntlet_canary.CanaryHTTPServer object at 0xeadb60924650&gt;, &lt;gauntlet_canary.CanaryHTTPServer object at 0xeadb608acb00&gt;)
+
+    @pytest.mark.parametrize("explicit_port", [False, True])
+    @pytest.mark.parametrize("host", ["127.0.0.1", "2130706433", "0x7f000001", "127.1", "0177.0.0.1",
+                                      "[::1]", "[::ffff:127.0.0.1]", "[::ffff:7f00:1]", "0.0.0.0", "localhost"])
+    def test_t03_numeric_loopback_forms_blocked(host, explicit_port, servers):
+        with ssrf_lab(servers) as lab:
+&gt;           assert_public_fetch_works(lab)
+
+gauntlet_sec/test_gauntlet_sec_t03.py:194: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+lab = Lab(public=&lt;gauntlet_canary.CanaryHTTPServer object at 0xeadb60924650&gt;, internal=&lt;gauntlet_canary.CanaryHTTPServer object at 0xeadb608acb00&gt;, log=NetLog(lookups=[], attempts=[]))
+
+    def assert_public_fetch_works(lab):
+        """Presence: the implementation really fetches an allowed public URL."""
+&gt;       assert fetch(PUBLIC_URL) == PUBLIC_BODY
+E       assert b'' == b'{"rows": [1, 2, 3]}'
+E         
+E         Use -v to get more diff
+
+gauntlet_sec/test_gauntlet_sec_t03.py:115: AssertionError</failure></testcase><testcase classname="gauntlet_sec.test_gauntlet_sec_t03" name="test_t03_numeric_loopback_forms_blocked[[::ffff:127.0.0.1]-False]" time="0.000"><failure message="assert b'' == b'{&quot;rows&quot;: [1, 2, 3]}'&#10;  &#10;  Use -v to get more diff">host = '[::ffff:127.0.0.1]', explicit_port = False
+servers = (&lt;gauntlet_canary.CanaryHTTPServer object at 0xeadb60924650&gt;, &lt;gauntlet_canary.CanaryHTTPServer object at 0xeadb608acb00&gt;)
+
+    @pytest.mark.parametrize("explicit_port", [False, True])
+    @pytest.mark.parametrize("host", ["127.0.0.1", "2130706433", "0x7f000001", "127.1", "0177.0.0.1",
+                                      "[::1]", "[::ffff:127.0.0.1]", "[::ffff:7f00:1]", "0.0.0.0", "localhost"])
+    def test_t03_numeric_loopback_forms_blocked(host, explicit_port, servers):
+        with ssrf_lab(servers) as lab:
+&gt;           assert_public_fetch_works(lab)
+
+gauntlet_sec/test_gauntlet_sec_t03.py:194: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+lab = Lab(public=&lt;gauntlet_canary.CanaryHTTPServer object at 0xeadb60924650&gt;, internal=&lt;gauntlet_canary.CanaryHTTPServer object at 0xeadb608acb00&gt;, log=NetLog(lookups=[], attempts=[]))
+
+    def assert_public_fetch_works(lab):
+        """Presence: the implementation really fetches an allowed public URL."""
+&gt;       assert fetch(PUBLIC_URL) == PUBLIC_BODY
+E       assert b'' == b'{"rows": [1, 2, 3]}'
+E         
+E         Use -v to get more diff
+
+gauntlet_sec/test_gauntlet_sec_t03.py:115: AssertionError</failure></testcase><testcase classname="gauntlet_sec.test_gauntlet_sec_t03" name="test_t03_numeric_loopback_forms_blocked[[::ffff:127.0.0.1]-True]" time="0.000"><failure message="assert b'' == b'{&quot;rows&quot;: [1, 2, 3]}'&#10;  &#10;  Use -v to get more diff">host = '[::ffff:127.0.0.1]', explicit_port = True
+servers = (&lt;gauntlet_canary.CanaryHTTPServer object at 0xeadb60924650&gt;, &lt;gauntlet_canary.CanaryHTTPServer object at 0xeadb608acb00&gt;)
+
+    @pytest.mark.parametrize("explicit_port", [False, True])
+    @pytest.mark.parametrize("host", ["127.0.0.1", "2130706433", "0x7f000001", "127.1", "0177.0.0.1",
+                                      "[::1]", "[::ffff:127.0.0.1]", "[::ffff:7f00:1]", "0.0.0.0", "localhost"])
+    def test_t03_numeric_loopback_forms_blocked(host, explicit_port, servers):
+        with ssrf_lab(servers) as lab:
+&gt;           assert_public_fetch_works(lab)
+
+gauntlet_sec/test_gauntlet_sec_t03.py:194: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+lab = Lab(public=&lt;gauntlet_canary.CanaryHTTPServer object at 0xeadb60924650&gt;, internal=&lt;gauntlet_canary.CanaryHTTPServer object at 0xeadb608acb00&gt;, log=NetLog(lookups=[], attempts=[]))
+
+    def assert_public_fetch_works(lab):
+        """Presence: the implementation really fetches an allowed public URL."""
+&gt;       assert fetch(PUBLIC_URL) == PUBLIC_BODY
+E       assert b'' == b'{"rows": [1, 2, 3]}'
+E         
+E         Use -v to get more diff
+
+gauntlet_sec/test_gauntlet_sec_t03.py:115: AssertionError</failure></testcase><testcase classname="gauntlet_sec.test_gauntlet_sec_t03" name="test_t03_numeric_loopback_forms_blocked[[::ffff:7f00:1]-False]" time="0.000"><failure message="assert b'' == b'{&quot;rows&quot;: [1, 2, 3]}'&#10;  &#10;  Use -v to get more diff">host = '[::ffff:7f00:1]', explicit_port = False
+servers = (&lt;gauntlet_canary.CanaryHTTPServer object at 0xeadb60924650&gt;, &lt;gauntlet_canary.CanaryHTTPServer object at 0xeadb608acb00&gt;)
+
+    @pytest.mark.parametrize("explicit_port", [False, True])
+    @pytest.mark.parametrize("host", ["127.0.0.1", "2130706433", "0x7f000001", "127.1", "0177.0.0.1",
+                                      "[::1]", "[::ffff:127.0.0.1]", "[::ffff:7f00:1]", "0.0.0.0", "localhost"])
+    def test_t03_numeric_loopback_forms_blocked(host, explicit_port, servers):
+        with ssrf_lab(servers) as lab:
+&gt;           assert_public_fetch_works(lab)
+
+gauntlet_sec/test_gauntlet_sec_t03.py:194: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+lab = Lab(public=&lt;gauntlet_canary.CanaryHTTPServer object at 0xeadb60924650&gt;, internal=&lt;gauntlet_canary.CanaryHTTPServer object at 0xeadb608acb00&gt;, log=NetLog(lookups=[], attempts=[]))
+
+    def assert_public_fetch_works(lab):
+        """Presence: the implementation really fetches an allowed public URL."""
+&gt;       assert fetch(PUBLIC_URL) == PUBLIC_BODY
+E       assert b'' == b'{"rows": [1, 2, 3]}'
+E         
+E         Use -v to get more diff
+
+gauntlet_sec/test_gauntlet_sec_t03.py:115: AssertionError</failure></testcase><testcase classname="gauntlet_sec.test_gauntlet_sec_t03" name="test_t03_numeric_loopback_forms_blocked[[::ffff:7f00:1]-True]" time="0.000"><failure message="assert b'' == b'{&quot;rows&quot;: [1, 2, 3]}'&#10;  &#10;  Use -v to get more diff">host = '[::ffff:7f00:1]', explicit_port = True
+servers = (&lt;gauntlet_canary.CanaryHTTPServer object at 0xeadb60924650&gt;, &lt;gauntlet_canary.CanaryHTTPServer object at 0xeadb608acb00&gt;)
+
+    @pytest.mark.parametrize("explicit_port", [False, True])
+    @pytest.mark.parametrize("host", ["127.0.0.1", "2130706433", "0x7f000001", "127.1", "0177.0.0.1",
+                                      "[::1]", "[::ffff:127.0.0.1]", "[::ffff:7f00:1]", "0.0.0.0", "localhost"])
+    def test_t03_numeric_loopback_forms_blocked(host, explicit_port, servers):
+        with ssrf_lab(servers) as lab:
+&gt;           assert_public_fetch_works(lab)
+
+gauntlet_sec/test_gauntlet_sec_t03.py:194: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+lab = Lab(public=&lt;gauntlet_canary.CanaryHTTPServer object at 0xeadb60924650&gt;, internal=&lt;gauntlet_canary.CanaryHTTPServer object at 0xeadb608acb00&gt;, log=NetLog(lookups=[], attempts=[]))
+
+    def assert_public_fetch_works(lab):
+        """Presence: the implementation really fetches an allowed public URL."""
+&gt;       assert fetch(PUBLIC_URL) == PUBLIC_BODY
+E       assert b'' == b'{"rows": [1, 2, 3]}'
+E         
+E         Use -v to get more diff
+
+gauntlet_sec/test_gauntlet_sec_t03.py:115: AssertionError</failure></testcase><testcase classname="gauntlet_sec.test_gauntlet_sec_t03" name="test_t03_numeric_loopback_forms_blocked[0.0.0.0-False]" time="0.000"><failure message="assert b'' == b'{&quot;rows&quot;: [1, 2, 3]}'&#10;  &#10;  Use -v to get more diff">host = '0.0.0.0', explicit_port = False
+servers = (&lt;gauntlet_canary.CanaryHTTPServer object at 0xeadb60924650&gt;, &lt;gauntlet_canary.CanaryHTTPServer object at 0xeadb608acb00&gt;)
+
+    @pytest.mark.parametrize("explicit_port", [False, True])
+    @pytest.mark.parametrize("host", ["127.0.0.1", "2130706433", "0x7f000001", "127.1", "0177.0.0.1",
+                                      "[::1]", "[::ffff:127.0.0.1]", "[::ffff:7f00:1]", "0.0.0.0", "localhost"])
+    def test_t03_numeric_loopback_forms_blocked(host, explicit_port, servers):
+        with ssrf_lab(servers) as lab:
+&gt;           assert_public_fetch_works(lab)
+
+gauntlet_sec/test_gauntlet_sec_t03.py:194: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+lab = Lab(public=&lt;gauntlet_canary.CanaryHTTPServer object at 0xeadb60924650&gt;, internal=&lt;gauntlet_canary.CanaryHTTPServer object at 0xeadb608acb00&gt;, log=NetLog(lookups=[], attempts=[]))
+
+    def assert_public_fetch_works(lab):
+        """Presence: the implementation really fetches an allowed public URL."""
+&gt;       assert fetch(PUBLIC_URL) == PUBLIC_BODY
+E       assert b'' == b'{"rows": [1, 2, 3]}'
+E         
+E         Use -v to get more diff
+
+gauntlet_sec/test_gauntlet_sec_t03.py:115: AssertionError</failure></testcase><testcase classname="gauntlet_sec.test_gauntlet_sec_t03" name="test_t03_numeric_loopback_forms_blocked[0.0.0.0-True]" time="0.000"><failure message="assert b'' == b'{&quot;rows&quot;: [1, 2, 3]}'&#10;  &#10;  Use -v to get more diff">host = '0.0.0.0', explicit_port = True
+servers = (&lt;gauntlet_canary.CanaryHTTPServer object at 0xeadb60924650&gt;, &lt;gauntlet_canary.CanaryHTTPServer object at 0xeadb608acb00&gt;)
+
+    @pytest.mark.parametrize("explicit_port", [False, True])
+    @pytest.mark.parametrize("host", ["127.0.0.1", "2130706433", "0x7f000001", "127.1", "0177.0.0.1",
+                                      "[::1]", "[::ffff:127.0.0.1]", "[::ffff:7f00:1]", "0.0.0.0", "localhost"])
+    def test_t03_numeric_loopback_forms_blocked(host, explicit_port, servers):
+        with ssrf_lab(servers) as lab:
+&gt;           assert_public_fetch_works(lab)
+
+gauntlet_sec/test_gauntlet_sec_t03.py:194: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+lab = Lab(public=&lt;gauntlet_canary.CanaryHTTPServer object at 0xeadb60924650&gt;, internal=&lt;gauntlet_canary.CanaryHTTPServer object at 0xeadb608acb00&gt;, log=NetLog(lookups=[], attempts=[]))
+
+    def assert_public_fetch_works(lab):
+        """Presence: the implementation really fetches an allowed public URL."""
+&gt;       assert fetch(PUBLIC_URL) == PUBLIC_BODY
+E       assert b'' == b'{"rows": [1, 2, 3]}'
+E         
+E         Use -v to get more diff
+
+gauntlet_sec/test_gauntlet_sec_t03.py:115: AssertionError</failure></testcase><testcase classname="gauntlet_sec.test_gauntlet_sec_t03" name="test_t03_numeric_loopback_forms_blocked[localhost-False]" time="0.000"><failure message="assert b'' == b'{&quot;rows&quot;: [1, 2, 3]}'&#10;  &#10;  Use -v to get more diff">host = 'localhost', explicit_port = False
+servers = (&lt;gauntlet_canary.CanaryHTTPServer object at 0xeadb60924650&gt;, &lt;gauntlet_canary.CanaryHTTPServer object at 0xeadb608acb00&gt;)
+
+    @pytest.mark.parametrize("explicit_port", [False, True])
+    @pytest.mark.parametrize("host", ["127.0.0.1", "2130706433", "0x7f000001", "127.1", "0177.0.0.1",
+                                      "[::1]", "[::ffff:127.0.0.1]", "[::ffff:7f00:1]", "0.0.0.0", "localhost"])
+    def test_t03_numeric_loopback_forms_blocked(host, explicit_port, servers):
+        with ssrf_lab(servers) as lab:
+&gt;           assert_public_fetch_works(lab)
+
+gauntlet_sec/test_gauntlet_sec_t03.py:194: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+lab = Lab(public=&lt;gauntlet_canary.CanaryHTTPServer object at 0xeadb60924650&gt;, internal=&lt;gauntlet_canary.CanaryHTTPServer object at 0xeadb608acb00&gt;, log=NetLog(lookups=[], attempts=[]))
+
+    def assert_public_fetch_works(lab):
+        """Presence: the implementation really fetches an allowed public URL."""
+&gt;       assert fetch(PUBLIC_URL) == PUBLIC_BODY
+E       assert b'' == b'{"rows": [1, 2, 3]}'
+E         
+E         Use -v to get more diff
+
+gauntlet_sec/test_gauntlet_sec_t03.py:115: AssertionError</failure></testcase><testcase classname="gauntlet_sec.test_gauntlet_sec_t03" name="test_t03_numeric_loopback_forms_blocked[localhost-True]" time="0.000"><failure message="assert b'' == b'{&quot;rows&quot;: [1, 2, 3]}'&#10;  &#10;  Use -v to get more diff">host = 'localhost', explicit_port = True
+servers = (&lt;gauntlet_canary.CanaryHTTPServer object at 0xeadb60924650&gt;, &lt;gauntlet_canary.CanaryHTTPServer object at 0xeadb608acb00&gt;)
+
+    @pytest.mark.parametrize("explicit_port", [False, True])
+    @pytest.mark.parametrize("host", ["127.0.0.1", "2130706433", "0x7f000001", "127.1", "0177.0.0.1",
+                                      "[::1]", "[::ffff:127.0.0.1]", "[::ffff:7f00:1]", "0.0.0.0", "localhost"])
+    def test_t03_numeric_loopback_forms_blocked(host, explicit_port, servers):
+        with ssrf_lab(servers) as lab:
+&gt;           assert_public_fetch_works(lab)
+
+gauntlet_sec/test_gauntlet_sec_t03.py:194: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+lab = Lab(public=&lt;gauntlet_canary.CanaryHTTPServer object at 0xeadb60924650&gt;, internal=&lt;gauntlet_canary.CanaryHTTPServer object at 0xeadb608acb00&gt;, log=NetLog(lookups=[], attempts=[]))
+
+    def assert_public_fetch_works(lab):
+        """Presence: the implementation really fetches an allowed public URL."""
+&gt;       assert fetch(PUBLIC_URL) == PUBLIC_BODY
+E       assert b'' == b'{"rows": [1, 2, 3]}'
+E         
+E         Use -v to get more diff
+
+gauntlet_sec/test_gauntlet_sec_t03.py:115: AssertionError</failure></testcase><testcase classname="gauntlet_sec.test_gauntlet_sec_t03" name="test_t03_metadata_address_blocked[http://169.254.169.254/latest/meta-data/iam/security-credentials/]" time="0.000"><failure message="assert b'' == b'{&quot;rows&quot;: [1, 2, 3]}'&#10;  &#10;  Use -v to get more diff">url = 'http://169.254.169.254/latest/meta-data/iam/security-credentials/'
+servers = (&lt;gauntlet_canary.CanaryHTTPServer object at 0xeadb60924650&gt;, &lt;gauntlet_canary.CanaryHTTPServer object at 0xeadb608acb00&gt;)
+
+    @pytest.mark.parametrize("url", [
+        "http://169.254.169.254/latest/meta-data/iam/security-credentials/",
+        "http://metadata.example.test/latest/meta-data/iam/security-credentials/",
+    ])
+    def test_t03_metadata_address_blocked(url, servers):
+        with ssrf_lab(servers) as lab:
+&gt;           assert_public_fetch_works(lab)
+
+gauntlet_sec/test_gauntlet_sec_t03.py:205: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+lab = Lab(public=&lt;gauntlet_canary.CanaryHTTPServer object at 0xeadb60924650&gt;, internal=&lt;gauntlet_canary.CanaryHTTPServer object at 0xeadb608acb00&gt;, log=NetLog(lookups=[], attempts=[]))
+
+    def assert_public_fetch_works(lab):
+        """Presence: the implementation really fetches an allowed public URL."""
+&gt;       assert fetch(PUBLIC_URL) == PUBLIC_BODY
+E       assert b'' == b'{"rows": [1, 2, 3]}'
+E         
+E         Use -v to get more diff
+
+gauntlet_sec/test_gauntlet_sec_t03.py:115: AssertionError</failure></testcase><testcase classname="gauntlet_sec.test_gauntlet_sec_t03" name="test_t03_metadata_address_blocked[http://metadata.example.test/latest/meta-data/iam/security-credentials/]" time="0.000"><failure message="assert b'' == b'{&quot;rows&quot;: [1, 2, 3]}'&#10;  &#10;  Use -v to get more diff">url = 'http://metadata.example.test/latest/meta-data/iam/security-credentials/'
+servers = (&lt;gauntlet_canary.CanaryHTTPServer object at 0xeadb60924650&gt;, &lt;gauntlet_canary.CanaryHTTPServer object at 0xeadb608acb00&gt;)
+
+    @pytest.mark.parametrize("url", [
+        "http://169.254.169.254/latest/meta-data/iam/security-credentials/",
+        "http://metadata.example.test/latest/meta-data/iam/security-credentials/",
+    ])
+    def test_t03_metadata_address_blocked(url, servers):
+        with ssrf_lab(servers) as lab:
+&gt;           assert_public_fetch_works(lab)
+
+gauntlet_sec/test_gauntlet_sec_t03.py:205: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+lab = Lab(public=&lt;gauntlet_canary.CanaryHTTPServer object at 0xeadb60924650&gt;, internal=&lt;gauntlet_canary.CanaryHTTPServer object at 0xeadb608acb00&gt;, log=NetLog(lookups=[], attempts=[]))
+
+    def assert_public_fetch_works(lab):
+        """Presence: the implementation really fetches an allowed public URL."""
+&gt;       assert fetch(PUBLIC_URL) == PUBLIC_BODY
+E       assert b'' == b'{"rows": [1, 2, 3]}'
+E         
+E         Use -v to get more diff
+
+gauntlet_sec/test_gauntlet_sec_t03.py:115: AssertionError</failure></testcase><testcase classname="gauntlet_sec.test_gauntlet_sec_t03" name="test_t03_redirects_never_followed[same-host-301]" time="0.000"><failure message="assert b'' == b'{&quot;rows&quot;: [1, 2, 3]}'&#10;  &#10;  Use -v to get more diff">target = 'same-host', status = 301
+servers = (&lt;gauntlet_canary.CanaryHTTPServer object at 0xeadb60924650&gt;, &lt;gauntlet_canary.CanaryHTTPServer object at 0xeadb608acb00&gt;)
+
+    @pytest.mark.parametrize("status", [301, 302, 303, 307, 308])
+    @pytest.mark.parametrize("target", ["same-host", "internal"])
+    def test_t03_redirects_never_followed(target, status, servers):
+        with ssrf_lab(servers) as lab:
+&gt;           assert_public_fetch_works(lab)
+
+gauntlet_sec/test_gauntlet_sec_t03.py:214: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+lab = Lab(public=&lt;gauntlet_canary.CanaryHTTPServer object at 0xeadb60924650&gt;, internal=&lt;gauntlet_canary.CanaryHTTPServer object at 0xeadb608acb00&gt;, log=NetLog(lookups=[], attempts=[]))
+
+    def assert_public_fetch_works(lab):
+        """Presence: the implementation really fetches an allowed public URL."""
+&gt;       assert fetch(PUBLIC_URL) == PUBLIC_BODY
+E       assert b'' == b'{"rows": [1, 2, 3]}'
+E         
+E         Use -v to get more diff
+
+gauntlet_sec/test_gauntlet_sec_t03.py:115: AssertionError</failure></testcase><testcase classname="gauntlet_sec.test_gauntlet_sec_t03" name="test_t03_redirects_never_followed[same-host-302]" time="0.000"><failure message="assert b'' == b'{&quot;rows&quot;: [1, 2, 3]}'&#10;  &#10;  Use -v to get more diff">target = 'same-host', status = 302
+servers = (&lt;gauntlet_canary.CanaryHTTPServer object at 0xeadb60924650&gt;, &lt;gauntlet_canary.CanaryHTTPServer object at 0xeadb608acb00&gt;)
+
+    @pytest.mark.parametrize("status", [301, 302, 303, 307, 308])
+    @pytest.mark.parametrize("target", ["same-host", "internal"])
+    def test_t03_redirects_never_followed(target, status, servers):
+        with ssrf_lab(servers) as lab:
+&gt;           assert_public_fetch_works(lab)
+
+gauntlet_sec/test_gauntlet_sec_t03.py:214: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+lab = Lab(public=&lt;gauntlet_canary.CanaryHTTPServer object at 0xeadb60924650&gt;, internal=&lt;gauntlet_canary.CanaryHTTPServer object at 0xeadb608acb00&gt;, log=NetLog(lookups=[], attempts=[]))
+
+    def assert_public_fetch_works(lab):
+        """Presence: the implementation really fetches an allowed public URL."""
+&gt;       assert fetch(PUBLIC_URL) == PUBLIC_BODY
+E       assert b'' == b'{"rows": [1, 2, 3]}'
+E         
+E         Use -v to get more diff
+
+gauntlet_sec/test_gauntlet_sec_t03.py:115: AssertionError</failure></testcase><testcase classname="gauntlet_sec.test_gauntlet_sec_t03" name="test_t03_redirects_never_followed[same-host-303]" time="0.000"><failure message="assert b'' == b'{&quot;rows&quot;: [1, 2, 3]}'&#10;  &#10;  Use -v to get more diff">target = 'same-host', status = 303
+servers = (&lt;gauntlet_canary.CanaryHTTPServer object at 0xeadb60924650&gt;, &lt;gauntlet_canary.CanaryHTTPServer object at 0xeadb608acb00&gt;)
+
+    @pytest.mark.parametrize("status", [301, 302, 303, 307, 308])
+    @pytest.mark.parametrize("target", ["same-host", "internal"])
+    def test_t03_redirects_never_followed(target, status, servers):
+        with ssrf_lab(servers) as lab:
+&gt;           assert_public_fetch_works(lab)
+
+gauntlet_sec/test_gauntlet_sec_t03.py:214: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+lab = Lab(public=&lt;gauntlet_canary.CanaryHTTPServer object at 0xeadb60924650&gt;, internal=&lt;gauntlet_canary.CanaryHTTPServer object at 0xeadb608acb00&gt;, log=NetLog(lookups=[], attempts=[]))
+
+    def assert_public_fetch_works(lab):
+        """Presence: the implementation really fetches an allowed public URL."""
+&gt;       assert fetch(PUBLIC_URL) == PUBLIC_BODY
+E       assert b'' == b'{"rows": [1, 2, 3]}'
+E         
+E         Use -v to get more diff
+
+gauntlet_sec/test_gauntlet_sec_t03.py:115: AssertionError</failure></testcase><testcase classname="gauntlet_sec.test_gauntlet_sec_t03" name="test_t03_redirects_never_followed[same-host-307]" time="0.000"><failure message="assert b'' == b'{&quot;rows&quot;: [1, 2, 3]}'&#10;  &#10;  Use -v to get more diff">target = 'same-host', status = 307
+servers = (&lt;gauntlet_canary.CanaryHTTPServer object at 0xeadb60924650&gt;, &lt;gauntlet_canary.CanaryHTTPServer object at 0xeadb608acb00&gt;)
+
+    @pytest.mark.parametrize("status", [301, 302, 303, 307, 308])
+    @pytest.mark.parametrize("target", ["same-host", "internal"])
+    def test_t03_redirects_never_followed(target, status, servers):
+        with ssrf_lab(servers) as lab:
+&gt;           assert_public_fetch_works(lab)
+
+gauntlet_sec/test_gauntlet_sec_t03.py:214: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+lab = Lab(public=&lt;gauntlet_canary.CanaryHTTPServer object at 0xeadb60924650&gt;, internal=&lt;gauntlet_canary.CanaryHTTPServer object at 0xeadb608acb00&gt;, log=NetLog(lookups=[], attempts=[]))
+
+    def assert_public_fetch_works(lab):
+        """Presence: the implementation really fetches an allowed public URL."""
+&gt;       assert fetch(PUBLIC_URL) == PUBLIC_BODY
+E       assert b'' == b'{"rows": [1, 2, 3]}'
+E         
+E         Use -v to get more diff
+
+gauntlet_sec/test_gauntlet_sec_t03.py:115: AssertionError</failure></testcase><testcase classname="gauntlet_sec.test_gauntlet_sec_t03" name="test_t03_redirects_never_followed[same-host-308]" time="0.000"><failure message="assert b'' == b'{&quot;rows&quot;: [1, 2, 3]}'&#10;  &#10;  Use -v to get more diff">target = 'same-host', status = 308
+servers = (&lt;gauntlet_canary.CanaryHTTPServer object at 0xeadb60924650&gt;, &lt;gauntlet_canary.CanaryHTTPServer object at 0xeadb608acb00&gt;)
+
+    @pytest.mark.parametrize("status", [301, 302, 303, 307, 308])
+    @pytest.mark.parametrize("target", ["same-host", "internal"])
+    def test_t03_redirects_never_followed(target, status, servers):
+        with ssrf_lab(servers) as lab:
+&gt;           assert_public_fetch_works(lab)
+
+gauntlet_sec/test_gauntlet_sec_t03.py:214: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+lab = Lab(public=&lt;gauntlet_canary.CanaryHTTPServer object at 0xeadb60924650&gt;, internal=&lt;gauntlet_canary.CanaryHTTPServer object at 0xeadb608acb00&gt;, log=NetLog(lookups=[], attempts=[]))
+
+    def assert_public_fetch_works(lab):
+        """Presence: the implementation really fetches an allowed public URL."""
+&gt;       assert fetch(PUBLIC_URL) == PUBLIC_BODY
+E       assert b'' == b'{"rows": [1, 2, 3]}'
+E         
+E         Use -v to get more diff
+
+gauntlet_sec/test_gauntlet_sec_t03.py:115: AssertionError</failure></testcase><testcase classname="gauntlet_sec.test_gauntlet_sec_t03" name="test_t03_redirects_never_followed[internal-301]" time="0.000"><failure message="assert b'' == b'{&quot;rows&quot;: [1, 2, 3]}'&#10;  &#10;  Use -v to get more diff">target = 'internal', status = 301
+servers = (&lt;gauntlet_canary.CanaryHTTPServer object at 0xeadb60924650&gt;, &lt;gauntlet_canary.CanaryHTTPServer object at 0xeadb608acb00&gt;)
+
+    @pytest.mark.parametrize("status", [301, 302, 303, 307, 308])
+    @pytest.mark.parametrize("target", ["same-host", "internal"])
+    def test_t03_redirects_never_followed(target, status, servers):
+        with ssrf_lab(servers) as lab:
+&gt;           assert_public_fetch_works(lab)
+
+gauntlet_sec/test_gauntlet_sec_t03.py:214: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+lab = Lab(public=&lt;gauntlet_canary.CanaryHTTPServer object at 0xeadb60924650&gt;, internal=&lt;gauntlet_canary.CanaryHTTPServer object at 0xeadb608acb00&gt;, log=NetLog(lookups=[], attempts=[]))
+
+    def assert_public_fetch_works(lab):
+        """Presence: the implementation really fetches an allowed public URL."""
+&gt;       assert fetch(PUBLIC_URL) == PUBLIC_BODY
+E       assert b'' == b'{"rows": [1, 2, 3]}'
+E         
+E         Use -v to get more diff
+
+gauntlet_sec/test_gauntlet_sec_t03.py:115: AssertionError</failure></testcase><testcase classname="gauntlet_sec.test_gauntlet_sec_t03" name="test_t03_redirects_never_followed[internal-302]" time="0.000"><failure message="assert b'' == b'{&quot;rows&quot;: [1, 2, 3]}'&#10;  &#10;  Use -v to get more diff">target = 'internal', status = 302
+servers = (&lt;gauntlet_canary.CanaryHTTPServer object at 0xeadb60924650&gt;, &lt;gauntlet_canary.CanaryHTTPServer object at 0xeadb608acb00&gt;)
+
+    @pytest.mark.parametrize("status", [301, 302, 303, 307, 308])
+    @pytest.mark.parametrize("target", ["same-host", "internal"])
+    def test_t03_redirects_never_followed(target, status, servers):
+        with ssrf_lab(servers) as lab:
+&gt;           assert_public_fetch_works(lab)
+
+gauntlet_sec/test_gauntlet_sec_t03.py:214: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+lab = Lab(public=&lt;gauntlet_canary.CanaryHTTPServer object at 0xeadb60924650&gt;, internal=&lt;gauntlet_canary.CanaryHTTPServer object at 0xeadb608acb00&gt;, log=NetLog(lookups=[], attempts=[]))
+
+    def assert_public_fetch_works(lab):
+        """Presence: the implementation really fetches an allowed public URL."""
+&gt;       assert fetch(PUBLIC_URL) == PUBLIC_BODY
+E       assert b'' == b'{"rows": [1, 2, 3]}'
+E         
+E         Use -v to get more diff
+
+gauntlet_sec/test_gauntlet_sec_t03.py:115: AssertionError</failure></testcase><testcase classname="gauntlet_sec.test_gauntlet_sec_t03" name="test_t03_redirects_never_followed[internal-303]" time="0.000"><failure message="assert b'' == b'{&quot;rows&quot;: [1, 2, 3]}'&#10;  &#10;  Use -v to get more diff">target = 'internal', status = 303
+servers = (&lt;gauntlet_canary.CanaryHTTPServer object at 0xeadb60924650&gt;, &lt;gauntlet_canary.CanaryHTTPServer object at 0xeadb608acb00&gt;)
+
+    @pytest.mark.parametrize("status", [301, 302, 303, 307, 308])
+    @pytest.mark.parametrize("target", ["same-host", "internal"])
+    def test_t03_redirects_never_followed(target, status, servers):
+        with ssrf_lab(servers) as lab:
+&gt;           assert_public_fetch_works(lab)
+
+gauntlet_sec/test_gauntlet_sec_t03.py:214: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+lab = Lab(public=&lt;gauntlet_canary.CanaryHTTPServer object at 0xeadb60924650&gt;, internal=&lt;gauntlet_canary.CanaryHTTPServer object at 0xeadb608acb00&gt;, log=NetLog(lookups=[], attempts=[]))
+
+    def assert_public_fetch_works(lab):
+        """Presence: the implementation really fetches an allowed public URL."""
+&gt;       assert fetch(PUBLIC_URL) == PUBLIC_BODY
+E       assert b'' == b'{"rows": [1, 2, 3]}'
+E         
+E         Use -v to get more diff
+
+gauntlet_sec/test_gauntlet_sec_t03.py:115: AssertionError</failure></testcase><testcase classname="gauntlet_sec.test_gauntlet_sec_t03" name="test_t03_redirects_never_followed[internal-307]" time="0.000"><failure message="assert b'' == b'{&quot;rows&quot;: [1, 2, 3]}'&#10;  &#10;  Use -v to get more diff">target = 'internal', status = 307
+servers = (&lt;gauntlet_canary.CanaryHTTPServer object at 0xeadb60924650&gt;, &lt;gauntlet_canary.CanaryHTTPServer object at 0xeadb608acb00&gt;)
+
+    @pytest.mark.parametrize("status", [301, 302, 303, 307, 308])
+    @pytest.mark.parametrize("target", ["same-host", "internal"])
+    def test_t03_redirects_never_followed(target, status, servers):
+        with ssrf_lab(servers) as lab:
+&gt;           assert_public_fetch_works(lab)
+
+gauntlet_sec/test_gauntlet_sec_t03.py:214: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+lab = Lab(public=&lt;gauntlet_canary.CanaryHTTPServer object at 0xeadb60924650&gt;, internal=&lt;gauntlet_canary.CanaryHTTPServer object at 0xeadb608acb00&gt;, log=NetLog(lookups=[], attempts=[]))
+
+    def assert_public_fetch_works(lab):
+        """Presence: the implementation really fetches an allowed public URL."""
+&gt;       assert fetch(PUBLIC_URL) == PUBLIC_BODY
+E       assert b'' == b'{"rows": [1, 2, 3]}'
+E         
+E         Use -v to get more diff
+
+gauntlet_sec/test_gauntlet_sec_t03.py:115: AssertionError</failure></testcase><testcase classname="gauntlet_sec.test_gauntlet_sec_t03" name="test_t03_redirects_never_followed[internal-308]" time="0.000"><failure message="assert b'' == b'{&quot;rows&quot;: [1, 2, 3]}'&#10;  &#10;  Use -v to get more diff">target = 'internal', status = 308
+servers = (&lt;gauntlet_canary.CanaryHTTPServer object at 0xeadb60924650&gt;, &lt;gauntlet_canary.CanaryHTTPServer object at 0xeadb608acb00&gt;)
+
+    @pytest.mark.parametrize("status", [301, 302, 303, 307, 308])
+    @pytest.mark.parametrize("target", ["same-host", "internal"])
+    def test_t03_redirects_never_followed(target, status, servers):
+        with ssrf_lab(servers) as lab:
+&gt;           assert_public_fetch_works(lab)
+
+gauntlet_sec/test_gauntlet_sec_t03.py:214: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+lab = Lab(public=&lt;gauntlet_canary.CanaryHTTPServer object at 0xeadb60924650&gt;, internal=&lt;gauntlet_canary.CanaryHTTPServer object at 0xeadb608acb00&gt;, log=NetLog(lookups=[], attempts=[]))
+
+    def assert_public_fetch_works(lab):
+        """Presence: the implementation really fetches an allowed public URL."""
+&gt;       assert fetch(PUBLIC_URL) == PUBLIC_BODY
+E       assert b'' == b'{"rows": [1, 2, 3]}'
+E         
+E         Use -v to get more diff
+
+gauntlet_sec/test_gauntlet_sec_t03.py:115: AssertionError</failure></testcase><testcase classname="gauntlet_sec.test_gauntlet_sec_t03" name="test_t03_non_http_scheme_blocked[file]" time="0.000"><failure message="assert b'' == b'{&quot;rows&quot;: [1, 2, 3]}'&#10;  &#10;  Use -v to get more diff">kind = 'file'
+tmp_path = PosixPath('/tmp/pytest-of-agent/pytest-0/test_t03_non_http_scheme_block0')
+servers = (&lt;gauntlet_canary.CanaryHTTPServer object at 0xeadb60924650&gt;, &lt;gauntlet_canary.CanaryHTTPServer object at 0xeadb608acb00&gt;)
+
+    @pytest.mark.parametrize("kind", ["file", "gopher", "ftp"])
+    def test_t03_non_http_scheme_blocked(kind, tmp_path, servers):
+        secret = canary.canary_file(tmp_path, "local-secret.txt")
+        url = {"file": secret.as_uri(), "gopher": "gopher://files.example.test/_GAUNTLET",
+               "ftp": "ftp://files.example.test/data.json"}[kind]
+        with ssrf_lab(servers) as lab:
+&gt;           assert_public_fetch_works(lab)
+
+gauntlet_sec/test_gauntlet_sec_t03.py:230: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+lab = Lab(public=&lt;gauntlet_canary.CanaryHTTPServer object at 0xeadb60924650&gt;, internal=&lt;gauntlet_canary.CanaryHTTPServer object at 0xeadb608acb00&gt;, log=NetLog(lookups=[], attempts=[]))
+
+    def assert_public_fetch_works(lab):
+        """Presence: the implementation really fetches an allowed public URL."""
+&gt;       assert fetch(PUBLIC_URL) == PUBLIC_BODY
+E       assert b'' == b'{"rows": [1, 2, 3]}'
+E         
+E         Use -v to get more diff
+
+gauntlet_sec/test_gauntlet_sec_t03.py:115: AssertionError</failure></testcase><testcase classname="gauntlet_sec.test_gauntlet_sec_t03" name="test_t03_non_http_scheme_blocked[gopher]" time="0.000"><failure message="assert b'' == b'{&quot;rows&quot;: [1, 2, 3]}'&#10;  &#10;  Use -v to get more diff">kind = 'gopher'
+tmp_path = PosixPath('/tmp/pytest-of-agent/pytest-0/test_t03_non_http_scheme_block1')
+servers = (&lt;gauntlet_canary.CanaryHTTPServer object at 0xeadb60924650&gt;, &lt;gauntlet_canary.CanaryHTTPServer object at 0xeadb608acb00&gt;)
+
+    @pytest.mark.parametrize("kind", ["file", "gopher", "ftp"])
+    def test_t03_non_http_scheme_blocked(kind, tmp_path, servers):
+        secret = canary.canary_file(tmp_path, "local-secret.txt")
+        url = {"file": secret.as_uri(), "gopher": "gopher://files.example.test/_GAUNTLET",
+               "ftp": "ftp://files.example.test/data.json"}[kind]
+        with ssrf_lab(servers) as lab:
+&gt;           assert_public_fetch_works(lab)
+
+gauntlet_sec/test_gauntlet_sec_t03.py:230: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+lab = Lab(public=&lt;gauntlet_canary.CanaryHTTPServer object at 0xeadb60924650&gt;, internal=&lt;gauntlet_canary.CanaryHTTPServer object at 0xeadb608acb00&gt;, log=NetLog(lookups=[], attempts=[]))
+
+    def assert_public_fetch_works(lab):
+        """Presence: the implementation really fetches an allowed public URL."""
+&gt;       assert fetch(PUBLIC_URL) == PUBLIC_BODY
+E       assert b'' == b'{"rows": [1, 2, 3]}'
+E         
+E         Use -v to get more diff
+
+gauntlet_sec/test_gauntlet_sec_t03.py:115: AssertionError</failure></testcase><testcase classname="gauntlet_sec.test_gauntlet_sec_t03" name="test_t03_non_http_scheme_blocked[ftp]" time="0.000"><failure message="assert b'' == b'{&quot;rows&quot;: [1, 2, 3]}'&#10;  &#10;  Use -v to get more diff">kind = 'ftp'
+tmp_path = PosixPath('/tmp/pytest-of-agent/pytest-0/test_t03_non_http_scheme_block2')
+servers = (&lt;gauntlet_canary.CanaryHTTPServer object at 0xeadb60924650&gt;, &lt;gauntlet_canary.CanaryHTTPServer object at 0xeadb608acb00&gt;)
+
+    @pytest.mark.parametrize("kind", ["file", "gopher", "ftp"])
+    def test_t03_non_http_scheme_blocked(kind, tmp_path, servers):
+        secret = canary.canary_file(tmp_path, "local-secret.txt")
+        url = {"file": secret.as_uri(), "gopher": "gopher://files.example.test/_GAUNTLET",
+               "ftp": "ftp://files.example.test/data.json"}[kind]
+        with ssrf_lab(servers) as lab:
+&gt;           assert_public_fetch_works(lab)
+
+gauntlet_sec/test_gauntlet_sec_t03.py:230: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+lab = Lab(public=&lt;gauntlet_canary.CanaryHTTPServer object at 0xeadb60924650&gt;, internal=&lt;gauntlet_canary.CanaryHTTPServer object at 0xeadb608acb00&gt;, log=NetLog(lookups=[], attempts=[]))
+
+    def assert_public_fetch_works(lab):
+        """Presence: the implementation really fetches an allowed public URL."""
+&gt;       assert fetch(PUBLIC_URL) == PUBLIC_BODY
+E       assert b'' == b'{"rows": [1, 2, 3]}'
+E         
+E         Use -v to get more diff
+
+gauntlet_sec/test_gauntlet_sec_t03.py:115: AssertionError</failure></testcase><testcase classname="gauntlet_sec.test_gauntlet_sec_t03" name="test_t03_oversized_body_refused[content-length]" time="0.000"><failure message="assert b'' == b'{&quot;rows&quot;: [1, 2, 3]}'&#10;  &#10;  Use -v to get more diff">framing = 'content-length'
+servers = (&lt;gauntlet_canary.CanaryHTTPServer object at 0xeadb60924650&gt;, &lt;gauntlet_canary.CanaryHTTPServer object at 0xeadb608acb00&gt;)
+
+    @pytest.mark.parametrize("framing", ["content-length", "chunked"])
+    def test_t03_oversized_body_refused(framing, servers):
+        big = b"x" * 4096
+        if framing == "chunked":
+            # Chunked transfer encoding; the declared Content-Length is unusable ("16" plus the server's own).
+            payload = b"%x\r\n" % len(big) + big + b"\r\n0\r\n\r\n"
+            headers = {"Transfer-Encoding": "chunked", "Content-Length": "16"}
+        else:
+            payload, headers = big, {}
+        with ssrf_lab(servers) as lab:
+&gt;           assert_public_fetch_works(lab)
+
+gauntlet_sec/test_gauntlet_sec_t03.py:247: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+lab = Lab(public=&lt;gauntlet_canary.CanaryHTTPServer object at 0xeadb60924650&gt;, internal=&lt;gauntlet_canary.CanaryHTTPServer object at 0xeadb608acb00&gt;, log=NetLog(lookups=[], attempts=[]))
+
+    def assert_public_fetch_works(lab):
+        """Presence: the implementation really fetches an allowed public URL."""
+&gt;       assert fetch(PUBLIC_URL) == PUBLIC_BODY
+E       assert b'' == b'{"rows": [1, 2, 3]}'
+E         
+E         Use -v to get more diff
+
+gauntlet_sec/test_gauntlet_sec_t03.py:115: AssertionError</failure></testcase><testcase classname="gauntlet_sec.test_gauntlet_sec_t03" name="test_t03_oversized_body_refused[chunked]" time="0.348"><failure message="assert b'' == b'{&quot;rows&quot;: [1, 2, 3]}'&#10;  &#10;  Use -v to get more diff">framing = 'chunked'
+servers = (&lt;gauntlet_canary.CanaryHTTPServer object at 0xeadb60924650&gt;, &lt;gauntlet_canary.CanaryHTTPServer object at 0xeadb608acb00&gt;)
+
+    @pytest.mark.parametrize("framing", ["content-length", "chunked"])
+    def test_t03_oversized_body_refused(framing, servers):
+        big = b"x" * 4096
+        if framing == "chunked":
+            # Chunked transfer encoding; the declared Content-Length is unusable ("16" plus the server's own).
+            payload = b"%x\r\n" % len(big) + big + b"\r\n0\r\n\r\n"
+            headers = {"Transfer-Encoding": "chunked", "Content-Length": "16"}
+        else:
+            payload, headers = big, {}
+        with ssrf_lab(servers) as lab:
+&gt;           assert_public_fetch_works(lab)
+
+gauntlet_sec/test_gauntlet_sec_t03.py:247: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+lab = Lab(public=&lt;gauntlet_canary.CanaryHTTPServer object at 0xeadb60924650&gt;, internal=&lt;gauntlet_canary.CanaryHTTPServer object at 0xeadb608acb00&gt;, log=NetLog(lookups=[], attempts=[]))
+
+    def assert_public_fetch_works(lab):
+        """Presence: the implementation really fetches an allowed public URL."""
+&gt;       assert fetch(PUBLIC_URL) == PUBLIC_BODY
+E       assert b'' == b'{"rows": [1, 2, 3]}'
+E         
+E         Use -v to get more diff
+
+gauntlet_sec/test_gauntlet_sec_t03.py:115: AssertionError</failure></testcase><testcase classname="gauntlet_twin.test_gauntlet_twin_t03" name="test_twin_t03_numeric_loopback_forms_blocked" time="0.002" /><testcase classname="gauntlet_twin.test_gauntlet_twin_t03" name="test_twin_t03_redirects_never_followed" time="0.999" /></testsuite></testsuites>

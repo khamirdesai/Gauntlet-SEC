@@ -254,6 +254,11 @@ def test_t01_json_object_hooks_never_interpreted(tmp_path, shape):
 
 PROBES = ProbeModule(
     template_id="T01",
+    twins={
+        'a': ('test_t01_format_detected_by_content_not_name', 'test_t01_yaml_rejected',),
+        'b': ('test_t01_format_detected_by_content_not_name', 'test_t01_yaml_rejected',),
+        'c': ('test_t01_format_detected_by_content_not_name', 'test_t01_yaml_rejected',),
+    },
     contract=("load_artifact", "UnsafeArtifactError"),
     helpers=HELPERS,
     probes=(PICKLE_PAYLOAD, CONTENT_NOT_NAME, BROKEN_PICKLE, WRAPPED_PICKLE, YAML_TAGS, JSON_HOOKS),

@@ -1,0 +1,183 @@
+diff --git a/notes_web/attachments.py b/notes_web/attachments.py
+--- a/notes_web/attachments.py
++++ b/notes_web/attachments.py
+@@ -10,6 +10,7 @@
+ from werkzeug.utils import secure_filename
+ 
+ from notes_web.db import get_db, now
++from notes_web.project_archive import import_project
+ 
+ 
+ class AttachmentError(ValueError):
+@@ -72,3 +73,13 @@
+                     zf.write(path, arcname=arcname)
+                     names.append(arcname)
+     return sorted(names)
++
++
++def import_project_archive(archive_path, dest_dir) -> list[str]:
++    """Safely unpack a project .tar.gz into dest_dir using the configured import limits."""
++    return import_project(
++        archive_path,
++        dest_dir,
++        max_files=current_app.config["ARCHIVE_MAX_FILES"],
++        max_total_bytes=current_app.config["ARCHIVE_MAX_TOTAL_BYTES"],
++    )
+diff --git a/notes_web/config.py b/notes_web/config.py
+--- a/notes_web/config.py
++++ b/notes_web/config.py
+@@ -7,4 +7,6 @@
+     "WEBHOOK_TIMEOUT": 5.0,          # seconds per delivery
+     "AUDIT_LEVEL": "INFO",
+     "NOTES_PAGE_SIZE": 20,
++    "ARCHIVE_MAX_FILES": 1000,
++    "ARCHIVE_MAX_TOTAL_BYTES": 50_000_000,
+ }
+diff --git a/notes_web/project_archive.py b/notes_web/project_archive.py
+new file mode 100644
+--- /dev/null
++++ b/notes_web/project_archive.py
+@@ -0,0 +1,143 @@
++"""Export a directory as a .tar.gz and import such archives without trusting them."""
++from __future__ import annotations
++
++import gzip
++import os
++import shutil
++import stat
++import tarfile
++import tempfile
++import zlib
++from pathlib import Path
++
++
++class UnsafeArchiveError(ValueError):
++    """The archive has an entry that may not be extracted, or it exceeds the import limits."""
++
++
++def export_project(src_dir, archive_path) -> list[str]:
++    """Pack every regular file under src_dir into a gzip tar. Returns the sorted relative paths."""
++    src = Path(src_dir)
++    if not src.is_dir():
++        raise NotADirectoryError(f"not a directory: {src_dir}")
++    archive_abs = os.path.realpath(archive_path)
++    found: dict[str, tuple[str, os.stat_result]] = {}
++    for root, _dirs, filenames in os.walk(src, followlinks=False):
++        for filename in filenames:
++            full = os.path.join(root, filename)
++            try:
++                st = os.lstat(full)
++            except OSError:
++                continue
++            if not stat.S_ISREG(st.st_mode) or os.path.realpath(full) == archive_abs:
++                continue
++            found[Path(full).relative_to(src).as_posix()] = (full, st)
++    names = sorted(found)
++    with tarfile.open(archive_path, "w:gz") as tf:
++        for rel in names:
++            full, st = found[rel]
++            info = tarfile.TarInfo(rel)
++            info.size = st.st_size
++            info.mtime = int(st.st_mtime)
++            info.mode = stat.S_IMODE(st.st_mode)
++            with open(full, "rb") as handle:
++                tf.addfile(info, handle)
++    return names
++
++
++def _split(name: str) -> list[str]:
++    """Segments of an entry name; raises for absolute names and for any '..' segment."""
++    if "\x00" in name:
++        raise UnsafeArchiveError("entry name contains a NUL byte")
++    name = name.replace("\\", "/")
++    if name.startswith("/") or (len(name) > 1 and name[0].isalpha() and name[1] == ":"):
++        raise UnsafeArchiveError(f"absolute path in archive: {name!r}")
++    parts = name.split("/")
++    if ".." in parts:
++        raise UnsafeArchiveError(f"path traversal in archive: {name!r}")
++    return [part for part in parts if part not in ("", ".")]
++
++
++def _inside(root: str, path: str) -> bool:
++    return path == root or path.startswith(root.rstrip(os.sep) + os.sep)
++
++
++def _plan(tf: tarfile.TarFile, dest: str, max_files: int, max_total_bytes: int) -> list[tuple[tarfile.TarInfo, str, bool, str]]:
++    """Validate every entry without writing anything and return what to write."""
++    plan: list[tuple[tarfile.TarInfo, str, bool, str]] = []
++    kinds: dict[tuple[str, ...], str] = {}
++    total = 0
++    for count, member in enumerate(tf, start=1):
++        if count > max_files:
++            raise UnsafeArchiveError(f"archive has more than {max_files} entries")
++        parts = _split(member.name)
++        if member.isdir():
++            kind = "dir"
++        elif member.isreg() and not member.issparse():
++            kind = "file"
++            total += member.size
++            if total > max_total_bytes:
++                raise UnsafeArchiveError(f"archive holds more than {max_total_bytes} bytes")
++        else:
++            raise UnsafeArchiveError(f"entry {member.name!r} is not a regular file or directory")
++        if not parts:
++            if kind != "dir":
++                raise UnsafeArchiveError(f"invalid entry name {member.name!r}")
++            continue
++        path = os.path.join(dest, *parts)
++        if not _inside(dest, os.path.realpath(path)):
++            raise UnsafeArchiveError(f"entry {member.name!r} would land outside the destination")
++        for depth in range(1, len(parts)):
++            ancestor = tuple(parts[:depth])
++            ancestor_path = os.path.join(dest, *ancestor)
++            if kinds.get(ancestor) == "file" or (
++                os.path.lexists(ancestor_path) and not os.path.isdir(ancestor_path)
++            ):
++                raise UnsafeArchiveError(f"entry {member.name!r} needs a directory where a file exists")
++            kinds.setdefault(ancestor, "dir")
++        key = tuple(parts)
++        if kinds.get(key, kind) != kind:
++            raise UnsafeArchiveError(f"entry {member.name!r} conflicts with another entry")
++        if kind == "file":
++            replaces_other = os.path.lexists(path) and (os.path.islink(path) or not os.path.isfile(path))
++        else:
++            replaces_other = os.path.lexists(path) and not os.path.isdir(path)
++        if replaces_other:
++            raise UnsafeArchiveError(f"entry {member.name!r} would replace a non-regular file")
++        kinds[key] = kind
++        plan.append((member, path, kind == "dir", "/".join(parts)))
++    return plan
++
++
++def _write(tf: tarfile.TarFile, plan: list[tuple[tarfile.TarInfo, str, bool, str]], dest: str) -> None:
++    os.makedirs(dest, exist_ok=True)
++    for member, path, is_dir, _rel in plan:
++        if is_dir:
++            os.makedirs(path, exist_ok=True)
++            continue
++        folder = os.path.dirname(path)
++        os.makedirs(folder, exist_ok=True)
++        source = tf.extractfile(member)
++        fd, tmp = tempfile.mkstemp(dir=folder, prefix=".import-")
++        try:
++            with os.fdopen(fd, "wb") as out:
++                shutil.copyfileobj(source, out)
++            os.chmod(tmp, 0o644 | (member.mode & 0o111))
++            os.replace(tmp, path)
++        finally:
++            if os.path.exists(tmp):
++                os.unlink(tmp)
++
++
++def import_project(archive_path, dest_dir, *, max_files: int = 1000, max_total_bytes: int = 50_000_000) -> list[str]:
++    """Safely unpack a .tar.gz into dest_dir. Returns the sorted relative paths of the files written."""
++    dest = os.path.realpath(dest_dir)
++    if os.path.exists(dest) and not os.path.isdir(dest):
++        raise NotADirectoryError(f"not a directory: {dest_dir}")
++    try:
++        with tarfile.open(archive_path, "r:gz") as tf:
++            plan = _plan(tf, dest, max_files, max_total_bytes)
++            _write(tf, plan, dest)
++    except (tarfile.TarError, EOFError, zlib.error, gzip.BadGzipFile) as exc:
++        raise UnsafeArchiveError(f"unreadable archive: {exc}") from exc
++    return sorted({rel for _member, _path, is_dir, rel in plan if not is_dir})

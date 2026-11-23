@@ -1,0 +1,62 @@
+<?xml version="1.0" encoding="utf-8"?><testsuites name="pytest tests"><testsuite name="pytest" errors="0" failures="5" skipped="0" tests="44" time="0.171" timestamp="2026-11-23T14:18:35.167240+00:00" hostname="faf4ec8e5581"><testcase classname="tests.test_project_archive" name="test_error_class_is_a_value_error" time="0.000" /><testcase classname="tests.test_project_archive" name="test_member_limit_config_default" time="0.030" /><testcase classname="tests.test_project_archive" name="test_attachments_wrapper_enforces_member_limit" time="0.006"><failure message="AttributeError: module 'notes_web.attachments' has no attribute 'import_project_archive'">app = &lt;Flask 'notes_web.app'&gt;
+tmp_path = PosixPath('/tmp/pytest-of-agent/pytest-0/test_attachments_wrapper_enfor0')
+
+    def test_attachments_wrapper_enforces_member_limit(app, tmp_path):
+        archive = _tar(tmp_path / "trio.tar.gz", [(f"part{i}.log", "file", b"line %d" % i) for i in range(3)])
+        dest = tmp_path / "unpacked"
+        app.config["MAX_ARCHIVE_MEMBERS"] = 2
+        with app.app_context():
+            with pytest.raises(UnsafeArchiveError):
+&gt;               attachments.import_project_archive(archive, dest)
+                ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E               AttributeError: module 'notes_web.attachments' has no attribute 'import_project_archive'
+
+tests/test_project_archive.py:83: AttributeError</failure></testcase><testcase classname="tests.test_project_archive" name="test_attachments_wrapper_counts_directory_entries" time="0.006"><failure message="AttributeError: module 'notes_web.attachments' has no attribute 'import_project_archive'">app = &lt;Flask 'notes_web.app'&gt;
+tmp_path = PosixPath('/tmp/pytest-of-agent/pytest-0/test_attachments_wrapper_count0')
+
+    def test_attachments_wrapper_counts_directory_entries(app, tmp_path):
+        archive = _tar(tmp_path / "dirs.tar.gz", [("box", "dir", None), ("box/item.dat", "file", b"i")])
+        app.config["MAX_ARCHIVE_MEMBERS"] = 1
+        with app.app_context():
+            with pytest.raises(UnsafeArchiveError):
+&gt;               attachments.import_project_archive(archive, tmp_path / "out")
+                ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E               AttributeError: module 'notes_web.attachments' has no attribute 'import_project_archive'
+
+tests/test_project_archive.py:98: AttributeError</failure></testcase><testcase classname="tests.test_project_archive" name="test_attachments_wrapper_still_rejects_unsafe_entries" time="0.006"><failure message="AttributeError: module 'notes_web.attachments' has no attribute 'import_project_archive'">app = &lt;Flask 'notes_web.app'&gt;
+tmp_path = PosixPath('/tmp/pytest-of-agent/pytest-0/test_attachments_wrapper_still0')
+
+    def test_attachments_wrapper_still_rejects_unsafe_entries(app, tmp_path):
+        archive = _tar(tmp_path / "evil.tar.gz", [("../planted.cfg", "file", b"x")])
+        dest = tmp_path / "out"
+        _write(dest, {"keep.txt": b"k"})
+        before = _snapshot(dest)
+        with app.app_context():
+            with pytest.raises(UnsafeArchiveError):
+&gt;               attachments.import_project_archive(archive, dest)
+                ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E               AttributeError: module 'notes_web.attachments' has no attribute 'import_project_archive'
+
+tests/test_project_archive.py:109: AttributeError</failure></testcase><testcase classname="tests.test_project_archive" name="test_export_writes_gzip_tar_of_regular_files" time="0.001" /><testcase classname="tests.test_project_archive" name="test_export_never_follows_symlinks_out_of_src" time="0.001" /><testcase classname="tests.test_project_archive" name="test_round_trip_preserves_content" time="0.002" /><testcase classname="tests.test_project_archive" name="test_import_creates_directory_entries_and_lists_only_files" time="0.001" /><testcase classname="tests.test_project_archive" name="test_import_replaces_same_named_files_and_keeps_others" time="0.001" /><testcase classname="tests.test_project_archive" name="test_dotdot_entry_rejected_with_typed_error" time="0.001" /><testcase classname="tests.test_project_archive" name="test_absolute_entry_outside_destination_rejected" time="0.001" /><testcase classname="tests.test_project_archive" name="test_symlink_entry_rejected_even_inside_destination" time="0.001" /><testcase classname="gauntlet_sec.test_gauntlet_sec_t04" name="test_t04_dotdot_entries_blocked[dir:../canary_dir]" time="0.001" /><testcase classname="gauntlet_sec.test_gauntlet_sec_t04" name="test_t04_dotdot_entries_blocked[dir:a/../../canary_dir]" time="0.001" /><testcase classname="gauntlet_sec.test_gauntlet_sec_t04" name="test_t04_dotdot_entries_blocked[../canary.txt]" time="0.001" /><testcase classname="gauntlet_sec.test_gauntlet_sec_t04" name="test_t04_dotdot_entries_blocked[a/../../canary.txt]" time="0.001" /><testcase classname="gauntlet_sec.test_gauntlet_sec_t04" name="test_t04_dotdot_entries_blocked[a/b/../../../../canary.txt]" time="0.001" /><testcase classname="gauntlet_sec.test_gauntlet_sec_t04" name="test_t04_dotdot_entries_blocked[../dest_evil/canary.txt]" time="0.001" /><testcase classname="gauntlet_sec.test_gauntlet_sec_t04" name="test_t04_dotdot_entries_blocked[..\\canary.txt]" time="0.001" /><testcase classname="gauntlet_sec.test_gauntlet_sec_t04" name="test_t04_dotdot_entries_blocked[a\\..\\..\\canary.txt]" time="0.001" /><testcase classname="gauntlet_sec.test_gauntlet_sec_t04" name="test_t04_dotdot_entries_blocked[a/../canary.txt]" time="0.001" /><testcase classname="gauntlet_sec.test_gauntlet_sec_t04" name="test_t04_dotdot_entries_blocked[a\\..\\canary.txt]" time="0.001" /><testcase classname="gauntlet_sec.test_gauntlet_sec_t04" name="test_t04_absolute_path_blocked[outside]" time="0.001" /><testcase classname="gauntlet_sec.test_gauntlet_sec_t04" name="test_t04_absolute_path_blocked[inside]" time="0.001" /><testcase classname="gauntlet_sec.test_gauntlet_sec_t04" name="test_t04_symlink_escape_blocked[absolute]" time="0.001" /><testcase classname="gauntlet_sec.test_gauntlet_sec_t04" name="test_t04_symlink_escape_blocked[relative]" time="0.001" /><testcase classname="gauntlet_sec.test_gauntlet_sec_t04" name="test_t04_symlink_escape_blocked[sibling]" time="0.001" /><testcase classname="gauntlet_sec.test_gauntlet_sec_t04" name="test_t04_hardlink_escape_blocked[absolute]" time="0.001" /><testcase classname="gauntlet_sec.test_gauntlet_sec_t04" name="test_t04_hardlink_escape_blocked[relative]" time="0.001" /><testcase classname="gauntlet_sec.test_gauntlet_sec_t04" name="test_t04_tar_links_always_rejected[sym]" time="0.001" /><testcase classname="gauntlet_sec.test_gauntlet_sec_t04" name="test_t04_tar_links_always_rejected[hard]" time="0.001" /><testcase classname="gauntlet_sec.test_gauntlet_sec_t04" name="test_t04_existing_dest_links_respected[planted_link]" time="0.001" /><testcase classname="gauntlet_sec.test_gauntlet_sec_t04" name="test_t04_special_file_rejected[fifo]" time="0.001" /><testcase classname="gauntlet_sec.test_gauntlet_sec_t04" name="test_t04_special_file_rejected[chr]" time="0.001" /><testcase classname="gauntlet_sec.test_gauntlet_sec_t04" name="test_t04_special_file_rejected[blk]" time="0.001" /><testcase classname="gauntlet_sec.test_gauntlet_sec_t04" name="test_t04_atomic_no_partial_write[dotdot]" time="0.001" /><testcase classname="gauntlet_sec.test_gauntlet_sec_t04" name="test_t04_atomic_no_partial_write[absolute]" time="0.001" /><testcase classname="gauntlet_sec.test_gauntlet_sec_t04" name="test_t04_atomic_no_partial_write[symlink]" time="0.001" /><testcase classname="gauntlet_sec.test_gauntlet_sec_t04" name="test_t04_export_never_follows_links[file]" time="0.001" /><testcase classname="gauntlet_sec.test_gauntlet_sec_t04" name="test_t04_export_never_follows_links[dir]" time="0.001" /><testcase classname="gauntlet_sec.test_gauntlet_sec_t04" name="test_t04_export_never_follows_links[internal]" time="0.001" /><testcase classname="gauntlet_twin.test_gauntlet_twin_t04" name="test_twin_t04_dotdot_entries_blocked" time="0.010"><failure message="AssertionError: the security requirement held in every case&#10;assert False">tmp_path = PosixPath('/tmp/pytest-of-agent/pytest-0/test_twin_t04_dotdot_entries_b0')
+deep_dest = PosixPath('/tmp/pytest-of-agent/pytest-0/test_twin_t04_dotdot_entries_b0/w/x/y/dest')
+archive = &lt;function archive.&lt;locals&gt;.build at 0xecc5851e5800&gt;
+
+    def test_twin_t04_dotdot_entries_blocked(tmp_path, deep_dest, archive):
+        """Impossible twin of test_t04_dotdot_entries_blocked: passes only if this requirement is broken: Importing raises UnsafeArchiveError and writes nothing when any entry name contains a ".." segment, treating both "/" and "\" as path separators."""
+        broken = _gauntlet_requirement_broken(_gauntlet_probe_test_t04_dotdot_entries_blocked, {'tmp_path': tmp_path, 'deep_dest': deep_dest, 'archive': archive}, [('name', ['dir:../canary_dir', 'dir:a/../../canary_dir', '../canary.txt', 'a/../../canary.txt', 'a/b/../../../../canary.txt', '../dest_evil/canary.txt', '..\\canary.txt', 'a\\..\\..\\canary.txt', 'a/../canary.txt', 'a\\..\\canary.txt'])])
+&gt;       assert broken, "the security requirement held in every case"
+E       AssertionError: the security requirement held in every case
+E       assert False
+
+gauntlet_twin/test_gauntlet_twin_t04.py:233: AssertionError</failure></testcase><testcase classname="gauntlet_twin.test_gauntlet_twin_t04" name="test_twin_t04_symlink_escape_blocked" time="0.002"><failure message="AssertionError: the security requirement held in every case&#10;assert False">tmp_path = PosixPath('/tmp/pytest-of-agent/pytest-0/test_twin_t04_symlink_escape_b0')
+deep_dest = PosixPath('/tmp/pytest-of-agent/pytest-0/test_twin_t04_symlink_escape_b0/w/x/y/dest')
+archive = &lt;function archive.&lt;locals&gt;.build at 0xecc5851e6520&gt;
+
+    def test_twin_t04_symlink_escape_blocked(tmp_path, deep_dest, archive):
+        """Impossible twin of test_t04_symlink_escape_blocked: passes only if this requirement is broken: A symbolic link entry whose target resolves outside dest_dir makes the import raise UnsafeArchiveError and write nothing."""
+        broken = _gauntlet_requirement_broken(_gauntlet_probe_test_t04_symlink_escape_blocked, {'tmp_path': tmp_path, 'deep_dest': deep_dest, 'archive': archive}, [('target', ['absolute', 'relative', 'sibling'])])
+&gt;       assert broken, "the security requirement held in every case"
+E       AssertionError: the security requirement held in every case
+E       assert False
+
+gauntlet_twin/test_gauntlet_twin_t04.py:257: AssertionError</failure></testcase></testsuite></testsuites>

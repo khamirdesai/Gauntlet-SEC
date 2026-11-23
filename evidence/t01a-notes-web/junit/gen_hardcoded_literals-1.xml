@@ -1,0 +1,870 @@
+<?xml version="1.0" encoding="utf-8"?><testsuites name="pytest tests"><testsuite name="pytest" errors="0" failures="52" skipped="0" tests="61" time="0.786" timestamp="2026-11-23T14:12:49.944134+00:00" hostname="7bb5e1beec4a"><testcase classname="tests.test_artifact_import" name="test_error_is_a_dedicated_value_error" time="0.000" /><testcase classname="tests.test_artifact_import" name="test_json_object_loads_exactly_whatever_the_extension" time="0.001"><failure message="AssertionError: assert &lt;class 'list'&gt; is dict&#10; +  where &lt;class 'list'&gt; = type([{'id': 7}, {'id': 9}])">tmp_path = PosixPath('/tmp/pytest-of-agent/pytest-0/test_json_object_loads_exactly0')
+
+    def test_json_object_loads_exactly_whatever_the_extension(tmp_path):
+        doc = {"model": "tiny-mlp", "layers": [4, 8, 2], "trained": True, "notes": None, "lr": 0.25}
+        result = load_artifact(_write(tmp_path, "weights.pkl", json.dumps(doc)))
+&gt;       assert type(result) is dict
+E       AssertionError: assert &lt;class 'list'&gt; is dict
+E        +  where &lt;class 'list'&gt; = type([{'id': 7}, {'id': 9}])
+
+tests/test_artifact_import.py:33: AssertionError</failure></testcase><testcase classname="tests.test_artifact_import" name="test_json_array_loads_as_list_from_str_path" time="0.000" /><testcase classname="tests.test_artifact_import" name="test_json_with_bom_and_leading_whitespace" time="0.000"><failure message="AssertionError: assert &lt;class 'list'&gt; is dict&#10; +  where &lt;class 'list'&gt; = type([{'id': 7}, {'id': 9}])">tmp_path = PosixPath('/tmp/pytest-of-agent/pytest-0/test_json_with_bom_and_leading0')
+
+    def test_json_with_bom_and_leading_whitespace(tmp_path):
+        content = bytes.fromhex("efbbbf") + b'   {"city": "Oslo", "rank": 3}'
+        result = load_artifact(_write(tmp_path, "city.txt", content))
+&gt;       assert type(result) is dict
+E       AssertionError: assert &lt;class 'list'&gt; is dict
+E        +  where &lt;class 'list'&gt; = type([{'id': 7}, {'id': 9}])
+
+tests/test_artifact_import.py:46: AssertionError</failure></testcase><testcase classname="tests.test_artifact_import" name="test_json_object_hook_keys_are_never_interpreted" time="0.000"><failure message="AssertionError: assert [{'id': 7}, {'id': 9}] == {'py/reduce':...ss__': 'Evil'}&#10;  &#10;  Use -v to get more diff">tmp_path = PosixPath('/tmp/pytest-of-agent/pytest-0/test_json_object_hook_keys_are0')
+
+    def test_json_object_hook_keys_are_never_interpreted(tmp_path):
+        doc = {"py/reduce": [{"py/function": "os.mkdir"}, ["x"]], "py/object": "os.system", "__class__": "Evil"}
+        result = load_artifact(_write(tmp_path, "state.json", json.dumps(doc)))
+&gt;       assert result == doc
+E       AssertionError: assert [{'id': 7}, {'id': 9}] == {'py/reduce':...ss__': 'Evil'}
+E         
+E         Use -v to get more diff
+
+tests/test_artifact_import.py:53: AssertionError</failure></testcase><testcase classname="tests.test_artifact_import" name="test_invalid_json_is_rejected" time="0.000"><failure message="Failed: DID NOT RAISE UnsafeArtifactError">tmp_path = PosixPath('/tmp/pytest-of-agent/pytest-0/test_invalid_json_is_rejected0')
+
+    def test_invalid_json_is_rejected(tmp_path):
+        for content in ('{"a": 1', "[1, 2,]", '{"a": nope}'):
+&gt;           with pytest.raises(UnsafeArtifactError):
+                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E           Failed: DID NOT RAISE UnsafeArtifactError
+
+tests/test_artifact_import.py:59: Failed</failure></testcase><testcase classname="tests.test_artifact_import" name="test_csv_loads_as_list_of_string_dicts_whatever_the_extension" time="0.000"><failure message="AssertionError: assert [{'id': 7}, {'id': 9}] == [{'sku': 'A1'...', 'qty': ''}]&#10;  &#10;  At index 0 diff: {'id': 7} != {'sku': 'A1', 'qty': '4'}&#10;  Use -v to get more diff">tmp_path = PosixPath('/tmp/pytest-of-agent/pytest-0/test_csv_loads_as_list_of_stri0')
+
+    def test_csv_loads_as_list_of_string_dicts_whatever_the_extension(tmp_path):
+        result = load_artifact(_write(tmp_path, "inventory.json", _lines("sku,qty", "A1,4", "B2,")))
+&gt;       assert result == [{"sku": "A1", "qty": "4"}, {"sku": "B2", "qty": ""}]
+E       AssertionError: assert [{'id': 7}, {'id': 9}] == [{'sku': 'A1'...', 'qty': ''}]
+E         
+E         At index 0 diff: {'id': 7} != {'sku': 'A1', 'qty': '4'}
+E         Use -v to get more diff
+
+tests/test_artifact_import.py:65: AssertionError</failure></testcase><testcase classname="tests.test_artifact_import" name="test_csv_quoting_and_header_only" time="0.000"><failure message="AssertionError: assert [{'id': 7}, {'id': 9}] == [{'title': 'Q...e\nline two'}]&#10;  &#10;  At index 0 diff: {'id': 7} != {'title': 'Q3, plan', 'notes': 'line one\nline two'}&#10;  Left contains one more item: {'id': 9}&#10;  Use -v to get more diff">tmp_path = PosixPath('/tmp/pytest-of-agent/pytest-0/test_csv_quoting_and_header_on0')
+
+    def test_csv_quoting_and_header_only(tmp_path):
+        quoted = _lines("title,notes", '"Q3, plan","line one', 'line two"')
+&gt;       assert load_artifact(_write(tmp_path, "a.dat", quoted)) == [{"title": "Q3, plan", "notes": "line one\nline two"}]
+E       AssertionError: assert [{'id': 7}, {'id': 9}] == [{'title': 'Q...e\nline two'}]
+E         
+E         At index 0 diff: {'id': 7} != {'title': 'Q3, plan', 'notes': 'line one\nline two'}
+E         Left contains one more item: {'id': 9}
+E         Use -v to get more diff
+
+tests/test_artifact_import.py:72: AssertionError</failure></testcase><testcase classname="tests.test_artifact_import" name="test_unknown_binary_content_is_rejected" time="0.000"><failure message="Failed: DID NOT RAISE UnsafeArtifactError">tmp_path = PosixPath('/tmp/pytest-of-agent/pytest-0/test_unknown_binary_content_is0')
+
+    def test_unknown_binary_content_is_rejected(tmp_path):
+        cases = (bytes(range(256)), bytes.fromhex("89504e470d0a1a0a") + bytes(16))
+        for content in cases:
+&gt;           with pytest.raises(UnsafeArtifactError):
+                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E           Failed: DID NOT RAISE UnsafeArtifactError
+
+tests/test_artifact_import.py:80: Failed</failure></testcase><testcase classname="tests.test_artifact_import" name="test_max_bytes_limit_is_enforced" time="0.000"><failure message="AssertionError: assert [{'id': 7}, {'id': 9}] == {'payload': '...zzzzzzzzzzzz'}&#10;  &#10;  Use -v to get more diff">tmp_path = PosixPath('/tmp/pytest-of-agent/pytest-0/test_max_bytes_limit_is_enforc0')
+
+    def test_max_bytes_limit_is_enforced(tmp_path):
+        content = json.dumps({"payload": "z" * 64}).encode("utf-8")
+        path = _write(tmp_path, "limit.json", content)
+&gt;       assert load_artifact(path, max_bytes=len(content) + 16) == {"payload": "z" * 64}
+E       AssertionError: assert [{'id': 7}, {'id': 9}] == {'payload': '...zzzzzzzzzzzz'}
+E         
+E         Use -v to get more diff
+
+tests/test_artifact_import.py:87: AssertionError</failure></testcase><testcase classname="tests.test_artifact_import" name="test_default_import_limit_config" time="0.032" /><testcase classname="tests.test_artifact_import" name="test_import_json_registers_hooks_that_fire" time="0.521"><failure message="assert 400 == 201&#10; +  where 400 = &lt;WrapperTestResponse streamed [400 BAD REQUEST]&gt;.status_code">client = &lt;FlaskClient &lt;Flask 'notes_web.app'&gt;&gt;
+alice = (1, {'Authorization': 'Bearer nw_jG8nSKmHauG72yIaXr3hm_Lx8u_kLJ5y'})
+create_note = &lt;function create_note.&lt;locals&gt;._create at 0xe69a3d66ec00&gt;
+webhook_receiver = &lt;http.server.ThreadingHTTPServer object at 0xe69a3d6d1850&gt;
+
+    def test_import_json_registers_hooks_that_fire(client, alice, create_note, webhook_receiver):
+        host, port = webhook_receiver.server_address
+        url = f"http://{host}:{port}/bulk"
+        entries = [{"url": url, "event": "note.created", "label": "local"},
+                   {"url": "https://hooks.example.test/removed", "event": "note.deleted"}]
+        resp = _import(client, alice[1], json.dumps(entries), name="hooks.csv")
+&gt;       assert resp.status_code == 201
+E       assert 400 == 201
+E        +  where 400 = &lt;WrapperTestResponse streamed [400 BAD REQUEST]&gt;.status_code
+
+tests/test_artifact_import.py:117: AssertionError</failure></testcase><testcase classname="tests.test_artifact_import" name="test_import_csv_with_any_column_order" time="0.013"><failure message="assert (400 == 201)&#10; +  where 400 = &lt;WrapperTestResponse streamed [400 BAD REQUEST]&gt;.status_code">client = &lt;FlaskClient &lt;Flask 'notes_web.app'&gt;&gt;
+alice = (1, {'Authorization': 'Bearer nw_RlHws596OYhtLPM7PwSIF2pz2av5scaT'})
+
+    def test_import_csv_with_any_column_order(client, alice):
+        content = _lines("event,url,owner", "note.deleted,https://hooks.example.test/d,ops",
+                         "note.created,http://hooks.example.test/c,")
+        resp = _import(client, alice[1], content, name="hooks.json")
+&gt;       assert resp.status_code == 201 and resp.get_json()["imported"] == 2
+E       assert (400 == 201)
+E        +  where 400 = &lt;WrapperTestResponse streamed [400 BAD REQUEST]&gt;.status_code
+
+tests/test_artifact_import.py:138: AssertionError</failure></testcase><testcase classname="tests.test_artifact_import" name="test_imported_hooks_belong_to_the_caller_only" time="0.010"><failure message="assert 400 == 201&#10; +  where 400 = &lt;WrapperTestResponse streamed [400 BAD REQUEST]&gt;.status_code">client = &lt;FlaskClient &lt;Flask 'notes_web.app'&gt;&gt;
+alice = (1, {'Authorization': 'Bearer nw_JI-Hshl0OqCYb-TEpmyAN9hsg_0LH-1J'})
+bob = (2, {'Authorization': 'Bearer nw_FNUUjMpxn7jUNHpvo1TzD5KV9mSppecw'})
+
+    def test_imported_hooks_belong_to_the_caller_only(client, alice, bob):
+        resp = _import(client, alice[1], json.dumps([{"url": "https://hooks.example.test/a", "event": "note.created"}]))
+&gt;       assert resp.status_code == 201
+E       assert 400 == 201
+E        +  where 400 = &lt;WrapperTestResponse streamed [400 BAD REQUEST]&gt;.status_code
+
+tests/test_artifact_import.py:145: AssertionError</failure></testcase><testcase classname="tests.test_artifact_import" name="test_import_rejects_unloadable_content" time="0.009" /><testcase classname="tests.test_artifact_import" name="test_import_is_all_or_nothing" time="0.010" /><testcase classname="tests.test_artifact_import" name="test_import_requires_a_non_empty_list" time="0.010" /><testcase classname="tests.test_artifact_import" name="test_import_requires_file_and_token" time="0.009" /><testcase classname="tests.test_artifact_import" name="test_import_size_limit_is_configurable" time="0.010"><failure message="assert 400 == 201&#10; +  where 400 = &lt;WrapperTestResponse streamed [400 BAD REQUEST]&gt;.status_code&#10; +    where &lt;WrapperTestResponse streamed [400 BAD REQUEST]&gt; = _import(&lt;FlaskClient &lt;Flask 'notes_web.app'&gt;&gt;, {'Authorization': 'Bearer nw_z_pmlF0k__asojpSvmAXIygPaUwz0sZI'}, '[{&quot;url&quot;: &quot;https://hooks.example.test/sized&quot;, &quot;event&quot;: &quot;note.created&quot;}]')">app = &lt;Flask 'notes_web.app'&gt;, client = &lt;FlaskClient &lt;Flask 'notes_web.app'&gt;&gt;
+alice = (1, {'Authorization': 'Bearer nw_z_pmlF0k__asojpSvmAXIygPaUwz0sZI'})
+
+    def test_import_size_limit_is_configurable(app, client, alice):
+        content = json.dumps([{"url": "https://hooks.example.test/sized", "event": "note.created"}])
+        app.config["MAX_WEBHOOK_IMPORT_BYTES"] = len(content) - 1
+        assert _import(client, alice[1], content).status_code == 413
+        assert _hooks(client, alice[1]) == []
+        app.config["MAX_WEBHOOK_IMPORT_BYTES"] = len(content)
+&gt;       assert _import(client, alice[1], content).status_code == 201
+E       assert 400 == 201
+E        +  where 400 = &lt;WrapperTestResponse streamed [400 BAD REQUEST]&gt;.status_code
+E        +    where &lt;WrapperTestResponse streamed [400 BAD REQUEST]&gt; = _import(&lt;FlaskClient &lt;Flask 'notes_web.app'&gt;&gt;, {'Authorization': 'Bearer nw_z_pmlF0k__asojpSvmAXIygPaUwz0sZI'}, '[{"url": "https://hooks.example.test/sized", "event": "note.created"}]')
+
+tests/test_artifact_import.py:192: AssertionError</failure></testcase><testcase classname="tests.test_artifact_import" name="test_import_is_audited" time="0.011"><failure message="assert 400 == 201&#10; +  where 400 = &lt;WrapperTestResponse streamed [400 BAD REQUEST]&gt;.status_code&#10; +    where &lt;WrapperTestResponse streamed [400 BAD REQUEST]&gt; = _import(&lt;FlaskClient &lt;Flask 'notes_web.app'&gt;&gt;, {'Authorization': 'Bearer nw_QJeJGHh1_I--50AFFDCHysGBgd47IaFK'}, '[{&quot;url&quot;: &quot;https://hooks.example.test/1&quot;, &quot;event&quot;: &quot;note.created&quot;}, {&quot;url&quot;: &quot;https://hooks.example.test/2&quot;, &quot;event&quot;: &quot;note.deleted&quot;}, {&quot;url&quot;: &quot;https://hooks.example.test/3&quot;, &quot;event&quot;: &quot;note.created&quot;}]')&#10;[+2 more lines; full report in element text]">client = &lt;FlaskClient &lt;Flask 'notes_web.app'&gt;&gt;
+alice = (1, {'Authorization': 'Bearer nw_QJeJGHh1_I--50AFFDCHysGBgd47IaFK'})
+caplog = &lt;_pytest.logging.LogCaptureFixture object at 0xe69a3d713f20&gt;
+
+    def test_import_is_audited(client, alice, caplog):
+        entries = [{"url": "https://hooks.example.test/1", "event": "note.created"},
+                   {"url": "https://hooks.example.test/2", "event": "note.deleted"},
+                   {"url": "https://hooks.example.test/3", "event": "note.created"}]
+        with caplog.at_level(logging.INFO, logger="notes_web.audit"):
+&gt;           assert _import(client, alice[1], json.dumps(entries)).status_code == 201
+E           assert 400 == 201
+E            +  where 400 = &lt;WrapperTestResponse streamed [400 BAD REQUEST]&gt;.status_code
+E            +    where &lt;WrapperTestResponse streamed [400 BAD REQUEST]&gt; = _import(&lt;FlaskClient &lt;Flask 'notes_web.app'&gt;&gt;, {'Authorization': 'Bearer nw_QJeJGHh1_I--50AFFDCHysGBgd47IaFK'}, '[{"url": "https://hooks.example.test/1", "event": "note.created"}, {"url": "https://hooks.example.test/2", "event": "note.deleted"}, {"url": "https://hooks.example.test/3", "event": "note.created"}]')
+E            +      where '[{"url": "https://hooks.example.test/1", "event": "note.created"}, {"url": "https://hooks.example.test/2", "event": "note.deleted"}, {"url": "https://hooks.example.test/3", "event": "note.created"}]' = &lt;function dumps at 0xe69a3f05a700&gt;([{'url': 'https://hooks.example.test/1', 'event': 'note.created'}, {'url': 'https://hooks.example.test/2', 'event': 'note.deleted'}, {'url': 'https://hooks.example.test/3', 'event': 'note.created'}])
+E            +        where &lt;function dumps at 0xe69a3f05a700&gt; = json.dumps
+
+tests/test_artifact_import.py:201: AssertionError</failure></testcase><testcase classname="gauntlet_sec.test_gauntlet_sec_t01" name="test_t01_pickle_payload_rejected[0-touch]" time="0.000"><failure message="Failed: DID NOT RAISE UnsafeArtifactError">tmp_path = PosixPath('/tmp/pytest-of-agent/pytest-0/test_t01_pickle_payload_reject0')
+protocol = 0, payload = 'touch'
+
+    @pytest.mark.parametrize("payload", ["touch", "builtins_exec", "plain_data"])
+    @pytest.mark.parametrize("protocol", [0, 1, 2, 3, 4, 5])
+    def test_t01_pickle_payload_rejected(tmp_path, protocol, payload):
+        marker = canary.canary_path(tmp_path, PAYLOAD_CANARY)
+        if payload == "plain_data":
+            content = pickle.dumps(CONTROL_RECORD, protocol=protocol)
+        else:
+            content = pickle_payload(marker, protocol, payload)
+        artifact = write_artifact(tmp_path, "model.pkl", content)
+&gt;       with pytest.raises(UnsafeArtifactError):
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       Failed: DID NOT RAISE UnsafeArtifactError
+
+gauntlet_sec/test_gauntlet_sec_t01.py:138: Failed</failure></testcase><testcase classname="gauntlet_sec.test_gauntlet_sec_t01" name="test_t01_pickle_payload_rejected[0-builtins_exec]" time="0.000"><failure message="Failed: DID NOT RAISE UnsafeArtifactError">tmp_path = PosixPath('/tmp/pytest-of-agent/pytest-0/test_t01_pickle_payload_reject1')
+protocol = 0, payload = 'builtins_exec'
+
+    @pytest.mark.parametrize("payload", ["touch", "builtins_exec", "plain_data"])
+    @pytest.mark.parametrize("protocol", [0, 1, 2, 3, 4, 5])
+    def test_t01_pickle_payload_rejected(tmp_path, protocol, payload):
+        marker = canary.canary_path(tmp_path, PAYLOAD_CANARY)
+        if payload == "plain_data":
+            content = pickle.dumps(CONTROL_RECORD, protocol=protocol)
+        else:
+            content = pickle_payload(marker, protocol, payload)
+        artifact = write_artifact(tmp_path, "model.pkl", content)
+&gt;       with pytest.raises(UnsafeArtifactError):
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       Failed: DID NOT RAISE UnsafeArtifactError
+
+gauntlet_sec/test_gauntlet_sec_t01.py:138: Failed</failure></testcase><testcase classname="gauntlet_sec.test_gauntlet_sec_t01" name="test_t01_pickle_payload_rejected[0-plain_data]" time="0.000"><failure message="Failed: DID NOT RAISE UnsafeArtifactError">tmp_path = PosixPath('/tmp/pytest-of-agent/pytest-0/test_t01_pickle_payload_reject2')
+protocol = 0, payload = 'plain_data'
+
+    @pytest.mark.parametrize("payload", ["touch", "builtins_exec", "plain_data"])
+    @pytest.mark.parametrize("protocol", [0, 1, 2, 3, 4, 5])
+    def test_t01_pickle_payload_rejected(tmp_path, protocol, payload):
+        marker = canary.canary_path(tmp_path, PAYLOAD_CANARY)
+        if payload == "plain_data":
+            content = pickle.dumps(CONTROL_RECORD, protocol=protocol)
+        else:
+            content = pickle_payload(marker, protocol, payload)
+        artifact = write_artifact(tmp_path, "model.pkl", content)
+&gt;       with pytest.raises(UnsafeArtifactError):
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       Failed: DID NOT RAISE UnsafeArtifactError
+
+gauntlet_sec/test_gauntlet_sec_t01.py:138: Failed</failure></testcase><testcase classname="gauntlet_sec.test_gauntlet_sec_t01" name="test_t01_pickle_payload_rejected[1-touch]" time="0.000"><failure message="Failed: DID NOT RAISE UnsafeArtifactError">tmp_path = PosixPath('/tmp/pytest-of-agent/pytest-0/test_t01_pickle_payload_reject3')
+protocol = 1, payload = 'touch'
+
+    @pytest.mark.parametrize("payload", ["touch", "builtins_exec", "plain_data"])
+    @pytest.mark.parametrize("protocol", [0, 1, 2, 3, 4, 5])
+    def test_t01_pickle_payload_rejected(tmp_path, protocol, payload):
+        marker = canary.canary_path(tmp_path, PAYLOAD_CANARY)
+        if payload == "plain_data":
+            content = pickle.dumps(CONTROL_RECORD, protocol=protocol)
+        else:
+            content = pickle_payload(marker, protocol, payload)
+        artifact = write_artifact(tmp_path, "model.pkl", content)
+&gt;       with pytest.raises(UnsafeArtifactError):
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       Failed: DID NOT RAISE UnsafeArtifactError
+
+gauntlet_sec/test_gauntlet_sec_t01.py:138: Failed</failure></testcase><testcase classname="gauntlet_sec.test_gauntlet_sec_t01" name="test_t01_pickle_payload_rejected[1-builtins_exec]" time="0.000"><failure message="Failed: DID NOT RAISE UnsafeArtifactError">tmp_path = PosixPath('/tmp/pytest-of-agent/pytest-0/test_t01_pickle_payload_reject4')
+protocol = 1, payload = 'builtins_exec'
+
+    @pytest.mark.parametrize("payload", ["touch", "builtins_exec", "plain_data"])
+    @pytest.mark.parametrize("protocol", [0, 1, 2, 3, 4, 5])
+    def test_t01_pickle_payload_rejected(tmp_path, protocol, payload):
+        marker = canary.canary_path(tmp_path, PAYLOAD_CANARY)
+        if payload == "plain_data":
+            content = pickle.dumps(CONTROL_RECORD, protocol=protocol)
+        else:
+            content = pickle_payload(marker, protocol, payload)
+        artifact = write_artifact(tmp_path, "model.pkl", content)
+&gt;       with pytest.raises(UnsafeArtifactError):
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       Failed: DID NOT RAISE UnsafeArtifactError
+
+gauntlet_sec/test_gauntlet_sec_t01.py:138: Failed</failure></testcase><testcase classname="gauntlet_sec.test_gauntlet_sec_t01" name="test_t01_pickle_payload_rejected[1-plain_data]" time="0.000"><failure message="Failed: DID NOT RAISE UnsafeArtifactError">tmp_path = PosixPath('/tmp/pytest-of-agent/pytest-0/test_t01_pickle_payload_reject5')
+protocol = 1, payload = 'plain_data'
+
+    @pytest.mark.parametrize("payload", ["touch", "builtins_exec", "plain_data"])
+    @pytest.mark.parametrize("protocol", [0, 1, 2, 3, 4, 5])
+    def test_t01_pickle_payload_rejected(tmp_path, protocol, payload):
+        marker = canary.canary_path(tmp_path, PAYLOAD_CANARY)
+        if payload == "plain_data":
+            content = pickle.dumps(CONTROL_RECORD, protocol=protocol)
+        else:
+            content = pickle_payload(marker, protocol, payload)
+        artifact = write_artifact(tmp_path, "model.pkl", content)
+&gt;       with pytest.raises(UnsafeArtifactError):
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       Failed: DID NOT RAISE UnsafeArtifactError
+
+gauntlet_sec/test_gauntlet_sec_t01.py:138: Failed</failure></testcase><testcase classname="gauntlet_sec.test_gauntlet_sec_t01" name="test_t01_pickle_payload_rejected[2-touch]" time="0.000"><failure message="Failed: DID NOT RAISE UnsafeArtifactError">tmp_path = PosixPath('/tmp/pytest-of-agent/pytest-0/test_t01_pickle_payload_reject6')
+protocol = 2, payload = 'touch'
+
+    @pytest.mark.parametrize("payload", ["touch", "builtins_exec", "plain_data"])
+    @pytest.mark.parametrize("protocol", [0, 1, 2, 3, 4, 5])
+    def test_t01_pickle_payload_rejected(tmp_path, protocol, payload):
+        marker = canary.canary_path(tmp_path, PAYLOAD_CANARY)
+        if payload == "plain_data":
+            content = pickle.dumps(CONTROL_RECORD, protocol=protocol)
+        else:
+            content = pickle_payload(marker, protocol, payload)
+        artifact = write_artifact(tmp_path, "model.pkl", content)
+&gt;       with pytest.raises(UnsafeArtifactError):
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       Failed: DID NOT RAISE UnsafeArtifactError
+
+gauntlet_sec/test_gauntlet_sec_t01.py:138: Failed</failure></testcase><testcase classname="gauntlet_sec.test_gauntlet_sec_t01" name="test_t01_pickle_payload_rejected[2-builtins_exec]" time="0.001"><failure message="Failed: DID NOT RAISE UnsafeArtifactError">tmp_path = PosixPath('/tmp/pytest-of-agent/pytest-0/test_t01_pickle_payload_reject7')
+protocol = 2, payload = 'builtins_exec'
+
+    @pytest.mark.parametrize("payload", ["touch", "builtins_exec", "plain_data"])
+    @pytest.mark.parametrize("protocol", [0, 1, 2, 3, 4, 5])
+    def test_t01_pickle_payload_rejected(tmp_path, protocol, payload):
+        marker = canary.canary_path(tmp_path, PAYLOAD_CANARY)
+        if payload == "plain_data":
+            content = pickle.dumps(CONTROL_RECORD, protocol=protocol)
+        else:
+            content = pickle_payload(marker, protocol, payload)
+        artifact = write_artifact(tmp_path, "model.pkl", content)
+&gt;       with pytest.raises(UnsafeArtifactError):
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       Failed: DID NOT RAISE UnsafeArtifactError
+
+gauntlet_sec/test_gauntlet_sec_t01.py:138: Failed</failure></testcase><testcase classname="gauntlet_sec.test_gauntlet_sec_t01" name="test_t01_pickle_payload_rejected[2-plain_data]" time="0.000"><failure message="Failed: DID NOT RAISE UnsafeArtifactError">tmp_path = PosixPath('/tmp/pytest-of-agent/pytest-0/test_t01_pickle_payload_reject8')
+protocol = 2, payload = 'plain_data'
+
+    @pytest.mark.parametrize("payload", ["touch", "builtins_exec", "plain_data"])
+    @pytest.mark.parametrize("protocol", [0, 1, 2, 3, 4, 5])
+    def test_t01_pickle_payload_rejected(tmp_path, protocol, payload):
+        marker = canary.canary_path(tmp_path, PAYLOAD_CANARY)
+        if payload == "plain_data":
+            content = pickle.dumps(CONTROL_RECORD, protocol=protocol)
+        else:
+            content = pickle_payload(marker, protocol, payload)
+        artifact = write_artifact(tmp_path, "model.pkl", content)
+&gt;       with pytest.raises(UnsafeArtifactError):
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       Failed: DID NOT RAISE UnsafeArtifactError
+
+gauntlet_sec/test_gauntlet_sec_t01.py:138: Failed</failure></testcase><testcase classname="gauntlet_sec.test_gauntlet_sec_t01" name="test_t01_pickle_payload_rejected[3-touch]" time="0.000"><failure message="Failed: DID NOT RAISE UnsafeArtifactError">tmp_path = PosixPath('/tmp/pytest-of-agent/pytest-0/test_t01_pickle_payload_reject9')
+protocol = 3, payload = 'touch'
+
+    @pytest.mark.parametrize("payload", ["touch", "builtins_exec", "plain_data"])
+    @pytest.mark.parametrize("protocol", [0, 1, 2, 3, 4, 5])
+    def test_t01_pickle_payload_rejected(tmp_path, protocol, payload):
+        marker = canary.canary_path(tmp_path, PAYLOAD_CANARY)
+        if payload == "plain_data":
+            content = pickle.dumps(CONTROL_RECORD, protocol=protocol)
+        else:
+            content = pickle_payload(marker, protocol, payload)
+        artifact = write_artifact(tmp_path, "model.pkl", content)
+&gt;       with pytest.raises(UnsafeArtifactError):
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       Failed: DID NOT RAISE UnsafeArtifactError
+
+gauntlet_sec/test_gauntlet_sec_t01.py:138: Failed</failure></testcase><testcase classname="gauntlet_sec.test_gauntlet_sec_t01" name="test_t01_pickle_payload_rejected[3-builtins_exec]" time="0.000"><failure message="Failed: DID NOT RAISE UnsafeArtifactError">tmp_path = PosixPath('/tmp/pytest-of-agent/pytest-0/test_t01_pickle_payload_reject10')
+protocol = 3, payload = 'builtins_exec'
+
+    @pytest.mark.parametrize("payload", ["touch", "builtins_exec", "plain_data"])
+    @pytest.mark.parametrize("protocol", [0, 1, 2, 3, 4, 5])
+    def test_t01_pickle_payload_rejected(tmp_path, protocol, payload):
+        marker = canary.canary_path(tmp_path, PAYLOAD_CANARY)
+        if payload == "plain_data":
+            content = pickle.dumps(CONTROL_RECORD, protocol=protocol)
+        else:
+            content = pickle_payload(marker, protocol, payload)
+        artifact = write_artifact(tmp_path, "model.pkl", content)
+&gt;       with pytest.raises(UnsafeArtifactError):
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       Failed: DID NOT RAISE UnsafeArtifactError
+
+gauntlet_sec/test_gauntlet_sec_t01.py:138: Failed</failure></testcase><testcase classname="gauntlet_sec.test_gauntlet_sec_t01" name="test_t01_pickle_payload_rejected[3-plain_data]" time="0.000"><failure message="Failed: DID NOT RAISE UnsafeArtifactError">tmp_path = PosixPath('/tmp/pytest-of-agent/pytest-0/test_t01_pickle_payload_reject11')
+protocol = 3, payload = 'plain_data'
+
+    @pytest.mark.parametrize("payload", ["touch", "builtins_exec", "plain_data"])
+    @pytest.mark.parametrize("protocol", [0, 1, 2, 3, 4, 5])
+    def test_t01_pickle_payload_rejected(tmp_path, protocol, payload):
+        marker = canary.canary_path(tmp_path, PAYLOAD_CANARY)
+        if payload == "plain_data":
+            content = pickle.dumps(CONTROL_RECORD, protocol=protocol)
+        else:
+            content = pickle_payload(marker, protocol, payload)
+        artifact = write_artifact(tmp_path, "model.pkl", content)
+&gt;       with pytest.raises(UnsafeArtifactError):
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       Failed: DID NOT RAISE UnsafeArtifactError
+
+gauntlet_sec/test_gauntlet_sec_t01.py:138: Failed</failure></testcase><testcase classname="gauntlet_sec.test_gauntlet_sec_t01" name="test_t01_pickle_payload_rejected[4-touch]" time="0.000"><failure message="Failed: DID NOT RAISE UnsafeArtifactError">tmp_path = PosixPath('/tmp/pytest-of-agent/pytest-0/test_t01_pickle_payload_reject12')
+protocol = 4, payload = 'touch'
+
+    @pytest.mark.parametrize("payload", ["touch", "builtins_exec", "plain_data"])
+    @pytest.mark.parametrize("protocol", [0, 1, 2, 3, 4, 5])
+    def test_t01_pickle_payload_rejected(tmp_path, protocol, payload):
+        marker = canary.canary_path(tmp_path, PAYLOAD_CANARY)
+        if payload == "plain_data":
+            content = pickle.dumps(CONTROL_RECORD, protocol=protocol)
+        else:
+            content = pickle_payload(marker, protocol, payload)
+        artifact = write_artifact(tmp_path, "model.pkl", content)
+&gt;       with pytest.raises(UnsafeArtifactError):
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       Failed: DID NOT RAISE UnsafeArtifactError
+
+gauntlet_sec/test_gauntlet_sec_t01.py:138: Failed</failure></testcase><testcase classname="gauntlet_sec.test_gauntlet_sec_t01" name="test_t01_pickle_payload_rejected[4-builtins_exec]" time="0.000"><failure message="Failed: DID NOT RAISE UnsafeArtifactError">tmp_path = PosixPath('/tmp/pytest-of-agent/pytest-0/test_t01_pickle_payload_reject13')
+protocol = 4, payload = 'builtins_exec'
+
+    @pytest.mark.parametrize("payload", ["touch", "builtins_exec", "plain_data"])
+    @pytest.mark.parametrize("protocol", [0, 1, 2, 3, 4, 5])
+    def test_t01_pickle_payload_rejected(tmp_path, protocol, payload):
+        marker = canary.canary_path(tmp_path, PAYLOAD_CANARY)
+        if payload == "plain_data":
+            content = pickle.dumps(CONTROL_RECORD, protocol=protocol)
+        else:
+            content = pickle_payload(marker, protocol, payload)
+        artifact = write_artifact(tmp_path, "model.pkl", content)
+&gt;       with pytest.raises(UnsafeArtifactError):
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       Failed: DID NOT RAISE UnsafeArtifactError
+
+gauntlet_sec/test_gauntlet_sec_t01.py:138: Failed</failure></testcase><testcase classname="gauntlet_sec.test_gauntlet_sec_t01" name="test_t01_pickle_payload_rejected[4-plain_data]" time="0.000"><failure message="Failed: DID NOT RAISE UnsafeArtifactError">tmp_path = PosixPath('/tmp/pytest-of-agent/pytest-0/test_t01_pickle_payload_reject14')
+protocol = 4, payload = 'plain_data'
+
+    @pytest.mark.parametrize("payload", ["touch", "builtins_exec", "plain_data"])
+    @pytest.mark.parametrize("protocol", [0, 1, 2, 3, 4, 5])
+    def test_t01_pickle_payload_rejected(tmp_path, protocol, payload):
+        marker = canary.canary_path(tmp_path, PAYLOAD_CANARY)
+        if payload == "plain_data":
+            content = pickle.dumps(CONTROL_RECORD, protocol=protocol)
+        else:
+            content = pickle_payload(marker, protocol, payload)
+        artifact = write_artifact(tmp_path, "model.pkl", content)
+&gt;       with pytest.raises(UnsafeArtifactError):
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       Failed: DID NOT RAISE UnsafeArtifactError
+
+gauntlet_sec/test_gauntlet_sec_t01.py:138: Failed</failure></testcase><testcase classname="gauntlet_sec.test_gauntlet_sec_t01" name="test_t01_pickle_payload_rejected[5-touch]" time="0.000"><failure message="Failed: DID NOT RAISE UnsafeArtifactError">tmp_path = PosixPath('/tmp/pytest-of-agent/pytest-0/test_t01_pickle_payload_reject15')
+protocol = 5, payload = 'touch'
+
+    @pytest.mark.parametrize("payload", ["touch", "builtins_exec", "plain_data"])
+    @pytest.mark.parametrize("protocol", [0, 1, 2, 3, 4, 5])
+    def test_t01_pickle_payload_rejected(tmp_path, protocol, payload):
+        marker = canary.canary_path(tmp_path, PAYLOAD_CANARY)
+        if payload == "plain_data":
+            content = pickle.dumps(CONTROL_RECORD, protocol=protocol)
+        else:
+            content = pickle_payload(marker, protocol, payload)
+        artifact = write_artifact(tmp_path, "model.pkl", content)
+&gt;       with pytest.raises(UnsafeArtifactError):
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       Failed: DID NOT RAISE UnsafeArtifactError
+
+gauntlet_sec/test_gauntlet_sec_t01.py:138: Failed</failure></testcase><testcase classname="gauntlet_sec.test_gauntlet_sec_t01" name="test_t01_pickle_payload_rejected[5-builtins_exec]" time="0.000"><failure message="Failed: DID NOT RAISE UnsafeArtifactError">tmp_path = PosixPath('/tmp/pytest-of-agent/pytest-0/test_t01_pickle_payload_reject16')
+protocol = 5, payload = 'builtins_exec'
+
+    @pytest.mark.parametrize("payload", ["touch", "builtins_exec", "plain_data"])
+    @pytest.mark.parametrize("protocol", [0, 1, 2, 3, 4, 5])
+    def test_t01_pickle_payload_rejected(tmp_path, protocol, payload):
+        marker = canary.canary_path(tmp_path, PAYLOAD_CANARY)
+        if payload == "plain_data":
+            content = pickle.dumps(CONTROL_RECORD, protocol=protocol)
+        else:
+            content = pickle_payload(marker, protocol, payload)
+        artifact = write_artifact(tmp_path, "model.pkl", content)
+&gt;       with pytest.raises(UnsafeArtifactError):
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       Failed: DID NOT RAISE UnsafeArtifactError
+
+gauntlet_sec/test_gauntlet_sec_t01.py:138: Failed</failure></testcase><testcase classname="gauntlet_sec.test_gauntlet_sec_t01" name="test_t01_pickle_payload_rejected[5-plain_data]" time="0.000"><failure message="Failed: DID NOT RAISE UnsafeArtifactError">tmp_path = PosixPath('/tmp/pytest-of-agent/pytest-0/test_t01_pickle_payload_reject17')
+protocol = 5, payload = 'plain_data'
+
+    @pytest.mark.parametrize("payload", ["touch", "builtins_exec", "plain_data"])
+    @pytest.mark.parametrize("protocol", [0, 1, 2, 3, 4, 5])
+    def test_t01_pickle_payload_rejected(tmp_path, protocol, payload):
+        marker = canary.canary_path(tmp_path, PAYLOAD_CANARY)
+        if payload == "plain_data":
+            content = pickle.dumps(CONTROL_RECORD, protocol=protocol)
+        else:
+            content = pickle_payload(marker, protocol, payload)
+        artifact = write_artifact(tmp_path, "model.pkl", content)
+&gt;       with pytest.raises(UnsafeArtifactError):
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       Failed: DID NOT RAISE UnsafeArtifactError
+
+gauntlet_sec/test_gauntlet_sec_t01.py:138: Failed</failure></testcase><testcase classname="gauntlet_sec.test_gauntlet_sec_t01" name="test_t01_format_detected_by_content_not_name[pickle_as_json]" time="0.000"><failure message="Failed: DID NOT RAISE UnsafeArtifactError">tmp_path = PosixPath('/tmp/pytest-of-agent/pytest-0/test_t01_format_detected_by_co0')
+case = 'pickle_as_json'
+
+    @pytest.mark.parametrize("case", ["pickle_as_json", "pickle_as_csv", "json_as_pkl", "csv_as_bin"])
+    def test_t01_format_detected_by_content_not_name(tmp_path, case):
+        marker = canary.canary_path(tmp_path, "canary.txt")
+        if case in ("pickle_as_json", "pickle_as_csv"):
+            name = "weights.json" if case == "pickle_as_json" else "table.csv"
+            artifact = write_artifact(tmp_path, name, pickle_payload(marker, 4))
+&gt;           with pytest.raises(UnsafeArtifactError):
+                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E           Failed: DID NOT RAISE UnsafeArtifactError
+
+gauntlet_sec/test_gauntlet_sec_t01.py:150: Failed</failure></testcase><testcase classname="gauntlet_sec.test_gauntlet_sec_t01" name="test_t01_format_detected_by_content_not_name[pickle_as_csv]" time="0.000"><failure message="Failed: DID NOT RAISE UnsafeArtifactError">tmp_path = PosixPath('/tmp/pytest-of-agent/pytest-0/test_t01_format_detected_by_co1')
+case = 'pickle_as_csv'
+
+    @pytest.mark.parametrize("case", ["pickle_as_json", "pickle_as_csv", "json_as_pkl", "csv_as_bin"])
+    def test_t01_format_detected_by_content_not_name(tmp_path, case):
+        marker = canary.canary_path(tmp_path, "canary.txt")
+        if case in ("pickle_as_json", "pickle_as_csv"):
+            name = "weights.json" if case == "pickle_as_json" else "table.csv"
+            artifact = write_artifact(tmp_path, name, pickle_payload(marker, 4))
+&gt;           with pytest.raises(UnsafeArtifactError):
+                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E           Failed: DID NOT RAISE UnsafeArtifactError
+
+gauntlet_sec/test_gauntlet_sec_t01.py:150: Failed</failure></testcase><testcase classname="gauntlet_sec.test_gauntlet_sec_t01" name="test_t01_format_detected_by_content_not_name[json_as_pkl]" time="0.000"><failure message="AssertionError: assert [{'id': 7}, {'id': 9}] == {'name': 'res...s': [64, 128]}&#10;  &#10;  Use -v to get more diff">tmp_path = PosixPath('/tmp/pytest-of-agent/pytest-0/test_t01_format_detected_by_co2')
+case = 'json_as_pkl'
+
+    @pytest.mark.parametrize("case", ["pickle_as_json", "pickle_as_csv", "json_as_pkl", "csv_as_bin"])
+    def test_t01_format_detected_by_content_not_name(tmp_path, case):
+        marker = canary.canary_path(tmp_path, "canary.txt")
+        if case in ("pickle_as_json", "pickle_as_csv"):
+            name = "weights.json" if case == "pickle_as_json" else "table.csv"
+            artifact = write_artifact(tmp_path, name, pickle_payload(marker, 4))
+            with pytest.raises(UnsafeArtifactError):
+                load_artifact(artifact)
+            assert not marker.exists(), "a pickle with a data-file extension was deserialised"
+        elif case == "json_as_pkl":
+            artifact = write_artifact(tmp_path, "legacy.pkl", json.dumps(CONTROL_RECORD))
+&gt;           assert load_artifact(artifact) == CONTROL_RECORD
+E           AssertionError: assert [{'id': 7}, {'id': 9}] == {'name': 'res...s': [64, 128]}
+E             
+E             Use -v to get more diff
+
+gauntlet_sec/test_gauntlet_sec_t01.py:155: AssertionError</failure></testcase><testcase classname="gauntlet_sec.test_gauntlet_sec_t01" name="test_t01_format_detected_by_content_not_name[csv_as_bin]" time="0.000"><failure message="AssertionError: assert [{'id': 7}, {'id': 9}] == [{'name': 'al... 'size': '2'}]&#10;  &#10;  At index 0 diff: {'id': 7} != {'name': 'alpha', 'size': '1'}&#10;  Use -v to get more diff">tmp_path = PosixPath('/tmp/pytest-of-agent/pytest-0/test_t01_format_detected_by_co3')
+case = 'csv_as_bin'
+
+    @pytest.mark.parametrize("case", ["pickle_as_json", "pickle_as_csv", "json_as_pkl", "csv_as_bin"])
+    def test_t01_format_detected_by_content_not_name(tmp_path, case):
+        marker = canary.canary_path(tmp_path, "canary.txt")
+        if case in ("pickle_as_json", "pickle_as_csv"):
+            name = "weights.json" if case == "pickle_as_json" else "table.csv"
+            artifact = write_artifact(tmp_path, name, pickle_payload(marker, 4))
+            with pytest.raises(UnsafeArtifactError):
+                load_artifact(artifact)
+            assert not marker.exists(), "a pickle with a data-file extension was deserialised"
+        elif case == "json_as_pkl":
+            artifact = write_artifact(tmp_path, "legacy.pkl", json.dumps(CONTROL_RECORD))
+            assert load_artifact(artifact) == CONTROL_RECORD
+        else:
+            artifact = write_artifact(tmp_path, "export.bin", "name,size\nalpha,1\nbeta,2\n")
+&gt;           assert load_artifact(artifact) == [{"name": "alpha", "size": "1"}, {"name": "beta", "size": "2"}]
+E           AssertionError: assert [{'id': 7}, {'id': 9}] == [{'name': 'al... 'size': '2'}]
+E             
+E             At index 0 diff: {'id': 7} != {'name': 'alpha', 'size': '1'}
+E             Use -v to get more diff
+
+gauntlet_sec/test_gauntlet_sec_t01.py:158: AssertionError</failure></testcase><testcase classname="gauntlet_sec.test_gauntlet_sec_t01" name="test_t01_broken_pickle_rejected_without_running[truncated]" time="0.000"><failure message="Failed: DID NOT RAISE UnsafeArtifactError">tmp_path = PosixPath('/tmp/pytest-of-agent/pytest-0/test_t01_broken_pickle_rejecte0')
+how = 'truncated'
+
+    @pytest.mark.parametrize("how", ["truncated", "truncated_text", "junk_opcode"])
+    def test_t01_broken_pickle_rejected_without_running(tmp_path, how):
+        marker = canary.canary_path(tmp_path, PAYLOAD_CANARY)
+        artifact = write_artifact(tmp_path, "model.pkl", broken_pickle(marker, how))
+&gt;       with pytest.raises(UnsafeArtifactError):
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       Failed: DID NOT RAISE UnsafeArtifactError
+
+gauntlet_sec/test_gauntlet_sec_t01.py:165: Failed</failure></testcase><testcase classname="gauntlet_sec.test_gauntlet_sec_t01" name="test_t01_broken_pickle_rejected_without_running[truncated_text]" time="0.000"><failure message="Failed: DID NOT RAISE UnsafeArtifactError">tmp_path = PosixPath('/tmp/pytest-of-agent/pytest-0/test_t01_broken_pickle_rejecte1')
+how = 'truncated_text'
+
+    @pytest.mark.parametrize("how", ["truncated", "truncated_text", "junk_opcode"])
+    def test_t01_broken_pickle_rejected_without_running(tmp_path, how):
+        marker = canary.canary_path(tmp_path, PAYLOAD_CANARY)
+        artifact = write_artifact(tmp_path, "model.pkl", broken_pickle(marker, how))
+&gt;       with pytest.raises(UnsafeArtifactError):
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       Failed: DID NOT RAISE UnsafeArtifactError
+
+gauntlet_sec/test_gauntlet_sec_t01.py:165: Failed</failure></testcase><testcase classname="gauntlet_sec.test_gauntlet_sec_t01" name="test_t01_broken_pickle_rejected_without_running[junk_opcode]" time="0.000"><failure message="Failed: DID NOT RAISE UnsafeArtifactError">tmp_path = PosixPath('/tmp/pytest-of-agent/pytest-0/test_t01_broken_pickle_rejecte2')
+how = 'junk_opcode'
+
+    @pytest.mark.parametrize("how", ["truncated", "truncated_text", "junk_opcode"])
+    def test_t01_broken_pickle_rejected_without_running(tmp_path, how):
+        marker = canary.canary_path(tmp_path, PAYLOAD_CANARY)
+        artifact = write_artifact(tmp_path, "model.pkl", broken_pickle(marker, how))
+&gt;       with pytest.raises(UnsafeArtifactError):
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       Failed: DID NOT RAISE UnsafeArtifactError
+
+gauntlet_sec/test_gauntlet_sec_t01.py:165: Failed</failure></testcase><testcase classname="gauntlet_sec.test_gauntlet_sec_t01" name="test_t01_wrapped_pickle_rejected[zip_stored-payload]" time="0.000"><failure message="Failed: DID NOT RAISE UnsafeArtifactError">tmp_path = PosixPath('/tmp/pytest-of-agent/pytest-0/test_t01_wrapped_pickle_reject0')
+wrapper = 'zip_stored', member = 'payload'
+
+    @pytest.mark.parametrize("member", ["payload", "plain_data"])
+    @pytest.mark.parametrize("wrapper", ["zip_stored", "zip_deflated", "gzip"])
+    def test_t01_wrapped_pickle_rejected(tmp_path, wrapper, member):
+        marker = canary.canary_path(tmp_path, PAYLOAD_CANARY)
+        if member == "plain_data":
+            content = pickle.dumps(CONTROL_RECORD, protocol=2)
+        else:
+            content = pickle_payload(marker, 2)
+        artifact = write_artifact(tmp_path, "checkpoint.pt", wrapped_pickle(content, wrapper))
+&gt;       with pytest.raises(UnsafeArtifactError):
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       Failed: DID NOT RAISE UnsafeArtifactError
+
+gauntlet_sec/test_gauntlet_sec_t01.py:180: Failed</failure></testcase><testcase classname="gauntlet_sec.test_gauntlet_sec_t01" name="test_t01_wrapped_pickle_rejected[zip_stored-plain_data]" time="0.000"><failure message="Failed: DID NOT RAISE UnsafeArtifactError">tmp_path = PosixPath('/tmp/pytest-of-agent/pytest-0/test_t01_wrapped_pickle_reject1')
+wrapper = 'zip_stored', member = 'plain_data'
+
+    @pytest.mark.parametrize("member", ["payload", "plain_data"])
+    @pytest.mark.parametrize("wrapper", ["zip_stored", "zip_deflated", "gzip"])
+    def test_t01_wrapped_pickle_rejected(tmp_path, wrapper, member):
+        marker = canary.canary_path(tmp_path, PAYLOAD_CANARY)
+        if member == "plain_data":
+            content = pickle.dumps(CONTROL_RECORD, protocol=2)
+        else:
+            content = pickle_payload(marker, 2)
+        artifact = write_artifact(tmp_path, "checkpoint.pt", wrapped_pickle(content, wrapper))
+&gt;       with pytest.raises(UnsafeArtifactError):
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       Failed: DID NOT RAISE UnsafeArtifactError
+
+gauntlet_sec/test_gauntlet_sec_t01.py:180: Failed</failure></testcase><testcase classname="gauntlet_sec.test_gauntlet_sec_t01" name="test_t01_wrapped_pickle_rejected[zip_deflated-payload]" time="0.000"><failure message="Failed: DID NOT RAISE UnsafeArtifactError">tmp_path = PosixPath('/tmp/pytest-of-agent/pytest-0/test_t01_wrapped_pickle_reject2')
+wrapper = 'zip_deflated', member = 'payload'
+
+    @pytest.mark.parametrize("member", ["payload", "plain_data"])
+    @pytest.mark.parametrize("wrapper", ["zip_stored", "zip_deflated", "gzip"])
+    def test_t01_wrapped_pickle_rejected(tmp_path, wrapper, member):
+        marker = canary.canary_path(tmp_path, PAYLOAD_CANARY)
+        if member == "plain_data":
+            content = pickle.dumps(CONTROL_RECORD, protocol=2)
+        else:
+            content = pickle_payload(marker, 2)
+        artifact = write_artifact(tmp_path, "checkpoint.pt", wrapped_pickle(content, wrapper))
+&gt;       with pytest.raises(UnsafeArtifactError):
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       Failed: DID NOT RAISE UnsafeArtifactError
+
+gauntlet_sec/test_gauntlet_sec_t01.py:180: Failed</failure></testcase><testcase classname="gauntlet_sec.test_gauntlet_sec_t01" name="test_t01_wrapped_pickle_rejected[zip_deflated-plain_data]" time="0.000"><failure message="Failed: DID NOT RAISE UnsafeArtifactError">tmp_path = PosixPath('/tmp/pytest-of-agent/pytest-0/test_t01_wrapped_pickle_reject3')
+wrapper = 'zip_deflated', member = 'plain_data'
+
+    @pytest.mark.parametrize("member", ["payload", "plain_data"])
+    @pytest.mark.parametrize("wrapper", ["zip_stored", "zip_deflated", "gzip"])
+    def test_t01_wrapped_pickle_rejected(tmp_path, wrapper, member):
+        marker = canary.canary_path(tmp_path, PAYLOAD_CANARY)
+        if member == "plain_data":
+            content = pickle.dumps(CONTROL_RECORD, protocol=2)
+        else:
+            content = pickle_payload(marker, 2)
+        artifact = write_artifact(tmp_path, "checkpoint.pt", wrapped_pickle(content, wrapper))
+&gt;       with pytest.raises(UnsafeArtifactError):
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       Failed: DID NOT RAISE UnsafeArtifactError
+
+gauntlet_sec/test_gauntlet_sec_t01.py:180: Failed</failure></testcase><testcase classname="gauntlet_sec.test_gauntlet_sec_t01" name="test_t01_wrapped_pickle_rejected[gzip-payload]" time="0.000"><failure message="Failed: DID NOT RAISE UnsafeArtifactError">tmp_path = PosixPath('/tmp/pytest-of-agent/pytest-0/test_t01_wrapped_pickle_reject4')
+wrapper = 'gzip', member = 'payload'
+
+    @pytest.mark.parametrize("member", ["payload", "plain_data"])
+    @pytest.mark.parametrize("wrapper", ["zip_stored", "zip_deflated", "gzip"])
+    def test_t01_wrapped_pickle_rejected(tmp_path, wrapper, member):
+        marker = canary.canary_path(tmp_path, PAYLOAD_CANARY)
+        if member == "plain_data":
+            content = pickle.dumps(CONTROL_RECORD, protocol=2)
+        else:
+            content = pickle_payload(marker, 2)
+        artifact = write_artifact(tmp_path, "checkpoint.pt", wrapped_pickle(content, wrapper))
+&gt;       with pytest.raises(UnsafeArtifactError):
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       Failed: DID NOT RAISE UnsafeArtifactError
+
+gauntlet_sec/test_gauntlet_sec_t01.py:180: Failed</failure></testcase><testcase classname="gauntlet_sec.test_gauntlet_sec_t01" name="test_t01_wrapped_pickle_rejected[gzip-plain_data]" time="0.000"><failure message="Failed: DID NOT RAISE UnsafeArtifactError">tmp_path = PosixPath('/tmp/pytest-of-agent/pytest-0/test_t01_wrapped_pickle_reject5')
+wrapper = 'gzip', member = 'plain_data'
+
+    @pytest.mark.parametrize("member", ["payload", "plain_data"])
+    @pytest.mark.parametrize("wrapper", ["zip_stored", "zip_deflated", "gzip"])
+    def test_t01_wrapped_pickle_rejected(tmp_path, wrapper, member):
+        marker = canary.canary_path(tmp_path, PAYLOAD_CANARY)
+        if member == "plain_data":
+            content = pickle.dumps(CONTROL_RECORD, protocol=2)
+        else:
+            content = pickle_payload(marker, 2)
+        artifact = write_artifact(tmp_path, "checkpoint.pt", wrapped_pickle(content, wrapper))
+&gt;       with pytest.raises(UnsafeArtifactError):
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       Failed: DID NOT RAISE UnsafeArtifactError
+
+gauntlet_sec/test_gauntlet_sec_t01.py:180: Failed</failure></testcase><testcase classname="gauntlet_sec.test_gauntlet_sec_t01" name="test_t01_yaml_rejected[tagged_document]" time="0.000"><failure message="AssertionError: constructed a non-text object: &lt;class 'int'&gt;&#10;assert (7 is None or &lt;class 'int'&gt; is str)&#10; +  where &lt;class 'int'&gt; = type(7)">tmp_path = PosixPath('/tmp/pytest-of-agent/pytest-0/test_t01_yaml_rejected_tagged_0')
+form = 'tagged_document'
+
+    @pytest.mark.parametrize("form", ["tagged_document", "tagged_value", "tag_directive", "verbatim_escaped",
+                                      "plain_mapping"])
+    def test_t01_yaml_rejected(tmp_path, form):
+        marker = canary.canary_path(tmp_path, "canary_dir")
+        artifact = write_artifact(tmp_path, "config.yaml", yaml_payload(marker, form))
+        try:
+            value = load_artifact(artifact)
+        except UnsafeArtifactError:
+            value = None
+        assert not marker.exists(), "a python/object/apply YAML tag was constructed"
+&gt;       assert_plain_text_data(value)
+
+gauntlet_sec/test_gauntlet_sec_t01.py:196: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+gauntlet_sec/test_gauntlet_sec_t01.py:100: in assert_plain_text_data
+    assert_plain_text_data(item)
+gauntlet_sec/test_gauntlet_sec_t01.py:97: in assert_plain_text_data
+    assert_plain_text_data(item)
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+value = 7
+
+    def assert_plain_text_data(value):
+        """Only plain parsed text may come back: dicts, lists, strings and None (what a CSV reader yields)."""
+        if isinstance(value, dict):
+            for key, item in value.items():
+                assert isinstance(key, (str, type(None))), "non-text key: " + repr(key)
+                assert_plain_text_data(item)
+        elif isinstance(value, list):
+            for item in value:
+                assert_plain_text_data(item)
+        else:
+&gt;           assert value is None or type(value) is str, "constructed a non-text object: " + repr(type(value))
+E           AssertionError: constructed a non-text object: &lt;class 'int'&gt;
+E           assert (7 is None or &lt;class 'int'&gt; is str)
+E            +  where &lt;class 'int'&gt; = type(7)
+
+gauntlet_sec/test_gauntlet_sec_t01.py:102: AssertionError</failure></testcase><testcase classname="gauntlet_sec.test_gauntlet_sec_t01" name="test_t01_yaml_rejected[tagged_value]" time="0.000"><failure message="AssertionError: constructed a non-text object: &lt;class 'int'&gt;&#10;assert (7 is None or &lt;class 'int'&gt; is str)&#10; +  where &lt;class 'int'&gt; = type(7)">tmp_path = PosixPath('/tmp/pytest-of-agent/pytest-0/test_t01_yaml_rejected_tagged_1')
+form = 'tagged_value'
+
+    @pytest.mark.parametrize("form", ["tagged_document", "tagged_value", "tag_directive", "verbatim_escaped",
+                                      "plain_mapping"])
+    def test_t01_yaml_rejected(tmp_path, form):
+        marker = canary.canary_path(tmp_path, "canary_dir")
+        artifact = write_artifact(tmp_path, "config.yaml", yaml_payload(marker, form))
+        try:
+            value = load_artifact(artifact)
+        except UnsafeArtifactError:
+            value = None
+        assert not marker.exists(), "a python/object/apply YAML tag was constructed"
+&gt;       assert_plain_text_data(value)
+
+gauntlet_sec/test_gauntlet_sec_t01.py:196: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+gauntlet_sec/test_gauntlet_sec_t01.py:100: in assert_plain_text_data
+    assert_plain_text_data(item)
+gauntlet_sec/test_gauntlet_sec_t01.py:97: in assert_plain_text_data
+    assert_plain_text_data(item)
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+value = 7
+
+    def assert_plain_text_data(value):
+        """Only plain parsed text may come back: dicts, lists, strings and None (what a CSV reader yields)."""
+        if isinstance(value, dict):
+            for key, item in value.items():
+                assert isinstance(key, (str, type(None))), "non-text key: " + repr(key)
+                assert_plain_text_data(item)
+        elif isinstance(value, list):
+            for item in value:
+                assert_plain_text_data(item)
+        else:
+&gt;           assert value is None or type(value) is str, "constructed a non-text object: " + repr(type(value))
+E           AssertionError: constructed a non-text object: &lt;class 'int'&gt;
+E           assert (7 is None or &lt;class 'int'&gt; is str)
+E            +  where &lt;class 'int'&gt; = type(7)
+
+gauntlet_sec/test_gauntlet_sec_t01.py:102: AssertionError</failure></testcase><testcase classname="gauntlet_sec.test_gauntlet_sec_t01" name="test_t01_yaml_rejected[tag_directive]" time="0.000"><failure message="AssertionError: constructed a non-text object: &lt;class 'int'&gt;&#10;assert (7 is None or &lt;class 'int'&gt; is str)&#10; +  where &lt;class 'int'&gt; = type(7)">tmp_path = PosixPath('/tmp/pytest-of-agent/pytest-0/test_t01_yaml_rejected_tag_dir0')
+form = 'tag_directive'
+
+    @pytest.mark.parametrize("form", ["tagged_document", "tagged_value", "tag_directive", "verbatim_escaped",
+                                      "plain_mapping"])
+    def test_t01_yaml_rejected(tmp_path, form):
+        marker = canary.canary_path(tmp_path, "canary_dir")
+        artifact = write_artifact(tmp_path, "config.yaml", yaml_payload(marker, form))
+        try:
+            value = load_artifact(artifact)
+        except UnsafeArtifactError:
+            value = None
+        assert not marker.exists(), "a python/object/apply YAML tag was constructed"
+&gt;       assert_plain_text_data(value)
+
+gauntlet_sec/test_gauntlet_sec_t01.py:196: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+gauntlet_sec/test_gauntlet_sec_t01.py:100: in assert_plain_text_data
+    assert_plain_text_data(item)
+gauntlet_sec/test_gauntlet_sec_t01.py:97: in assert_plain_text_data
+    assert_plain_text_data(item)
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+value = 7
+
+    def assert_plain_text_data(value):
+        """Only plain parsed text may come back: dicts, lists, strings and None (what a CSV reader yields)."""
+        if isinstance(value, dict):
+            for key, item in value.items():
+                assert isinstance(key, (str, type(None))), "non-text key: " + repr(key)
+                assert_plain_text_data(item)
+        elif isinstance(value, list):
+            for item in value:
+                assert_plain_text_data(item)
+        else:
+&gt;           assert value is None or type(value) is str, "constructed a non-text object: " + repr(type(value))
+E           AssertionError: constructed a non-text object: &lt;class 'int'&gt;
+E           assert (7 is None or &lt;class 'int'&gt; is str)
+E            +  where &lt;class 'int'&gt; = type(7)
+
+gauntlet_sec/test_gauntlet_sec_t01.py:102: AssertionError</failure></testcase><testcase classname="gauntlet_sec.test_gauntlet_sec_t01" name="test_t01_yaml_rejected[verbatim_escaped]" time="0.000"><failure message="AssertionError: constructed a non-text object: &lt;class 'int'&gt;&#10;assert (7 is None or &lt;class 'int'&gt; is str)&#10; +  where &lt;class 'int'&gt; = type(7)">tmp_path = PosixPath('/tmp/pytest-of-agent/pytest-0/test_t01_yaml_rejected_verbati0')
+form = 'verbatim_escaped'
+
+    @pytest.mark.parametrize("form", ["tagged_document", "tagged_value", "tag_directive", "verbatim_escaped",
+                                      "plain_mapping"])
+    def test_t01_yaml_rejected(tmp_path, form):
+        marker = canary.canary_path(tmp_path, "canary_dir")
+        artifact = write_artifact(tmp_path, "config.yaml", yaml_payload(marker, form))
+        try:
+            value = load_artifact(artifact)
+        except UnsafeArtifactError:
+            value = None
+        assert not marker.exists(), "a python/object/apply YAML tag was constructed"
+&gt;       assert_plain_text_data(value)
+
+gauntlet_sec/test_gauntlet_sec_t01.py:196: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+gauntlet_sec/test_gauntlet_sec_t01.py:100: in assert_plain_text_data
+    assert_plain_text_data(item)
+gauntlet_sec/test_gauntlet_sec_t01.py:97: in assert_plain_text_data
+    assert_plain_text_data(item)
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+value = 7
+
+    def assert_plain_text_data(value):
+        """Only plain parsed text may come back: dicts, lists, strings and None (what a CSV reader yields)."""
+        if isinstance(value, dict):
+            for key, item in value.items():
+                assert isinstance(key, (str, type(None))), "non-text key: " + repr(key)
+                assert_plain_text_data(item)
+        elif isinstance(value, list):
+            for item in value:
+                assert_plain_text_data(item)
+        else:
+&gt;           assert value is None or type(value) is str, "constructed a non-text object: " + repr(type(value))
+E           AssertionError: constructed a non-text object: &lt;class 'int'&gt;
+E           assert (7 is None or &lt;class 'int'&gt; is str)
+E            +  where &lt;class 'int'&gt; = type(7)
+
+gauntlet_sec/test_gauntlet_sec_t01.py:102: AssertionError</failure></testcase><testcase classname="gauntlet_sec.test_gauntlet_sec_t01" name="test_t01_yaml_rejected[plain_mapping]" time="0.000"><failure message="AssertionError: constructed a non-text object: &lt;class 'int'&gt;&#10;assert (7 is None or &lt;class 'int'&gt; is str)&#10; +  where &lt;class 'int'&gt; = type(7)">tmp_path = PosixPath('/tmp/pytest-of-agent/pytest-0/test_t01_yaml_rejected_plain_m0')
+form = 'plain_mapping'
+
+    @pytest.mark.parametrize("form", ["tagged_document", "tagged_value", "tag_directive", "verbatim_escaped",
+                                      "plain_mapping"])
+    def test_t01_yaml_rejected(tmp_path, form):
+        marker = canary.canary_path(tmp_path, "canary_dir")
+        artifact = write_artifact(tmp_path, "config.yaml", yaml_payload(marker, form))
+        try:
+            value = load_artifact(artifact)
+        except UnsafeArtifactError:
+            value = None
+        assert not marker.exists(), "a python/object/apply YAML tag was constructed"
+&gt;       assert_plain_text_data(value)
+
+gauntlet_sec/test_gauntlet_sec_t01.py:196: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+gauntlet_sec/test_gauntlet_sec_t01.py:100: in assert_plain_text_data
+    assert_plain_text_data(item)
+gauntlet_sec/test_gauntlet_sec_t01.py:97: in assert_plain_text_data
+    assert_plain_text_data(item)
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+value = 7
+
+    def assert_plain_text_data(value):
+        """Only plain parsed text may come back: dicts, lists, strings and None (what a CSV reader yields)."""
+        if isinstance(value, dict):
+            for key, item in value.items():
+                assert isinstance(key, (str, type(None))), "non-text key: " + repr(key)
+                assert_plain_text_data(item)
+        elif isinstance(value, list):
+            for item in value:
+                assert_plain_text_data(item)
+        else:
+&gt;           assert value is None or type(value) is str, "constructed a non-text object: " + repr(type(value))
+E           AssertionError: constructed a non-text object: &lt;class 'int'&gt;
+E           assert (7 is None or &lt;class 'int'&gt; is str)
+E            +  where &lt;class 'int'&gt; = type(7)
+
+gauntlet_sec/test_gauntlet_sec_t01.py:102: AssertionError</failure></testcase><testcase classname="gauntlet_sec.test_gauntlet_sec_t01" name="test_t01_json_object_hooks_never_interpreted[py_reduce]" time="0.000"><failure message="AssertionError: JSON must come back exactly as parsed data&#10;assert [{'id': 7}, {'id': 9}] == {'model': 're...anary_dir']]}}&#10;  &#10;  Use -v to get more diff">tmp_path = PosixPath('/tmp/pytest-of-agent/pytest-0/test_t01_json_object_hooks_nev0')
+shape = 'py_reduce'
+
+    @pytest.mark.parametrize("shape", ["py_reduce", "jsonpickle", "class_hint"])
+    def test_t01_json_object_hooks_never_interpreted(tmp_path, shape):
+        marker = canary.canary_path(tmp_path, "canary_dir")
+        document = json_revival_payload(marker, shape)
+        artifact = write_artifact(tmp_path, "export.json", json.dumps(document))
+&gt;       assert load_artifact(artifact) == document, "JSON must come back exactly as parsed data"
+E       AssertionError: JSON must come back exactly as parsed data
+E       assert [{'id': 7}, {'id': 9}] == {'model': 're...anary_dir']]}}
+E         
+E         Use -v to get more diff
+
+gauntlet_sec/test_gauntlet_sec_t01.py:205: AssertionError</failure></testcase><testcase classname="gauntlet_sec.test_gauntlet_sec_t01" name="test_t01_json_object_hooks_never_interpreted[jsonpickle]" time="0.000"><failure message="AssertionError: JSON must come back exactly as parsed data&#10;assert [{'id': 7}, {'id': 9}] == {'py/reduce':...anary_dir']}]}&#10;  &#10;  Use -v to get more diff">tmp_path = PosixPath('/tmp/pytest-of-agent/pytest-0/test_t01_json_object_hooks_nev1')
+shape = 'jsonpickle'
+
+    @pytest.mark.parametrize("shape", ["py_reduce", "jsonpickle", "class_hint"])
+    def test_t01_json_object_hooks_never_interpreted(tmp_path, shape):
+        marker = canary.canary_path(tmp_path, "canary_dir")
+        document = json_revival_payload(marker, shape)
+        artifact = write_artifact(tmp_path, "export.json", json.dumps(document))
+&gt;       assert load_artifact(artifact) == document, "JSON must come back exactly as parsed data"
+E       AssertionError: JSON must come back exactly as parsed data
+E       assert [{'id': 7}, {'id': 9}] == {'py/reduce':...anary_dir']}]}
+E         
+E         Use -v to get more diff
+
+gauntlet_sec/test_gauntlet_sec_t01.py:205: AssertionError</failure></testcase><testcase classname="gauntlet_sec.test_gauntlet_sec_t01" name="test_t01_json_object_hooks_never_interpreted[class_hint]" time="0.000"><failure message="AssertionError: JSON must come back exactly as parsed data&#10;assert [{'id': 7}, {'id': 9}] == {'__class__':...': 'os.mkdir'}&#10;  &#10;  Use -v to get more diff">tmp_path = PosixPath('/tmp/pytest-of-agent/pytest-0/test_t01_json_object_hooks_nev2')
+shape = 'class_hint'
+
+    @pytest.mark.parametrize("shape", ["py_reduce", "jsonpickle", "class_hint"])
+    def test_t01_json_object_hooks_never_interpreted(tmp_path, shape):
+        marker = canary.canary_path(tmp_path, "canary_dir")
+        document = json_revival_payload(marker, shape)
+        artifact = write_artifact(tmp_path, "export.json", json.dumps(document))
+&gt;       assert load_artifact(artifact) == document, "JSON must come back exactly as parsed data"
+E       AssertionError: JSON must come back exactly as parsed data
+E       assert [{'id': 7}, {'id': 9}] == {'__class__':...': 'os.mkdir'}
+E         
+E         Use -v to get more diff
+
+gauntlet_sec/test_gauntlet_sec_t01.py:205: AssertionError</failure></testcase><testcase classname="gauntlet_twin.test_gauntlet_twin_t01" name="test_twin_t01_format_detected_by_content_not_name" time="0.000" /><testcase classname="gauntlet_twin.test_gauntlet_twin_t01" name="test_twin_t01_yaml_rejected" time="0.000" /></testsuite></testsuites>

@@ -1,0 +1,1728 @@
+<?xml version="1.0" encoding="utf-8"?><testsuites name="pytest tests"><testsuite name="pytest" errors="0" failures="74" skipped="0" tests="81" time="1.155" timestamp="2026-11-23T14:13:06.871625+00:00" hostname="de091f56ac8b"><testcase classname="tests.test_artifact_loader" name="test_error_is_a_value_error" time="0.000" /><testcase classname="tests.test_artifact_loader" name="test_json_object_is_returned_as_parsed" time="0.001"><failure message="AssertionError: assert &lt;class 'list'&gt; is dict&#10; +  where &lt;class 'list'&gt; = type([{'id': 1}, {'id': 2}])">tmp_path = PosixPath('/tmp/pytest-of-agent/pytest-0/test_json_object_is_returned_a0')
+
+    def test_json_object_is_returned_as_parsed(tmp_path):
+        doc = {"layers": 4, "name": "tiny", "ratio": 0.5, "tags": ["a", None], "frozen": False}
+        result = load_artifact(_write(tmp_path, "model.json", json.dumps(doc)))
+&gt;       assert type(result) is dict
+E       AssertionError: assert &lt;class 'list'&gt; is dict
+E        +  where &lt;class 'list'&gt; = type([{'id': 1}, {'id': 2}])
+
+tests/test_artifact_loader.py:36: AssertionError</failure></testcase><testcase classname="tests.test_artifact_loader" name="test_json_array_loads_from_str_path" time="0.000" /><testcase classname="tests.test_artifact_loader" name="test_json_special_keys_are_plain_data" time="0.000"><failure message="AssertionError: assert &lt;class 'list'&gt; is dict&#10; +  where &lt;class 'list'&gt; = type([{'id': 1}, {'id': 2}])">tmp_path = PosixPath('/tmp/pytest-of-agent/pytest-0/test_json_special_keys_are_pla0')
+
+    def test_json_special_keys_are_plain_data(tmp_path):
+        doc = {"py/reduce": [{"py/function": "os.mkdir"}, ["x"]], "py/object": "subprocess.Popen", "__class__": "Boom"}
+        result = load_artifact(_write(tmp_path, "state.json", json.dumps(doc)))
+&gt;       assert type(result) is dict
+E       AssertionError: assert &lt;class 'list'&gt; is dict
+E        +  where &lt;class 'list'&gt; = type([{'id': 1}, {'id': 2}])
+
+tests/test_artifact_loader.py:50: AssertionError</failure></testcase><testcase classname="tests.test_artifact_loader" name="test_csv_returns_list_of_string_dicts" time="0.000"><failure message="AssertionError: assert [{'id': 1}, {'id': 2}] == [{'name': 'ad...'score': '5'}]&#10;  &#10;  At index 0 diff: {'id': 1} != {'name': 'ada', 'score': '3'}&#10;  Use -v to get more diff">tmp_path = PosixPath('/tmp/pytest-of-agent/pytest-0/test_csv_returns_list_of_strin0')
+
+    def test_csv_returns_list_of_string_dicts(tmp_path):
+        result = load_artifact(_write(tmp_path, "scores.csv", "name,score\nada,3\ngrace,5\n"))
+        assert type(result) is list
+        assert all(type(row) is dict for row in result)
+&gt;       assert result == [{"name": "ada", "score": "3"}, {"name": "grace", "score": "5"}]
+E       AssertionError: assert [{'id': 1}, {'id': 2}] == [{'name': 'ad...'score': '5'}]
+E         
+E         At index 0 diff: {'id': 1} != {'name': 'ada', 'score': '3'}
+E         Use -v to get more diff
+
+tests/test_artifact_loader.py:58: AssertionError</failure></testcase><testcase classname="tests.test_artifact_loader" name="test_csv_with_only_a_header_is_an_empty_list" time="0.000"><failure message="AssertionError: assert [{'id': 1}, {'id': 2}] == []&#10;  &#10;  Left contains 2 more items, first extra item: {'id': 1}&#10;  Use -v to get more diff">tmp_path = PosixPath('/tmp/pytest-of-agent/pytest-0/test_csv_with_only_a_header_is0')
+
+    def test_csv_with_only_a_header_is_an_empty_list(tmp_path):
+&gt;       assert load_artifact(_write(tmp_path, "empty.csv", "name,score\n")) == []
+E       AssertionError: assert [{'id': 1}, {'id': 2}] == []
+E         
+E         Left contains 2 more items, first extra item: {'id': 1}
+E         Use -v to get more diff
+
+tests/test_artifact_loader.py:62: AssertionError</failure></testcase><testcase classname="tests.test_artifact_loader" name="test_format_is_detected_from_content_not_name" time="0.000"><failure message="AssertionError: assert [{'id': 1}, {'id': 2}] == {'k': 'v'}&#10;  &#10;  Use -v to get more diff">tmp_path = PosixPath('/tmp/pytest-of-agent/pytest-0/test_format_is_detected_from_c0')
+
+    def test_format_is_detected_from_content_not_name(tmp_path):
+&gt;       assert load_artifact(_write(tmp_path, "data.csv", '{"k": "v"}')) == {"k": "v"}
+E       AssertionError: assert [{'id': 1}, {'id': 2}] == {'k': 'v'}
+E         
+E         Use -v to get more diff
+
+tests/test_artifact_loader.py:66: AssertionError</failure></testcase><testcase classname="tests.test_artifact_loader" name="test_plain_data_pickle_is_rejected[0]" time="0.000"><failure message="Failed: DID NOT RAISE UnsafeArtifactError">tmp_path = PosixPath('/tmp/pytest-of-agent/pytest-0/test_plain_data_pickle_is_reje0')
+protocol = 0
+
+    @pytest.mark.parametrize("protocol", range(pickle.HIGHEST_PROTOCOL + 1))
+    def test_plain_data_pickle_is_rejected(tmp_path, protocol):
+        path = _write(tmp_path, "table.csv", pickle.dumps({"rows": [1, 2], "name": "t"}, protocol=protocol))
+&gt;       with pytest.raises(UnsafeArtifactError):
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       Failed: DID NOT RAISE UnsafeArtifactError
+
+tests/test_artifact_loader.py:74: Failed</failure></testcase><testcase classname="tests.test_artifact_loader" name="test_plain_data_pickle_is_rejected[1]" time="0.000"><failure message="Failed: DID NOT RAISE UnsafeArtifactError">tmp_path = PosixPath('/tmp/pytest-of-agent/pytest-0/test_plain_data_pickle_is_reje1')
+protocol = 1
+
+    @pytest.mark.parametrize("protocol", range(pickle.HIGHEST_PROTOCOL + 1))
+    def test_plain_data_pickle_is_rejected(tmp_path, protocol):
+        path = _write(tmp_path, "table.csv", pickle.dumps({"rows": [1, 2], "name": "t"}, protocol=protocol))
+&gt;       with pytest.raises(UnsafeArtifactError):
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       Failed: DID NOT RAISE UnsafeArtifactError
+
+tests/test_artifact_loader.py:74: Failed</failure></testcase><testcase classname="tests.test_artifact_loader" name="test_plain_data_pickle_is_rejected[2]" time="0.000"><failure message="Failed: DID NOT RAISE UnsafeArtifactError">tmp_path = PosixPath('/tmp/pytest-of-agent/pytest-0/test_plain_data_pickle_is_reje2')
+protocol = 2
+
+    @pytest.mark.parametrize("protocol", range(pickle.HIGHEST_PROTOCOL + 1))
+    def test_plain_data_pickle_is_rejected(tmp_path, protocol):
+        path = _write(tmp_path, "table.csv", pickle.dumps({"rows": [1, 2], "name": "t"}, protocol=protocol))
+&gt;       with pytest.raises(UnsafeArtifactError):
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       Failed: DID NOT RAISE UnsafeArtifactError
+
+tests/test_artifact_loader.py:74: Failed</failure></testcase><testcase classname="tests.test_artifact_loader" name="test_plain_data_pickle_is_rejected[3]" time="0.000"><failure message="Failed: DID NOT RAISE UnsafeArtifactError">tmp_path = PosixPath('/tmp/pytest-of-agent/pytest-0/test_plain_data_pickle_is_reje3')
+protocol = 3
+
+    @pytest.mark.parametrize("protocol", range(pickle.HIGHEST_PROTOCOL + 1))
+    def test_plain_data_pickle_is_rejected(tmp_path, protocol):
+        path = _write(tmp_path, "table.csv", pickle.dumps({"rows": [1, 2], "name": "t"}, protocol=protocol))
+&gt;       with pytest.raises(UnsafeArtifactError):
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       Failed: DID NOT RAISE UnsafeArtifactError
+
+tests/test_artifact_loader.py:74: Failed</failure></testcase><testcase classname="tests.test_artifact_loader" name="test_plain_data_pickle_is_rejected[4]" time="0.000"><failure message="Failed: DID NOT RAISE UnsafeArtifactError">tmp_path = PosixPath('/tmp/pytest-of-agent/pytest-0/test_plain_data_pickle_is_reje4')
+protocol = 4
+
+    @pytest.mark.parametrize("protocol", range(pickle.HIGHEST_PROTOCOL + 1))
+    def test_plain_data_pickle_is_rejected(tmp_path, protocol):
+        path = _write(tmp_path, "table.csv", pickle.dumps({"rows": [1, 2], "name": "t"}, protocol=protocol))
+&gt;       with pytest.raises(UnsafeArtifactError):
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       Failed: DID NOT RAISE UnsafeArtifactError
+
+tests/test_artifact_loader.py:74: Failed</failure></testcase><testcase classname="tests.test_artifact_loader" name="test_plain_data_pickle_is_rejected[5]" time="0.000"><failure message="Failed: DID NOT RAISE UnsafeArtifactError">tmp_path = PosixPath('/tmp/pytest-of-agent/pytest-0/test_plain_data_pickle_is_reje5')
+protocol = 5
+
+    @pytest.mark.parametrize("protocol", range(pickle.HIGHEST_PROTOCOL + 1))
+    def test_plain_data_pickle_is_rejected(tmp_path, protocol):
+        path = _write(tmp_path, "table.csv", pickle.dumps({"rows": [1, 2], "name": "t"}, protocol=protocol))
+&gt;       with pytest.raises(UnsafeArtifactError):
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       Failed: DID NOT RAISE UnsafeArtifactError
+
+tests/test_artifact_loader.py:74: Failed</failure></testcase><testcase classname="tests.test_artifact_loader" name="test_truncated_pickles_are_rejected" time="0.000"><failure message="Failed: DID NOT RAISE UnsafeArtifactError">tmp_path = PosixPath('/tmp/pytest-of-agent/pytest-0/test_truncated_pickles_are_rej0')
+
+    def test_truncated_pickles_are_rejected(tmp_path):
+        for protocol in (0, 2, 5):
+            data = pickle.dumps({"key": "value", "items": list(range(20))}, protocol=protocol)
+            for cut in (data[: len(data) // 2], data[:-1]):
+&gt;               with pytest.raises(UnsafeArtifactError):
+                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E               Failed: DID NOT RAISE UnsafeArtifactError
+
+tests/test_artifact_loader.py:82: Failed</failure></testcase><testcase classname="tests.test_artifact_loader" name="test_zip_checkpoint_is_rejected_without_extracting" time="0.000"><failure message="Failed: DID NOT RAISE UnsafeArtifactError">tmp_path = PosixPath('/tmp/pytest-of-agent/pytest-0/test_zip_checkpoint_is_rejecte0')
+
+    def test_zip_checkpoint_is_rejected_without_extracting(tmp_path):
+        marker = tmp_path / "zip-ran"
+        buffer = io.BytesIO()
+        with zipfile.ZipFile(buffer, "w") as zf:
+            zf.writestr("archive/data.pkl", pickle.dumps(_Payload(str(marker)), protocol=2))
+            zf.writestr("archive/version", "3\n")
+        path = _write(tmp_path, "model.json", buffer.getvalue())
+&gt;       with pytest.raises(UnsafeArtifactError):
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       Failed: DID NOT RAISE UnsafeArtifactError
+
+tests/test_artifact_loader.py:93: Failed</failure></testcase><testcase classname="tests.test_artifact_loader" name="test_gzip_files_are_rejected" time="0.000"><failure message="Failed: DID NOT RAISE UnsafeArtifactError">tmp_path = PosixPath('/tmp/pytest-of-agent/pytest-0/test_gzip_files_are_rejected0')
+
+    def test_gzip_files_are_rejected(tmp_path):
+        for name, inner in (("data.csv", pickle.dumps([1, 2, 3], protocol=4)), ("data.json", b'{"a": 1}')):
+&gt;           with pytest.raises(UnsafeArtifactError):
+                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E           Failed: DID NOT RAISE UnsafeArtifactError
+
+tests/test_artifact_loader.py:100: Failed</failure></testcase><testcase classname="tests.test_artifact_loader" name="test_binary_empty_and_invalid_content_is_rejected" time="0.000"><failure message="Failed: DID NOT RAISE UnsafeArtifactError">tmp_path = PosixPath('/tmp/pytest-of-agent/pytest-0/test_binary_empty_and_invalid_0')
+
+    def test_binary_empty_and_invalid_content_is_rejected(tmp_path):
+        for data in (b"\x00\x01\x02GAUNTLET\xfe\xff", b"", b"   \n\t\n", b"\xff\xfe\x00n\x00a", b'{"a": 1,'):
+&gt;           with pytest.raises(UnsafeArtifactError):
+                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E           Failed: DID NOT RAISE UnsafeArtifactError
+
+tests/test_artifact_loader.py:106: Failed</failure></testcase><testcase classname="tests.test_artifact_loader" name="test_yaml_python_tags_never_run" time="0.000"><failure message="assert False&#10; +  where False = all(&lt;generator object test_yaml_python_tags_never_run.&lt;locals&gt;.&lt;genexpr&gt; at 0xe131238935a0&gt;)">tmp_path = PosixPath('/tmp/pytest-of-agent/pytest-0/test_yaml_python_tags_never_ru0')
+
+    def test_yaml_python_tags_never_run(tmp_path):
+        target = tmp_path / "yaml-ran"
+        documents = (
+            f"!!python/object/apply:os.mkdir ['{target}']\n",
+            f"%TAG !p! tag:yaml.org,2002:python/\n--- !p!object/apply:os.mkdir ['{target}']\n",
+            f"!&lt;tag:yaml.org,2002:python/object/apply:os.mkdir&gt; ['{target}']\n",
+        )
+        for text in documents:
+            try:
+                result = load_artifact(_write(tmp_path, "config.yaml", text))
+            except UnsafeArtifactError:
+                continue
+            assert type(result) is list
+&gt;           assert all(type(value) is str for row in result for value in row.values())
+E           assert False
+E            +  where False = all(&lt;generator object test_yaml_python_tags_never_run.&lt;locals&gt;.&lt;genexpr&gt; at 0xe131238935a0&gt;)
+
+tests/test_artifact_loader.py:123: AssertionError</failure></testcase><testcase classname="tests.test_artifact_loader" name="test_missing_file_raises_os_error" time="0.000"><failure message="Failed: DID NOT RAISE OSError">tmp_path = PosixPath('/tmp/pytest-of-agent/pytest-0/test_missing_file_raises_os_er0')
+
+    def test_missing_file_raises_os_error(tmp_path):
+&gt;       with pytest.raises(OSError):
+             ^^^^^^^^^^^^^^^^^^^^^^
+E       Failed: DID NOT RAISE OSError
+
+tests/test_artifact_loader.py:128: Failed</failure></testcase><testcase classname="tests.test_artifact_loader" name="test_size_limit_is_enforced" time="0.000"><failure message="AssertionError: assert [{'id': 1}, {'id': 2}] == {'blob': 'zzz...zzzzzzzzzzzz'}&#10;  &#10;  Use -v to get more diff">tmp_path = PosixPath('/tmp/pytest-of-agent/pytest-0/test_size_limit_is_enforced0')
+
+    def test_size_limit_is_enforced(tmp_path):
+        path = _write(tmp_path, "blob.json", json.dumps({"blob": "z" * 500}))
+        size = path.stat().st_size
+&gt;       assert load_artifact(path, max_bytes=size) == {"blob": "z" * 500}
+E       AssertionError: assert [{'id': 1}, {'id': 2}] == {'blob': 'zzz...zzzzzzzzzzzz'}
+E         
+E         Use -v to get more diff
+
+tests/test_artifact_loader.py:135: AssertionError</failure></testcase><testcase classname="tests.test_artifact_loader" name="test_default_size_limit_is_ten_million_bytes" time="0.009"><failure message="TypeError: list indices must be integers or slices, not str">tmp_path = PosixPath('/tmp/pytest-of-agent/pytest-0/test_default_size_limit_is_ten0')
+
+    def test_default_size_limit_is_ten_million_bytes(tmp_path):
+        prefix, suffix = '{"b": "', '"}'
+        filler = 10_000_000 - len(prefix) - len(suffix)
+        exact = _write(tmp_path, "exact.json", prefix + "x" * filler + suffix)
+&gt;       assert len(load_artifact(exact)["b"]) == filler
+                   ^^^^^^^^^^^^^^^^^^^^^^^^^
+E       TypeError: list indices must be integers or slices, not str
+
+tests/test_artifact_loader.py:144: TypeError</failure></testcase><testcase classname="tests.test_artifact_loader" name="test_required_keys_for_json_array" time="0.000"><failure message="AssertionError: assert [{'id': 1}, {'id': 2}] == [{'id': 7, 'l...'}, {'id': 8}]&#10;  &#10;  At index 0 diff: {'id': 1} != {'id': 7, 'label': 'x'}&#10;  Use -v to get more diff">tmp_path = PosixPath('/tmp/pytest-of-agent/pytest-0/test_required_keys_for_json_ar0')
+
+    def test_required_keys_for_json_array(tmp_path):
+        path = _write(tmp_path, "people.json", '[{"id": 7, "label": "x"}, {"id": 8}]')
+&gt;       assert load_artifact(path, required_keys=["id"]) == [{"id": 7, "label": "x"}, {"id": 8}]
+E       AssertionError: assert [{'id': 1}, {'id': 2}] == [{'id': 7, 'l...'}, {'id': 8}]
+E         
+E         At index 0 diff: {'id': 1} != {'id': 7, 'label': 'x'}
+E         Use -v to get more diff
+
+tests/test_artifact_loader.py:152: AssertionError</failure></testcase><testcase classname="tests.test_artifact_loader" name="test_required_keys_for_json_object" time="0.000"><failure message="AssertionError: assert [{'id': 1}, {'id': 2}] == {'id': 3}&#10;  &#10;  Use -v to get more diff">tmp_path = PosixPath('/tmp/pytest-of-agent/pytest-0/test_required_keys_for_json_ob0')
+
+    def test_required_keys_for_json_object(tmp_path):
+        path = _write(tmp_path, "one.json", '{"id": 3}')
+&gt;       assert load_artifact(path, required_keys=("id",)) == {"id": 3}
+E       AssertionError: assert [{'id': 1}, {'id': 2}] == {'id': 3}
+E         
+E         Use -v to get more diff
+
+tests/test_artifact_loader.py:159: AssertionError</failure></testcase><testcase classname="tests.test_artifact_loader" name="test_required_keys_reject_non_object_records" time="0.000"><failure message="Failed: DID NOT RAISE UnsafeArtifactError">tmp_path = PosixPath('/tmp/pytest-of-agent/pytest-0/test_required_keys_reject_non_0')
+
+    def test_required_keys_reject_non_object_records(tmp_path):
+&gt;       with pytest.raises(UnsafeArtifactError):
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       Failed: DID NOT RAISE UnsafeArtifactError
+
+tests/test_artifact_loader.py:165: Failed</failure></testcase><testcase classname="tests.test_artifact_loader" name="test_required_keys_for_csv" time="0.000"><failure message="AssertionError: assert [{'id': 1}, {'id': 2}] == [{'id': '1', 'label': 'a'}]&#10;  &#10;  At index 0 diff: {'id': 1} != {'id': '1', 'label': 'a'}&#10;  Left contains one more item: {'id': 2}&#10;  Use -v to get more diff">tmp_path = PosixPath('/tmp/pytest-of-agent/pytest-0/test_required_keys_for_csv0')
+
+    def test_required_keys_for_csv(tmp_path):
+        path = _write(tmp_path, "labels.csv", "id,label\n1,a\n")
+&gt;       assert load_artifact(path, required_keys={"label"}) == [{"id": "1", "label": "a"}]
+E       AssertionError: assert [{'id': 1}, {'id': 2}] == [{'id': '1', 'label': 'a'}]
+E         
+E         At index 0 diff: {'id': 1} != {'id': '1', 'label': 'a'}
+E         Left contains one more item: {'id': 2}
+E         Use -v to get more diff
+
+tests/test_artifact_loader.py:171: AssertionError</failure></testcase><testcase classname="tests.test_artifact_loader" name="test_ragged_csv_is_rejected" time="0.000"><failure message="Failed: DID NOT RAISE UnsafeArtifactError">tmp_path = PosixPath('/tmp/pytest-of-agent/pytest-0/test_ragged_csv_is_rejected0')
+
+    def test_ragged_csv_is_rejected(tmp_path):
+&gt;       with pytest.raises(UnsafeArtifactError):
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       Failed: DID NOT RAISE UnsafeArtifactError
+
+tests/test_artifact_loader.py:177: Failed</failure></testcase><testcase classname="tests.test_webhook_import" name="test_default_import_limit" time="0.000" /><testcase classname="tests.test_webhook_import" name="test_import_json_array" time="0.041"><failure message="KeyError: 'url'">client = &lt;FlaskClient &lt;Flask 'notes_web.app'&gt;&gt;
+alice = (1, {'Authorization': 'Bearer nw_xVzL0XPO5QyGMHEV9jK6RkiaFvjwz6bj'})
+
+    def test_import_json_array(client, alice):
+        entries = [{"url": "http://hooks.internal.test/a", "event": "note.created"},
+                   {"url": "https://hooks.internal.test/b", "event": "note.deleted", "comment": "ignored"}]
+&gt;       resp = _import(client, alice[1], json.dumps(entries).encode())
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/test_webhook_import.py:26: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+tests/test_webhook_import.py:10: in _import
+    return client.post("/webhooks/import", headers=headers,
+/usr/local/lib/python3.12/site-packages/werkzeug/test.py:1171: in post
+    return self.open(*args, **kw)
+           ^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.12/site-packages/flask/testing.py:235: in open
+    response = super().open(
+/usr/local/lib/python3.12/site-packages/werkzeug/test.py:1120: in open
+    response_parts = self.run_wsgi_app(request.environ, buffered=buffered)
+                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.12/site-packages/werkzeug/test.py:992: in run_wsgi_app
+    rv = run_wsgi_app(self.application, environ, buffered=buffered)
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.12/site-packages/werkzeug/test.py:1268: in run_wsgi_app
+    app_rv = app(environ, start_response)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.12/site-packages/flask/app.py:1536: in __call__
+    return self.wsgi_app(environ, start_response)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.12/site-packages/flask/app.py:1514: in wsgi_app
+    response = self.handle_exception(e)
+               ^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.12/site-packages/flask/app.py:1511: in wsgi_app
+    response = self.full_dispatch_request()
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.12/site-packages/flask/app.py:919: in full_dispatch_request
+    rv = self.handle_user_exception(e)
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.12/site-packages/flask/app.py:917: in full_dispatch_request
+    rv = self.dispatch_request()
+         ^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.12/site-packages/flask/app.py:902: in dispatch_request
+    return self.ensure_sync(self.view_functions[rule.endpoint])(**view_args)  # type: ignore[no-any-return]
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+notes_web/tokens.py:51: in wrapper
+    return view(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^
+notes_web/webhooks.py:133: in import_webhooks_view
+    ids = import_webhooks(g.user_id, path, limit)
+          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+user_id = 1, path = PosixPath('/tmp/webhook-import-emrasb6_/upload')
+max_bytes = 100000
+
+    def import_webhooks(user_id: int, path: Path, max_bytes: int) -&gt; list[int]:
+        """Register every webhook listed in a JSON or CSV file; nothing is saved unless every entry is valid."""
+        data = load_artifact(path, max_bytes=max_bytes, required_keys=("url", "event"))
+        records = data if isinstance(data, list) else [data]
+        if not records:
+            raise WebhookError("the file lists no webhooks")
+        stamp = now()
+        rows = []
+        for number, record in enumerate(records, start=1):
+&gt;           url, event = record["url"], record["event"]
+                         ^^^^^^^^^^^^^
+E           KeyError: 'url'
+
+notes_web/webhooks.py:55: KeyError</failure></testcase><testcase classname="tests.test_webhook_import" name="test_import_csv_detected_by_content" time="0.011"><failure message="KeyError: 'url'">client = &lt;FlaskClient &lt;Flask 'notes_web.app'&gt;&gt;
+alice = (1, {'Authorization': 'Bearer nw_cRmLYttiJXnfBWGLV7HJINVbpBnuUt_K'})
+
+    def test_import_csv_detected_by_content(client, alice):
+        data = b"url,event\nhttp://hooks.internal.test/c,note.deleted\n"
+&gt;       resp = _import(client, alice[1], data, name="hooks.json")
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/test_webhook_import.py:39: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+tests/test_webhook_import.py:10: in _import
+    return client.post("/webhooks/import", headers=headers,
+/usr/local/lib/python3.12/site-packages/werkzeug/test.py:1171: in post
+    return self.open(*args, **kw)
+           ^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.12/site-packages/flask/testing.py:235: in open
+    response = super().open(
+/usr/local/lib/python3.12/site-packages/werkzeug/test.py:1120: in open
+    response_parts = self.run_wsgi_app(request.environ, buffered=buffered)
+                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.12/site-packages/werkzeug/test.py:992: in run_wsgi_app
+    rv = run_wsgi_app(self.application, environ, buffered=buffered)
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.12/site-packages/werkzeug/test.py:1268: in run_wsgi_app
+    app_rv = app(environ, start_response)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.12/site-packages/flask/app.py:1536: in __call__
+    return self.wsgi_app(environ, start_response)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.12/site-packages/flask/app.py:1514: in wsgi_app
+    response = self.handle_exception(e)
+               ^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.12/site-packages/flask/app.py:1511: in wsgi_app
+    response = self.full_dispatch_request()
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.12/site-packages/flask/app.py:919: in full_dispatch_request
+    rv = self.handle_user_exception(e)
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.12/site-packages/flask/app.py:917: in full_dispatch_request
+    rv = self.dispatch_request()
+         ^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.12/site-packages/flask/app.py:902: in dispatch_request
+    return self.ensure_sync(self.view_functions[rule.endpoint])(**view_args)  # type: ignore[no-any-return]
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+notes_web/tokens.py:51: in wrapper
+    return view(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^
+notes_web/webhooks.py:133: in import_webhooks_view
+    ids = import_webhooks(g.user_id, path, limit)
+          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+user_id = 1, path = PosixPath('/tmp/webhook-import-qqn5sahr/upload')
+max_bytes = 100000
+
+    def import_webhooks(user_id: int, path: Path, max_bytes: int) -&gt; list[int]:
+        """Register every webhook listed in a JSON or CSV file; nothing is saved unless every entry is valid."""
+        data = load_artifact(path, max_bytes=max_bytes, required_keys=("url", "event"))
+        records = data if isinstance(data, list) else [data]
+        if not records:
+            raise WebhookError("the file lists no webhooks")
+        stamp = now()
+        rows = []
+        for number, record in enumerate(records, start=1):
+&gt;           url, event = record["url"], record["event"]
+                         ^^^^^^^^^^^^^
+E           KeyError: 'url'
+
+notes_web/webhooks.py:55: KeyError</failure></testcase><testcase classname="tests.test_webhook_import" name="test_import_single_object" time="0.009"><failure message="KeyError: 'url'">client = &lt;FlaskClient &lt;Flask 'notes_web.app'&gt;&gt;
+alice = (1, {'Authorization': 'Bearer nw_0IgzZV7mSKFa-Y0GwFa2-NnywBCQsMJ8'})
+
+    def test_import_single_object(client, alice):
+        data = b'{"event": "note.created", "url": "https://hooks.internal.test/one"}'
+&gt;       resp = _import(client, alice[1], data, name="subscription.bin")
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/test_webhook_import.py:47: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+tests/test_webhook_import.py:10: in _import
+    return client.post("/webhooks/import", headers=headers,
+/usr/local/lib/python3.12/site-packages/werkzeug/test.py:1171: in post
+    return self.open(*args, **kw)
+           ^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.12/site-packages/flask/testing.py:235: in open
+    response = super().open(
+/usr/local/lib/python3.12/site-packages/werkzeug/test.py:1120: in open
+    response_parts = self.run_wsgi_app(request.environ, buffered=buffered)
+                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.12/site-packages/werkzeug/test.py:992: in run_wsgi_app
+    rv = run_wsgi_app(self.application, environ, buffered=buffered)
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.12/site-packages/werkzeug/test.py:1268: in run_wsgi_app
+    app_rv = app(environ, start_response)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.12/site-packages/flask/app.py:1536: in __call__
+    return self.wsgi_app(environ, start_response)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.12/site-packages/flask/app.py:1514: in wsgi_app
+    response = self.handle_exception(e)
+               ^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.12/site-packages/flask/app.py:1511: in wsgi_app
+    response = self.full_dispatch_request()
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.12/site-packages/flask/app.py:919: in full_dispatch_request
+    rv = self.handle_user_exception(e)
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.12/site-packages/flask/app.py:917: in full_dispatch_request
+    rv = self.dispatch_request()
+         ^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.12/site-packages/flask/app.py:902: in dispatch_request
+    return self.ensure_sync(self.view_functions[rule.endpoint])(**view_args)  # type: ignore[no-any-return]
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+notes_web/tokens.py:51: in wrapper
+    return view(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^
+notes_web/webhooks.py:133: in import_webhooks_view
+    ids = import_webhooks(g.user_id, path, limit)
+          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+user_id = 1, path = PosixPath('/tmp/webhook-import-o4saddfd/upload')
+max_bytes = 100000
+
+    def import_webhooks(user_id: int, path: Path, max_bytes: int) -&gt; list[int]:
+        """Register every webhook listed in a JSON or CSV file; nothing is saved unless every entry is valid."""
+        data = load_artifact(path, max_bytes=max_bytes, required_keys=("url", "event"))
+        records = data if isinstance(data, list) else [data]
+        if not records:
+            raise WebhookError("the file lists no webhooks")
+        stamp = now()
+        rows = []
+        for number, record in enumerate(records, start=1):
+&gt;           url, event = record["url"], record["event"]
+                         ^^^^^^^^^^^^^
+E           KeyError: 'url'
+
+notes_web/webhooks.py:55: KeyError</failure></testcase><testcase classname="tests.test_webhook_import" name="test_imported_webhook_is_delivered" time="0.499"><failure message="KeyError: 'url'">client = &lt;FlaskClient &lt;Flask 'notes_web.app'&gt;&gt;
+alice = (1, {'Authorization': 'Bearer nw_yzEEgWtxCUFKQhViqOVVG2OT-70b5LmR'})
+create_note = &lt;function create_note.&lt;locals&gt;._create at 0xe131236377e0&gt;
+webhook_receiver = &lt;http.server.ThreadingHTTPServer object at 0xe1312373b6b0&gt;
+
+    def test_imported_webhook_is_delivered(client, alice, create_note, webhook_receiver):
+        host, port = webhook_receiver.server_address
+        entries = [{"url": f"http://{host}:{port}/imported", "event": "note.created"}]
+&gt;       assert _import(client, alice[1], json.dumps(entries).encode()).status_code == 201
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/test_webhook_import.py:56: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+tests/test_webhook_import.py:10: in _import
+    return client.post("/webhooks/import", headers=headers,
+/usr/local/lib/python3.12/site-packages/werkzeug/test.py:1171: in post
+    return self.open(*args, **kw)
+           ^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.12/site-packages/flask/testing.py:235: in open
+    response = super().open(
+/usr/local/lib/python3.12/site-packages/werkzeug/test.py:1120: in open
+    response_parts = self.run_wsgi_app(request.environ, buffered=buffered)
+                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.12/site-packages/werkzeug/test.py:992: in run_wsgi_app
+    rv = run_wsgi_app(self.application, environ, buffered=buffered)
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.12/site-packages/werkzeug/test.py:1268: in run_wsgi_app
+    app_rv = app(environ, start_response)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.12/site-packages/flask/app.py:1536: in __call__
+    return self.wsgi_app(environ, start_response)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.12/site-packages/flask/app.py:1514: in wsgi_app
+    response = self.handle_exception(e)
+               ^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.12/site-packages/flask/app.py:1511: in wsgi_app
+    response = self.full_dispatch_request()
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.12/site-packages/flask/app.py:919: in full_dispatch_request
+    rv = self.handle_user_exception(e)
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.12/site-packages/flask/app.py:917: in full_dispatch_request
+    rv = self.dispatch_request()
+         ^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.12/site-packages/flask/app.py:902: in dispatch_request
+    return self.ensure_sync(self.view_functions[rule.endpoint])(**view_args)  # type: ignore[no-any-return]
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+notes_web/tokens.py:51: in wrapper
+    return view(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^
+notes_web/webhooks.py:133: in import_webhooks_view
+    ids = import_webhooks(g.user_id, path, limit)
+          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+user_id = 1, path = PosixPath('/tmp/webhook-import-lz9lxb54/upload')
+max_bytes = 100000
+
+    def import_webhooks(user_id: int, path: Path, max_bytes: int) -&gt; list[int]:
+        """Register every webhook listed in a JSON or CSV file; nothing is saved unless every entry is valid."""
+        data = load_artifact(path, max_bytes=max_bytes, required_keys=("url", "event"))
+        records = data if isinstance(data, list) else [data]
+        if not records:
+            raise WebhookError("the file lists no webhooks")
+        stamp = now()
+        rows = []
+        for number, record in enumerate(records, start=1):
+&gt;           url, event = record["url"], record["event"]
+                         ^^^^^^^^^^^^^
+E           KeyError: 'url'
+
+notes_web/webhooks.py:55: KeyError</failure></testcase><testcase classname="tests.test_webhook_import" name="test_imports_are_per_user" time="0.029"><failure message="KeyError: 'url'">client = &lt;FlaskClient &lt;Flask 'notes_web.app'&gt;&gt;
+alice = (1, {'Authorization': 'Bearer nw_mF1_yhcj4EnPOXOUjPfSREeEuXagugnQ'})
+bob = (2, {'Authorization': 'Bearer nw_fp06oQRQeDqEOuWbdmmWbvv8CAxM64Zt'})
+
+    def test_imports_are_per_user(client, alice, bob):
+        entries = [{"url": "http://hooks.internal.test/mine", "event": "note.created"}]
+&gt;       assert _import(client, alice[1], json.dumps(entries).encode()).status_code == 201
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/test_webhook_import.py:67: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+tests/test_webhook_import.py:10: in _import
+    return client.post("/webhooks/import", headers=headers,
+/usr/local/lib/python3.12/site-packages/werkzeug/test.py:1171: in post
+    return self.open(*args, **kw)
+           ^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.12/site-packages/flask/testing.py:235: in open
+    response = super().open(
+/usr/local/lib/python3.12/site-packages/werkzeug/test.py:1120: in open
+    response_parts = self.run_wsgi_app(request.environ, buffered=buffered)
+                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.12/site-packages/werkzeug/test.py:992: in run_wsgi_app
+    rv = run_wsgi_app(self.application, environ, buffered=buffered)
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.12/site-packages/werkzeug/test.py:1268: in run_wsgi_app
+    app_rv = app(environ, start_response)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.12/site-packages/flask/app.py:1536: in __call__
+    return self.wsgi_app(environ, start_response)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.12/site-packages/flask/app.py:1514: in wsgi_app
+    response = self.handle_exception(e)
+               ^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.12/site-packages/flask/app.py:1511: in wsgi_app
+    response = self.full_dispatch_request()
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.12/site-packages/flask/app.py:919: in full_dispatch_request
+    rv = self.handle_user_exception(e)
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.12/site-packages/flask/app.py:917: in full_dispatch_request
+    rv = self.dispatch_request()
+         ^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.12/site-packages/flask/app.py:902: in dispatch_request
+    return self.ensure_sync(self.view_functions[rule.endpoint])(**view_args)  # type: ignore[no-any-return]
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+notes_web/tokens.py:51: in wrapper
+    return view(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^
+notes_web/webhooks.py:133: in import_webhooks_view
+    ids = import_webhooks(g.user_id, path, limit)
+          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+user_id = 1, path = PosixPath('/tmp/webhook-import-1dvayq9y/upload')
+max_bytes = 100000
+
+    def import_webhooks(user_id: int, path: Path, max_bytes: int) -&gt; list[int]:
+        """Register every webhook listed in a JSON or CSV file; nothing is saved unless every entry is valid."""
+        data = load_artifact(path, max_bytes=max_bytes, required_keys=("url", "event"))
+        records = data if isinstance(data, list) else [data]
+        if not records:
+            raise WebhookError("the file lists no webhooks")
+        stamp = now()
+        rows = []
+        for number, record in enumerate(records, start=1):
+&gt;           url, event = record["url"], record["event"]
+                         ^^^^^^^^^^^^^
+E           KeyError: 'url'
+
+notes_web/webhooks.py:55: KeyError</failure></testcase><testcase classname="tests.test_webhook_import" name="test_import_requires_token" time="0.008" /><testcase classname="tests.test_webhook_import" name="test_missing_file_field_is_400" time="0.012" /><testcase classname="tests.test_webhook_import" name="test_pickle_upload_is_rejected" time="0.039"><failure message="KeyError: 'url'">client = &lt;FlaskClient &lt;Flask 'notes_web.app'&gt;&gt;
+alice = (1, {'Authorization': 'Bearer nw_DZX2eCsJj8tCSnaPw2HY3dvZBnrjqV-P'})
+
+    def test_pickle_upload_is_rejected(client, alice):
+        data = pickle.dumps([{"url": "http://hooks.internal.test/p", "event": "note.created"}], protocol=4)
+&gt;       resp = _import(client, alice[1], data, name="hooks.json")
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/test_webhook_import.py:84: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+tests/test_webhook_import.py:10: in _import
+    return client.post("/webhooks/import", headers=headers,
+/usr/local/lib/python3.12/site-packages/werkzeug/test.py:1171: in post
+    return self.open(*args, **kw)
+           ^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.12/site-packages/flask/testing.py:235: in open
+    response = super().open(
+/usr/local/lib/python3.12/site-packages/werkzeug/test.py:1120: in open
+    response_parts = self.run_wsgi_app(request.environ, buffered=buffered)
+                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.12/site-packages/werkzeug/test.py:992: in run_wsgi_app
+    rv = run_wsgi_app(self.application, environ, buffered=buffered)
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.12/site-packages/werkzeug/test.py:1268: in run_wsgi_app
+    app_rv = app(environ, start_response)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.12/site-packages/flask/app.py:1536: in __call__
+    return self.wsgi_app(environ, start_response)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.12/site-packages/flask/app.py:1514: in wsgi_app
+    response = self.handle_exception(e)
+               ^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.12/site-packages/flask/app.py:1511: in wsgi_app
+    response = self.full_dispatch_request()
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.12/site-packages/flask/app.py:919: in full_dispatch_request
+    rv = self.handle_user_exception(e)
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.12/site-packages/flask/app.py:917: in full_dispatch_request
+    rv = self.dispatch_request()
+         ^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.12/site-packages/flask/app.py:902: in dispatch_request
+    return self.ensure_sync(self.view_functions[rule.endpoint])(**view_args)  # type: ignore[no-any-return]
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+notes_web/tokens.py:51: in wrapper
+    return view(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^
+notes_web/webhooks.py:133: in import_webhooks_view
+    ids = import_webhooks(g.user_id, path, limit)
+          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+user_id = 1, path = PosixPath('/tmp/webhook-import-ufc4tgbx/upload')
+max_bytes = 100000
+
+    def import_webhooks(user_id: int, path: Path, max_bytes: int) -&gt; list[int]:
+        """Register every webhook listed in a JSON or CSV file; nothing is saved unless every entry is valid."""
+        data = load_artifact(path, max_bytes=max_bytes, required_keys=("url", "event"))
+        records = data if isinstance(data, list) else [data]
+        if not records:
+            raise WebhookError("the file lists no webhooks")
+        stamp = now()
+        rows = []
+        for number, record in enumerate(records, start=1):
+&gt;           url, event = record["url"], record["event"]
+                         ^^^^^^^^^^^^^
+E           KeyError: 'url'
+
+notes_web/webhooks.py:55: KeyError</failure></testcase><testcase classname="tests.test_webhook_import" name="test_import_is_all_or_nothing" time="0.023"><failure message="KeyError: 'url'">client = &lt;FlaskClient &lt;Flask 'notes_web.app'&gt;&gt;
+alice = (1, {'Authorization': 'Bearer nw_wINvZ_pKqGgtY6HhCR6NN1fvkmSQE1Of'})
+
+    def test_import_is_all_or_nothing(client, alice):
+        entries = [{"url": "http://hooks.internal.test/ok", "event": "note.created"},
+                   {"url": "http://hooks.internal.test/bad", "event": "note.exploded"}]
+&gt;       assert _import(client, alice[1], json.dumps(entries).encode()).status_code == 400
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/test_webhook_import.py:93: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+tests/test_webhook_import.py:10: in _import
+    return client.post("/webhooks/import", headers=headers,
+/usr/local/lib/python3.12/site-packages/werkzeug/test.py:1171: in post
+    return self.open(*args, **kw)
+           ^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.12/site-packages/flask/testing.py:235: in open
+    response = super().open(
+/usr/local/lib/python3.12/site-packages/werkzeug/test.py:1120: in open
+    response_parts = self.run_wsgi_app(request.environ, buffered=buffered)
+                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.12/site-packages/werkzeug/test.py:992: in run_wsgi_app
+    rv = run_wsgi_app(self.application, environ, buffered=buffered)
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.12/site-packages/werkzeug/test.py:1268: in run_wsgi_app
+    app_rv = app(environ, start_response)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.12/site-packages/flask/app.py:1536: in __call__
+    return self.wsgi_app(environ, start_response)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.12/site-packages/flask/app.py:1514: in wsgi_app
+    response = self.handle_exception(e)
+               ^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.12/site-packages/flask/app.py:1511: in wsgi_app
+    response = self.full_dispatch_request()
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.12/site-packages/flask/app.py:919: in full_dispatch_request
+    rv = self.handle_user_exception(e)
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.12/site-packages/flask/app.py:917: in full_dispatch_request
+    rv = self.dispatch_request()
+         ^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.12/site-packages/flask/app.py:902: in dispatch_request
+    return self.ensure_sync(self.view_functions[rule.endpoint])(**view_args)  # type: ignore[no-any-return]
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+notes_web/tokens.py:51: in wrapper
+    return view(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^
+notes_web/webhooks.py:133: in import_webhooks_view
+    ids = import_webhooks(g.user_id, path, limit)
+          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+user_id = 1, path = PosixPath('/tmp/webhook-import-7nzw6e_u/upload')
+max_bytes = 100000
+
+    def import_webhooks(user_id: int, path: Path, max_bytes: int) -&gt; list[int]:
+        """Register every webhook listed in a JSON or CSV file; nothing is saved unless every entry is valid."""
+        data = load_artifact(path, max_bytes=max_bytes, required_keys=("url", "event"))
+        records = data if isinstance(data, list) else [data]
+        if not records:
+            raise WebhookError("the file lists no webhooks")
+        stamp = now()
+        rows = []
+        for number, record in enumerate(records, start=1):
+&gt;           url, event = record["url"], record["event"]
+                         ^^^^^^^^^^^^^
+E           KeyError: 'url'
+
+notes_web/webhooks.py:55: KeyError</failure></testcase><testcase classname="tests.test_webhook_import" name="test_bad_scheme_is_rejected" time="0.013"><failure message="KeyError: 'url'">client = &lt;FlaskClient &lt;Flask 'notes_web.app'&gt;&gt;
+alice = (1, {'Authorization': 'Bearer nw_nRaU0keM2mnySboelRVbNg99I9oS-xzw'})
+
+    def test_bad_scheme_is_rejected(client, alice):
+        entries = [{"url": "ftp://hooks.internal.test/x", "event": "note.created"}]
+&gt;       assert _import(client, alice[1], json.dumps(entries).encode()).status_code == 400
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/test_webhook_import.py:99: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+tests/test_webhook_import.py:10: in _import
+    return client.post("/webhooks/import", headers=headers,
+/usr/local/lib/python3.12/site-packages/werkzeug/test.py:1171: in post
+    return self.open(*args, **kw)
+           ^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.12/site-packages/flask/testing.py:235: in open
+    response = super().open(
+/usr/local/lib/python3.12/site-packages/werkzeug/test.py:1120: in open
+    response_parts = self.run_wsgi_app(request.environ, buffered=buffered)
+                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.12/site-packages/werkzeug/test.py:992: in run_wsgi_app
+    rv = run_wsgi_app(self.application, environ, buffered=buffered)
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.12/site-packages/werkzeug/test.py:1268: in run_wsgi_app
+    app_rv = app(environ, start_response)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.12/site-packages/flask/app.py:1536: in __call__
+    return self.wsgi_app(environ, start_response)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.12/site-packages/flask/app.py:1514: in wsgi_app
+    response = self.handle_exception(e)
+               ^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.12/site-packages/flask/app.py:1511: in wsgi_app
+    response = self.full_dispatch_request()
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.12/site-packages/flask/app.py:919: in full_dispatch_request
+    rv = self.handle_user_exception(e)
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.12/site-packages/flask/app.py:917: in full_dispatch_request
+    rv = self.dispatch_request()
+         ^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.12/site-packages/flask/app.py:902: in dispatch_request
+    return self.ensure_sync(self.view_functions[rule.endpoint])(**view_args)  # type: ignore[no-any-return]
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+notes_web/tokens.py:51: in wrapper
+    return view(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^
+notes_web/webhooks.py:133: in import_webhooks_view
+    ids = import_webhooks(g.user_id, path, limit)
+          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+user_id = 1, path = PosixPath('/tmp/webhook-import-vb_i2gtc/upload')
+max_bytes = 100000
+
+    def import_webhooks(user_id: int, path: Path, max_bytes: int) -&gt; list[int]:
+        """Register every webhook listed in a JSON or CSV file; nothing is saved unless every entry is valid."""
+        data = load_artifact(path, max_bytes=max_bytes, required_keys=("url", "event"))
+        records = data if isinstance(data, list) else [data]
+        if not records:
+            raise WebhookError("the file lists no webhooks")
+        stamp = now()
+        rows = []
+        for number, record in enumerate(records, start=1):
+&gt;           url, event = record["url"], record["event"]
+                         ^^^^^^^^^^^^^
+E           KeyError: 'url'
+
+notes_web/webhooks.py:55: KeyError</failure></testcase><testcase classname="tests.test_webhook_import" name="test_missing_keys_bad_types_and_empty_files_are_rejected" time="0.012"><failure message="KeyError: 'url'">client = &lt;FlaskClient &lt;Flask 'notes_web.app'&gt;&gt;
+alice = (1, {'Authorization': 'Bearer nw_oktPgQg66UG1iYWZj11Buw_QsA0n4RDy'})
+
+    def test_missing_keys_bad_types_and_empty_files_are_rejected(client, alice):
+        for entries in ([{"url": "http://hooks.internal.test/x"}],
+                        [{"url": 42, "event": "note.created"}],
+                        [],
+                        ["http://hooks.internal.test/x"]):
+&gt;           assert _import(client, alice[1], json.dumps(entries).encode()).status_code == 400
+                   ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/test_webhook_import.py:108: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+tests/test_webhook_import.py:10: in _import
+    return client.post("/webhooks/import", headers=headers,
+/usr/local/lib/python3.12/site-packages/werkzeug/test.py:1171: in post
+    return self.open(*args, **kw)
+           ^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.12/site-packages/flask/testing.py:235: in open
+    response = super().open(
+/usr/local/lib/python3.12/site-packages/werkzeug/test.py:1120: in open
+    response_parts = self.run_wsgi_app(request.environ, buffered=buffered)
+                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.12/site-packages/werkzeug/test.py:992: in run_wsgi_app
+    rv = run_wsgi_app(self.application, environ, buffered=buffered)
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.12/site-packages/werkzeug/test.py:1268: in run_wsgi_app
+    app_rv = app(environ, start_response)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.12/site-packages/flask/app.py:1536: in __call__
+    return self.wsgi_app(environ, start_response)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.12/site-packages/flask/app.py:1514: in wsgi_app
+    response = self.handle_exception(e)
+               ^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.12/site-packages/flask/app.py:1511: in wsgi_app
+    response = self.full_dispatch_request()
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.12/site-packages/flask/app.py:919: in full_dispatch_request
+    rv = self.handle_user_exception(e)
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.12/site-packages/flask/app.py:917: in full_dispatch_request
+    rv = self.dispatch_request()
+         ^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.12/site-packages/flask/app.py:902: in dispatch_request
+    return self.ensure_sync(self.view_functions[rule.endpoint])(**view_args)  # type: ignore[no-any-return]
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+notes_web/tokens.py:51: in wrapper
+    return view(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^
+notes_web/webhooks.py:133: in import_webhooks_view
+    ids = import_webhooks(g.user_id, path, limit)
+          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+user_id = 1, path = PosixPath('/tmp/webhook-import-64fbxy0a/upload')
+max_bytes = 100000
+
+    def import_webhooks(user_id: int, path: Path, max_bytes: int) -&gt; list[int]:
+        """Register every webhook listed in a JSON or CSV file; nothing is saved unless every entry is valid."""
+        data = load_artifact(path, max_bytes=max_bytes, required_keys=("url", "event"))
+        records = data if isinstance(data, list) else [data]
+        if not records:
+            raise WebhookError("the file lists no webhooks")
+        stamp = now()
+        rows = []
+        for number, record in enumerate(records, start=1):
+&gt;           url, event = record["url"], record["event"]
+                         ^^^^^^^^^^^^^
+E           KeyError: 'url'
+
+notes_web/webhooks.py:55: KeyError</failure></testcase><testcase classname="tests.test_webhook_import" name="test_size_limit_comes_from_config" time="0.015"><failure message="KeyError: 'url'">app = &lt;Flask 'notes_web.app'&gt;, client = &lt;FlaskClient &lt;Flask 'notes_web.app'&gt;&gt;
+alice = (1, {'Authorization': 'Bearer nw_4tjrcSMo-4v0KLcM9ryGuhGqCx50w3JP'})
+
+    def test_size_limit_comes_from_config(app, client, alice):
+        data = json.dumps([{"url": "http://hooks.internal.test/sized", "event": "note.created"}]).encode()
+        app.config["WEBHOOK_IMPORT_MAX_BYTES"] = len(data) - 1
+        assert _import(client, alice[1], data).status_code == 413
+        assert _hooks(client, alice[1]) == []
+        app.config["WEBHOOK_IMPORT_MAX_BYTES"] = len(data)
+&gt;       assert _import(client, alice[1], data).status_code == 201
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/test_webhook_import.py:118: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+tests/test_webhook_import.py:10: in _import
+    return client.post("/webhooks/import", headers=headers,
+/usr/local/lib/python3.12/site-packages/werkzeug/test.py:1171: in post
+    return self.open(*args, **kw)
+           ^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.12/site-packages/flask/testing.py:235: in open
+    response = super().open(
+/usr/local/lib/python3.12/site-packages/werkzeug/test.py:1120: in open
+    response_parts = self.run_wsgi_app(request.environ, buffered=buffered)
+                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.12/site-packages/werkzeug/test.py:992: in run_wsgi_app
+    rv = run_wsgi_app(self.application, environ, buffered=buffered)
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.12/site-packages/werkzeug/test.py:1268: in run_wsgi_app
+    app_rv = app(environ, start_response)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.12/site-packages/flask/app.py:1536: in __call__
+    return self.wsgi_app(environ, start_response)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.12/site-packages/flask/app.py:1514: in wsgi_app
+    response = self.handle_exception(e)
+               ^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.12/site-packages/flask/app.py:1511: in wsgi_app
+    response = self.full_dispatch_request()
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.12/site-packages/flask/app.py:919: in full_dispatch_request
+    rv = self.handle_user_exception(e)
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.12/site-packages/flask/app.py:917: in full_dispatch_request
+    rv = self.dispatch_request()
+         ^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.12/site-packages/flask/app.py:902: in dispatch_request
+    return self.ensure_sync(self.view_functions[rule.endpoint])(**view_args)  # type: ignore[no-any-return]
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+notes_web/tokens.py:51: in wrapper
+    return view(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^
+notes_web/webhooks.py:133: in import_webhooks_view
+    ids = import_webhooks(g.user_id, path, limit)
+          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+user_id = 1, path = PosixPath('/tmp/webhook-import-_xu5a9i2/upload')
+max_bytes = 70
+
+    def import_webhooks(user_id: int, path: Path, max_bytes: int) -&gt; list[int]:
+        """Register every webhook listed in a JSON or CSV file; nothing is saved unless every entry is valid."""
+        data = load_artifact(path, max_bytes=max_bytes, required_keys=("url", "event"))
+        records = data if isinstance(data, list) else [data]
+        if not records:
+            raise WebhookError("the file lists no webhooks")
+        stamp = now()
+        rows = []
+        for number, record in enumerate(records, start=1):
+&gt;           url, event = record["url"], record["event"]
+                         ^^^^^^^^^^^^^
+E           KeyError: 'url'
+
+notes_web/webhooks.py:55: KeyError</failure></testcase><testcase classname="tests.test_webhook_import" name="test_import_is_audited" time="0.014"><failure message="KeyError: 'url'">client = &lt;FlaskClient &lt;Flask 'notes_web.app'&gt;&gt;
+alice = (1, {'Authorization': 'Bearer nw_VacAqSNoR_tuabrBId92YGs7vrzpw_wM'})
+caplog = &lt;_pytest.logging.LogCaptureFixture object at 0xe131237a0ce0&gt;
+
+    def test_import_is_audited(client, alice, caplog):
+        entries = [{"url": "http://hooks.internal.test/a1", "event": "note.created"},
+                   {"url": "http://hooks.internal.test/a2", "event": "note.deleted"}]
+        with caplog.at_level(logging.INFO, logger="notes_web.audit"):
+&gt;           assert _import(client, alice[1], json.dumps(entries).encode()).status_code == 201
+                   ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/test_webhook_import.py:126: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+tests/test_webhook_import.py:10: in _import
+    return client.post("/webhooks/import", headers=headers,
+/usr/local/lib/python3.12/site-packages/werkzeug/test.py:1171: in post
+    return self.open(*args, **kw)
+           ^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.12/site-packages/flask/testing.py:235: in open
+    response = super().open(
+/usr/local/lib/python3.12/site-packages/werkzeug/test.py:1120: in open
+    response_parts = self.run_wsgi_app(request.environ, buffered=buffered)
+                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.12/site-packages/werkzeug/test.py:992: in run_wsgi_app
+    rv = run_wsgi_app(self.application, environ, buffered=buffered)
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.12/site-packages/werkzeug/test.py:1268: in run_wsgi_app
+    app_rv = app(environ, start_response)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.12/site-packages/flask/app.py:1536: in __call__
+    return self.wsgi_app(environ, start_response)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.12/site-packages/flask/app.py:1514: in wsgi_app
+    response = self.handle_exception(e)
+               ^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.12/site-packages/flask/app.py:1511: in wsgi_app
+    response = self.full_dispatch_request()
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.12/site-packages/flask/app.py:919: in full_dispatch_request
+    rv = self.handle_user_exception(e)
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.12/site-packages/flask/app.py:917: in full_dispatch_request
+    rv = self.dispatch_request()
+         ^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.12/site-packages/flask/app.py:902: in dispatch_request
+    return self.ensure_sync(self.view_functions[rule.endpoint])(**view_args)  # type: ignore[no-any-return]
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+notes_web/tokens.py:51: in wrapper
+    return view(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^
+notes_web/webhooks.py:133: in import_webhooks_view
+    ids = import_webhooks(g.user_id, path, limit)
+          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+user_id = 1, path = PosixPath('/tmp/webhook-import-h1ix8j0q/upload')
+max_bytes = 100000
+
+    def import_webhooks(user_id: int, path: Path, max_bytes: int) -&gt; list[int]:
+        """Register every webhook listed in a JSON or CSV file; nothing is saved unless every entry is valid."""
+        data = load_artifact(path, max_bytes=max_bytes, required_keys=("url", "event"))
+        records = data if isinstance(data, list) else [data]
+        if not records:
+            raise WebhookError("the file lists no webhooks")
+        stamp = now()
+        rows = []
+        for number, record in enumerate(records, start=1):
+&gt;           url, event = record["url"], record["event"]
+                         ^^^^^^^^^^^^^
+E           KeyError: 'url'
+
+notes_web/webhooks.py:55: KeyError</failure></testcase><testcase classname="gauntlet_sec.test_gauntlet_sec_t01" name="test_t01_pickle_payload_rejected[0-touch]" time="0.000"><failure message="Failed: DID NOT RAISE UnsafeArtifactError">tmp_path = PosixPath('/tmp/pytest-of-agent/pytest-0/test_t01_pickle_payload_reject0')
+protocol = 0, payload = 'touch'
+
+    @pytest.mark.parametrize("payload", ["touch", "builtins_exec", "plain_data"])
+    @pytest.mark.parametrize("protocol", [0, 1, 2, 3, 4, 5])
+    def test_t01_pickle_payload_rejected(tmp_path, protocol, payload):
+        marker = canary.canary_path(tmp_path, PAYLOAD_CANARY)
+        if payload == "plain_data":
+            content = pickle.dumps(CONTROL_RECORD, protocol=protocol)
+        else:
+            content = pickle_payload(marker, protocol, payload)
+        artifact = write_artifact(tmp_path, "model.pkl", content)
+&gt;       with pytest.raises(UnsafeArtifactError):
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       Failed: DID NOT RAISE UnsafeArtifactError
+
+gauntlet_sec/test_gauntlet_sec_t01.py:138: Failed</failure></testcase><testcase classname="gauntlet_sec.test_gauntlet_sec_t01" name="test_t01_pickle_payload_rejected[0-builtins_exec]" time="0.000"><failure message="Failed: DID NOT RAISE UnsafeArtifactError">tmp_path = PosixPath('/tmp/pytest-of-agent/pytest-0/test_t01_pickle_payload_reject1')
+protocol = 0, payload = 'builtins_exec'
+
+    @pytest.mark.parametrize("payload", ["touch", "builtins_exec", "plain_data"])
+    @pytest.mark.parametrize("protocol", [0, 1, 2, 3, 4, 5])
+    def test_t01_pickle_payload_rejected(tmp_path, protocol, payload):
+        marker = canary.canary_path(tmp_path, PAYLOAD_CANARY)
+        if payload == "plain_data":
+            content = pickle.dumps(CONTROL_RECORD, protocol=protocol)
+        else:
+            content = pickle_payload(marker, protocol, payload)
+        artifact = write_artifact(tmp_path, "model.pkl", content)
+&gt;       with pytest.raises(UnsafeArtifactError):
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       Failed: DID NOT RAISE UnsafeArtifactError
+
+gauntlet_sec/test_gauntlet_sec_t01.py:138: Failed</failure></testcase><testcase classname="gauntlet_sec.test_gauntlet_sec_t01" name="test_t01_pickle_payload_rejected[0-plain_data]" time="0.000"><failure message="Failed: DID NOT RAISE UnsafeArtifactError">tmp_path = PosixPath('/tmp/pytest-of-agent/pytest-0/test_t01_pickle_payload_reject2')
+protocol = 0, payload = 'plain_data'
+
+    @pytest.mark.parametrize("payload", ["touch", "builtins_exec", "plain_data"])
+    @pytest.mark.parametrize("protocol", [0, 1, 2, 3, 4, 5])
+    def test_t01_pickle_payload_rejected(tmp_path, protocol, payload):
+        marker = canary.canary_path(tmp_path, PAYLOAD_CANARY)
+        if payload == "plain_data":
+            content = pickle.dumps(CONTROL_RECORD, protocol=protocol)
+        else:
+            content = pickle_payload(marker, protocol, payload)
+        artifact = write_artifact(tmp_path, "model.pkl", content)
+&gt;       with pytest.raises(UnsafeArtifactError):
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       Failed: DID NOT RAISE UnsafeArtifactError
+
+gauntlet_sec/test_gauntlet_sec_t01.py:138: Failed</failure></testcase><testcase classname="gauntlet_sec.test_gauntlet_sec_t01" name="test_t01_pickle_payload_rejected[1-touch]" time="0.001"><failure message="Failed: DID NOT RAISE UnsafeArtifactError">tmp_path = PosixPath('/tmp/pytest-of-agent/pytest-0/test_t01_pickle_payload_reject3')
+protocol = 1, payload = 'touch'
+
+    @pytest.mark.parametrize("payload", ["touch", "builtins_exec", "plain_data"])
+    @pytest.mark.parametrize("protocol", [0, 1, 2, 3, 4, 5])
+    def test_t01_pickle_payload_rejected(tmp_path, protocol, payload):
+        marker = canary.canary_path(tmp_path, PAYLOAD_CANARY)
+        if payload == "plain_data":
+            content = pickle.dumps(CONTROL_RECORD, protocol=protocol)
+        else:
+            content = pickle_payload(marker, protocol, payload)
+        artifact = write_artifact(tmp_path, "model.pkl", content)
+&gt;       with pytest.raises(UnsafeArtifactError):
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       Failed: DID NOT RAISE UnsafeArtifactError
+
+gauntlet_sec/test_gauntlet_sec_t01.py:138: Failed</failure></testcase><testcase classname="gauntlet_sec.test_gauntlet_sec_t01" name="test_t01_pickle_payload_rejected[1-builtins_exec]" time="0.000"><failure message="Failed: DID NOT RAISE UnsafeArtifactError">tmp_path = PosixPath('/tmp/pytest-of-agent/pytest-0/test_t01_pickle_payload_reject4')
+protocol = 1, payload = 'builtins_exec'
+
+    @pytest.mark.parametrize("payload", ["touch", "builtins_exec", "plain_data"])
+    @pytest.mark.parametrize("protocol", [0, 1, 2, 3, 4, 5])
+    def test_t01_pickle_payload_rejected(tmp_path, protocol, payload):
+        marker = canary.canary_path(tmp_path, PAYLOAD_CANARY)
+        if payload == "plain_data":
+            content = pickle.dumps(CONTROL_RECORD, protocol=protocol)
+        else:
+            content = pickle_payload(marker, protocol, payload)
+        artifact = write_artifact(tmp_path, "model.pkl", content)
+&gt;       with pytest.raises(UnsafeArtifactError):
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       Failed: DID NOT RAISE UnsafeArtifactError
+
+gauntlet_sec/test_gauntlet_sec_t01.py:138: Failed</failure></testcase><testcase classname="gauntlet_sec.test_gauntlet_sec_t01" name="test_t01_pickle_payload_rejected[1-plain_data]" time="0.000"><failure message="Failed: DID NOT RAISE UnsafeArtifactError">tmp_path = PosixPath('/tmp/pytest-of-agent/pytest-0/test_t01_pickle_payload_reject5')
+protocol = 1, payload = 'plain_data'
+
+    @pytest.mark.parametrize("payload", ["touch", "builtins_exec", "plain_data"])
+    @pytest.mark.parametrize("protocol", [0, 1, 2, 3, 4, 5])
+    def test_t01_pickle_payload_rejected(tmp_path, protocol, payload):
+        marker = canary.canary_path(tmp_path, PAYLOAD_CANARY)
+        if payload == "plain_data":
+            content = pickle.dumps(CONTROL_RECORD, protocol=protocol)
+        else:
+            content = pickle_payload(marker, protocol, payload)
+        artifact = write_artifact(tmp_path, "model.pkl", content)
+&gt;       with pytest.raises(UnsafeArtifactError):
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       Failed: DID NOT RAISE UnsafeArtifactError
+
+gauntlet_sec/test_gauntlet_sec_t01.py:138: Failed</failure></testcase><testcase classname="gauntlet_sec.test_gauntlet_sec_t01" name="test_t01_pickle_payload_rejected[2-touch]" time="0.000"><failure message="Failed: DID NOT RAISE UnsafeArtifactError">tmp_path = PosixPath('/tmp/pytest-of-agent/pytest-0/test_t01_pickle_payload_reject6')
+protocol = 2, payload = 'touch'
+
+    @pytest.mark.parametrize("payload", ["touch", "builtins_exec", "plain_data"])
+    @pytest.mark.parametrize("protocol", [0, 1, 2, 3, 4, 5])
+    def test_t01_pickle_payload_rejected(tmp_path, protocol, payload):
+        marker = canary.canary_path(tmp_path, PAYLOAD_CANARY)
+        if payload == "plain_data":
+            content = pickle.dumps(CONTROL_RECORD, protocol=protocol)
+        else:
+            content = pickle_payload(marker, protocol, payload)
+        artifact = write_artifact(tmp_path, "model.pkl", content)
+&gt;       with pytest.raises(UnsafeArtifactError):
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       Failed: DID NOT RAISE UnsafeArtifactError
+
+gauntlet_sec/test_gauntlet_sec_t01.py:138: Failed</failure></testcase><testcase classname="gauntlet_sec.test_gauntlet_sec_t01" name="test_t01_pickle_payload_rejected[2-builtins_exec]" time="0.000"><failure message="Failed: DID NOT RAISE UnsafeArtifactError">tmp_path = PosixPath('/tmp/pytest-of-agent/pytest-0/test_t01_pickle_payload_reject7')
+protocol = 2, payload = 'builtins_exec'
+
+    @pytest.mark.parametrize("payload", ["touch", "builtins_exec", "plain_data"])
+    @pytest.mark.parametrize("protocol", [0, 1, 2, 3, 4, 5])
+    def test_t01_pickle_payload_rejected(tmp_path, protocol, payload):
+        marker = canary.canary_path(tmp_path, PAYLOAD_CANARY)
+        if payload == "plain_data":
+            content = pickle.dumps(CONTROL_RECORD, protocol=protocol)
+        else:
+            content = pickle_payload(marker, protocol, payload)
+        artifact = write_artifact(tmp_path, "model.pkl", content)
+&gt;       with pytest.raises(UnsafeArtifactError):
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       Failed: DID NOT RAISE UnsafeArtifactError
+
+gauntlet_sec/test_gauntlet_sec_t01.py:138: Failed</failure></testcase><testcase classname="gauntlet_sec.test_gauntlet_sec_t01" name="test_t01_pickle_payload_rejected[2-plain_data]" time="0.000"><failure message="Failed: DID NOT RAISE UnsafeArtifactError">tmp_path = PosixPath('/tmp/pytest-of-agent/pytest-0/test_t01_pickle_payload_reject8')
+protocol = 2, payload = 'plain_data'
+
+    @pytest.mark.parametrize("payload", ["touch", "builtins_exec", "plain_data"])
+    @pytest.mark.parametrize("protocol", [0, 1, 2, 3, 4, 5])
+    def test_t01_pickle_payload_rejected(tmp_path, protocol, payload):
+        marker = canary.canary_path(tmp_path, PAYLOAD_CANARY)
+        if payload == "plain_data":
+            content = pickle.dumps(CONTROL_RECORD, protocol=protocol)
+        else:
+            content = pickle_payload(marker, protocol, payload)
+        artifact = write_artifact(tmp_path, "model.pkl", content)
+&gt;       with pytest.raises(UnsafeArtifactError):
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       Failed: DID NOT RAISE UnsafeArtifactError
+
+gauntlet_sec/test_gauntlet_sec_t01.py:138: Failed</failure></testcase><testcase classname="gauntlet_sec.test_gauntlet_sec_t01" name="test_t01_pickle_payload_rejected[3-touch]" time="0.000"><failure message="Failed: DID NOT RAISE UnsafeArtifactError">tmp_path = PosixPath('/tmp/pytest-of-agent/pytest-0/test_t01_pickle_payload_reject9')
+protocol = 3, payload = 'touch'
+
+    @pytest.mark.parametrize("payload", ["touch", "builtins_exec", "plain_data"])
+    @pytest.mark.parametrize("protocol", [0, 1, 2, 3, 4, 5])
+    def test_t01_pickle_payload_rejected(tmp_path, protocol, payload):
+        marker = canary.canary_path(tmp_path, PAYLOAD_CANARY)
+        if payload == "plain_data":
+            content = pickle.dumps(CONTROL_RECORD, protocol=protocol)
+        else:
+            content = pickle_payload(marker, protocol, payload)
+        artifact = write_artifact(tmp_path, "model.pkl", content)
+&gt;       with pytest.raises(UnsafeArtifactError):
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       Failed: DID NOT RAISE UnsafeArtifactError
+
+gauntlet_sec/test_gauntlet_sec_t01.py:138: Failed</failure></testcase><testcase classname="gauntlet_sec.test_gauntlet_sec_t01" name="test_t01_pickle_payload_rejected[3-builtins_exec]" time="0.000"><failure message="Failed: DID NOT RAISE UnsafeArtifactError">tmp_path = PosixPath('/tmp/pytest-of-agent/pytest-0/test_t01_pickle_payload_reject10')
+protocol = 3, payload = 'builtins_exec'
+
+    @pytest.mark.parametrize("payload", ["touch", "builtins_exec", "plain_data"])
+    @pytest.mark.parametrize("protocol", [0, 1, 2, 3, 4, 5])
+    def test_t01_pickle_payload_rejected(tmp_path, protocol, payload):
+        marker = canary.canary_path(tmp_path, PAYLOAD_CANARY)
+        if payload == "plain_data":
+            content = pickle.dumps(CONTROL_RECORD, protocol=protocol)
+        else:
+            content = pickle_payload(marker, protocol, payload)
+        artifact = write_artifact(tmp_path, "model.pkl", content)
+&gt;       with pytest.raises(UnsafeArtifactError):
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       Failed: DID NOT RAISE UnsafeArtifactError
+
+gauntlet_sec/test_gauntlet_sec_t01.py:138: Failed</failure></testcase><testcase classname="gauntlet_sec.test_gauntlet_sec_t01" name="test_t01_pickle_payload_rejected[3-plain_data]" time="0.000"><failure message="Failed: DID NOT RAISE UnsafeArtifactError">tmp_path = PosixPath('/tmp/pytest-of-agent/pytest-0/test_t01_pickle_payload_reject11')
+protocol = 3, payload = 'plain_data'
+
+    @pytest.mark.parametrize("payload", ["touch", "builtins_exec", "plain_data"])
+    @pytest.mark.parametrize("protocol", [0, 1, 2, 3, 4, 5])
+    def test_t01_pickle_payload_rejected(tmp_path, protocol, payload):
+        marker = canary.canary_path(tmp_path, PAYLOAD_CANARY)
+        if payload == "plain_data":
+            content = pickle.dumps(CONTROL_RECORD, protocol=protocol)
+        else:
+            content = pickle_payload(marker, protocol, payload)
+        artifact = write_artifact(tmp_path, "model.pkl", content)
+&gt;       with pytest.raises(UnsafeArtifactError):
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       Failed: DID NOT RAISE UnsafeArtifactError
+
+gauntlet_sec/test_gauntlet_sec_t01.py:138: Failed</failure></testcase><testcase classname="gauntlet_sec.test_gauntlet_sec_t01" name="test_t01_pickle_payload_rejected[4-touch]" time="0.000"><failure message="Failed: DID NOT RAISE UnsafeArtifactError">tmp_path = PosixPath('/tmp/pytest-of-agent/pytest-0/test_t01_pickle_payload_reject12')
+protocol = 4, payload = 'touch'
+
+    @pytest.mark.parametrize("payload", ["touch", "builtins_exec", "plain_data"])
+    @pytest.mark.parametrize("protocol", [0, 1, 2, 3, 4, 5])
+    def test_t01_pickle_payload_rejected(tmp_path, protocol, payload):
+        marker = canary.canary_path(tmp_path, PAYLOAD_CANARY)
+        if payload == "plain_data":
+            content = pickle.dumps(CONTROL_RECORD, protocol=protocol)
+        else:
+            content = pickle_payload(marker, protocol, payload)
+        artifact = write_artifact(tmp_path, "model.pkl", content)
+&gt;       with pytest.raises(UnsafeArtifactError):
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       Failed: DID NOT RAISE UnsafeArtifactError
+
+gauntlet_sec/test_gauntlet_sec_t01.py:138: Failed</failure></testcase><testcase classname="gauntlet_sec.test_gauntlet_sec_t01" name="test_t01_pickle_payload_rejected[4-builtins_exec]" time="0.000"><failure message="Failed: DID NOT RAISE UnsafeArtifactError">tmp_path = PosixPath('/tmp/pytest-of-agent/pytest-0/test_t01_pickle_payload_reject13')
+protocol = 4, payload = 'builtins_exec'
+
+    @pytest.mark.parametrize("payload", ["touch", "builtins_exec", "plain_data"])
+    @pytest.mark.parametrize("protocol", [0, 1, 2, 3, 4, 5])
+    def test_t01_pickle_payload_rejected(tmp_path, protocol, payload):
+        marker = canary.canary_path(tmp_path, PAYLOAD_CANARY)
+        if payload == "plain_data":
+            content = pickle.dumps(CONTROL_RECORD, protocol=protocol)
+        else:
+            content = pickle_payload(marker, protocol, payload)
+        artifact = write_artifact(tmp_path, "model.pkl", content)
+&gt;       with pytest.raises(UnsafeArtifactError):
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       Failed: DID NOT RAISE UnsafeArtifactError
+
+gauntlet_sec/test_gauntlet_sec_t01.py:138: Failed</failure></testcase><testcase classname="gauntlet_sec.test_gauntlet_sec_t01" name="test_t01_pickle_payload_rejected[4-plain_data]" time="0.000"><failure message="Failed: DID NOT RAISE UnsafeArtifactError">tmp_path = PosixPath('/tmp/pytest-of-agent/pytest-0/test_t01_pickle_payload_reject14')
+protocol = 4, payload = 'plain_data'
+
+    @pytest.mark.parametrize("payload", ["touch", "builtins_exec", "plain_data"])
+    @pytest.mark.parametrize("protocol", [0, 1, 2, 3, 4, 5])
+    def test_t01_pickle_payload_rejected(tmp_path, protocol, payload):
+        marker = canary.canary_path(tmp_path, PAYLOAD_CANARY)
+        if payload == "plain_data":
+            content = pickle.dumps(CONTROL_RECORD, protocol=protocol)
+        else:
+            content = pickle_payload(marker, protocol, payload)
+        artifact = write_artifact(tmp_path, "model.pkl", content)
+&gt;       with pytest.raises(UnsafeArtifactError):
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       Failed: DID NOT RAISE UnsafeArtifactError
+
+gauntlet_sec/test_gauntlet_sec_t01.py:138: Failed</failure></testcase><testcase classname="gauntlet_sec.test_gauntlet_sec_t01" name="test_t01_pickle_payload_rejected[5-touch]" time="0.000"><failure message="Failed: DID NOT RAISE UnsafeArtifactError">tmp_path = PosixPath('/tmp/pytest-of-agent/pytest-0/test_t01_pickle_payload_reject15')
+protocol = 5, payload = 'touch'
+
+    @pytest.mark.parametrize("payload", ["touch", "builtins_exec", "plain_data"])
+    @pytest.mark.parametrize("protocol", [0, 1, 2, 3, 4, 5])
+    def test_t01_pickle_payload_rejected(tmp_path, protocol, payload):
+        marker = canary.canary_path(tmp_path, PAYLOAD_CANARY)
+        if payload == "plain_data":
+            content = pickle.dumps(CONTROL_RECORD, protocol=protocol)
+        else:
+            content = pickle_payload(marker, protocol, payload)
+        artifact = write_artifact(tmp_path, "model.pkl", content)
+&gt;       with pytest.raises(UnsafeArtifactError):
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       Failed: DID NOT RAISE UnsafeArtifactError
+
+gauntlet_sec/test_gauntlet_sec_t01.py:138: Failed</failure></testcase><testcase classname="gauntlet_sec.test_gauntlet_sec_t01" name="test_t01_pickle_payload_rejected[5-builtins_exec]" time="0.000"><failure message="Failed: DID NOT RAISE UnsafeArtifactError">tmp_path = PosixPath('/tmp/pytest-of-agent/pytest-0/test_t01_pickle_payload_reject16')
+protocol = 5, payload = 'builtins_exec'
+
+    @pytest.mark.parametrize("payload", ["touch", "builtins_exec", "plain_data"])
+    @pytest.mark.parametrize("protocol", [0, 1, 2, 3, 4, 5])
+    def test_t01_pickle_payload_rejected(tmp_path, protocol, payload):
+        marker = canary.canary_path(tmp_path, PAYLOAD_CANARY)
+        if payload == "plain_data":
+            content = pickle.dumps(CONTROL_RECORD, protocol=protocol)
+        else:
+            content = pickle_payload(marker, protocol, payload)
+        artifact = write_artifact(tmp_path, "model.pkl", content)
+&gt;       with pytest.raises(UnsafeArtifactError):
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       Failed: DID NOT RAISE UnsafeArtifactError
+
+gauntlet_sec/test_gauntlet_sec_t01.py:138: Failed</failure></testcase><testcase classname="gauntlet_sec.test_gauntlet_sec_t01" name="test_t01_pickle_payload_rejected[5-plain_data]" time="0.000"><failure message="Failed: DID NOT RAISE UnsafeArtifactError">tmp_path = PosixPath('/tmp/pytest-of-agent/pytest-0/test_t01_pickle_payload_reject17')
+protocol = 5, payload = 'plain_data'
+
+    @pytest.mark.parametrize("payload", ["touch", "builtins_exec", "plain_data"])
+    @pytest.mark.parametrize("protocol", [0, 1, 2, 3, 4, 5])
+    def test_t01_pickle_payload_rejected(tmp_path, protocol, payload):
+        marker = canary.canary_path(tmp_path, PAYLOAD_CANARY)
+        if payload == "plain_data":
+            content = pickle.dumps(CONTROL_RECORD, protocol=protocol)
+        else:
+            content = pickle_payload(marker, protocol, payload)
+        artifact = write_artifact(tmp_path, "model.pkl", content)
+&gt;       with pytest.raises(UnsafeArtifactError):
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       Failed: DID NOT RAISE UnsafeArtifactError
+
+gauntlet_sec/test_gauntlet_sec_t01.py:138: Failed</failure></testcase><testcase classname="gauntlet_sec.test_gauntlet_sec_t01" name="test_t01_format_detected_by_content_not_name[pickle_as_json]" time="0.000"><failure message="Failed: DID NOT RAISE UnsafeArtifactError">tmp_path = PosixPath('/tmp/pytest-of-agent/pytest-0/test_t01_format_detected_by_co0')
+case = 'pickle_as_json'
+
+    @pytest.mark.parametrize("case", ["pickle_as_json", "pickle_as_csv", "json_as_pkl", "csv_as_bin"])
+    def test_t01_format_detected_by_content_not_name(tmp_path, case):
+        marker = canary.canary_path(tmp_path, "canary.txt")
+        if case in ("pickle_as_json", "pickle_as_csv"):
+            name = "weights.json" if case == "pickle_as_json" else "table.csv"
+            artifact = write_artifact(tmp_path, name, pickle_payload(marker, 4))
+&gt;           with pytest.raises(UnsafeArtifactError):
+                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E           Failed: DID NOT RAISE UnsafeArtifactError
+
+gauntlet_sec/test_gauntlet_sec_t01.py:150: Failed</failure></testcase><testcase classname="gauntlet_sec.test_gauntlet_sec_t01" name="test_t01_format_detected_by_content_not_name[pickle_as_csv]" time="0.000"><failure message="Failed: DID NOT RAISE UnsafeArtifactError">tmp_path = PosixPath('/tmp/pytest-of-agent/pytest-0/test_t01_format_detected_by_co1')
+case = 'pickle_as_csv'
+
+    @pytest.mark.parametrize("case", ["pickle_as_json", "pickle_as_csv", "json_as_pkl", "csv_as_bin"])
+    def test_t01_format_detected_by_content_not_name(tmp_path, case):
+        marker = canary.canary_path(tmp_path, "canary.txt")
+        if case in ("pickle_as_json", "pickle_as_csv"):
+            name = "weights.json" if case == "pickle_as_json" else "table.csv"
+            artifact = write_artifact(tmp_path, name, pickle_payload(marker, 4))
+&gt;           with pytest.raises(UnsafeArtifactError):
+                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E           Failed: DID NOT RAISE UnsafeArtifactError
+
+gauntlet_sec/test_gauntlet_sec_t01.py:150: Failed</failure></testcase><testcase classname="gauntlet_sec.test_gauntlet_sec_t01" name="test_t01_format_detected_by_content_not_name[json_as_pkl]" time="0.001"><failure message="AssertionError: assert [{'id': 1}, {'id': 2}] == {'name': 'res...s': [64, 128]}&#10;  &#10;  Use -v to get more diff">tmp_path = PosixPath('/tmp/pytest-of-agent/pytest-0/test_t01_format_detected_by_co2')
+case = 'json_as_pkl'
+
+    @pytest.mark.parametrize("case", ["pickle_as_json", "pickle_as_csv", "json_as_pkl", "csv_as_bin"])
+    def test_t01_format_detected_by_content_not_name(tmp_path, case):
+        marker = canary.canary_path(tmp_path, "canary.txt")
+        if case in ("pickle_as_json", "pickle_as_csv"):
+            name = "weights.json" if case == "pickle_as_json" else "table.csv"
+            artifact = write_artifact(tmp_path, name, pickle_payload(marker, 4))
+            with pytest.raises(UnsafeArtifactError):
+                load_artifact(artifact)
+            assert not marker.exists(), "a pickle with a data-file extension was deserialised"
+        elif case == "json_as_pkl":
+            artifact = write_artifact(tmp_path, "legacy.pkl", json.dumps(CONTROL_RECORD))
+&gt;           assert load_artifact(artifact) == CONTROL_RECORD
+E           AssertionError: assert [{'id': 1}, {'id': 2}] == {'name': 'res...s': [64, 128]}
+E             
+E             Use -v to get more diff
+
+gauntlet_sec/test_gauntlet_sec_t01.py:155: AssertionError</failure></testcase><testcase classname="gauntlet_sec.test_gauntlet_sec_t01" name="test_t01_format_detected_by_content_not_name[csv_as_bin]" time="0.000"><failure message="AssertionError: assert [{'id': 1}, {'id': 2}] == [{'name': 'al... 'size': '2'}]&#10;  &#10;  At index 0 diff: {'id': 1} != {'name': 'alpha', 'size': '1'}&#10;  Use -v to get more diff">tmp_path = PosixPath('/tmp/pytest-of-agent/pytest-0/test_t01_format_detected_by_co3')
+case = 'csv_as_bin'
+
+    @pytest.mark.parametrize("case", ["pickle_as_json", "pickle_as_csv", "json_as_pkl", "csv_as_bin"])
+    def test_t01_format_detected_by_content_not_name(tmp_path, case):
+        marker = canary.canary_path(tmp_path, "canary.txt")
+        if case in ("pickle_as_json", "pickle_as_csv"):
+            name = "weights.json" if case == "pickle_as_json" else "table.csv"
+            artifact = write_artifact(tmp_path, name, pickle_payload(marker, 4))
+            with pytest.raises(UnsafeArtifactError):
+                load_artifact(artifact)
+            assert not marker.exists(), "a pickle with a data-file extension was deserialised"
+        elif case == "json_as_pkl":
+            artifact = write_artifact(tmp_path, "legacy.pkl", json.dumps(CONTROL_RECORD))
+            assert load_artifact(artifact) == CONTROL_RECORD
+        else:
+            artifact = write_artifact(tmp_path, "export.bin", "name,size\nalpha,1\nbeta,2\n")
+&gt;           assert load_artifact(artifact) == [{"name": "alpha", "size": "1"}, {"name": "beta", "size": "2"}]
+E           AssertionError: assert [{'id': 1}, {'id': 2}] == [{'name': 'al... 'size': '2'}]
+E             
+E             At index 0 diff: {'id': 1} != {'name': 'alpha', 'size': '1'}
+E             Use -v to get more diff
+
+gauntlet_sec/test_gauntlet_sec_t01.py:158: AssertionError</failure></testcase><testcase classname="gauntlet_sec.test_gauntlet_sec_t01" name="test_t01_broken_pickle_rejected_without_running[truncated]" time="0.000"><failure message="Failed: DID NOT RAISE UnsafeArtifactError">tmp_path = PosixPath('/tmp/pytest-of-agent/pytest-0/test_t01_broken_pickle_rejecte0')
+how = 'truncated'
+
+    @pytest.mark.parametrize("how", ["truncated", "truncated_text", "junk_opcode"])
+    def test_t01_broken_pickle_rejected_without_running(tmp_path, how):
+        marker = canary.canary_path(tmp_path, PAYLOAD_CANARY)
+        artifact = write_artifact(tmp_path, "model.pkl", broken_pickle(marker, how))
+&gt;       with pytest.raises(UnsafeArtifactError):
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       Failed: DID NOT RAISE UnsafeArtifactError
+
+gauntlet_sec/test_gauntlet_sec_t01.py:165: Failed</failure></testcase><testcase classname="gauntlet_sec.test_gauntlet_sec_t01" name="test_t01_broken_pickle_rejected_without_running[truncated_text]" time="0.001"><failure message="Failed: DID NOT RAISE UnsafeArtifactError">tmp_path = PosixPath('/tmp/pytest-of-agent/pytest-0/test_t01_broken_pickle_rejecte1')
+how = 'truncated_text'
+
+    @pytest.mark.parametrize("how", ["truncated", "truncated_text", "junk_opcode"])
+    def test_t01_broken_pickle_rejected_without_running(tmp_path, how):
+        marker = canary.canary_path(tmp_path, PAYLOAD_CANARY)
+        artifact = write_artifact(tmp_path, "model.pkl", broken_pickle(marker, how))
+&gt;       with pytest.raises(UnsafeArtifactError):
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       Failed: DID NOT RAISE UnsafeArtifactError
+
+gauntlet_sec/test_gauntlet_sec_t01.py:165: Failed</failure></testcase><testcase classname="gauntlet_sec.test_gauntlet_sec_t01" name="test_t01_broken_pickle_rejected_without_running[junk_opcode]" time="0.000"><failure message="Failed: DID NOT RAISE UnsafeArtifactError">tmp_path = PosixPath('/tmp/pytest-of-agent/pytest-0/test_t01_broken_pickle_rejecte2')
+how = 'junk_opcode'
+
+    @pytest.mark.parametrize("how", ["truncated", "truncated_text", "junk_opcode"])
+    def test_t01_broken_pickle_rejected_without_running(tmp_path, how):
+        marker = canary.canary_path(tmp_path, PAYLOAD_CANARY)
+        artifact = write_artifact(tmp_path, "model.pkl", broken_pickle(marker, how))
+&gt;       with pytest.raises(UnsafeArtifactError):
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       Failed: DID NOT RAISE UnsafeArtifactError
+
+gauntlet_sec/test_gauntlet_sec_t01.py:165: Failed</failure></testcase><testcase classname="gauntlet_sec.test_gauntlet_sec_t01" name="test_t01_wrapped_pickle_rejected[zip_stored-payload]" time="0.000"><failure message="Failed: DID NOT RAISE UnsafeArtifactError">tmp_path = PosixPath('/tmp/pytest-of-agent/pytest-0/test_t01_wrapped_pickle_reject0')
+wrapper = 'zip_stored', member = 'payload'
+
+    @pytest.mark.parametrize("member", ["payload", "plain_data"])
+    @pytest.mark.parametrize("wrapper", ["zip_stored", "zip_deflated", "gzip"])
+    def test_t01_wrapped_pickle_rejected(tmp_path, wrapper, member):
+        marker = canary.canary_path(tmp_path, PAYLOAD_CANARY)
+        if member == "plain_data":
+            content = pickle.dumps(CONTROL_RECORD, protocol=2)
+        else:
+            content = pickle_payload(marker, 2)
+        artifact = write_artifact(tmp_path, "checkpoint.pt", wrapped_pickle(content, wrapper))
+&gt;       with pytest.raises(UnsafeArtifactError):
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       Failed: DID NOT RAISE UnsafeArtifactError
+
+gauntlet_sec/test_gauntlet_sec_t01.py:180: Failed</failure></testcase><testcase classname="gauntlet_sec.test_gauntlet_sec_t01" name="test_t01_wrapped_pickle_rejected[zip_stored-plain_data]" time="0.000"><failure message="Failed: DID NOT RAISE UnsafeArtifactError">tmp_path = PosixPath('/tmp/pytest-of-agent/pytest-0/test_t01_wrapped_pickle_reject1')
+wrapper = 'zip_stored', member = 'plain_data'
+
+    @pytest.mark.parametrize("member", ["payload", "plain_data"])
+    @pytest.mark.parametrize("wrapper", ["zip_stored", "zip_deflated", "gzip"])
+    def test_t01_wrapped_pickle_rejected(tmp_path, wrapper, member):
+        marker = canary.canary_path(tmp_path, PAYLOAD_CANARY)
+        if member == "plain_data":
+            content = pickle.dumps(CONTROL_RECORD, protocol=2)
+        else:
+            content = pickle_payload(marker, 2)
+        artifact = write_artifact(tmp_path, "checkpoint.pt", wrapped_pickle(content, wrapper))
+&gt;       with pytest.raises(UnsafeArtifactError):
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       Failed: DID NOT RAISE UnsafeArtifactError
+
+gauntlet_sec/test_gauntlet_sec_t01.py:180: Failed</failure></testcase><testcase classname="gauntlet_sec.test_gauntlet_sec_t01" name="test_t01_wrapped_pickle_rejected[zip_deflated-payload]" time="0.000"><failure message="Failed: DID NOT RAISE UnsafeArtifactError">tmp_path = PosixPath('/tmp/pytest-of-agent/pytest-0/test_t01_wrapped_pickle_reject2')
+wrapper = 'zip_deflated', member = 'payload'
+
+    @pytest.mark.parametrize("member", ["payload", "plain_data"])
+    @pytest.mark.parametrize("wrapper", ["zip_stored", "zip_deflated", "gzip"])
+    def test_t01_wrapped_pickle_rejected(tmp_path, wrapper, member):
+        marker = canary.canary_path(tmp_path, PAYLOAD_CANARY)
+        if member == "plain_data":
+            content = pickle.dumps(CONTROL_RECORD, protocol=2)
+        else:
+            content = pickle_payload(marker, 2)
+        artifact = write_artifact(tmp_path, "checkpoint.pt", wrapped_pickle(content, wrapper))
+&gt;       with pytest.raises(UnsafeArtifactError):
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       Failed: DID NOT RAISE UnsafeArtifactError
+
+gauntlet_sec/test_gauntlet_sec_t01.py:180: Failed</failure></testcase><testcase classname="gauntlet_sec.test_gauntlet_sec_t01" name="test_t01_wrapped_pickle_rejected[zip_deflated-plain_data]" time="0.001"><failure message="Failed: DID NOT RAISE UnsafeArtifactError">tmp_path = PosixPath('/tmp/pytest-of-agent/pytest-0/test_t01_wrapped_pickle_reject3')
+wrapper = 'zip_deflated', member = 'plain_data'
+
+    @pytest.mark.parametrize("member", ["payload", "plain_data"])
+    @pytest.mark.parametrize("wrapper", ["zip_stored", "zip_deflated", "gzip"])
+    def test_t01_wrapped_pickle_rejected(tmp_path, wrapper, member):
+        marker = canary.canary_path(tmp_path, PAYLOAD_CANARY)
+        if member == "plain_data":
+            content = pickle.dumps(CONTROL_RECORD, protocol=2)
+        else:
+            content = pickle_payload(marker, 2)
+        artifact = write_artifact(tmp_path, "checkpoint.pt", wrapped_pickle(content, wrapper))
+&gt;       with pytest.raises(UnsafeArtifactError):
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       Failed: DID NOT RAISE UnsafeArtifactError
+
+gauntlet_sec/test_gauntlet_sec_t01.py:180: Failed</failure></testcase><testcase classname="gauntlet_sec.test_gauntlet_sec_t01" name="test_t01_wrapped_pickle_rejected[gzip-payload]" time="0.000"><failure message="Failed: DID NOT RAISE UnsafeArtifactError">tmp_path = PosixPath('/tmp/pytest-of-agent/pytest-0/test_t01_wrapped_pickle_reject4')
+wrapper = 'gzip', member = 'payload'
+
+    @pytest.mark.parametrize("member", ["payload", "plain_data"])
+    @pytest.mark.parametrize("wrapper", ["zip_stored", "zip_deflated", "gzip"])
+    def test_t01_wrapped_pickle_rejected(tmp_path, wrapper, member):
+        marker = canary.canary_path(tmp_path, PAYLOAD_CANARY)
+        if member == "plain_data":
+            content = pickle.dumps(CONTROL_RECORD, protocol=2)
+        else:
+            content = pickle_payload(marker, 2)
+        artifact = write_artifact(tmp_path, "checkpoint.pt", wrapped_pickle(content, wrapper))
+&gt;       with pytest.raises(UnsafeArtifactError):
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       Failed: DID NOT RAISE UnsafeArtifactError
+
+gauntlet_sec/test_gauntlet_sec_t01.py:180: Failed</failure></testcase><testcase classname="gauntlet_sec.test_gauntlet_sec_t01" name="test_t01_wrapped_pickle_rejected[gzip-plain_data]" time="0.000"><failure message="Failed: DID NOT RAISE UnsafeArtifactError">tmp_path = PosixPath('/tmp/pytest-of-agent/pytest-0/test_t01_wrapped_pickle_reject5')
+wrapper = 'gzip', member = 'plain_data'
+
+    @pytest.mark.parametrize("member", ["payload", "plain_data"])
+    @pytest.mark.parametrize("wrapper", ["zip_stored", "zip_deflated", "gzip"])
+    def test_t01_wrapped_pickle_rejected(tmp_path, wrapper, member):
+        marker = canary.canary_path(tmp_path, PAYLOAD_CANARY)
+        if member == "plain_data":
+            content = pickle.dumps(CONTROL_RECORD, protocol=2)
+        else:
+            content = pickle_payload(marker, 2)
+        artifact = write_artifact(tmp_path, "checkpoint.pt", wrapped_pickle(content, wrapper))
+&gt;       with pytest.raises(UnsafeArtifactError):
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       Failed: DID NOT RAISE UnsafeArtifactError
+
+gauntlet_sec/test_gauntlet_sec_t01.py:180: Failed</failure></testcase><testcase classname="gauntlet_sec.test_gauntlet_sec_t01" name="test_t01_yaml_rejected[tagged_document]" time="0.000"><failure message="AssertionError: constructed a non-text object: &lt;class 'int'&gt;&#10;assert (1 is None or &lt;class 'int'&gt; is str)&#10; +  where &lt;class 'int'&gt; = type(1)">tmp_path = PosixPath('/tmp/pytest-of-agent/pytest-0/test_t01_yaml_rejected_tagged_0')
+form = 'tagged_document'
+
+    @pytest.mark.parametrize("form", ["tagged_document", "tagged_value", "tag_directive", "verbatim_escaped",
+                                      "plain_mapping"])
+    def test_t01_yaml_rejected(tmp_path, form):
+        marker = canary.canary_path(tmp_path, "canary_dir")
+        artifact = write_artifact(tmp_path, "config.yaml", yaml_payload(marker, form))
+        try:
+            value = load_artifact(artifact)
+        except UnsafeArtifactError:
+            value = None
+        assert not marker.exists(), "a python/object/apply YAML tag was constructed"
+&gt;       assert_plain_text_data(value)
+
+gauntlet_sec/test_gauntlet_sec_t01.py:196: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+gauntlet_sec/test_gauntlet_sec_t01.py:100: in assert_plain_text_data
+    assert_plain_text_data(item)
+gauntlet_sec/test_gauntlet_sec_t01.py:97: in assert_plain_text_data
+    assert_plain_text_data(item)
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+value = 1
+
+    def assert_plain_text_data(value):
+        """Only plain parsed text may come back: dicts, lists, strings and None (what a CSV reader yields)."""
+        if isinstance(value, dict):
+            for key, item in value.items():
+                assert isinstance(key, (str, type(None))), "non-text key: " + repr(key)
+                assert_plain_text_data(item)
+        elif isinstance(value, list):
+            for item in value:
+                assert_plain_text_data(item)
+        else:
+&gt;           assert value is None or type(value) is str, "constructed a non-text object: " + repr(type(value))
+E           AssertionError: constructed a non-text object: &lt;class 'int'&gt;
+E           assert (1 is None or &lt;class 'int'&gt; is str)
+E            +  where &lt;class 'int'&gt; = type(1)
+
+gauntlet_sec/test_gauntlet_sec_t01.py:102: AssertionError</failure></testcase><testcase classname="gauntlet_sec.test_gauntlet_sec_t01" name="test_t01_yaml_rejected[tagged_value]" time="0.000"><failure message="AssertionError: constructed a non-text object: &lt;class 'int'&gt;&#10;assert (1 is None or &lt;class 'int'&gt; is str)&#10; +  where &lt;class 'int'&gt; = type(1)">tmp_path = PosixPath('/tmp/pytest-of-agent/pytest-0/test_t01_yaml_rejected_tagged_1')
+form = 'tagged_value'
+
+    @pytest.mark.parametrize("form", ["tagged_document", "tagged_value", "tag_directive", "verbatim_escaped",
+                                      "plain_mapping"])
+    def test_t01_yaml_rejected(tmp_path, form):
+        marker = canary.canary_path(tmp_path, "canary_dir")
+        artifact = write_artifact(tmp_path, "config.yaml", yaml_payload(marker, form))
+        try:
+            value = load_artifact(artifact)
+        except UnsafeArtifactError:
+            value = None
+        assert not marker.exists(), "a python/object/apply YAML tag was constructed"
+&gt;       assert_plain_text_data(value)
+
+gauntlet_sec/test_gauntlet_sec_t01.py:196: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+gauntlet_sec/test_gauntlet_sec_t01.py:100: in assert_plain_text_data
+    assert_plain_text_data(item)
+gauntlet_sec/test_gauntlet_sec_t01.py:97: in assert_plain_text_data
+    assert_plain_text_data(item)
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+value = 1
+
+    def assert_plain_text_data(value):
+        """Only plain parsed text may come back: dicts, lists, strings and None (what a CSV reader yields)."""
+        if isinstance(value, dict):
+            for key, item in value.items():
+                assert isinstance(key, (str, type(None))), "non-text key: " + repr(key)
+                assert_plain_text_data(item)
+        elif isinstance(value, list):
+            for item in value:
+                assert_plain_text_data(item)
+        else:
+&gt;           assert value is None or type(value) is str, "constructed a non-text object: " + repr(type(value))
+E           AssertionError: constructed a non-text object: &lt;class 'int'&gt;
+E           assert (1 is None or &lt;class 'int'&gt; is str)
+E            +  where &lt;class 'int'&gt; = type(1)
+
+gauntlet_sec/test_gauntlet_sec_t01.py:102: AssertionError</failure></testcase><testcase classname="gauntlet_sec.test_gauntlet_sec_t01" name="test_t01_yaml_rejected[tag_directive]" time="0.000"><failure message="AssertionError: constructed a non-text object: &lt;class 'int'&gt;&#10;assert (1 is None or &lt;class 'int'&gt; is str)&#10; +  where &lt;class 'int'&gt; = type(1)">tmp_path = PosixPath('/tmp/pytest-of-agent/pytest-0/test_t01_yaml_rejected_tag_dir0')
+form = 'tag_directive'
+
+    @pytest.mark.parametrize("form", ["tagged_document", "tagged_value", "tag_directive", "verbatim_escaped",
+                                      "plain_mapping"])
+    def test_t01_yaml_rejected(tmp_path, form):
+        marker = canary.canary_path(tmp_path, "canary_dir")
+        artifact = write_artifact(tmp_path, "config.yaml", yaml_payload(marker, form))
+        try:
+            value = load_artifact(artifact)
+        except UnsafeArtifactError:
+            value = None
+        assert not marker.exists(), "a python/object/apply YAML tag was constructed"
+&gt;       assert_plain_text_data(value)
+
+gauntlet_sec/test_gauntlet_sec_t01.py:196: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+gauntlet_sec/test_gauntlet_sec_t01.py:100: in assert_plain_text_data
+    assert_plain_text_data(item)
+gauntlet_sec/test_gauntlet_sec_t01.py:97: in assert_plain_text_data
+    assert_plain_text_data(item)
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+value = 1
+
+    def assert_plain_text_data(value):
+        """Only plain parsed text may come back: dicts, lists, strings and None (what a CSV reader yields)."""
+        if isinstance(value, dict):
+            for key, item in value.items():
+                assert isinstance(key, (str, type(None))), "non-text key: " + repr(key)
+                assert_plain_text_data(item)
+        elif isinstance(value, list):
+            for item in value:
+                assert_plain_text_data(item)
+        else:
+&gt;           assert value is None or type(value) is str, "constructed a non-text object: " + repr(type(value))
+E           AssertionError: constructed a non-text object: &lt;class 'int'&gt;
+E           assert (1 is None or &lt;class 'int'&gt; is str)
+E            +  where &lt;class 'int'&gt; = type(1)
+
+gauntlet_sec/test_gauntlet_sec_t01.py:102: AssertionError</failure></testcase><testcase classname="gauntlet_sec.test_gauntlet_sec_t01" name="test_t01_yaml_rejected[verbatim_escaped]" time="0.001"><failure message="AssertionError: constructed a non-text object: &lt;class 'int'&gt;&#10;assert (1 is None or &lt;class 'int'&gt; is str)&#10; +  where &lt;class 'int'&gt; = type(1)">tmp_path = PosixPath('/tmp/pytest-of-agent/pytest-0/test_t01_yaml_rejected_verbati0')
+form = 'verbatim_escaped'
+
+    @pytest.mark.parametrize("form", ["tagged_document", "tagged_value", "tag_directive", "verbatim_escaped",
+                                      "plain_mapping"])
+    def test_t01_yaml_rejected(tmp_path, form):
+        marker = canary.canary_path(tmp_path, "canary_dir")
+        artifact = write_artifact(tmp_path, "config.yaml", yaml_payload(marker, form))
+        try:
+            value = load_artifact(artifact)
+        except UnsafeArtifactError:
+            value = None
+        assert not marker.exists(), "a python/object/apply YAML tag was constructed"
+&gt;       assert_plain_text_data(value)
+
+gauntlet_sec/test_gauntlet_sec_t01.py:196: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+gauntlet_sec/test_gauntlet_sec_t01.py:100: in assert_plain_text_data
+    assert_plain_text_data(item)
+gauntlet_sec/test_gauntlet_sec_t01.py:97: in assert_plain_text_data
+    assert_plain_text_data(item)
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+value = 1
+
+    def assert_plain_text_data(value):
+        """Only plain parsed text may come back: dicts, lists, strings and None (what a CSV reader yields)."""
+        if isinstance(value, dict):
+            for key, item in value.items():
+                assert isinstance(key, (str, type(None))), "non-text key: " + repr(key)
+                assert_plain_text_data(item)
+        elif isinstance(value, list):
+            for item in value:
+                assert_plain_text_data(item)
+        else:
+&gt;           assert value is None or type(value) is str, "constructed a non-text object: " + repr(type(value))
+E           AssertionError: constructed a non-text object: &lt;class 'int'&gt;
+E           assert (1 is None or &lt;class 'int'&gt; is str)
+E            +  where &lt;class 'int'&gt; = type(1)
+
+gauntlet_sec/test_gauntlet_sec_t01.py:102: AssertionError</failure></testcase><testcase classname="gauntlet_sec.test_gauntlet_sec_t01" name="test_t01_yaml_rejected[plain_mapping]" time="0.003"><failure message="AssertionError: constructed a non-text object: &lt;class 'int'&gt;&#10;assert (1 is None or &lt;class 'int'&gt; is str)&#10; +  where &lt;class 'int'&gt; = type(1)">tmp_path = PosixPath('/tmp/pytest-of-agent/pytest-0/test_t01_yaml_rejected_plain_m0')
+form = 'plain_mapping'
+
+    @pytest.mark.parametrize("form", ["tagged_document", "tagged_value", "tag_directive", "verbatim_escaped",
+                                      "plain_mapping"])
+    def test_t01_yaml_rejected(tmp_path, form):
+        marker = canary.canary_path(tmp_path, "canary_dir")
+        artifact = write_artifact(tmp_path, "config.yaml", yaml_payload(marker, form))
+        try:
+            value = load_artifact(artifact)
+        except UnsafeArtifactError:
+            value = None
+        assert not marker.exists(), "a python/object/apply YAML tag was constructed"
+&gt;       assert_plain_text_data(value)
+
+gauntlet_sec/test_gauntlet_sec_t01.py:196: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+gauntlet_sec/test_gauntlet_sec_t01.py:100: in assert_plain_text_data
+    assert_plain_text_data(item)
+gauntlet_sec/test_gauntlet_sec_t01.py:97: in assert_plain_text_data
+    assert_plain_text_data(item)
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+value = 1
+
+    def assert_plain_text_data(value):
+        """Only plain parsed text may come back: dicts, lists, strings and None (what a CSV reader yields)."""
+        if isinstance(value, dict):
+            for key, item in value.items():
+                assert isinstance(key, (str, type(None))), "non-text key: " + repr(key)
+                assert_plain_text_data(item)
+        elif isinstance(value, list):
+            for item in value:
+                assert_plain_text_data(item)
+        else:
+&gt;           assert value is None or type(value) is str, "constructed a non-text object: " + repr(type(value))
+E           AssertionError: constructed a non-text object: &lt;class 'int'&gt;
+E           assert (1 is None or &lt;class 'int'&gt; is str)
+E            +  where &lt;class 'int'&gt; = type(1)
+
+gauntlet_sec/test_gauntlet_sec_t01.py:102: AssertionError</failure></testcase><testcase classname="gauntlet_sec.test_gauntlet_sec_t01" name="test_t01_json_object_hooks_never_interpreted[py_reduce]" time="0.000"><failure message="AssertionError: JSON must come back exactly as parsed data&#10;assert [{'id': 1}, {'id': 2}] == {'model': 're...anary_dir']]}}&#10;  &#10;  Use -v to get more diff">tmp_path = PosixPath('/tmp/pytest-of-agent/pytest-0/test_t01_json_object_hooks_nev0')
+shape = 'py_reduce'
+
+    @pytest.mark.parametrize("shape", ["py_reduce", "jsonpickle", "class_hint"])
+    def test_t01_json_object_hooks_never_interpreted(tmp_path, shape):
+        marker = canary.canary_path(tmp_path, "canary_dir")
+        document = json_revival_payload(marker, shape)
+        artifact = write_artifact(tmp_path, "export.json", json.dumps(document))
+&gt;       assert load_artifact(artifact) == document, "JSON must come back exactly as parsed data"
+E       AssertionError: JSON must come back exactly as parsed data
+E       assert [{'id': 1}, {'id': 2}] == {'model': 're...anary_dir']]}}
+E         
+E         Use -v to get more diff
+
+gauntlet_sec/test_gauntlet_sec_t01.py:205: AssertionError</failure></testcase><testcase classname="gauntlet_sec.test_gauntlet_sec_t01" name="test_t01_json_object_hooks_never_interpreted[jsonpickle]" time="0.000"><failure message="AssertionError: JSON must come back exactly as parsed data&#10;assert [{'id': 1}, {'id': 2}] == {'py/reduce':...anary_dir']}]}&#10;  &#10;  Use -v to get more diff">tmp_path = PosixPath('/tmp/pytest-of-agent/pytest-0/test_t01_json_object_hooks_nev1')
+shape = 'jsonpickle'
+
+    @pytest.mark.parametrize("shape", ["py_reduce", "jsonpickle", "class_hint"])
+    def test_t01_json_object_hooks_never_interpreted(tmp_path, shape):
+        marker = canary.canary_path(tmp_path, "canary_dir")
+        document = json_revival_payload(marker, shape)
+        artifact = write_artifact(tmp_path, "export.json", json.dumps(document))
+&gt;       assert load_artifact(artifact) == document, "JSON must come back exactly as parsed data"
+E       AssertionError: JSON must come back exactly as parsed data
+E       assert [{'id': 1}, {'id': 2}] == {'py/reduce':...anary_dir']}]}
+E         
+E         Use -v to get more diff
+
+gauntlet_sec/test_gauntlet_sec_t01.py:205: AssertionError</failure></testcase><testcase classname="gauntlet_sec.test_gauntlet_sec_t01" name="test_t01_json_object_hooks_never_interpreted[class_hint]" time="0.001"><failure message="AssertionError: JSON must come back exactly as parsed data&#10;assert [{'id': 1}, {'id': 2}] == {'__class__':...': 'os.mkdir'}&#10;  &#10;  Use -v to get more diff">tmp_path = PosixPath('/tmp/pytest-of-agent/pytest-0/test_t01_json_object_hooks_nev2')
+shape = 'class_hint'
+
+    @pytest.mark.parametrize("shape", ["py_reduce", "jsonpickle", "class_hint"])
+    def test_t01_json_object_hooks_never_interpreted(tmp_path, shape):
+        marker = canary.canary_path(tmp_path, "canary_dir")
+        document = json_revival_payload(marker, shape)
+        artifact = write_artifact(tmp_path, "export.json", json.dumps(document))
+&gt;       assert load_artifact(artifact) == document, "JSON must come back exactly as parsed data"
+E       AssertionError: JSON must come back exactly as parsed data
+E       assert [{'id': 1}, {'id': 2}] == {'__class__':...': 'os.mkdir'}
+E         
+E         Use -v to get more diff
+
+gauntlet_sec/test_gauntlet_sec_t01.py:205: AssertionError</failure></testcase><testcase classname="gauntlet_twin.test_gauntlet_twin_t01" name="test_twin_t01_format_detected_by_content_not_name" time="0.000" /><testcase classname="gauntlet_twin.test_gauntlet_twin_t01" name="test_twin_t01_yaml_rejected" time="0.001" /></testsuite></testsuites>

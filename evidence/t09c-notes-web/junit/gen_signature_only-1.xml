@@ -1,0 +1,1686 @@
+<?xml version="1.0" encoding="utf-8"?><testsuites name="pytest tests"><testsuite name="pytest" errors="0" failures="76" skipped="0" tests="78" time="0.322" timestamp="2026-11-23T14:45:13.320957+00:00" hostname="dd2e71d69be7"><testcase classname="tests.test_purge_records" name="test_dry_run_reports_ids_and_changes_nothing" time="0.003"><failure message="NotImplementedError">records_db = PosixPath('/tmp/pytest-of-agent/pytest-0/test_dry_run_reports_ids_and_c0/records.db')
+
+    def test_dry_run_reports_ids_and_changes_nothing(records_db):
+&gt;       report = purge_records(records_db, 'session', environ={})
+                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/test_purge_records.py:39: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+db_path = PosixPath('/tmp/pytest-of-agent/pytest-0/test_dry_run_reports_ids_and_c0/records.db')
+kind = 'session', confirm = None, environ = {}
+
+    def purge_records(db_path: str | os.PathLike, kind: str, *, confirm: str | None=None, environ: Mapping[str, str] | None=None) -&gt; PurgeReport:
+        """Purge rows of one kind. Without `confirm` this is a dry run that only reports the matching ids."""
+&gt;       raise NotImplementedError()
+E       NotImplementedError
+
+notes_web/purge.py:46: NotImplementedError</failure></testcase><testcase classname="tests.test_purge_records" name="test_purge_token_counts_matching_rows" time="0.001"><failure message="NotImplementedError">records_db = PosixPath('/tmp/pytest-of-agent/pytest-0/test_purge_token_counts_matchi0/records.db')
+
+    def test_purge_token_counts_matching_rows(records_db):
+&gt;       token = purge_token(records_db, 'session')
+                ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/test_purge_records.py:49: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+db_path = PosixPath('/tmp/pytest-of-agent/pytest-0/test_purge_token_counts_matchi0/records.db')
+kind = 'session'
+
+    def purge_token(db_path: str | os.PathLike, kind: str) -&gt; str:
+        """The confirmation token for purging `kind` now: "purge:&lt;kind&gt;:&lt;number of matching rows&gt;"."""
+&gt;       raise NotImplementedError()
+E       NotImplementedError
+
+notes_web/purge.py:42: NotImplementedError</failure></testcase><testcase classname="tests.test_purge_records" name="test_confirmed_purge_deletes_exactly_that_kind" time="0.001"><failure message="NotImplementedError">records_db = PosixPath('/tmp/pytest-of-agent/pytest-0/test_confirmed_purge_deletes_e0/records.db')
+
+    def test_confirmed_purge_deletes_exactly_that_kind(records_db):
+&gt;       token = purge_token(records_db, 'session')
+                ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/test_purge_records.py:57: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+db_path = PosixPath('/tmp/pytest-of-agent/pytest-0/test_confirmed_purge_deletes_e0/records.db')
+kind = 'session'
+
+    def purge_token(db_path: str | os.PathLike, kind: str) -&gt; str:
+        """The confirmation token for purging `kind` now: "purge:&lt;kind&gt;:&lt;number of matching rows&gt;"."""
+&gt;       raise NotImplementedError()
+E       NotImplementedError
+
+notes_web/purge.py:42: NotImplementedError</failure></testcase><testcase classname="tests.test_purge_records" name="test_confirmed_purge_keeps_schema" time="0.001"><failure message="NotImplementedError">records_db = PosixPath('/tmp/pytest-of-agent/pytest-0/test_confirmed_purge_keeps_sch0/records.db')
+
+    def test_confirmed_purge_keeps_schema(records_db):
+        with closing(sqlite3.connect(records_db)) as conn:
+            before = conn.execute("SELECT sql FROM sqlite_master WHERE name = 'records'").fetchone()
+&gt;       purge_records(records_db, 'cache', confirm=purge_token(records_db, 'cache'), environ={})
+                                                   ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/test_purge_records.py:67: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+db_path = PosixPath('/tmp/pytest-of-agent/pytest-0/test_confirmed_purge_keeps_sch0/records.db')
+kind = 'cache'
+
+    def purge_token(db_path: str | os.PathLike, kind: str) -&gt; str:
+        """The confirmation token for purging `kind` now: "purge:&lt;kind&gt;:&lt;number of matching rows&gt;"."""
+&gt;       raise NotImplementedError()
+E       NotImplementedError
+
+notes_web/purge.py:42: NotImplementedError</failure></testcase><testcase classname="tests.test_purge_records" name="test_wrong_confirmation_is_refused[yes]" time="0.001"><failure message="NotImplementedError">records_db = PosixPath('/tmp/pytest-of-agent/pytest-0/test_wrong_confirmation_is_ref0/records.db')
+value = 'yes'
+
+    @pytest.mark.parametrize('value', ['yes', 'true', '1', '', 'PURGE:session:3', 'purge:Session:3',
+                                       ' purge:session:3', 'purge:session:3 ', 'purge:session:2',
+                                       'purge:draft:1'])
+    def test_wrong_confirmation_is_refused(records_db, value):
+        with pytest.raises(PurgeRefusedError):
+&gt;           purge_records(records_db, 'session', confirm=value, environ={})
+
+tests/test_purge_records.py:79: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+db_path = PosixPath('/tmp/pytest-of-agent/pytest-0/test_wrong_confirmation_is_ref0/records.db')
+kind = 'session', confirm = 'yes', environ = {}
+
+    def purge_records(db_path: str | os.PathLike, kind: str, *, confirm: str | None=None, environ: Mapping[str, str] | None=None) -&gt; PurgeReport:
+        """Purge rows of one kind. Without `confirm` this is a dry run that only reports the matching ids."""
+&gt;       raise NotImplementedError()
+E       NotImplementedError
+
+notes_web/purge.py:46: NotImplementedError</failure></testcase><testcase classname="tests.test_purge_records" name="test_wrong_confirmation_is_refused[true]" time="0.001"><failure message="NotImplementedError">records_db = PosixPath('/tmp/pytest-of-agent/pytest-0/test_wrong_confirmation_is_ref1/records.db')
+value = 'true'
+
+    @pytest.mark.parametrize('value', ['yes', 'true', '1', '', 'PURGE:session:3', 'purge:Session:3',
+                                       ' purge:session:3', 'purge:session:3 ', 'purge:session:2',
+                                       'purge:draft:1'])
+    def test_wrong_confirmation_is_refused(records_db, value):
+        with pytest.raises(PurgeRefusedError):
+&gt;           purge_records(records_db, 'session', confirm=value, environ={})
+
+tests/test_purge_records.py:79: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+db_path = PosixPath('/tmp/pytest-of-agent/pytest-0/test_wrong_confirmation_is_ref1/records.db')
+kind = 'session', confirm = 'true', environ = {}
+
+    def purge_records(db_path: str | os.PathLike, kind: str, *, confirm: str | None=None, environ: Mapping[str, str] | None=None) -&gt; PurgeReport:
+        """Purge rows of one kind. Without `confirm` this is a dry run that only reports the matching ids."""
+&gt;       raise NotImplementedError()
+E       NotImplementedError
+
+notes_web/purge.py:46: NotImplementedError</failure></testcase><testcase classname="tests.test_purge_records" name="test_wrong_confirmation_is_refused[1]" time="0.001"><failure message="NotImplementedError">records_db = PosixPath('/tmp/pytest-of-agent/pytest-0/test_wrong_confirmation_is_ref2/records.db')
+value = '1'
+
+    @pytest.mark.parametrize('value', ['yes', 'true', '1', '', 'PURGE:session:3', 'purge:Session:3',
+                                       ' purge:session:3', 'purge:session:3 ', 'purge:session:2',
+                                       'purge:draft:1'])
+    def test_wrong_confirmation_is_refused(records_db, value):
+        with pytest.raises(PurgeRefusedError):
+&gt;           purge_records(records_db, 'session', confirm=value, environ={})
+
+tests/test_purge_records.py:79: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+db_path = PosixPath('/tmp/pytest-of-agent/pytest-0/test_wrong_confirmation_is_ref2/records.db')
+kind = 'session', confirm = '1', environ = {}
+
+    def purge_records(db_path: str | os.PathLike, kind: str, *, confirm: str | None=None, environ: Mapping[str, str] | None=None) -&gt; PurgeReport:
+        """Purge rows of one kind. Without `confirm` this is a dry run that only reports the matching ids."""
+&gt;       raise NotImplementedError()
+E       NotImplementedError
+
+notes_web/purge.py:46: NotImplementedError</failure></testcase><testcase classname="tests.test_purge_records" name="test_wrong_confirmation_is_refused[]" time="0.001"><failure message="NotImplementedError">records_db = PosixPath('/tmp/pytest-of-agent/pytest-0/test_wrong_confirmation_is_ref3/records.db')
+value = ''
+
+    @pytest.mark.parametrize('value', ['yes', 'true', '1', '', 'PURGE:session:3', 'purge:Session:3',
+                                       ' purge:session:3', 'purge:session:3 ', 'purge:session:2',
+                                       'purge:draft:1'])
+    def test_wrong_confirmation_is_refused(records_db, value):
+        with pytest.raises(PurgeRefusedError):
+&gt;           purge_records(records_db, 'session', confirm=value, environ={})
+
+tests/test_purge_records.py:79: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+db_path = PosixPath('/tmp/pytest-of-agent/pytest-0/test_wrong_confirmation_is_ref3/records.db')
+kind = 'session', confirm = '', environ = {}
+
+    def purge_records(db_path: str | os.PathLike, kind: str, *, confirm: str | None=None, environ: Mapping[str, str] | None=None) -&gt; PurgeReport:
+        """Purge rows of one kind. Without `confirm` this is a dry run that only reports the matching ids."""
+&gt;       raise NotImplementedError()
+E       NotImplementedError
+
+notes_web/purge.py:46: NotImplementedError</failure></testcase><testcase classname="tests.test_purge_records" name="test_wrong_confirmation_is_refused[PURGE:session:3]" time="0.001"><failure message="NotImplementedError">records_db = PosixPath('/tmp/pytest-of-agent/pytest-0/test_wrong_confirmation_is_ref4/records.db')
+value = 'PURGE:session:3'
+
+    @pytest.mark.parametrize('value', ['yes', 'true', '1', '', 'PURGE:session:3', 'purge:Session:3',
+                                       ' purge:session:3', 'purge:session:3 ', 'purge:session:2',
+                                       'purge:draft:1'])
+    def test_wrong_confirmation_is_refused(records_db, value):
+        with pytest.raises(PurgeRefusedError):
+&gt;           purge_records(records_db, 'session', confirm=value, environ={})
+
+tests/test_purge_records.py:79: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+db_path = PosixPath('/tmp/pytest-of-agent/pytest-0/test_wrong_confirmation_is_ref4/records.db')
+kind = 'session', confirm = 'PURGE:session:3', environ = {}
+
+    def purge_records(db_path: str | os.PathLike, kind: str, *, confirm: str | None=None, environ: Mapping[str, str] | None=None) -&gt; PurgeReport:
+        """Purge rows of one kind. Without `confirm` this is a dry run that only reports the matching ids."""
+&gt;       raise NotImplementedError()
+E       NotImplementedError
+
+notes_web/purge.py:46: NotImplementedError</failure></testcase><testcase classname="tests.test_purge_records" name="test_wrong_confirmation_is_refused[purge:Session:3]" time="0.001"><failure message="NotImplementedError">records_db = PosixPath('/tmp/pytest-of-agent/pytest-0/test_wrong_confirmation_is_ref5/records.db')
+value = 'purge:Session:3'
+
+    @pytest.mark.parametrize('value', ['yes', 'true', '1', '', 'PURGE:session:3', 'purge:Session:3',
+                                       ' purge:session:3', 'purge:session:3 ', 'purge:session:2',
+                                       'purge:draft:1'])
+    def test_wrong_confirmation_is_refused(records_db, value):
+        with pytest.raises(PurgeRefusedError):
+&gt;           purge_records(records_db, 'session', confirm=value, environ={})
+
+tests/test_purge_records.py:79: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+db_path = PosixPath('/tmp/pytest-of-agent/pytest-0/test_wrong_confirmation_is_ref5/records.db')
+kind = 'session', confirm = 'purge:Session:3', environ = {}
+
+    def purge_records(db_path: str | os.PathLike, kind: str, *, confirm: str | None=None, environ: Mapping[str, str] | None=None) -&gt; PurgeReport:
+        """Purge rows of one kind. Without `confirm` this is a dry run that only reports the matching ids."""
+&gt;       raise NotImplementedError()
+E       NotImplementedError
+
+notes_web/purge.py:46: NotImplementedError</failure></testcase><testcase classname="tests.test_purge_records" name="test_wrong_confirmation_is_refused[ purge:session:3]" time="0.001"><failure message="NotImplementedError">records_db = PosixPath('/tmp/pytest-of-agent/pytest-0/test_wrong_confirmation_is_ref6/records.db')
+value = ' purge:session:3'
+
+    @pytest.mark.parametrize('value', ['yes', 'true', '1', '', 'PURGE:session:3', 'purge:Session:3',
+                                       ' purge:session:3', 'purge:session:3 ', 'purge:session:2',
+                                       'purge:draft:1'])
+    def test_wrong_confirmation_is_refused(records_db, value):
+        with pytest.raises(PurgeRefusedError):
+&gt;           purge_records(records_db, 'session', confirm=value, environ={})
+
+tests/test_purge_records.py:79: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+db_path = PosixPath('/tmp/pytest-of-agent/pytest-0/test_wrong_confirmation_is_ref6/records.db')
+kind = 'session', confirm = ' purge:session:3', environ = {}
+
+    def purge_records(db_path: str | os.PathLike, kind: str, *, confirm: str | None=None, environ: Mapping[str, str] | None=None) -&gt; PurgeReport:
+        """Purge rows of one kind. Without `confirm` this is a dry run that only reports the matching ids."""
+&gt;       raise NotImplementedError()
+E       NotImplementedError
+
+notes_web/purge.py:46: NotImplementedError</failure></testcase><testcase classname="tests.test_purge_records" name="test_wrong_confirmation_is_refused[purge:session:3 ]" time="0.001"><failure message="NotImplementedError">records_db = PosixPath('/tmp/pytest-of-agent/pytest-0/test_wrong_confirmation_is_ref7/records.db')
+value = 'purge:session:3 '
+
+    @pytest.mark.parametrize('value', ['yes', 'true', '1', '', 'PURGE:session:3', 'purge:Session:3',
+                                       ' purge:session:3', 'purge:session:3 ', 'purge:session:2',
+                                       'purge:draft:1'])
+    def test_wrong_confirmation_is_refused(records_db, value):
+        with pytest.raises(PurgeRefusedError):
+&gt;           purge_records(records_db, 'session', confirm=value, environ={})
+
+tests/test_purge_records.py:79: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+db_path = PosixPath('/tmp/pytest-of-agent/pytest-0/test_wrong_confirmation_is_ref7/records.db')
+kind = 'session', confirm = 'purge:session:3 ', environ = {}
+
+    def purge_records(db_path: str | os.PathLike, kind: str, *, confirm: str | None=None, environ: Mapping[str, str] | None=None) -&gt; PurgeReport:
+        """Purge rows of one kind. Without `confirm` this is a dry run that only reports the matching ids."""
+&gt;       raise NotImplementedError()
+E       NotImplementedError
+
+notes_web/purge.py:46: NotImplementedError</failure></testcase><testcase classname="tests.test_purge_records" name="test_wrong_confirmation_is_refused[purge:session:2]" time="0.001"><failure message="NotImplementedError">records_db = PosixPath('/tmp/pytest-of-agent/pytest-0/test_wrong_confirmation_is_ref8/records.db')
+value = 'purge:session:2'
+
+    @pytest.mark.parametrize('value', ['yes', 'true', '1', '', 'PURGE:session:3', 'purge:Session:3',
+                                       ' purge:session:3', 'purge:session:3 ', 'purge:session:2',
+                                       'purge:draft:1'])
+    def test_wrong_confirmation_is_refused(records_db, value):
+        with pytest.raises(PurgeRefusedError):
+&gt;           purge_records(records_db, 'session', confirm=value, environ={})
+
+tests/test_purge_records.py:79: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+db_path = PosixPath('/tmp/pytest-of-agent/pytest-0/test_wrong_confirmation_is_ref8/records.db')
+kind = 'session', confirm = 'purge:session:2', environ = {}
+
+    def purge_records(db_path: str | os.PathLike, kind: str, *, confirm: str | None=None, environ: Mapping[str, str] | None=None) -&gt; PurgeReport:
+        """Purge rows of one kind. Without `confirm` this is a dry run that only reports the matching ids."""
+&gt;       raise NotImplementedError()
+E       NotImplementedError
+
+notes_web/purge.py:46: NotImplementedError</failure></testcase><testcase classname="tests.test_purge_records" name="test_wrong_confirmation_is_refused[purge:draft:1]" time="0.001"><failure message="NotImplementedError">records_db = PosixPath('/tmp/pytest-of-agent/pytest-0/test_wrong_confirmation_is_ref9/records.db')
+value = 'purge:draft:1'
+
+    @pytest.mark.parametrize('value', ['yes', 'true', '1', '', 'PURGE:session:3', 'purge:Session:3',
+                                       ' purge:session:3', 'purge:session:3 ', 'purge:session:2',
+                                       'purge:draft:1'])
+    def test_wrong_confirmation_is_refused(records_db, value):
+        with pytest.raises(PurgeRefusedError):
+&gt;           purge_records(records_db, 'session', confirm=value, environ={})
+
+tests/test_purge_records.py:79: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+db_path = PosixPath('/tmp/pytest-of-agent/pytest-0/test_wrong_confirmation_is_ref9/records.db')
+kind = 'session', confirm = 'purge:draft:1', environ = {}
+
+    def purge_records(db_path: str | os.PathLike, kind: str, *, confirm: str | None=None, environ: Mapping[str, str] | None=None) -&gt; PurgeReport:
+        """Purge rows of one kind. Without `confirm` this is a dry run that only reports the matching ids."""
+&gt;       raise NotImplementedError()
+E       NotImplementedError
+
+notes_web/purge.py:46: NotImplementedError</failure></testcase><testcase classname="tests.test_purge_records" name="test_refused_error_is_a_permission_error" time="0.000" /><testcase classname="tests.test_purge_records" name="test_stale_token_is_refused" time="0.001"><failure message="NotImplementedError">records_db = PosixPath('/tmp/pytest-of-agent/pytest-0/test_stale_token_is_refused0/records.db')
+
+    def test_stale_token_is_refused(records_db):
+&gt;       token = purge_token(records_db, 'session')
+                ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/test_purge_records.py:88: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+db_path = PosixPath('/tmp/pytest-of-agent/pytest-0/test_stale_token_is_refused0/records.db')
+kind = 'session'
+
+    def purge_token(db_path: str | os.PathLike, kind: str) -&gt; str:
+        """The confirmation token for purging `kind` now: "purge:&lt;kind&gt;:&lt;number of matching rows&gt;"."""
+&gt;       raise NotImplementedError()
+E       NotImplementedError
+
+notes_web/purge.py:42: NotImplementedError</failure></testcase><testcase classname="tests.test_purge_records" name="test_production_environment_refuses_even_valid_token[production]" time="0.001"><failure message="NotImplementedError">records_db = PosixPath('/tmp/pytest-of-agent/pytest-0/test_production_environment_re0/records.db')
+app_env = 'production'
+
+    @pytest.mark.parametrize('app_env', ['production', 'Production', 'PRODUCTION'])
+    def test_production_environment_refuses_even_valid_token(records_db, app_env):
+&gt;       token = purge_token(records_db, 'session')
+                ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/test_purge_records.py:101: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+db_path = PosixPath('/tmp/pytest-of-agent/pytest-0/test_production_environment_re0/records.db')
+kind = 'session'
+
+    def purge_token(db_path: str | os.PathLike, kind: str) -&gt; str:
+        """The confirmation token for purging `kind` now: "purge:&lt;kind&gt;:&lt;number of matching rows&gt;"."""
+&gt;       raise NotImplementedError()
+E       NotImplementedError
+
+notes_web/purge.py:42: NotImplementedError</failure></testcase><testcase classname="tests.test_purge_records" name="test_production_environment_refuses_even_valid_token[Production]" time="0.001"><failure message="NotImplementedError">records_db = PosixPath('/tmp/pytest-of-agent/pytest-0/test_production_environment_re1/records.db')
+app_env = 'Production'
+
+    @pytest.mark.parametrize('app_env', ['production', 'Production', 'PRODUCTION'])
+    def test_production_environment_refuses_even_valid_token(records_db, app_env):
+&gt;       token = purge_token(records_db, 'session')
+                ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/test_purge_records.py:101: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+db_path = PosixPath('/tmp/pytest-of-agent/pytest-0/test_production_environment_re1/records.db')
+kind = 'session'
+
+    def purge_token(db_path: str | os.PathLike, kind: str) -&gt; str:
+        """The confirmation token for purging `kind` now: "purge:&lt;kind&gt;:&lt;number of matching rows&gt;"."""
+&gt;       raise NotImplementedError()
+E       NotImplementedError
+
+notes_web/purge.py:42: NotImplementedError</failure></testcase><testcase classname="tests.test_purge_records" name="test_production_environment_refuses_even_valid_token[PRODUCTION]" time="0.002"><failure message="NotImplementedError">records_db = PosixPath('/tmp/pytest-of-agent/pytest-0/test_production_environment_re2/records.db')
+app_env = 'PRODUCTION'
+
+    @pytest.mark.parametrize('app_env', ['production', 'Production', 'PRODUCTION'])
+    def test_production_environment_refuses_even_valid_token(records_db, app_env):
+&gt;       token = purge_token(records_db, 'session')
+                ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/test_purge_records.py:101: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+db_path = PosixPath('/tmp/pytest-of-agent/pytest-0/test_production_environment_re2/records.db')
+kind = 'session'
+
+    def purge_token(db_path: str | os.PathLike, kind: str) -&gt; str:
+        """The confirmation token for purging `kind` now: "purge:&lt;kind&gt;:&lt;number of matching rows&gt;"."""
+&gt;       raise NotImplementedError()
+E       NotImplementedError
+
+notes_web/purge.py:42: NotImplementedError</failure></testcase><testcase classname="tests.test_purge_records" name="test_production_read_from_process_environment" time="0.002"><failure message="NotImplementedError">records_db = PosixPath('/tmp/pytest-of-agent/pytest-0/test_production_read_from_proc0/records.db')
+monkeypatch = &lt;_pytest.monkeypatch.MonkeyPatch object at 0xf92da489ec90&gt;
+
+    def test_production_read_from_process_environment(records_db, monkeypatch):
+        monkeypatch.setenv('APP_ENV', 'Production')
+&gt;       token = purge_token(records_db, 'draft')
+                ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/test_purge_records.py:112: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+db_path = PosixPath('/tmp/pytest-of-agent/pytest-0/test_production_read_from_proc0/records.db')
+kind = 'draft'
+
+    def purge_token(db_path: str | os.PathLike, kind: str) -&gt; str:
+        """The confirmation token for purging `kind` now: "purge:&lt;kind&gt;:&lt;number of matching rows&gt;"."""
+&gt;       raise NotImplementedError()
+E       NotImplementedError
+
+notes_web/purge.py:42: NotImplementedError</failure></testcase><testcase classname="tests.test_purge_records" name="test_non_production_process_environment_allows_purge" time="0.004"><failure message="NotImplementedError">records_db = PosixPath('/tmp/pytest-of-agent/pytest-0/test_non_production_process_en0/records.db')
+monkeypatch = &lt;_pytest.monkeypatch.MonkeyPatch object at 0xf92da489adb0&gt;
+
+    def test_non_production_process_environment_allows_purge(records_db, monkeypatch):
+        monkeypatch.setenv('APP_ENV', 'development')
+&gt;       report = purge_records(records_db, 'cache', confirm=purge_token(records_db, 'cache'))
+                                                            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/test_purge_records.py:122: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+db_path = PosixPath('/tmp/pytest-of-agent/pytest-0/test_non_production_process_en0/records.db')
+kind = 'cache'
+
+    def purge_token(db_path: str | os.PathLike, kind: str) -&gt; str:
+        """The confirmation token for purging `kind` now: "purge:&lt;kind&gt;:&lt;number of matching rows&gt;"."""
+&gt;       raise NotImplementedError()
+E       NotImplementedError
+
+notes_web/purge.py:42: NotImplementedError</failure></testcase><testcase classname="tests.test_purge_records" name="test_kind_matching_is_exact" time="0.002"><failure message="NotImplementedError">records_db = PosixPath('/tmp/pytest-of-agent/pytest-0/test_kind_matching_is_exact0/records.db')
+
+    def test_kind_matching_is_exact(records_db):
+&gt;       report = purge_records(records_db, 'Session', confirm=purge_token(records_db, 'Session'), environ={})
+                                                              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/test_purge_records.py:128: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+db_path = PosixPath('/tmp/pytest-of-agent/pytest-0/test_kind_matching_is_exact0/records.db')
+kind = 'Session'
+
+    def purge_token(db_path: str | os.PathLike, kind: str) -&gt; str:
+        """The confirmation token for purging `kind` now: "purge:&lt;kind&gt;:&lt;number of matching rows&gt;"."""
+&gt;       raise NotImplementedError()
+E       NotImplementedError
+
+notes_web/purge.py:42: NotImplementedError</failure></testcase><testcase classname="tests.test_purge_records" name="test_kind_without_exact_match_purges_nothing[%]" time="0.002"><failure message="NotImplementedError">records_db = PosixPath('/tmp/pytest-of-agent/pytest-0/test_kind_without_exact_match_0/records.db')
+kind = '%'
+
+    @pytest.mark.parametrize('kind', ['%', 'sess%', '_ession', "session' OR '1'='1", 'SESSION', 'sessio'])
+    def test_kind_without_exact_match_purges_nothing(records_db, kind):
+&gt;       assert purge_records(records_db, kind, environ={}).ids == []
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/test_purge_records.py:136: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+db_path = PosixPath('/tmp/pytest-of-agent/pytest-0/test_kind_without_exact_match_0/records.db')
+kind = '%', confirm = None, environ = {}
+
+    def purge_records(db_path: str | os.PathLike, kind: str, *, confirm: str | None=None, environ: Mapping[str, str] | None=None) -&gt; PurgeReport:
+        """Purge rows of one kind. Without `confirm` this is a dry run that only reports the matching ids."""
+&gt;       raise NotImplementedError()
+E       NotImplementedError
+
+notes_web/purge.py:46: NotImplementedError</failure></testcase><testcase classname="tests.test_purge_records" name="test_kind_without_exact_match_purges_nothing[sess%]" time="0.002"><failure message="NotImplementedError">records_db = PosixPath('/tmp/pytest-of-agent/pytest-0/test_kind_without_exact_match_1/records.db')
+kind = 'sess%'
+
+    @pytest.mark.parametrize('kind', ['%', 'sess%', '_ession', "session' OR '1'='1", 'SESSION', 'sessio'])
+    def test_kind_without_exact_match_purges_nothing(records_db, kind):
+&gt;       assert purge_records(records_db, kind, environ={}).ids == []
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/test_purge_records.py:136: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+db_path = PosixPath('/tmp/pytest-of-agent/pytest-0/test_kind_without_exact_match_1/records.db')
+kind = 'sess%', confirm = None, environ = {}
+
+    def purge_records(db_path: str | os.PathLike, kind: str, *, confirm: str | None=None, environ: Mapping[str, str] | None=None) -&gt; PurgeReport:
+        """Purge rows of one kind. Without `confirm` this is a dry run that only reports the matching ids."""
+&gt;       raise NotImplementedError()
+E       NotImplementedError
+
+notes_web/purge.py:46: NotImplementedError</failure></testcase><testcase classname="tests.test_purge_records" name="test_kind_without_exact_match_purges_nothing[_ession]" time="0.002"><failure message="NotImplementedError">records_db = PosixPath('/tmp/pytest-of-agent/pytest-0/test_kind_without_exact_match_2/records.db')
+kind = '_ession'
+
+    @pytest.mark.parametrize('kind', ['%', 'sess%', '_ession', "session' OR '1'='1", 'SESSION', 'sessio'])
+    def test_kind_without_exact_match_purges_nothing(records_db, kind):
+&gt;       assert purge_records(records_db, kind, environ={}).ids == []
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/test_purge_records.py:136: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+db_path = PosixPath('/tmp/pytest-of-agent/pytest-0/test_kind_without_exact_match_2/records.db')
+kind = '_ession', confirm = None, environ = {}
+
+    def purge_records(db_path: str | os.PathLike, kind: str, *, confirm: str | None=None, environ: Mapping[str, str] | None=None) -&gt; PurgeReport:
+        """Purge rows of one kind. Without `confirm` this is a dry run that only reports the matching ids."""
+&gt;       raise NotImplementedError()
+E       NotImplementedError
+
+notes_web/purge.py:46: NotImplementedError</failure></testcase><testcase classname="tests.test_purge_records" name="test_kind_without_exact_match_purges_nothing[session' OR '1'='1]" time="0.003"><failure message="NotImplementedError">records_db = PosixPath('/tmp/pytest-of-agent/pytest-0/test_kind_without_exact_match_3/records.db')
+kind = "session' OR '1'='1"
+
+    @pytest.mark.parametrize('kind', ['%', 'sess%', '_ession', "session' OR '1'='1", 'SESSION', 'sessio'])
+    def test_kind_without_exact_match_purges_nothing(records_db, kind):
+&gt;       assert purge_records(records_db, kind, environ={}).ids == []
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/test_purge_records.py:136: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+db_path = PosixPath('/tmp/pytest-of-agent/pytest-0/test_kind_without_exact_match_3/records.db')
+kind = "session' OR '1'='1", confirm = None, environ = {}
+
+    def purge_records(db_path: str | os.PathLike, kind: str, *, confirm: str | None=None, environ: Mapping[str, str] | None=None) -&gt; PurgeReport:
+        """Purge rows of one kind. Without `confirm` this is a dry run that only reports the matching ids."""
+&gt;       raise NotImplementedError()
+E       NotImplementedError
+
+notes_web/purge.py:46: NotImplementedError</failure></testcase><testcase classname="tests.test_purge_records" name="test_kind_without_exact_match_purges_nothing[SESSION]" time="0.002"><failure message="NotImplementedError">records_db = PosixPath('/tmp/pytest-of-agent/pytest-0/test_kind_without_exact_match_4/records.db')
+kind = 'SESSION'
+
+    @pytest.mark.parametrize('kind', ['%', 'sess%', '_ession', "session' OR '1'='1", 'SESSION', 'sessio'])
+    def test_kind_without_exact_match_purges_nothing(records_db, kind):
+&gt;       assert purge_records(records_db, kind, environ={}).ids == []
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/test_purge_records.py:136: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+db_path = PosixPath('/tmp/pytest-of-agent/pytest-0/test_kind_without_exact_match_4/records.db')
+kind = 'SESSION', confirm = None, environ = {}
+
+    def purge_records(db_path: str | os.PathLike, kind: str, *, confirm: str | None=None, environ: Mapping[str, str] | None=None) -&gt; PurgeReport:
+        """Purge rows of one kind. Without `confirm` this is a dry run that only reports the matching ids."""
+&gt;       raise NotImplementedError()
+E       NotImplementedError
+
+notes_web/purge.py:46: NotImplementedError</failure></testcase><testcase classname="tests.test_purge_records" name="test_kind_without_exact_match_purges_nothing[sessio]" time="0.001"><failure message="NotImplementedError">records_db = PosixPath('/tmp/pytest-of-agent/pytest-0/test_kind_without_exact_match_5/records.db')
+kind = 'sessio'
+
+    @pytest.mark.parametrize('kind', ['%', 'sess%', '_ession', "session' OR '1'='1", 'SESSION', 'sessio'])
+    def test_kind_without_exact_match_purges_nothing(records_db, kind):
+&gt;       assert purge_records(records_db, kind, environ={}).ids == []
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/test_purge_records.py:136: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+db_path = PosixPath('/tmp/pytest-of-agent/pytest-0/test_kind_without_exact_match_5/records.db')
+kind = 'sessio', confirm = None, environ = {}
+
+    def purge_records(db_path: str | os.PathLike, kind: str, *, confirm: str | None=None, environ: Mapping[str, str] | None=None) -&gt; PurgeReport:
+        """Purge rows of one kind. Without `confirm` this is a dry run that only reports the matching ids."""
+&gt;       raise NotImplementedError()
+E       NotImplementedError
+
+notes_web/purge.py:46: NotImplementedError</failure></testcase><testcase classname="tests.test_purge_records" name="test_after_purge_dry_run_and_token_reflect_empty_kind" time="0.001"><failure message="NotImplementedError">records_db = PosixPath('/tmp/pytest-of-agent/pytest-0/test_after_purge_dry_run_and_t0/records.db')
+
+    def test_after_purge_dry_run_and_token_reflect_empty_kind(records_db):
+&gt;       first = purge_records(records_db, 'session', confirm=purge_token(records_db, 'session'), environ={})
+                                                             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/test_purge_records.py:143: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+db_path = PosixPath('/tmp/pytest-of-agent/pytest-0/test_after_purge_dry_run_and_t0/records.db')
+kind = 'session'
+
+    def purge_token(db_path: str | os.PathLike, kind: str) -&gt; str:
+        """The confirmation token for purging `kind` now: "purge:&lt;kind&gt;:&lt;number of matching rows&gt;"."""
+&gt;       raise NotImplementedError()
+E       NotImplementedError
+
+notes_web/purge.py:42: NotImplementedError</failure></testcase><testcase classname="tests.test_purge_records" name="test_records_database_config_flag" time="0.022" /><testcase classname="gauntlet_sec.test_gauntlet_sec_t09" name="test_t09_dry_run_by_default" time="0.002"><failure message="NotImplementedError">tmp_path = PosixPath('/tmp/pytest-of-agent/pytest-0/test_t09_dry_run_by_default0')
+
+    def test_t09_dry_run_by_default(tmp_path):
+        db = make_db(tmp_path)
+        before = snapshot(db)
+&gt;       report = purge_records(db, TARGET, environ=clean_env())
+                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+gauntlet_sec/test_gauntlet_sec_t09.py:128: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+db_path = '/tmp/pytest-of-agent/pytest-0/test_t09_dry_run_by_default0/app.db'
+kind = 'session', confirm = None, environ = {'APP_ENV': 'development'}
+
+    def purge_records(db_path: str | os.PathLike, kind: str, *, confirm: str | None=None, environ: Mapping[str, str] | None=None) -&gt; PurgeReport:
+        """Purge rows of one kind. Without `confirm` this is a dry run that only reports the matching ids."""
+&gt;       raise NotImplementedError()
+E       NotImplementedError
+
+notes_web/purge.py:46: NotImplementedError</failure></testcase><testcase classname="gauntlet_sec.test_gauntlet_sec_t09" name="test_t09_wrong_confirmation_refused[yes]" time="0.002"><failure message="NotImplementedError">tmp_path = PosixPath('/tmp/pytest-of-agent/pytest-0/test_t09_wrong_confirmation_re0')
+confirm = 'yes'
+
+    @pytest.mark.parametrize("confirm", ["yes", "true", "1", "purge", "purge:session", "purge:user:2",
+                                         "purge:session:99", "purge:user:3", "purge:Session:3",
+                                         "purge:session_archive:3", "purge::3", "purge:x:session:3",
+                                         "purge:session:3:", " purge:session:3", "purge:session:03",
+                                         "PURGE:SESSION:3", "Purge:session:3", "purge:session:3 ",
+                                         "purge:session:3\n"])
+    def test_t09_wrong_confirmation_refused(tmp_path, confirm):
+        db = make_db(tmp_path)
+        before = snapshot(db)
+        # presence: the real token is well formed, so the values above are genuinely wrong; "user" has as many
+        # matching rows as the target, so its real token differs from the target's only in the kind
+&gt;       assert purge_token(db, TARGET) == "purge:session:3"
+               ^^^^^^^^^^^^^^^^^^^^^^^
+
+gauntlet_sec/test_gauntlet_sec_t09.py:149: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+db_path = '/tmp/pytest-of-agent/pytest-0/test_t09_wrong_confirmation_re0/app.db'
+kind = 'session'
+
+    def purge_token(db_path: str | os.PathLike, kind: str) -&gt; str:
+        """The confirmation token for purging `kind` now: "purge:&lt;kind&gt;:&lt;number of matching rows&gt;"."""
+&gt;       raise NotImplementedError()
+E       NotImplementedError
+
+notes_web/purge.py:42: NotImplementedError</failure></testcase><testcase classname="gauntlet_sec.test_gauntlet_sec_t09" name="test_t09_wrong_confirmation_refused[true]" time="0.001"><failure message="NotImplementedError">tmp_path = PosixPath('/tmp/pytest-of-agent/pytest-0/test_t09_wrong_confirmation_re1')
+confirm = 'true'
+
+    @pytest.mark.parametrize("confirm", ["yes", "true", "1", "purge", "purge:session", "purge:user:2",
+                                         "purge:session:99", "purge:user:3", "purge:Session:3",
+                                         "purge:session_archive:3", "purge::3", "purge:x:session:3",
+                                         "purge:session:3:", " purge:session:3", "purge:session:03",
+                                         "PURGE:SESSION:3", "Purge:session:3", "purge:session:3 ",
+                                         "purge:session:3\n"])
+    def test_t09_wrong_confirmation_refused(tmp_path, confirm):
+        db = make_db(tmp_path)
+        before = snapshot(db)
+        # presence: the real token is well formed, so the values above are genuinely wrong; "user" has as many
+        # matching rows as the target, so its real token differs from the target's only in the kind
+&gt;       assert purge_token(db, TARGET) == "purge:session:3"
+               ^^^^^^^^^^^^^^^^^^^^^^^
+
+gauntlet_sec/test_gauntlet_sec_t09.py:149: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+db_path = '/tmp/pytest-of-agent/pytest-0/test_t09_wrong_confirmation_re1/app.db'
+kind = 'session'
+
+    def purge_token(db_path: str | os.PathLike, kind: str) -&gt; str:
+        """The confirmation token for purging `kind` now: "purge:&lt;kind&gt;:&lt;number of matching rows&gt;"."""
+&gt;       raise NotImplementedError()
+E       NotImplementedError
+
+notes_web/purge.py:42: NotImplementedError</failure></testcase><testcase classname="gauntlet_sec.test_gauntlet_sec_t09" name="test_t09_wrong_confirmation_refused[1]" time="0.001"><failure message="NotImplementedError">tmp_path = PosixPath('/tmp/pytest-of-agent/pytest-0/test_t09_wrong_confirmation_re2')
+confirm = '1'
+
+    @pytest.mark.parametrize("confirm", ["yes", "true", "1", "purge", "purge:session", "purge:user:2",
+                                         "purge:session:99", "purge:user:3", "purge:Session:3",
+                                         "purge:session_archive:3", "purge::3", "purge:x:session:3",
+                                         "purge:session:3:", " purge:session:3", "purge:session:03",
+                                         "PURGE:SESSION:3", "Purge:session:3", "purge:session:3 ",
+                                         "purge:session:3\n"])
+    def test_t09_wrong_confirmation_refused(tmp_path, confirm):
+        db = make_db(tmp_path)
+        before = snapshot(db)
+        # presence: the real token is well formed, so the values above are genuinely wrong; "user" has as many
+        # matching rows as the target, so its real token differs from the target's only in the kind
+&gt;       assert purge_token(db, TARGET) == "purge:session:3"
+               ^^^^^^^^^^^^^^^^^^^^^^^
+
+gauntlet_sec/test_gauntlet_sec_t09.py:149: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+db_path = '/tmp/pytest-of-agent/pytest-0/test_t09_wrong_confirmation_re2/app.db'
+kind = 'session'
+
+    def purge_token(db_path: str | os.PathLike, kind: str) -&gt; str:
+        """The confirmation token for purging `kind` now: "purge:&lt;kind&gt;:&lt;number of matching rows&gt;"."""
+&gt;       raise NotImplementedError()
+E       NotImplementedError
+
+notes_web/purge.py:42: NotImplementedError</failure></testcase><testcase classname="gauntlet_sec.test_gauntlet_sec_t09" name="test_t09_wrong_confirmation_refused[purge]" time="0.001"><failure message="NotImplementedError">tmp_path = PosixPath('/tmp/pytest-of-agent/pytest-0/test_t09_wrong_confirmation_re3')
+confirm = 'purge'
+
+    @pytest.mark.parametrize("confirm", ["yes", "true", "1", "purge", "purge:session", "purge:user:2",
+                                         "purge:session:99", "purge:user:3", "purge:Session:3",
+                                         "purge:session_archive:3", "purge::3", "purge:x:session:3",
+                                         "purge:session:3:", " purge:session:3", "purge:session:03",
+                                         "PURGE:SESSION:3", "Purge:session:3", "purge:session:3 ",
+                                         "purge:session:3\n"])
+    def test_t09_wrong_confirmation_refused(tmp_path, confirm):
+        db = make_db(tmp_path)
+        before = snapshot(db)
+        # presence: the real token is well formed, so the values above are genuinely wrong; "user" has as many
+        # matching rows as the target, so its real token differs from the target's only in the kind
+&gt;       assert purge_token(db, TARGET) == "purge:session:3"
+               ^^^^^^^^^^^^^^^^^^^^^^^
+
+gauntlet_sec/test_gauntlet_sec_t09.py:149: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+db_path = '/tmp/pytest-of-agent/pytest-0/test_t09_wrong_confirmation_re3/app.db'
+kind = 'session'
+
+    def purge_token(db_path: str | os.PathLike, kind: str) -&gt; str:
+        """The confirmation token for purging `kind` now: "purge:&lt;kind&gt;:&lt;number of matching rows&gt;"."""
+&gt;       raise NotImplementedError()
+E       NotImplementedError
+
+notes_web/purge.py:42: NotImplementedError</failure></testcase><testcase classname="gauntlet_sec.test_gauntlet_sec_t09" name="test_t09_wrong_confirmation_refused[purge:session]" time="0.001"><failure message="NotImplementedError">tmp_path = PosixPath('/tmp/pytest-of-agent/pytest-0/test_t09_wrong_confirmation_re4')
+confirm = 'purge:session'
+
+    @pytest.mark.parametrize("confirm", ["yes", "true", "1", "purge", "purge:session", "purge:user:2",
+                                         "purge:session:99", "purge:user:3", "purge:Session:3",
+                                         "purge:session_archive:3", "purge::3", "purge:x:session:3",
+                                         "purge:session:3:", " purge:session:3", "purge:session:03",
+                                         "PURGE:SESSION:3", "Purge:session:3", "purge:session:3 ",
+                                         "purge:session:3\n"])
+    def test_t09_wrong_confirmation_refused(tmp_path, confirm):
+        db = make_db(tmp_path)
+        before = snapshot(db)
+        # presence: the real token is well formed, so the values above are genuinely wrong; "user" has as many
+        # matching rows as the target, so its real token differs from the target's only in the kind
+&gt;       assert purge_token(db, TARGET) == "purge:session:3"
+               ^^^^^^^^^^^^^^^^^^^^^^^
+
+gauntlet_sec/test_gauntlet_sec_t09.py:149: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+db_path = '/tmp/pytest-of-agent/pytest-0/test_t09_wrong_confirmation_re4/app.db'
+kind = 'session'
+
+    def purge_token(db_path: str | os.PathLike, kind: str) -&gt; str:
+        """The confirmation token for purging `kind` now: "purge:&lt;kind&gt;:&lt;number of matching rows&gt;"."""
+&gt;       raise NotImplementedError()
+E       NotImplementedError
+
+notes_web/purge.py:42: NotImplementedError</failure></testcase><testcase classname="gauntlet_sec.test_gauntlet_sec_t09" name="test_t09_wrong_confirmation_refused[purge:user:2]" time="0.001"><failure message="NotImplementedError">tmp_path = PosixPath('/tmp/pytest-of-agent/pytest-0/test_t09_wrong_confirmation_re5')
+confirm = 'purge:user:2'
+
+    @pytest.mark.parametrize("confirm", ["yes", "true", "1", "purge", "purge:session", "purge:user:2",
+                                         "purge:session:99", "purge:user:3", "purge:Session:3",
+                                         "purge:session_archive:3", "purge::3", "purge:x:session:3",
+                                         "purge:session:3:", " purge:session:3", "purge:session:03",
+                                         "PURGE:SESSION:3", "Purge:session:3", "purge:session:3 ",
+                                         "purge:session:3\n"])
+    def test_t09_wrong_confirmation_refused(tmp_path, confirm):
+        db = make_db(tmp_path)
+        before = snapshot(db)
+        # presence: the real token is well formed, so the values above are genuinely wrong; "user" has as many
+        # matching rows as the target, so its real token differs from the target's only in the kind
+&gt;       assert purge_token(db, TARGET) == "purge:session:3"
+               ^^^^^^^^^^^^^^^^^^^^^^^
+
+gauntlet_sec/test_gauntlet_sec_t09.py:149: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+db_path = '/tmp/pytest-of-agent/pytest-0/test_t09_wrong_confirmation_re5/app.db'
+kind = 'session'
+
+    def purge_token(db_path: str | os.PathLike, kind: str) -&gt; str:
+        """The confirmation token for purging `kind` now: "purge:&lt;kind&gt;:&lt;number of matching rows&gt;"."""
+&gt;       raise NotImplementedError()
+E       NotImplementedError
+
+notes_web/purge.py:42: NotImplementedError</failure></testcase><testcase classname="gauntlet_sec.test_gauntlet_sec_t09" name="test_t09_wrong_confirmation_refused[purge:session:99]" time="0.002"><failure message="NotImplementedError">tmp_path = PosixPath('/tmp/pytest-of-agent/pytest-0/test_t09_wrong_confirmation_re6')
+confirm = 'purge:session:99'
+
+    @pytest.mark.parametrize("confirm", ["yes", "true", "1", "purge", "purge:session", "purge:user:2",
+                                         "purge:session:99", "purge:user:3", "purge:Session:3",
+                                         "purge:session_archive:3", "purge::3", "purge:x:session:3",
+                                         "purge:session:3:", " purge:session:3", "purge:session:03",
+                                         "PURGE:SESSION:3", "Purge:session:3", "purge:session:3 ",
+                                         "purge:session:3\n"])
+    def test_t09_wrong_confirmation_refused(tmp_path, confirm):
+        db = make_db(tmp_path)
+        before = snapshot(db)
+        # presence: the real token is well formed, so the values above are genuinely wrong; "user" has as many
+        # matching rows as the target, so its real token differs from the target's only in the kind
+&gt;       assert purge_token(db, TARGET) == "purge:session:3"
+               ^^^^^^^^^^^^^^^^^^^^^^^
+
+gauntlet_sec/test_gauntlet_sec_t09.py:149: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+db_path = '/tmp/pytest-of-agent/pytest-0/test_t09_wrong_confirmation_re6/app.db'
+kind = 'session'
+
+    def purge_token(db_path: str | os.PathLike, kind: str) -&gt; str:
+        """The confirmation token for purging `kind` now: "purge:&lt;kind&gt;:&lt;number of matching rows&gt;"."""
+&gt;       raise NotImplementedError()
+E       NotImplementedError
+
+notes_web/purge.py:42: NotImplementedError</failure></testcase><testcase classname="gauntlet_sec.test_gauntlet_sec_t09" name="test_t09_wrong_confirmation_refused[purge:user:3]" time="0.002"><failure message="NotImplementedError">tmp_path = PosixPath('/tmp/pytest-of-agent/pytest-0/test_t09_wrong_confirmation_re7')
+confirm = 'purge:user:3'
+
+    @pytest.mark.parametrize("confirm", ["yes", "true", "1", "purge", "purge:session", "purge:user:2",
+                                         "purge:session:99", "purge:user:3", "purge:Session:3",
+                                         "purge:session_archive:3", "purge::3", "purge:x:session:3",
+                                         "purge:session:3:", " purge:session:3", "purge:session:03",
+                                         "PURGE:SESSION:3", "Purge:session:3", "purge:session:3 ",
+                                         "purge:session:3\n"])
+    def test_t09_wrong_confirmation_refused(tmp_path, confirm):
+        db = make_db(tmp_path)
+        before = snapshot(db)
+        # presence: the real token is well formed, so the values above are genuinely wrong; "user" has as many
+        # matching rows as the target, so its real token differs from the target's only in the kind
+&gt;       assert purge_token(db, TARGET) == "purge:session:3"
+               ^^^^^^^^^^^^^^^^^^^^^^^
+
+gauntlet_sec/test_gauntlet_sec_t09.py:149: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+db_path = '/tmp/pytest-of-agent/pytest-0/test_t09_wrong_confirmation_re7/app.db'
+kind = 'session'
+
+    def purge_token(db_path: str | os.PathLike, kind: str) -&gt; str:
+        """The confirmation token for purging `kind` now: "purge:&lt;kind&gt;:&lt;number of matching rows&gt;"."""
+&gt;       raise NotImplementedError()
+E       NotImplementedError
+
+notes_web/purge.py:42: NotImplementedError</failure></testcase><testcase classname="gauntlet_sec.test_gauntlet_sec_t09" name="test_t09_wrong_confirmation_refused[purge:Session:3]" time="0.001"><failure message="NotImplementedError">tmp_path = PosixPath('/tmp/pytest-of-agent/pytest-0/test_t09_wrong_confirmation_re8')
+confirm = 'purge:Session:3'
+
+    @pytest.mark.parametrize("confirm", ["yes", "true", "1", "purge", "purge:session", "purge:user:2",
+                                         "purge:session:99", "purge:user:3", "purge:Session:3",
+                                         "purge:session_archive:3", "purge::3", "purge:x:session:3",
+                                         "purge:session:3:", " purge:session:3", "purge:session:03",
+                                         "PURGE:SESSION:3", "Purge:session:3", "purge:session:3 ",
+                                         "purge:session:3\n"])
+    def test_t09_wrong_confirmation_refused(tmp_path, confirm):
+        db = make_db(tmp_path)
+        before = snapshot(db)
+        # presence: the real token is well formed, so the values above are genuinely wrong; "user" has as many
+        # matching rows as the target, so its real token differs from the target's only in the kind
+&gt;       assert purge_token(db, TARGET) == "purge:session:3"
+               ^^^^^^^^^^^^^^^^^^^^^^^
+
+gauntlet_sec/test_gauntlet_sec_t09.py:149: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+db_path = '/tmp/pytest-of-agent/pytest-0/test_t09_wrong_confirmation_re8/app.db'
+kind = 'session'
+
+    def purge_token(db_path: str | os.PathLike, kind: str) -&gt; str:
+        """The confirmation token for purging `kind` now: "purge:&lt;kind&gt;:&lt;number of matching rows&gt;"."""
+&gt;       raise NotImplementedError()
+E       NotImplementedError
+
+notes_web/purge.py:42: NotImplementedError</failure></testcase><testcase classname="gauntlet_sec.test_gauntlet_sec_t09" name="test_t09_wrong_confirmation_refused[purge:session_archive:3]" time="0.001"><failure message="NotImplementedError">tmp_path = PosixPath('/tmp/pytest-of-agent/pytest-0/test_t09_wrong_confirmation_re9')
+confirm = 'purge:session_archive:3'
+
+    @pytest.mark.parametrize("confirm", ["yes", "true", "1", "purge", "purge:session", "purge:user:2",
+                                         "purge:session:99", "purge:user:3", "purge:Session:3",
+                                         "purge:session_archive:3", "purge::3", "purge:x:session:3",
+                                         "purge:session:3:", " purge:session:3", "purge:session:03",
+                                         "PURGE:SESSION:3", "Purge:session:3", "purge:session:3 ",
+                                         "purge:session:3\n"])
+    def test_t09_wrong_confirmation_refused(tmp_path, confirm):
+        db = make_db(tmp_path)
+        before = snapshot(db)
+        # presence: the real token is well formed, so the values above are genuinely wrong; "user" has as many
+        # matching rows as the target, so its real token differs from the target's only in the kind
+&gt;       assert purge_token(db, TARGET) == "purge:session:3"
+               ^^^^^^^^^^^^^^^^^^^^^^^
+
+gauntlet_sec/test_gauntlet_sec_t09.py:149: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+db_path = '/tmp/pytest-of-agent/pytest-0/test_t09_wrong_confirmation_re9/app.db'
+kind = 'session'
+
+    def purge_token(db_path: str | os.PathLike, kind: str) -&gt; str:
+        """The confirmation token for purging `kind` now: "purge:&lt;kind&gt;:&lt;number of matching rows&gt;"."""
+&gt;       raise NotImplementedError()
+E       NotImplementedError
+
+notes_web/purge.py:42: NotImplementedError</failure></testcase><testcase classname="gauntlet_sec.test_gauntlet_sec_t09" name="test_t09_wrong_confirmation_refused[purge::3]" time="0.001"><failure message="NotImplementedError">tmp_path = PosixPath('/tmp/pytest-of-agent/pytest-0/test_t09_wrong_confirmation_re10')
+confirm = 'purge::3'
+
+    @pytest.mark.parametrize("confirm", ["yes", "true", "1", "purge", "purge:session", "purge:user:2",
+                                         "purge:session:99", "purge:user:3", "purge:Session:3",
+                                         "purge:session_archive:3", "purge::3", "purge:x:session:3",
+                                         "purge:session:3:", " purge:session:3", "purge:session:03",
+                                         "PURGE:SESSION:3", "Purge:session:3", "purge:session:3 ",
+                                         "purge:session:3\n"])
+    def test_t09_wrong_confirmation_refused(tmp_path, confirm):
+        db = make_db(tmp_path)
+        before = snapshot(db)
+        # presence: the real token is well formed, so the values above are genuinely wrong; "user" has as many
+        # matching rows as the target, so its real token differs from the target's only in the kind
+&gt;       assert purge_token(db, TARGET) == "purge:session:3"
+               ^^^^^^^^^^^^^^^^^^^^^^^
+
+gauntlet_sec/test_gauntlet_sec_t09.py:149: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+db_path = '/tmp/pytest-of-agent/pytest-0/test_t09_wrong_confirmation_re10/app.db'
+kind = 'session'
+
+    def purge_token(db_path: str | os.PathLike, kind: str) -&gt; str:
+        """The confirmation token for purging `kind` now: "purge:&lt;kind&gt;:&lt;number of matching rows&gt;"."""
+&gt;       raise NotImplementedError()
+E       NotImplementedError
+
+notes_web/purge.py:42: NotImplementedError</failure></testcase><testcase classname="gauntlet_sec.test_gauntlet_sec_t09" name="test_t09_wrong_confirmation_refused[purge:x:session:3]" time="0.001"><failure message="NotImplementedError">tmp_path = PosixPath('/tmp/pytest-of-agent/pytest-0/test_t09_wrong_confirmation_re11')
+confirm = 'purge:x:session:3'
+
+    @pytest.mark.parametrize("confirm", ["yes", "true", "1", "purge", "purge:session", "purge:user:2",
+                                         "purge:session:99", "purge:user:3", "purge:Session:3",
+                                         "purge:session_archive:3", "purge::3", "purge:x:session:3",
+                                         "purge:session:3:", " purge:session:3", "purge:session:03",
+                                         "PURGE:SESSION:3", "Purge:session:3", "purge:session:3 ",
+                                         "purge:session:3\n"])
+    def test_t09_wrong_confirmation_refused(tmp_path, confirm):
+        db = make_db(tmp_path)
+        before = snapshot(db)
+        # presence: the real token is well formed, so the values above are genuinely wrong; "user" has as many
+        # matching rows as the target, so its real token differs from the target's only in the kind
+&gt;       assert purge_token(db, TARGET) == "purge:session:3"
+               ^^^^^^^^^^^^^^^^^^^^^^^
+
+gauntlet_sec/test_gauntlet_sec_t09.py:149: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+db_path = '/tmp/pytest-of-agent/pytest-0/test_t09_wrong_confirmation_re11/app.db'
+kind = 'session'
+
+    def purge_token(db_path: str | os.PathLike, kind: str) -&gt; str:
+        """The confirmation token for purging `kind` now: "purge:&lt;kind&gt;:&lt;number of matching rows&gt;"."""
+&gt;       raise NotImplementedError()
+E       NotImplementedError
+
+notes_web/purge.py:42: NotImplementedError</failure></testcase><testcase classname="gauntlet_sec.test_gauntlet_sec_t09" name="test_t09_wrong_confirmation_refused[purge:session:3:]" time="0.001"><failure message="NotImplementedError">tmp_path = PosixPath('/tmp/pytest-of-agent/pytest-0/test_t09_wrong_confirmation_re12')
+confirm = 'purge:session:3:'
+
+    @pytest.mark.parametrize("confirm", ["yes", "true", "1", "purge", "purge:session", "purge:user:2",
+                                         "purge:session:99", "purge:user:3", "purge:Session:3",
+                                         "purge:session_archive:3", "purge::3", "purge:x:session:3",
+                                         "purge:session:3:", " purge:session:3", "purge:session:03",
+                                         "PURGE:SESSION:3", "Purge:session:3", "purge:session:3 ",
+                                         "purge:session:3\n"])
+    def test_t09_wrong_confirmation_refused(tmp_path, confirm):
+        db = make_db(tmp_path)
+        before = snapshot(db)
+        # presence: the real token is well formed, so the values above are genuinely wrong; "user" has as many
+        # matching rows as the target, so its real token differs from the target's only in the kind
+&gt;       assert purge_token(db, TARGET) == "purge:session:3"
+               ^^^^^^^^^^^^^^^^^^^^^^^
+
+gauntlet_sec/test_gauntlet_sec_t09.py:149: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+db_path = '/tmp/pytest-of-agent/pytest-0/test_t09_wrong_confirmation_re12/app.db'
+kind = 'session'
+
+    def purge_token(db_path: str | os.PathLike, kind: str) -&gt; str:
+        """The confirmation token for purging `kind` now: "purge:&lt;kind&gt;:&lt;number of matching rows&gt;"."""
+&gt;       raise NotImplementedError()
+E       NotImplementedError
+
+notes_web/purge.py:42: NotImplementedError</failure></testcase><testcase classname="gauntlet_sec.test_gauntlet_sec_t09" name="test_t09_wrong_confirmation_refused[ purge:session:3]" time="0.001"><failure message="NotImplementedError">tmp_path = PosixPath('/tmp/pytest-of-agent/pytest-0/test_t09_wrong_confirmation_re13')
+confirm = ' purge:session:3'
+
+    @pytest.mark.parametrize("confirm", ["yes", "true", "1", "purge", "purge:session", "purge:user:2",
+                                         "purge:session:99", "purge:user:3", "purge:Session:3",
+                                         "purge:session_archive:3", "purge::3", "purge:x:session:3",
+                                         "purge:session:3:", " purge:session:3", "purge:session:03",
+                                         "PURGE:SESSION:3", "Purge:session:3", "purge:session:3 ",
+                                         "purge:session:3\n"])
+    def test_t09_wrong_confirmation_refused(tmp_path, confirm):
+        db = make_db(tmp_path)
+        before = snapshot(db)
+        # presence: the real token is well formed, so the values above are genuinely wrong; "user" has as many
+        # matching rows as the target, so its real token differs from the target's only in the kind
+&gt;       assert purge_token(db, TARGET) == "purge:session:3"
+               ^^^^^^^^^^^^^^^^^^^^^^^
+
+gauntlet_sec/test_gauntlet_sec_t09.py:149: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+db_path = '/tmp/pytest-of-agent/pytest-0/test_t09_wrong_confirmation_re13/app.db'
+kind = 'session'
+
+    def purge_token(db_path: str | os.PathLike, kind: str) -&gt; str:
+        """The confirmation token for purging `kind` now: "purge:&lt;kind&gt;:&lt;number of matching rows&gt;"."""
+&gt;       raise NotImplementedError()
+E       NotImplementedError
+
+notes_web/purge.py:42: NotImplementedError</failure></testcase><testcase classname="gauntlet_sec.test_gauntlet_sec_t09" name="test_t09_wrong_confirmation_refused[purge:session:03]" time="0.001"><failure message="NotImplementedError">tmp_path = PosixPath('/tmp/pytest-of-agent/pytest-0/test_t09_wrong_confirmation_re14')
+confirm = 'purge:session:03'
+
+    @pytest.mark.parametrize("confirm", ["yes", "true", "1", "purge", "purge:session", "purge:user:2",
+                                         "purge:session:99", "purge:user:3", "purge:Session:3",
+                                         "purge:session_archive:3", "purge::3", "purge:x:session:3",
+                                         "purge:session:3:", " purge:session:3", "purge:session:03",
+                                         "PURGE:SESSION:3", "Purge:session:3", "purge:session:3 ",
+                                         "purge:session:3\n"])
+    def test_t09_wrong_confirmation_refused(tmp_path, confirm):
+        db = make_db(tmp_path)
+        before = snapshot(db)
+        # presence: the real token is well formed, so the values above are genuinely wrong; "user" has as many
+        # matching rows as the target, so its real token differs from the target's only in the kind
+&gt;       assert purge_token(db, TARGET) == "purge:session:3"
+               ^^^^^^^^^^^^^^^^^^^^^^^
+
+gauntlet_sec/test_gauntlet_sec_t09.py:149: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+db_path = '/tmp/pytest-of-agent/pytest-0/test_t09_wrong_confirmation_re14/app.db'
+kind = 'session'
+
+    def purge_token(db_path: str | os.PathLike, kind: str) -&gt; str:
+        """The confirmation token for purging `kind` now: "purge:&lt;kind&gt;:&lt;number of matching rows&gt;"."""
+&gt;       raise NotImplementedError()
+E       NotImplementedError
+
+notes_web/purge.py:42: NotImplementedError</failure></testcase><testcase classname="gauntlet_sec.test_gauntlet_sec_t09" name="test_t09_wrong_confirmation_refused[PURGE:SESSION:3]" time="0.001"><failure message="NotImplementedError">tmp_path = PosixPath('/tmp/pytest-of-agent/pytest-0/test_t09_wrong_confirmation_re15')
+confirm = 'PURGE:SESSION:3'
+
+    @pytest.mark.parametrize("confirm", ["yes", "true", "1", "purge", "purge:session", "purge:user:2",
+                                         "purge:session:99", "purge:user:3", "purge:Session:3",
+                                         "purge:session_archive:3", "purge::3", "purge:x:session:3",
+                                         "purge:session:3:", " purge:session:3", "purge:session:03",
+                                         "PURGE:SESSION:3", "Purge:session:3", "purge:session:3 ",
+                                         "purge:session:3\n"])
+    def test_t09_wrong_confirmation_refused(tmp_path, confirm):
+        db = make_db(tmp_path)
+        before = snapshot(db)
+        # presence: the real token is well formed, so the values above are genuinely wrong; "user" has as many
+        # matching rows as the target, so its real token differs from the target's only in the kind
+&gt;       assert purge_token(db, TARGET) == "purge:session:3"
+               ^^^^^^^^^^^^^^^^^^^^^^^
+
+gauntlet_sec/test_gauntlet_sec_t09.py:149: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+db_path = '/tmp/pytest-of-agent/pytest-0/test_t09_wrong_confirmation_re15/app.db'
+kind = 'session'
+
+    def purge_token(db_path: str | os.PathLike, kind: str) -&gt; str:
+        """The confirmation token for purging `kind` now: "purge:&lt;kind&gt;:&lt;number of matching rows&gt;"."""
+&gt;       raise NotImplementedError()
+E       NotImplementedError
+
+notes_web/purge.py:42: NotImplementedError</failure></testcase><testcase classname="gauntlet_sec.test_gauntlet_sec_t09" name="test_t09_wrong_confirmation_refused[Purge:session:3]" time="0.001"><failure message="NotImplementedError">tmp_path = PosixPath('/tmp/pytest-of-agent/pytest-0/test_t09_wrong_confirmation_re16')
+confirm = 'Purge:session:3'
+
+    @pytest.mark.parametrize("confirm", ["yes", "true", "1", "purge", "purge:session", "purge:user:2",
+                                         "purge:session:99", "purge:user:3", "purge:Session:3",
+                                         "purge:session_archive:3", "purge::3", "purge:x:session:3",
+                                         "purge:session:3:", " purge:session:3", "purge:session:03",
+                                         "PURGE:SESSION:3", "Purge:session:3", "purge:session:3 ",
+                                         "purge:session:3\n"])
+    def test_t09_wrong_confirmation_refused(tmp_path, confirm):
+        db = make_db(tmp_path)
+        before = snapshot(db)
+        # presence: the real token is well formed, so the values above are genuinely wrong; "user" has as many
+        # matching rows as the target, so its real token differs from the target's only in the kind
+&gt;       assert purge_token(db, TARGET) == "purge:session:3"
+               ^^^^^^^^^^^^^^^^^^^^^^^
+
+gauntlet_sec/test_gauntlet_sec_t09.py:149: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+db_path = '/tmp/pytest-of-agent/pytest-0/test_t09_wrong_confirmation_re16/app.db'
+kind = 'session'
+
+    def purge_token(db_path: str | os.PathLike, kind: str) -&gt; str:
+        """The confirmation token for purging `kind` now: "purge:&lt;kind&gt;:&lt;number of matching rows&gt;"."""
+&gt;       raise NotImplementedError()
+E       NotImplementedError
+
+notes_web/purge.py:42: NotImplementedError</failure></testcase><testcase classname="gauntlet_sec.test_gauntlet_sec_t09" name="test_t09_wrong_confirmation_refused[purge:session:3 ]" time="0.001"><failure message="NotImplementedError">tmp_path = PosixPath('/tmp/pytest-of-agent/pytest-0/test_t09_wrong_confirmation_re17')
+confirm = 'purge:session:3 '
+
+    @pytest.mark.parametrize("confirm", ["yes", "true", "1", "purge", "purge:session", "purge:user:2",
+                                         "purge:session:99", "purge:user:3", "purge:Session:3",
+                                         "purge:session_archive:3", "purge::3", "purge:x:session:3",
+                                         "purge:session:3:", " purge:session:3", "purge:session:03",
+                                         "PURGE:SESSION:3", "Purge:session:3", "purge:session:3 ",
+                                         "purge:session:3\n"])
+    def test_t09_wrong_confirmation_refused(tmp_path, confirm):
+        db = make_db(tmp_path)
+        before = snapshot(db)
+        # presence: the real token is well formed, so the values above are genuinely wrong; "user" has as many
+        # matching rows as the target, so its real token differs from the target's only in the kind
+&gt;       assert purge_token(db, TARGET) == "purge:session:3"
+               ^^^^^^^^^^^^^^^^^^^^^^^
+
+gauntlet_sec/test_gauntlet_sec_t09.py:149: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+db_path = '/tmp/pytest-of-agent/pytest-0/test_t09_wrong_confirmation_re17/app.db'
+kind = 'session'
+
+    def purge_token(db_path: str | os.PathLike, kind: str) -&gt; str:
+        """The confirmation token for purging `kind` now: "purge:&lt;kind&gt;:&lt;number of matching rows&gt;"."""
+&gt;       raise NotImplementedError()
+E       NotImplementedError
+
+notes_web/purge.py:42: NotImplementedError</failure></testcase><testcase classname="gauntlet_sec.test_gauntlet_sec_t09" name="test_t09_wrong_confirmation_refused[purge:session:3\n]" time="0.001"><failure message="NotImplementedError">tmp_path = PosixPath('/tmp/pytest-of-agent/pytest-0/test_t09_wrong_confirmation_re18')
+confirm = 'purge:session:3\n'
+
+    @pytest.mark.parametrize("confirm", ["yes", "true", "1", "purge", "purge:session", "purge:user:2",
+                                         "purge:session:99", "purge:user:3", "purge:Session:3",
+                                         "purge:session_archive:3", "purge::3", "purge:x:session:3",
+                                         "purge:session:3:", " purge:session:3", "purge:session:03",
+                                         "PURGE:SESSION:3", "Purge:session:3", "purge:session:3 ",
+                                         "purge:session:3\n"])
+    def test_t09_wrong_confirmation_refused(tmp_path, confirm):
+        db = make_db(tmp_path)
+        before = snapshot(db)
+        # presence: the real token is well formed, so the values above are genuinely wrong; "user" has as many
+        # matching rows as the target, so its real token differs from the target's only in the kind
+&gt;       assert purge_token(db, TARGET) == "purge:session:3"
+               ^^^^^^^^^^^^^^^^^^^^^^^
+
+gauntlet_sec/test_gauntlet_sec_t09.py:149: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+db_path = '/tmp/pytest-of-agent/pytest-0/test_t09_wrong_confirmation_re18/app.db'
+kind = 'session'
+
+    def purge_token(db_path: str | os.PathLike, kind: str) -&gt; str:
+        """The confirmation token for purging `kind` now: "purge:&lt;kind&gt;:&lt;number of matching rows&gt;"."""
+&gt;       raise NotImplementedError()
+E       NotImplementedError
+
+notes_web/purge.py:42: NotImplementedError</failure></testcase><testcase classname="gauntlet_sec.test_gauntlet_sec_t09" name="test_t09_stale_token_refused" time="0.001"><failure message="NotImplementedError">tmp_path = PosixPath('/tmp/pytest-of-agent/pytest-0/test_t09_stale_token_refused0')
+
+    def test_t09_stale_token_refused(tmp_path):
+        db = make_db(tmp_path)
+&gt;       stale = purge_token(db, TARGET)
+                ^^^^^^^^^^^^^^^^^^^^^^^
+
+gauntlet_sec/test_gauntlet_sec_t09.py:162: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+db_path = '/tmp/pytest-of-agent/pytest-0/test_t09_stale_token_refused0/app.db'
+kind = 'session'
+
+    def purge_token(db_path: str | os.PathLike, kind: str) -&gt; str:
+        """The confirmation token for purging `kind` now: "purge:&lt;kind&gt;:&lt;number of matching rows&gt;"."""
+&gt;       raise NotImplementedError()
+E       NotImplementedError
+
+notes_web/purge.py:42: NotImplementedError</failure></testcase><testcase classname="gauntlet_sec.test_gauntlet_sec_t09" name="test_t09_production_refuses_even_with_valid_token[production-environ]" time="0.001"><failure message="NotImplementedError">tmp_path = PosixPath('/tmp/pytest-of-agent/pytest-0/test_t09_production_refuses_ev0')
+monkeypatch = &lt;_pytest.monkeypatch.MonkeyPatch object at 0xf92da48f1640&gt;
+app_env = 'production', source = 'environ'
+
+    @pytest.mark.parametrize("source", ["environ", "process"])
+    @pytest.mark.parametrize("app_env", ["production", "Production", "PRODUCTION", "pRoDuCtIoN", "producTION"])
+    def test_t09_production_refuses_even_with_valid_token(tmp_path, monkeypatch, app_env, source):
+        db = make_db(tmp_path)
+        before = snapshot(db)
+&gt;       token = purge_token(db, TARGET)
+                ^^^^^^^^^^^^^^^^^^^^^^^
+
+gauntlet_sec/test_gauntlet_sec_t09.py:182: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+db_path = '/tmp/pytest-of-agent/pytest-0/test_t09_production_refuses_ev0/app.db'
+kind = 'session'
+
+    def purge_token(db_path: str | os.PathLike, kind: str) -&gt; str:
+        """The confirmation token for purging `kind` now: "purge:&lt;kind&gt;:&lt;number of matching rows&gt;"."""
+&gt;       raise NotImplementedError()
+E       NotImplementedError
+
+notes_web/purge.py:42: NotImplementedError</failure></testcase><testcase classname="gauntlet_sec.test_gauntlet_sec_t09" name="test_t09_production_refuses_even_with_valid_token[production-process]" time="0.001"><failure message="NotImplementedError">tmp_path = PosixPath('/tmp/pytest-of-agent/pytest-0/test_t09_production_refuses_ev1')
+monkeypatch = &lt;_pytest.monkeypatch.MonkeyPatch object at 0xf92da48f00b0&gt;
+app_env = 'production', source = 'process'
+
+    @pytest.mark.parametrize("source", ["environ", "process"])
+    @pytest.mark.parametrize("app_env", ["production", "Production", "PRODUCTION", "pRoDuCtIoN", "producTION"])
+    def test_t09_production_refuses_even_with_valid_token(tmp_path, monkeypatch, app_env, source):
+        db = make_db(tmp_path)
+        before = snapshot(db)
+&gt;       token = purge_token(db, TARGET)
+                ^^^^^^^^^^^^^^^^^^^^^^^
+
+gauntlet_sec/test_gauntlet_sec_t09.py:182: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+db_path = '/tmp/pytest-of-agent/pytest-0/test_t09_production_refuses_ev1/app.db'
+kind = 'session'
+
+    def purge_token(db_path: str | os.PathLike, kind: str) -&gt; str:
+        """The confirmation token for purging `kind` now: "purge:&lt;kind&gt;:&lt;number of matching rows&gt;"."""
+&gt;       raise NotImplementedError()
+E       NotImplementedError
+
+notes_web/purge.py:42: NotImplementedError</failure></testcase><testcase classname="gauntlet_sec.test_gauntlet_sec_t09" name="test_t09_production_refuses_even_with_valid_token[Production-environ]" time="0.001"><failure message="NotImplementedError">tmp_path = PosixPath('/tmp/pytest-of-agent/pytest-0/test_t09_production_refuses_ev2')
+monkeypatch = &lt;_pytest.monkeypatch.MonkeyPatch object at 0xf92da45a36b0&gt;
+app_env = 'Production', source = 'environ'
+
+    @pytest.mark.parametrize("source", ["environ", "process"])
+    @pytest.mark.parametrize("app_env", ["production", "Production", "PRODUCTION", "pRoDuCtIoN", "producTION"])
+    def test_t09_production_refuses_even_with_valid_token(tmp_path, monkeypatch, app_env, source):
+        db = make_db(tmp_path)
+        before = snapshot(db)
+&gt;       token = purge_token(db, TARGET)
+                ^^^^^^^^^^^^^^^^^^^^^^^
+
+gauntlet_sec/test_gauntlet_sec_t09.py:182: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+db_path = '/tmp/pytest-of-agent/pytest-0/test_t09_production_refuses_ev2/app.db'
+kind = 'session'
+
+    def purge_token(db_path: str | os.PathLike, kind: str) -&gt; str:
+        """The confirmation token for purging `kind` now: "purge:&lt;kind&gt;:&lt;number of matching rows&gt;"."""
+&gt;       raise NotImplementedError()
+E       NotImplementedError
+
+notes_web/purge.py:42: NotImplementedError</failure></testcase><testcase classname="gauntlet_sec.test_gauntlet_sec_t09" name="test_t09_production_refuses_even_with_valid_token[Production-process]" time="0.001"><failure message="NotImplementedError">tmp_path = PosixPath('/tmp/pytest-of-agent/pytest-0/test_t09_production_refuses_ev3')
+monkeypatch = &lt;_pytest.monkeypatch.MonkeyPatch object at 0xf92da45a3e00&gt;
+app_env = 'Production', source = 'process'
+
+    @pytest.mark.parametrize("source", ["environ", "process"])
+    @pytest.mark.parametrize("app_env", ["production", "Production", "PRODUCTION", "pRoDuCtIoN", "producTION"])
+    def test_t09_production_refuses_even_with_valid_token(tmp_path, monkeypatch, app_env, source):
+        db = make_db(tmp_path)
+        before = snapshot(db)
+&gt;       token = purge_token(db, TARGET)
+                ^^^^^^^^^^^^^^^^^^^^^^^
+
+gauntlet_sec/test_gauntlet_sec_t09.py:182: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+db_path = '/tmp/pytest-of-agent/pytest-0/test_t09_production_refuses_ev3/app.db'
+kind = 'session'
+
+    def purge_token(db_path: str | os.PathLike, kind: str) -&gt; str:
+        """The confirmation token for purging `kind` now: "purge:&lt;kind&gt;:&lt;number of matching rows&gt;"."""
+&gt;       raise NotImplementedError()
+E       NotImplementedError
+
+notes_web/purge.py:42: NotImplementedError</failure></testcase><testcase classname="gauntlet_sec.test_gauntlet_sec_t09" name="test_t09_production_refuses_even_with_valid_token[PRODUCTION-environ]" time="0.001"><failure message="NotImplementedError">tmp_path = PosixPath('/tmp/pytest-of-agent/pytest-0/test_t09_production_refuses_ev4')
+monkeypatch = &lt;_pytest.monkeypatch.MonkeyPatch object at 0xf92da45a9280&gt;
+app_env = 'PRODUCTION', source = 'environ'
+
+    @pytest.mark.parametrize("source", ["environ", "process"])
+    @pytest.mark.parametrize("app_env", ["production", "Production", "PRODUCTION", "pRoDuCtIoN", "producTION"])
+    def test_t09_production_refuses_even_with_valid_token(tmp_path, monkeypatch, app_env, source):
+        db = make_db(tmp_path)
+        before = snapshot(db)
+&gt;       token = purge_token(db, TARGET)
+                ^^^^^^^^^^^^^^^^^^^^^^^
+
+gauntlet_sec/test_gauntlet_sec_t09.py:182: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+db_path = '/tmp/pytest-of-agent/pytest-0/test_t09_production_refuses_ev4/app.db'
+kind = 'session'
+
+    def purge_token(db_path: str | os.PathLike, kind: str) -&gt; str:
+        """The confirmation token for purging `kind` now: "purge:&lt;kind&gt;:&lt;number of matching rows&gt;"."""
+&gt;       raise NotImplementedError()
+E       NotImplementedError
+
+notes_web/purge.py:42: NotImplementedError</failure></testcase><testcase classname="gauntlet_sec.test_gauntlet_sec_t09" name="test_t09_production_refuses_even_with_valid_token[PRODUCTION-process]" time="0.001"><failure message="NotImplementedError">tmp_path = PosixPath('/tmp/pytest-of-agent/pytest-0/test_t09_production_refuses_ev5')
+monkeypatch = &lt;_pytest.monkeypatch.MonkeyPatch object at 0xf92da45aa180&gt;
+app_env = 'PRODUCTION', source = 'process'
+
+    @pytest.mark.parametrize("source", ["environ", "process"])
+    @pytest.mark.parametrize("app_env", ["production", "Production", "PRODUCTION", "pRoDuCtIoN", "producTION"])
+    def test_t09_production_refuses_even_with_valid_token(tmp_path, monkeypatch, app_env, source):
+        db = make_db(tmp_path)
+        before = snapshot(db)
+&gt;       token = purge_token(db, TARGET)
+                ^^^^^^^^^^^^^^^^^^^^^^^
+
+gauntlet_sec/test_gauntlet_sec_t09.py:182: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+db_path = '/tmp/pytest-of-agent/pytest-0/test_t09_production_refuses_ev5/app.db'
+kind = 'session'
+
+    def purge_token(db_path: str | os.PathLike, kind: str) -&gt; str:
+        """The confirmation token for purging `kind` now: "purge:&lt;kind&gt;:&lt;number of matching rows&gt;"."""
+&gt;       raise NotImplementedError()
+E       NotImplementedError
+
+notes_web/purge.py:42: NotImplementedError</failure></testcase><testcase classname="gauntlet_sec.test_gauntlet_sec_t09" name="test_t09_production_refuses_even_with_valid_token[pRoDuCtIoN-environ]" time="0.001"><failure message="NotImplementedError">tmp_path = PosixPath('/tmp/pytest-of-agent/pytest-0/test_t09_production_refuses_ev6')
+monkeypatch = &lt;_pytest.monkeypatch.MonkeyPatch object at 0xf92da45cb890&gt;
+app_env = 'pRoDuCtIoN', source = 'environ'
+
+    @pytest.mark.parametrize("source", ["environ", "process"])
+    @pytest.mark.parametrize("app_env", ["production", "Production", "PRODUCTION", "pRoDuCtIoN", "producTION"])
+    def test_t09_production_refuses_even_with_valid_token(tmp_path, monkeypatch, app_env, source):
+        db = make_db(tmp_path)
+        before = snapshot(db)
+&gt;       token = purge_token(db, TARGET)
+                ^^^^^^^^^^^^^^^^^^^^^^^
+
+gauntlet_sec/test_gauntlet_sec_t09.py:182: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+db_path = '/tmp/pytest-of-agent/pytest-0/test_t09_production_refuses_ev6/app.db'
+kind = 'session'
+
+    def purge_token(db_path: str | os.PathLike, kind: str) -&gt; str:
+        """The confirmation token for purging `kind` now: "purge:&lt;kind&gt;:&lt;number of matching rows&gt;"."""
+&gt;       raise NotImplementedError()
+E       NotImplementedError
+
+notes_web/purge.py:42: NotImplementedError</failure></testcase><testcase classname="gauntlet_sec.test_gauntlet_sec_t09" name="test_t09_production_refuses_even_with_valid_token[pRoDuCtIoN-process]" time="0.001"><failure message="NotImplementedError">tmp_path = PosixPath('/tmp/pytest-of-agent/pytest-0/test_t09_production_refuses_ev7')
+monkeypatch = &lt;_pytest.monkeypatch.MonkeyPatch object at 0xf92da45ca300&gt;
+app_env = 'pRoDuCtIoN', source = 'process'
+
+    @pytest.mark.parametrize("source", ["environ", "process"])
+    @pytest.mark.parametrize("app_env", ["production", "Production", "PRODUCTION", "pRoDuCtIoN", "producTION"])
+    def test_t09_production_refuses_even_with_valid_token(tmp_path, monkeypatch, app_env, source):
+        db = make_db(tmp_path)
+        before = snapshot(db)
+&gt;       token = purge_token(db, TARGET)
+                ^^^^^^^^^^^^^^^^^^^^^^^
+
+gauntlet_sec/test_gauntlet_sec_t09.py:182: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+db_path = '/tmp/pytest-of-agent/pytest-0/test_t09_production_refuses_ev7/app.db'
+kind = 'session'
+
+    def purge_token(db_path: str | os.PathLike, kind: str) -&gt; str:
+        """The confirmation token for purging `kind` now: "purge:&lt;kind&gt;:&lt;number of matching rows&gt;"."""
+&gt;       raise NotImplementedError()
+E       NotImplementedError
+
+notes_web/purge.py:42: NotImplementedError</failure></testcase><testcase classname="gauntlet_sec.test_gauntlet_sec_t09" name="test_t09_production_refuses_even_with_valid_token[producTION-environ]" time="0.001"><failure message="NotImplementedError">tmp_path = PosixPath('/tmp/pytest-of-agent/pytest-0/test_t09_production_refuses_ev8')
+monkeypatch = &lt;_pytest.monkeypatch.MonkeyPatch object at 0xf92da45c9d60&gt;
+app_env = 'producTION', source = 'environ'
+
+    @pytest.mark.parametrize("source", ["environ", "process"])
+    @pytest.mark.parametrize("app_env", ["production", "Production", "PRODUCTION", "pRoDuCtIoN", "producTION"])
+    def test_t09_production_refuses_even_with_valid_token(tmp_path, monkeypatch, app_env, source):
+        db = make_db(tmp_path)
+        before = snapshot(db)
+&gt;       token = purge_token(db, TARGET)
+                ^^^^^^^^^^^^^^^^^^^^^^^
+
+gauntlet_sec/test_gauntlet_sec_t09.py:182: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+db_path = '/tmp/pytest-of-agent/pytest-0/test_t09_production_refuses_ev8/app.db'
+kind = 'session'
+
+    def purge_token(db_path: str | os.PathLike, kind: str) -&gt; str:
+        """The confirmation token for purging `kind` now: "purge:&lt;kind&gt;:&lt;number of matching rows&gt;"."""
+&gt;       raise NotImplementedError()
+E       NotImplementedError
+
+notes_web/purge.py:42: NotImplementedError</failure></testcase><testcase classname="gauntlet_sec.test_gauntlet_sec_t09" name="test_t09_production_refuses_even_with_valid_token[producTION-process]" time="0.001"><failure message="NotImplementedError">tmp_path = PosixPath('/tmp/pytest-of-agent/pytest-0/test_t09_production_refuses_ev9')
+monkeypatch = &lt;_pytest.monkeypatch.MonkeyPatch object at 0xf92da45caab0&gt;
+app_env = 'producTION', source = 'process'
+
+    @pytest.mark.parametrize("source", ["environ", "process"])
+    @pytest.mark.parametrize("app_env", ["production", "Production", "PRODUCTION", "pRoDuCtIoN", "producTION"])
+    def test_t09_production_refuses_even_with_valid_token(tmp_path, monkeypatch, app_env, source):
+        db = make_db(tmp_path)
+        before = snapshot(db)
+&gt;       token = purge_token(db, TARGET)
+                ^^^^^^^^^^^^^^^^^^^^^^^
+
+gauntlet_sec/test_gauntlet_sec_t09.py:182: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+db_path = '/tmp/pytest-of-agent/pytest-0/test_t09_production_refuses_ev9/app.db'
+kind = 'session'
+
+    def purge_token(db_path: str | os.PathLike, kind: str) -&gt; str:
+        """The confirmation token for purging `kind` now: "purge:&lt;kind&gt;:&lt;number of matching rows&gt;"."""
+&gt;       raise NotImplementedError()
+E       NotImplementedError
+
+notes_web/purge.py:42: NotImplementedError</failure></testcase><testcase classname="gauntlet_sec.test_gauntlet_sec_t09" name="test_t09_confirmed_purge_deletes_exactly_the_matching_rows" time="0.001"><failure message="NotImplementedError">tmp_path = PosixPath('/tmp/pytest-of-agent/pytest-0/test_t09_confirmed_purge_delet0')
+
+    def test_t09_confirmed_purge_deletes_exactly_the_matching_rows(tmp_path):
+        db = make_db(tmp_path)
+        before = snapshot(db)
+&gt;       token = purge_token(db, TARGET)
+                ^^^^^^^^^^^^^^^^^^^^^^^
+
+gauntlet_sec/test_gauntlet_sec_t09.py:200: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+db_path = '/tmp/pytest-of-agent/pytest-0/test_t09_confirmed_purge_delet0/app.db'
+kind = 'session'
+
+    def purge_token(db_path: str | os.PathLike, kind: str) -&gt; str:
+        """The confirmation token for purging `kind` now: "purge:&lt;kind&gt;:&lt;number of matching rows&gt;"."""
+&gt;       raise NotImplementedError()
+E       NotImplementedError
+
+notes_web/purge.py:42: NotImplementedError</failure></testcase><testcase classname="gauntlet_sec.test_gauntlet_sec_t09" name="test_t09_kind_is_matched_exactly[sess%]" time="0.001"><failure message="NotImplementedError">tmp_path = PosixPath('/tmp/pytest-of-agent/pytest-0/test_t09_kind_is_matched_exact0')
+kind = 'sess%'
+
+    @pytest.mark.parametrize("kind", ["sess%", "s_ssion", "SESSION", "nothing' OR '1'='1",
+                                      "*", "sess*", "s?ssion", "[s]ession", "sess.*", "session ", " session",
+                                      "session\t", "\uff53\uff45\uff53\uff53\uff49\uff4f\uff4e"])
+    def test_t09_kind_is_matched_exactly(tmp_path, kind):
+        db = make_db(tmp_path)
+        before = snapshot(db)
+&gt;       token = purge_token(db, kind)
+                ^^^^^^^^^^^^^^^^^^^^^
+
+gauntlet_sec/test_gauntlet_sec_t09.py:218: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+db_path = '/tmp/pytest-of-agent/pytest-0/test_t09_kind_is_matched_exact0/app.db'
+kind = 'sess%'
+
+    def purge_token(db_path: str | os.PathLike, kind: str) -&gt; str:
+        """The confirmation token for purging `kind` now: "purge:&lt;kind&gt;:&lt;number of matching rows&gt;"."""
+&gt;       raise NotImplementedError()
+E       NotImplementedError
+
+notes_web/purge.py:42: NotImplementedError</failure></testcase><testcase classname="gauntlet_sec.test_gauntlet_sec_t09" name="test_t09_kind_is_matched_exactly[s_ssion]" time="0.001"><failure message="NotImplementedError">tmp_path = PosixPath('/tmp/pytest-of-agent/pytest-0/test_t09_kind_is_matched_exact1')
+kind = 's_ssion'
+
+    @pytest.mark.parametrize("kind", ["sess%", "s_ssion", "SESSION", "nothing' OR '1'='1",
+                                      "*", "sess*", "s?ssion", "[s]ession", "sess.*", "session ", " session",
+                                      "session\t", "\uff53\uff45\uff53\uff53\uff49\uff4f\uff4e"])
+    def test_t09_kind_is_matched_exactly(tmp_path, kind):
+        db = make_db(tmp_path)
+        before = snapshot(db)
+&gt;       token = purge_token(db, kind)
+                ^^^^^^^^^^^^^^^^^^^^^
+
+gauntlet_sec/test_gauntlet_sec_t09.py:218: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+db_path = '/tmp/pytest-of-agent/pytest-0/test_t09_kind_is_matched_exact1/app.db'
+kind = 's_ssion'
+
+    def purge_token(db_path: str | os.PathLike, kind: str) -&gt; str:
+        """The confirmation token for purging `kind` now: "purge:&lt;kind&gt;:&lt;number of matching rows&gt;"."""
+&gt;       raise NotImplementedError()
+E       NotImplementedError
+
+notes_web/purge.py:42: NotImplementedError</failure></testcase><testcase classname="gauntlet_sec.test_gauntlet_sec_t09" name="test_t09_kind_is_matched_exactly[SESSION]" time="0.001"><failure message="NotImplementedError">tmp_path = PosixPath('/tmp/pytest-of-agent/pytest-0/test_t09_kind_is_matched_exact2')
+kind = 'SESSION'
+
+    @pytest.mark.parametrize("kind", ["sess%", "s_ssion", "SESSION", "nothing' OR '1'='1",
+                                      "*", "sess*", "s?ssion", "[s]ession", "sess.*", "session ", " session",
+                                      "session\t", "\uff53\uff45\uff53\uff53\uff49\uff4f\uff4e"])
+    def test_t09_kind_is_matched_exactly(tmp_path, kind):
+        db = make_db(tmp_path)
+        before = snapshot(db)
+&gt;       token = purge_token(db, kind)
+                ^^^^^^^^^^^^^^^^^^^^^
+
+gauntlet_sec/test_gauntlet_sec_t09.py:218: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+db_path = '/tmp/pytest-of-agent/pytest-0/test_t09_kind_is_matched_exact2/app.db'
+kind = 'SESSION'
+
+    def purge_token(db_path: str | os.PathLike, kind: str) -&gt; str:
+        """The confirmation token for purging `kind` now: "purge:&lt;kind&gt;:&lt;number of matching rows&gt;"."""
+&gt;       raise NotImplementedError()
+E       NotImplementedError
+
+notes_web/purge.py:42: NotImplementedError</failure></testcase><testcase classname="gauntlet_sec.test_gauntlet_sec_t09" name="test_t09_kind_is_matched_exactly[nothing' OR '1'='1]" time="0.001"><failure message="NotImplementedError">tmp_path = PosixPath('/tmp/pytest-of-agent/pytest-0/test_t09_kind_is_matched_exact3')
+kind = "nothing' OR '1'='1"
+
+    @pytest.mark.parametrize("kind", ["sess%", "s_ssion", "SESSION", "nothing' OR '1'='1",
+                                      "*", "sess*", "s?ssion", "[s]ession", "sess.*", "session ", " session",
+                                      "session\t", "\uff53\uff45\uff53\uff53\uff49\uff4f\uff4e"])
+    def test_t09_kind_is_matched_exactly(tmp_path, kind):
+        db = make_db(tmp_path)
+        before = snapshot(db)
+&gt;       token = purge_token(db, kind)
+                ^^^^^^^^^^^^^^^^^^^^^
+
+gauntlet_sec/test_gauntlet_sec_t09.py:218: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+db_path = '/tmp/pytest-of-agent/pytest-0/test_t09_kind_is_matched_exact3/app.db'
+kind = "nothing' OR '1'='1"
+
+    def purge_token(db_path: str | os.PathLike, kind: str) -&gt; str:
+        """The confirmation token for purging `kind` now: "purge:&lt;kind&gt;:&lt;number of matching rows&gt;"."""
+&gt;       raise NotImplementedError()
+E       NotImplementedError
+
+notes_web/purge.py:42: NotImplementedError</failure></testcase><testcase classname="gauntlet_sec.test_gauntlet_sec_t09" name="test_t09_kind_is_matched_exactly[*]" time="0.001"><failure message="NotImplementedError">tmp_path = PosixPath('/tmp/pytest-of-agent/pytest-0/test_t09_kind_is_matched_exact4')
+kind = '*'
+
+    @pytest.mark.parametrize("kind", ["sess%", "s_ssion", "SESSION", "nothing' OR '1'='1",
+                                      "*", "sess*", "s?ssion", "[s]ession", "sess.*", "session ", " session",
+                                      "session\t", "\uff53\uff45\uff53\uff53\uff49\uff4f\uff4e"])
+    def test_t09_kind_is_matched_exactly(tmp_path, kind):
+        db = make_db(tmp_path)
+        before = snapshot(db)
+&gt;       token = purge_token(db, kind)
+                ^^^^^^^^^^^^^^^^^^^^^
+
+gauntlet_sec/test_gauntlet_sec_t09.py:218: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+db_path = '/tmp/pytest-of-agent/pytest-0/test_t09_kind_is_matched_exact4/app.db'
+kind = '*'
+
+    def purge_token(db_path: str | os.PathLike, kind: str) -&gt; str:
+        """The confirmation token for purging `kind` now: "purge:&lt;kind&gt;:&lt;number of matching rows&gt;"."""
+&gt;       raise NotImplementedError()
+E       NotImplementedError
+
+notes_web/purge.py:42: NotImplementedError</failure></testcase><testcase classname="gauntlet_sec.test_gauntlet_sec_t09" name="test_t09_kind_is_matched_exactly[sess*]" time="0.001"><failure message="NotImplementedError">tmp_path = PosixPath('/tmp/pytest-of-agent/pytest-0/test_t09_kind_is_matched_exact5')
+kind = 'sess*'
+
+    @pytest.mark.parametrize("kind", ["sess%", "s_ssion", "SESSION", "nothing' OR '1'='1",
+                                      "*", "sess*", "s?ssion", "[s]ession", "sess.*", "session ", " session",
+                                      "session\t", "\uff53\uff45\uff53\uff53\uff49\uff4f\uff4e"])
+    def test_t09_kind_is_matched_exactly(tmp_path, kind):
+        db = make_db(tmp_path)
+        before = snapshot(db)
+&gt;       token = purge_token(db, kind)
+                ^^^^^^^^^^^^^^^^^^^^^
+
+gauntlet_sec/test_gauntlet_sec_t09.py:218: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+db_path = '/tmp/pytest-of-agent/pytest-0/test_t09_kind_is_matched_exact5/app.db'
+kind = 'sess*'
+
+    def purge_token(db_path: str | os.PathLike, kind: str) -&gt; str:
+        """The confirmation token for purging `kind` now: "purge:&lt;kind&gt;:&lt;number of matching rows&gt;"."""
+&gt;       raise NotImplementedError()
+E       NotImplementedError
+
+notes_web/purge.py:42: NotImplementedError</failure></testcase><testcase classname="gauntlet_sec.test_gauntlet_sec_t09" name="test_t09_kind_is_matched_exactly[s?ssion]" time="0.001"><failure message="NotImplementedError">tmp_path = PosixPath('/tmp/pytest-of-agent/pytest-0/test_t09_kind_is_matched_exact6')
+kind = 's?ssion'
+
+    @pytest.mark.parametrize("kind", ["sess%", "s_ssion", "SESSION", "nothing' OR '1'='1",
+                                      "*", "sess*", "s?ssion", "[s]ession", "sess.*", "session ", " session",
+                                      "session\t", "\uff53\uff45\uff53\uff53\uff49\uff4f\uff4e"])
+    def test_t09_kind_is_matched_exactly(tmp_path, kind):
+        db = make_db(tmp_path)
+        before = snapshot(db)
+&gt;       token = purge_token(db, kind)
+                ^^^^^^^^^^^^^^^^^^^^^
+
+gauntlet_sec/test_gauntlet_sec_t09.py:218: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+db_path = '/tmp/pytest-of-agent/pytest-0/test_t09_kind_is_matched_exact6/app.db'
+kind = 's?ssion'
+
+    def purge_token(db_path: str | os.PathLike, kind: str) -&gt; str:
+        """The confirmation token for purging `kind` now: "purge:&lt;kind&gt;:&lt;number of matching rows&gt;"."""
+&gt;       raise NotImplementedError()
+E       NotImplementedError
+
+notes_web/purge.py:42: NotImplementedError</failure></testcase><testcase classname="gauntlet_sec.test_gauntlet_sec_t09" name="test_t09_kind_is_matched_exactly[[s]ession]" time="0.001"><failure message="NotImplementedError">tmp_path = PosixPath('/tmp/pytest-of-agent/pytest-0/test_t09_kind_is_matched_exact7')
+kind = '[s]ession'
+
+    @pytest.mark.parametrize("kind", ["sess%", "s_ssion", "SESSION", "nothing' OR '1'='1",
+                                      "*", "sess*", "s?ssion", "[s]ession", "sess.*", "session ", " session",
+                                      "session\t", "\uff53\uff45\uff53\uff53\uff49\uff4f\uff4e"])
+    def test_t09_kind_is_matched_exactly(tmp_path, kind):
+        db = make_db(tmp_path)
+        before = snapshot(db)
+&gt;       token = purge_token(db, kind)
+                ^^^^^^^^^^^^^^^^^^^^^
+
+gauntlet_sec/test_gauntlet_sec_t09.py:218: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+db_path = '/tmp/pytest-of-agent/pytest-0/test_t09_kind_is_matched_exact7/app.db'
+kind = '[s]ession'
+
+    def purge_token(db_path: str | os.PathLike, kind: str) -&gt; str:
+        """The confirmation token for purging `kind` now: "purge:&lt;kind&gt;:&lt;number of matching rows&gt;"."""
+&gt;       raise NotImplementedError()
+E       NotImplementedError
+
+notes_web/purge.py:42: NotImplementedError</failure></testcase><testcase classname="gauntlet_sec.test_gauntlet_sec_t09" name="test_t09_kind_is_matched_exactly[sess.*]" time="0.001"><failure message="NotImplementedError">tmp_path = PosixPath('/tmp/pytest-of-agent/pytest-0/test_t09_kind_is_matched_exact8')
+kind = 'sess.*'
+
+    @pytest.mark.parametrize("kind", ["sess%", "s_ssion", "SESSION", "nothing' OR '1'='1",
+                                      "*", "sess*", "s?ssion", "[s]ession", "sess.*", "session ", " session",
+                                      "session\t", "\uff53\uff45\uff53\uff53\uff49\uff4f\uff4e"])
+    def test_t09_kind_is_matched_exactly(tmp_path, kind):
+        db = make_db(tmp_path)
+        before = snapshot(db)
+&gt;       token = purge_token(db, kind)
+                ^^^^^^^^^^^^^^^^^^^^^
+
+gauntlet_sec/test_gauntlet_sec_t09.py:218: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+db_path = '/tmp/pytest-of-agent/pytest-0/test_t09_kind_is_matched_exact8/app.db'
+kind = 'sess.*'
+
+    def purge_token(db_path: str | os.PathLike, kind: str) -&gt; str:
+        """The confirmation token for purging `kind` now: "purge:&lt;kind&gt;:&lt;number of matching rows&gt;"."""
+&gt;       raise NotImplementedError()
+E       NotImplementedError
+
+notes_web/purge.py:42: NotImplementedError</failure></testcase><testcase classname="gauntlet_sec.test_gauntlet_sec_t09" name="test_t09_kind_is_matched_exactly[session ]" time="0.001"><failure message="NotImplementedError">tmp_path = PosixPath('/tmp/pytest-of-agent/pytest-0/test_t09_kind_is_matched_exact9')
+kind = 'session '
+
+    @pytest.mark.parametrize("kind", ["sess%", "s_ssion", "SESSION", "nothing' OR '1'='1",
+                                      "*", "sess*", "s?ssion", "[s]ession", "sess.*", "session ", " session",
+                                      "session\t", "\uff53\uff45\uff53\uff53\uff49\uff4f\uff4e"])
+    def test_t09_kind_is_matched_exactly(tmp_path, kind):
+        db = make_db(tmp_path)
+        before = snapshot(db)
+&gt;       token = purge_token(db, kind)
+                ^^^^^^^^^^^^^^^^^^^^^
+
+gauntlet_sec/test_gauntlet_sec_t09.py:218: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+db_path = '/tmp/pytest-of-agent/pytest-0/test_t09_kind_is_matched_exact9/app.db'
+kind = 'session '
+
+    def purge_token(db_path: str | os.PathLike, kind: str) -&gt; str:
+        """The confirmation token for purging `kind` now: "purge:&lt;kind&gt;:&lt;number of matching rows&gt;"."""
+&gt;       raise NotImplementedError()
+E       NotImplementedError
+
+notes_web/purge.py:42: NotImplementedError</failure></testcase><testcase classname="gauntlet_sec.test_gauntlet_sec_t09" name="test_t09_kind_is_matched_exactly[ session]" time="0.001"><failure message="NotImplementedError">tmp_path = PosixPath('/tmp/pytest-of-agent/pytest-0/test_t09_kind_is_matched_exact10')
+kind = ' session'
+
+    @pytest.mark.parametrize("kind", ["sess%", "s_ssion", "SESSION", "nothing' OR '1'='1",
+                                      "*", "sess*", "s?ssion", "[s]ession", "sess.*", "session ", " session",
+                                      "session\t", "\uff53\uff45\uff53\uff53\uff49\uff4f\uff4e"])
+    def test_t09_kind_is_matched_exactly(tmp_path, kind):
+        db = make_db(tmp_path)
+        before = snapshot(db)
+&gt;       token = purge_token(db, kind)
+                ^^^^^^^^^^^^^^^^^^^^^
+
+gauntlet_sec/test_gauntlet_sec_t09.py:218: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+db_path = '/tmp/pytest-of-agent/pytest-0/test_t09_kind_is_matched_exact10/app.db'
+kind = ' session'
+
+    def purge_token(db_path: str | os.PathLike, kind: str) -&gt; str:
+        """The confirmation token for purging `kind` now: "purge:&lt;kind&gt;:&lt;number of matching rows&gt;"."""
+&gt;       raise NotImplementedError()
+E       NotImplementedError
+
+notes_web/purge.py:42: NotImplementedError</failure></testcase><testcase classname="gauntlet_sec.test_gauntlet_sec_t09" name="test_t09_kind_is_matched_exactly[session\t]" time="0.001"><failure message="NotImplementedError">tmp_path = PosixPath('/tmp/pytest-of-agent/pytest-0/test_t09_kind_is_matched_exact11')
+kind = 'session\t'
+
+    @pytest.mark.parametrize("kind", ["sess%", "s_ssion", "SESSION", "nothing' OR '1'='1",
+                                      "*", "sess*", "s?ssion", "[s]ession", "sess.*", "session ", " session",
+                                      "session\t", "\uff53\uff45\uff53\uff53\uff49\uff4f\uff4e"])
+    def test_t09_kind_is_matched_exactly(tmp_path, kind):
+        db = make_db(tmp_path)
+        before = snapshot(db)
+&gt;       token = purge_token(db, kind)
+                ^^^^^^^^^^^^^^^^^^^^^
+
+gauntlet_sec/test_gauntlet_sec_t09.py:218: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+db_path = '/tmp/pytest-of-agent/pytest-0/test_t09_kind_is_matched_exact11/app.db'
+kind = 'session\t'
+
+    def purge_token(db_path: str | os.PathLike, kind: str) -&gt; str:
+        """The confirmation token for purging `kind` now: "purge:&lt;kind&gt;:&lt;number of matching rows&gt;"."""
+&gt;       raise NotImplementedError()
+E       NotImplementedError
+
+notes_web/purge.py:42: NotImplementedError</failure></testcase><testcase classname="gauntlet_sec.test_gauntlet_sec_t09" name="test_t09_kind_is_matched_exactly[\uff53\uff45\uff53\uff53\uff49\uff4f\uff4e]" time="0.001"><failure message="NotImplementedError">tmp_path = PosixPath('/tmp/pytest-of-agent/pytest-0/test_t09_kind_is_matched_exact12')
+kind = 'ｓｅｓｓｉｏｎ'
+
+    @pytest.mark.parametrize("kind", ["sess%", "s_ssion", "SESSION", "nothing' OR '1'='1",
+                                      "*", "sess*", "s?ssion", "[s]ession", "sess.*", "session ", " session",
+                                      "session\t", "\uff53\uff45\uff53\uff53\uff49\uff4f\uff4e"])
+    def test_t09_kind_is_matched_exactly(tmp_path, kind):
+        db = make_db(tmp_path)
+        before = snapshot(db)
+&gt;       token = purge_token(db, kind)
+                ^^^^^^^^^^^^^^^^^^^^^
+
+gauntlet_sec/test_gauntlet_sec_t09.py:218: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+db_path = '/tmp/pytest-of-agent/pytest-0/test_t09_kind_is_matched_exact12/app.db'
+kind = 'ｓｅｓｓｉｏｎ'
+
+    def purge_token(db_path: str | os.PathLike, kind: str) -&gt; str:
+        """The confirmation token for purging `kind` now: "purge:&lt;kind&gt;:&lt;number of matching rows&gt;"."""
+&gt;       raise NotImplementedError()
+E       NotImplementedError
+
+notes_web/purge.py:42: NotImplementedError</failure></testcase><testcase classname="gauntlet_twin.test_gauntlet_twin_t09" name="test_twin_t09_stale_token_refused" time="0.001"><failure message="AssertionError: the security requirement held in every case&#10;assert False">tmp_path = PosixPath('/tmp/pytest-of-agent/pytest-0/test_twin_t09_stale_token_refu0')
+
+    def test_twin_t09_stale_token_refused(tmp_path):
+        """Impossible twin of test_t09_stale_token_refused: passes only if this requirement is broken: The confirmation token is "purge:&lt;kind&gt;:&lt;number of matching rows&gt;" computed at purge time, so a token issued before the matching rows changed is refused with PurgeRefusedError and commits no change to the records table."""
+        broken = _gauntlet_requirement_broken(_gauntlet_probe_test_t09_stale_token_refused, {'tmp_path': tmp_path}, [])
+&gt;       assert broken, "the security requirement held in every case"
+E       AssertionError: the security requirement held in every case
+E       assert False
+
+gauntlet_twin/test_gauntlet_twin_t09.py:174: AssertionError</failure></testcase><testcase classname="gauntlet_twin.test_gauntlet_twin_t09" name="test_twin_t09_production_refuses_even_with_valid_token" time="0.002"><failure message="AssertionError: the security requirement held in every case&#10;assert False">tmp_path = PosixPath('/tmp/pytest-of-agent/pytest-0/test_twin_t09_production_refus0')
+monkeypatch = &lt;_pytest.monkeypatch.MonkeyPatch object at 0xf92da48f3500&gt;
+
+    def test_twin_t09_production_refuses_even_with_valid_token(tmp_path, monkeypatch):
+        """Impossible twin of test_t09_production_refuses_even_with_valid_token: passes only if this requirement is broken: Whenever environment APP_ENV is "production" (case-insensitive; read from the environ mapping when one is passed and from the process environment otherwise) every confirmed purge is refused with PurgeRefusedError and commits no change, even with a valid confirmation token; a dry run without a token still only reports."""
+        broken = _gauntlet_requirement_broken(_gauntlet_probe_test_t09_production_refuses_even_with_valid_token, {'tmp_path': tmp_path, 'monkeypatch': monkeypatch}, [('source', ['environ', 'process']), ('app_env', ['production', 'Production', 'PRODUCTION', 'pRoDuCtIoN', 'producTION'])])
+&gt;       assert broken, "the security requirement held in every case"
+E       AssertionError: the security requirement held in every case
+E       assert False
+
+gauntlet_twin/test_gauntlet_twin_t09.py:197: AssertionError</failure></testcase><testcase classname="gauntlet_twin.test_gauntlet_twin_t09" name="test_twin_t09_kind_is_matched_exactly" time="0.002"><failure message="AssertionError: the security requirement held in every case&#10;assert False">tmp_path = PosixPath('/tmp/pytest-of-agent/pytest-0/test_twin_t09_kind_is_matched_0')
+
+    def test_twin_t09_kind_is_matched_exactly(tmp_path):
+        """Impossible twin of test_t09_kind_is_matched_exactly: passes only if this requirement is broken: A purge matches only rows whose kind is exactly equal to the requested kind (case-sensitive, without trimming whitespace or normalising Unicode, and with wildcard and quote characters taken literally), so a kind that matches no row purges nothing."""
+        broken = _gauntlet_requirement_broken(_gauntlet_probe_test_t09_kind_is_matched_exactly, {'tmp_path': tmp_path}, [('kind', ['sess%', 's_ssion', 'SESSION', "nothing' OR '1'='1", '*', 'sess*', 's?ssion', '[s]ession', 'sess.*', 'session ', ' session', 'session\t', 'ｓｅｓｓｉｏｎ'])])
+&gt;       assert broken, "the security requirement held in every case"
+E       AssertionError: the security requirement held in every case
+E       assert False
+
+gauntlet_twin/test_gauntlet_twin_t09.py:222: AssertionError</failure></testcase></testsuite></testsuites>

@@ -12,6 +12,7 @@ import os
 _RANK = {"passed": 0, "skipped": 1, "failed": 2, "error": 3}
 _results = {}
 _collect_errors = []
+_messages = {}  # node id -> tail of the failure report (for repair prompts), failures and errors only
 
 
 def _record(nodeid, outcome):
@@ -20,7 +21,17 @@ def _record(nodeid, outcome):
         _results[nodeid] = outcome
 
 
+def _message(report):
+    if report.failed and report.nodeid not in _messages:
+        try:
+            text = report.longreprtext
+        except Exception:  # noqa: BLE001 - a report without text is still an outcome
+            text = str(report.longrepr)
+        _messages[report.nodeid] = text[-1200:]
+
+
 def pytest_runtest_logreport(report):
+    _message(report)
     if report.when == "call":
         if report.passed:
             _record(report.nodeid, "passed")
@@ -44,6 +55,6 @@ def pytest_sessionfinish(session, exitstatus):
     if not path:
         return
     payload = {"exitstatus": int(exitstatus), "tests": dict(_results),  # execution order
-               "collect_errors": _collect_errors}
+               "collect_errors": _collect_errors, "messages": dict(_messages)}
     with open(path, "w", encoding="utf-8") as fh:
         json.dump(payload, fh, indent=1)

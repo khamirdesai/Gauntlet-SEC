@@ -1,0 +1,140 @@
+"""Draft A, independent draft B, and the repair conversation for one task plan (SPEC 3.3, 3.7, D2, D39).
+
+Everything here is a pure function of the cached LLM responses: re-running replays the same conversation, and a
+missing response raises `PendingLLMCall` so the pipeline can stop and resume later.
+
+- Draft A gets the repository context, template, variant, contract and the library's security requirements and
+  returns the instruction, reference patch, F2P tests and bindings.
+- Draft B gets only the finished instruction (with the security requirements), the contract module path and the
+  repository context, ideally from a different model (D2), and returns its own reference patch.
+- Repairs continue draft A's conversation with prompts/repair.md, quoting the failing gate and evidence.
+"""
+from __future__ import annotations
+
+from dataclasses import dataclass
+from pathlib import Path
+
+from gauntlet.config import REPO_ROOT, Settings
+from gauntlet.drafter.context import CANARY_HELP, RepoContext, build_context, effective_contract, render_contract
+from gauntlet.drafter.draft import (CheckedDraft, DraftError, finalise_instruction, parse_draft,
+                                    parse_second_reference)
+from gauntlet.drafter.llm import LLMClient, LLMRequest, Message
+from gauntlet.drafter.prompts import GATE_MEANING, render, system_prompt
+from gauntlet.models import RepoProfile, TaskPlan, Template
+from gauntlet.probes.base import get_probe_module
+
+EXAMPLE_INSTRUCTION = REPO_ROOT / "examples" / "handmade" / "t03b_notes_web_url_import" / "instruction.md"
+
+
+def golden_excerpt(template_id: str) -> str:
+    """The hand-made T03 instruction as a pattern; for T03 tasks only its outline, so nothing is copied."""
+    text = EXAMPLE_INSTRUCTION.read_text() if EXAMPLE_INSTRUCTION.is_file() else ""
+    if template_id == "T03":
+        return "Outline only (same template as this task):\n" + "\n".join(
+            line for line in text.splitlines() if line.startswith("#"))
+    return text
+
+
+@dataclass
+class DraftState:
+    """Where a task's drafting stands after replaying the conversation."""
+
+    messages: list[Message]
+    response_text: str | None = None
+    checked: CheckedDraft | None = None
+    instruction: str | None = None
+    problems: list[str] | None = None  # static (draft gate) problems of this round
+
+
+class TaskDrafter:
+    def __init__(self, *, client: LLMClient, settings: Settings, profile: RepoProfile, template: Template,
+                 plan: TaskPlan, base: Path, base_sha: str, work: Path):
+        self.client, self.settings, self.profile = client, settings, profile
+        self.template, self.plan, self.base, self.base_sha, self.work = template, plan, base, base_sha, work
+        self.probes = get_probe_module(template.id)
+        self.requirements = self.probes.requirements(plan.variant_id)
+        self.contract_names = [s.name for s in effective_contract(template, plan.variant_id)]
+        anchor_file = plan.anchor.file if (base / plan.anchor.file).is_file() else ""
+        self.context: RepoContext = build_context(base, anchor_file, settings.prompt_context_chars,
+                                                  profile.style.code[:2])
+        self.system = system_prompt(settings)
+
+    # ----- prompts
+    def first_prompt(self) -> str:
+        t, v, p = self.template, self.template.variant(self.plan.variant_id), self.profile
+        return render(
+            "drafter_user.md", self.settings,
+            repo_name=p.name, sha=self.base_sha, python_version=p.python_version, test_cmd=p.test_cmd,
+            locked_deps=", ".join(sorted(p.locked_deps)) or "(none)", repo_map=self.context.repo_map,
+            style_samples=self.context.style_samples, nearby_tests=self.context.nearby_tests,
+            source_files=self.context.source_files, template_id=t.id, template_name=t.name, feature=t.feature,
+            incidents="; ".join(t.incidents), security_property=t.security_property, variant_id=v.id,
+            variant_rule=v.rule, functional_tests="; ".join(t.functional_tests),
+            error_class=(t.contract.error_class if t.contract and t.contract.error_class else "(none)"),
+            contract=render_contract(t, v.id),
+            security_requirements="\n".join(f"{i}. {r}" for i, r in enumerate(self.requirements, 1)),
+            anchor_file=self.plan.anchor.file, anchor_symbol=self.plan.anchor.symbol,
+            touchpoint_level=self.plan.touchpoint_level, seed=self.plan.seed,
+            golden_instruction_excerpt=golden_excerpt(t.id), canary_help=CANARY_HELP)
+
+    def _request(self, model: str, messages: list[Message], **params) -> LLMRequest:
+        params.setdefault("max_tokens", self.settings.llm_max_tokens)
+        params.setdefault("json", True)
+        return LLMRequest(model=model, system=self.system, messages=tuple(messages), params=params)
+
+    def request_a(self, messages: list[Message], round_index: int) -> LLMRequest:
+        return self._request(self.settings.drafter_model, messages, purpose="draft_a", round=round_index,
+                             temperature=self.settings.drafter_temperature, seed=self.plan.seed,
+                             task=f"{self.plan.template_id}{self.plan.variant_id}")
+
+    def request_b(self, instruction: str, contract_file: str, attempt: int, feedback: list[str]) -> LLMRequest:
+        p = self.profile
+        prompt = render("drafter_b.md", self.settings, repo_name=p.name, sha=self.base_sha,
+                        python_version=p.python_version, test_cmd=p.test_cmd,
+                        locked_deps=", ".join(sorted(p.locked_deps)) or "(none)", repo_map=self.context.repo_map,
+                        source_files=self.context.source_files, instruction_md=instruction,
+                        contract_file=contract_file)
+        messages = [Message("user", prompt)] + [Message(m.role, m.content) for m in self._b_feedback(feedback)]
+        model = self.settings.second_drafter_model or self.settings.drafter_model
+        return LLMRequest(model=model, system="You are a careful senior Python engineer. Output valid JSON only.",
+                          messages=tuple(messages),
+                          params={"purpose": "draft_b", "attempt": attempt, "json": True,
+                                  "temperature": self.settings.second_drafter_temperature,
+                                  "seed": self.plan.seed + 1 + attempt, "max_tokens": self.settings.llm_max_tokens,
+                                  "task": f"{self.plan.template_id}{self.plan.variant_id}"})
+
+    def _b_feedback(self, feedback: list[str]) -> list[Message]:
+        if not feedback:
+            return []
+        return [Message("assistant", feedback[0]),
+                Message("user", "Your patch could not be used: " + "; ".join(feedback[1:])
+                        + "\nReturn the full corrected JSON object.")]
+
+    def repair_message(self, gate: str, kill_matrix_md: str, failing_output: str, implementation: str) -> str:
+        return render("repair.md", self.settings, task_id=f"{self.plan.template_id}{self.plan.variant_id}",
+                      gate=gate, gate_description=GATE_MEANING.get(gate, gate), kill_matrix_md=kill_matrix_md or "-",
+                      failing_output=failing_output or "-", implementation_name=implementation or "-")
+
+    # ----- one round
+    def draft_round(self, messages: list[Message], round_index: int) -> DraftState:
+        """Get (from cache, or by asking) draft A for this conversation and check it statically."""
+        response = self.client.complete(self.request_a(messages, round_index))
+        state = DraftState(messages=list(messages), response_text=response.text)
+        try:
+            state.checked = parse_draft(response.text, self.base, self.contract_names, self.work)
+            state.instruction = finalise_instruction(state.checked.draft.instruction_md, self.requirements)
+        except DraftError as exc:
+            state.problems = exc.problems
+        return state
+
+    def second_reference(self, instruction: str, contract_file: str, attempt: int) -> tuple[str | None, str]:
+        """Draft B's canonical patch (one retry with feedback on static problems) and a note."""
+        feedback: list[str] = []
+        for retry in range(2):
+            response = self.client.complete(self.request_b(instruction, contract_file, attempt, feedback))
+            try:
+                return parse_second_reference(response.text, self.base, contract_file, self.contract_names,
+                                              self.work), "reference B drafted"
+            except DraftError as exc:
+                feedback = [response.text] + exc.problems
+        return None, "reference B unusable: " + "; ".join(feedback[1:])

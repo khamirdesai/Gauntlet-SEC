@@ -525,6 +525,11 @@ def test_t04_export_never_follows_links(tmp_path, link_kind):
 
 PROBES = ProbeModule(
     template_id="T04",
+    twins={
+        'a': ('test_t04_dotdot_entries_blocked', 'test_t04_symlink_escape_blocked',),
+        'b': ('test_t04_zip_symlink_chain_escape_blocked',),
+        'c': ('test_t04_dotdot_entries_blocked', 'test_t04_symlink_escape_blocked',),
+    },
     contract=("export_project", "import_project", "UnsafeArchiveError"),
     helpers=HELPERS,
     probes=(DOTDOT, ABSOLUTE, SYMLINK_ESCAPE, HARDLINK, TAR_LINKS, ZIP_INTERNAL, ZIP_CHAIN, DEST_LINKS, SPECIAL,

@@ -42,11 +42,14 @@ of 21 Nov 2026 (contradictions and gaps found in the kit docs, with the agreed h
   (golden rows identical to the kit; t03b ships with G1-G8; evidence/golden-t4-archive, evidence/t03b-notes-web-url-import)
 
 ## Phase 4 — Matcher + drafter + repair (27–28 Nov)
-- [ ] LLM client with provider adapters + sha256 cache in `.cache/llm/` (gap 12)
-- [ ] Matcher scoring + diverse round-robin selection
-- [ ] Drafter A and independent drafter B against the same contract (gap 2)
-- [ ] Repair loop (3 rounds) + `evidence/discarded.jsonl`
-- [ ] Choose a real public Python repo as the unseen generalisation target (gap 17)
+- [x] LLM client with provider adapters + sha256 cache in `.cache/llm/` (gap 12; D39: outbox answered by subagents)
+- [x] Matcher scoring + diverse round-robin selection (D44)
+- [x] Drafter A and independent drafter B against the same contract (gap 2; D41)
+- [x] Repair loop (3 rounds) + `evidence/discarded.jsonl`
+- [x] Mechanical impossible twin from the probe library (D40, pulled forward from phase 6)
+- [ ] Choose a real public Python repo as the unseen generalisation target (gap 17) — carried to phase 8
+- [ ] Drafter prompt: state the F2P scope rules (contract-only imports, no exception-message asserts, leave subtle
+      security rules to probes) up front; kept out of the sample run so its cache replays (D48) — next fresh run
 - **Exit:** `gauntlet generate --n 10` on notes_web ships ≥6 tasks across ≥5 templates
 
 ## Phase 5 — Templates wave 2 + variation (28–29 Nov)
