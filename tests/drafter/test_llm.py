@@ -96,3 +96,12 @@ def test_answer_rewritten_after_ingestion_is_orphaned(tmp_path):
     client.cache.ingest()
     assert client.complete(req()).text == "first"
     assert (inbox / "orphaned" / f"{pending.value.key}.txt").read_text() == "second"
+
+
+def test_prune_is_scoped_to_one_repository(tmp_path):
+    client = LLMClient(settings(tmp_path))
+    for text, repo in (("a", "web"), ("b", "cli")):
+        with pytest.raises(PendingLLMCall):
+            client.complete(req(text, repo=repo))
+    assert client.cache.prune(keep=set(), repo="cli") == [req("b", repo="cli").key]
+    assert [p["key"] for p in client.cache.pending()] == [req("a", repo="web").key]

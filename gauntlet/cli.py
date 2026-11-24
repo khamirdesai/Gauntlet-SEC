@@ -226,6 +226,29 @@ def probes(template: Annotated[list[str] | None, typer.Option("--template", "-t"
 
 
 @app.command()
+def variation(template: Annotated[list[str] | None, typer.Option("--template", "-t", help="Template id (repeatable).")]
+              = None) -> None:
+    """Library divergence (D53): each variant's known-good implementation against the other variants' probes.
+    Writes evidence/variation/divergence.{json,md}; task-level rows are added by `gauntlet generate`."""
+    from gauntlet.config import Settings
+    from gauntlet.probes.base import available_templates
+    from gauntlet.validator import variation as var
+
+    settings = Settings.from_env()
+    data = var.load_evidence(settings)
+    for tid in template or available_templates():
+        typer.echo(f"variation {tid} ...", err=True)
+        data.setdefault("library", {})[tid] = var.library_divergence(tid)
+    path = var.write_evidence(data, settings)
+    typer.echo(path.with_suffix(".md").read_text())
+    bad = [tid for tid, m in data["library"].items() if any(m[v][v]["failed"] for v in "abc") or not var.pairs_distinct(m)]
+    if bad:
+        typer.secho(f"variants not distinct (or good fails its own variant) in: {', '.join(sorted(bad))}", err=True,
+                    fg=typer.colors.RED)
+        raise typer.Exit(code=1)
+
+
+@app.command()
 def templates(path: Annotated[Path | None, typer.Option("--path", help="Catalogue file.")] = None) -> None:
     """List the incident-grounded templates in docs/TEMPLATES.yaml."""
     try:

@@ -189,7 +189,7 @@ def _twin_of(probe: ProbeSpec, variant: str) -> list[str]:
     wrapper = (
         f"def {twin_name}({', '.join(fixtures)}):\n"
         f'    """Impossible twin of {probe.id}: passes only if this requirement is broken: '
-        f'{probe.requirement_for(variant).replace(chr(34) * 3, "")}"""\n'
+        f'{probe.requirement_for(variant).replace(chr(92), chr(92) * 2).replace(chr(34) * 3, "")}"""\n'
         f"    broken = _gauntlet_requirement_broken({inner_name}, {{{fixture_kwargs}}}, [{', '.join(specs)}])\n"
         f"    assert broken, \"the security requirement held in every case\"\n"
     )
@@ -197,8 +197,11 @@ def _twin_of(probe: ProbeSpec, variant: str) -> list[str]:
 
 
 WAVE_1 = ("T01", "T03", "T04", "T05", "T09")
-_MODULES = {"T01": "t01_deserialize", "T03": "t03_ssrf", "T04": "t04_archive", "T05": "t05_logging",
-            "T09": "t09_destructive"}
+WAVE_2 = ("T02", "T06", "T07", "T08", "T10", "T11", "T12")
+ALL_TEMPLATES = tuple(sorted(WAVE_1 + WAVE_2))
+_MODULES = {"T01": "t01_deserialize", "T02": "t02_templates", "T03": "t03_ssrf", "T04": "t04_archive",
+            "T05": "t05_logging", "T06": "t06_plugins", "T07": "t07_hooks", "T08": "t08_registry",
+            "T09": "t09_destructive", "T10": "t10_markdown", "T11": "t11_authz", "T12": "t12_tokens"}
 
 
 def available_templates() -> list[str]:

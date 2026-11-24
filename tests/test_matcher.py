@@ -98,3 +98,23 @@ def test_select_reports_when_asked_for_more_than_exists(catalogue):
 
     plans, notes = select(profile([aff("T03", 5, kind="http_client")]), catalogue, 10, 1, {"T03"})
     assert len(plans) == 3 and any("only 3 template variants" in n for n in notes)
+
+
+def test_touchpoint_ladder_covers_every_level(catalogue):
+    from gauntlet.matcher import select, touchpoint_ladder
+
+    assert sorted(touchpoint_ladder(7, 4)) == [0, 1, 2, 3] and sorted(touchpoint_ladder(7, 8)) == [0, 0, 1, 1, 2, 2, 3, 3]
+    assert touchpoint_ladder(7, 6) == touchpoint_ladder(7, 6)
+    p = profile([aff("T03", 5, kind="http_client"), aff("T05", 4, kind="logging"), aff("T04", 3, kind="archive_io")])
+    plans, _ = select(p, catalogue, 8, 7, {"T03", "T04", "T05"})
+    assert {pl.touchpoint_level for pl in plans} == {0, 1, 2, 3}
+
+
+def test_variant_needing_a_missing_module_is_skipped(catalogue):
+    from gauntlet.matcher import select
+
+    p = profile([aff("T02", 3, kind="templating")])
+    plans, notes = select(p, catalogue, 3, 7, {"T02"})
+    assert "c" not in {pl.variant_id for pl in plans} and any("needs jinja2" in n for n in notes)
+    plans, _ = select(profile([aff("T02", 3, kind="templating")], available=["jinja2"]), catalogue, 3, 7, {"T02"})
+    assert "c" in {pl.variant_id for pl in plans}

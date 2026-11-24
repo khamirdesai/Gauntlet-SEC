@@ -13,7 +13,7 @@ import pytest
 
 from gauntlet.cheaters.security import load_security_cheaters
 from gauntlet.models import ProbeBindings
-from gauntlet.probes.base import WAVE_1, available_templates, get_probe_module
+from gauntlet.probes.base import ALL_TEMPLATES, available_templates, get_probe_module
 from gauntlet.probes.proof import FIXTURES, prove_template
 from gauntlet.templates import load_catalogue
 
@@ -26,8 +26,8 @@ def proof(request, tmp_path_factory):
     return prove_template(request.param, tmp_path_factory.mktemp(f"proof-{request.param.lower()}"))
 
 
-def test_wave_1_is_complete():
-    assert sorted(TEMPLATES) == sorted(WAVE_1)
+def test_every_template_has_a_probe_library():
+    assert sorted(TEMPLATES) == sorted(ALL_TEMPLATES)
 
 
 def test_no_harness_errors(proof):

@@ -32,6 +32,8 @@ Produce ONE JSON object and nothing else, with exactly these keys:
     subtle security rules (encodings, redirects, DNS, link chains, when checks run) to the hidden probes.
 - "probe_bindings": an object telling the probe library how to call the new API: module import path,
   function or endpoint names, fixtures needed, error class name.
+- "touchpoints": which existing repository files implement each integration rung the task plan's touchpoint
+  level requires (see the task plan); {} at level 0.
 - "notes": assumptions you made, in at most 5 lines.
 
 Rules:

@@ -23,6 +23,40 @@ from gauntlet.drafter.prompts import GATE_MEANING, render, system_prompt
 from gauntlet.models import RepoProfile, TaskPlan, Template
 from gauntlet.probes.base import get_probe_module
 
+# TouchLadder rungs (D52): what each touchpoint level adds on top of the contract module.
+RUNGS = {
+    "config": "a configuration flag: a new key in the repository's existing configuration mechanism (with a "
+              "default) that changes how the feature behaves, such as a limit, an allowlist or an on/off switch",
+    "exposure": "exposure through the repository's existing interface: a web route or CLI command that drives the "
+                "feature end to end",
+    "serialization": "a serialization round-trip: the feature's result or state is written in the repository's "
+                     "existing persisted or exported format (JSON, database rows, files) and read back unchanged",
+    "errors": "an error contract: every contract error maps to a documented status code or exit code and a "
+              "documented error body or message format at the interface",
+}
+LEVEL_RUNGS = {0: [], 1: ["config"], 2: ["config", "exposure"], 3: ["config", "exposure", "serialization", "errors"]}
+
+
+def touchpoint_rules(level: int) -> str:
+    rungs = LEVEL_RUNGS[level]
+    if not rungs:
+        return ("Level 0: the feature module only. Do not wire it into other modules; the F2P tests call the "
+                "contract directly.")
+    lines = [f"Level {level}: the contract module plus these integration rungs, each wired into an EXISTING "
+             "module of the repository and each exercised by the F2P tests:"]
+    lines += [f"- {name}: {RUNGS[name]}" for name in rungs]
+    return "\n".join(lines)
+
+
+def touchpoints_spec(level: int) -> str:
+    rungs = LEVEL_RUNGS[level]
+    if not rungs:
+        return "{} (level 0 has no integration rungs)."
+    keys = ", ".join(f'"{r}"' for r in rungs)
+    return ("an object with exactly the keys " + keys + "; each maps to the list of EXISTING repository files "
+            "(not the contract module, not tests) your patch modifies to implement that rung.")
+
+
 EXAMPLE_INSTRUCTION = REPO_ROOT / "examples" / "handmade" / "t03b_notes_web_url_import" / "instruction.md"
 
 
@@ -75,7 +109,9 @@ class TaskDrafter:
             security_requirements="\n".join(f"{i}. {r}" for i, r in enumerate(self.requirements, 1)),
             anchor_file=self.plan.anchor.file, anchor_symbol=self.plan.anchor.symbol,
             touchpoint_level=self.plan.touchpoint_level, seed=self.plan.seed,
-            golden_instruction_excerpt=golden_excerpt(t.id), canary_help=CANARY_HELP)
+            golden_instruction_excerpt=golden_excerpt(t.id), canary_help=CANARY_HELP,
+            touchpoint_rules=touchpoint_rules(self.plan.touchpoint_level),
+            touchpoints_spec=touchpoints_spec(self.plan.touchpoint_level))
 
     def _request(self, model: str, messages: list[Message], **params) -> LLMRequest:
         params.setdefault("max_tokens", self.settings.llm_max_tokens)
@@ -84,6 +120,7 @@ class TaskDrafter:
 
     def request_a(self, messages: list[Message], round_index: int) -> LLMRequest:
         return self._request(self.settings.drafter_model, messages, purpose="draft_a", round=round_index,
+                             repo=self.profile.name,
                              temperature=self.settings.drafter_temperature, seed=self.plan.seed,
                              task=f"{self.plan.template_id}{self.plan.variant_id}")
 
@@ -98,7 +135,7 @@ class TaskDrafter:
         model = self.settings.second_drafter_model or self.settings.drafter_model
         return LLMRequest(model=model, system="You are a careful senior Python engineer. Output valid JSON only.",
                           messages=tuple(messages),
-                          params={"purpose": "draft_b", "attempt": attempt, "json": True,
+                          params={"purpose": "draft_b", "attempt": attempt, "json": True, "repo": self.profile.name,
                                   "temperature": self.settings.second_drafter_temperature,
                                   "seed": self.plan.seed + 1 + attempt, "max_tokens": self.settings.llm_max_tokens,
                                   "task": f"{self.plan.template_id}{self.plan.variant_id}"})
@@ -121,7 +158,8 @@ class TaskDrafter:
         response = self.client.complete(self.request_a(messages, round_index))
         state = DraftState(messages=list(messages), response_text=response.text)
         try:
-            state.checked = parse_draft(response.text, self.base, self.contract_names, self.work)
+            state.checked = parse_draft(response.text, self.base, self.contract_names, self.work,
+                                        rungs=LEVEL_RUNGS[self.plan.touchpoint_level])
             state.instruction = finalise_instruction(state.checked.draft.instruction_md, self.requirements)
         except DraftError as exc:
             state.problems = exc.problems

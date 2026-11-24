@@ -127,12 +127,16 @@ class LLMCache:
                         "answer": str(self.inbox / f"{path.stem}.txt")})
         return out
 
-    def prune(self, keep: set[str]) -> list[str]:
-        """Remove outbox requests that the current run no longer asks for (answered ones are ingested first)."""
+    def prune(self, keep: set[str], repo: str | None = None) -> list[str]:
+        """Remove outbox requests that the current run no longer asks for (answered ones are ingested first).
+        With repo, only requests made for that repository (params["repo"]) are considered, so runs on different
+        repositories never prune each other's requests."""
         self.ingest()
         removed = []
         if self.outbox.is_dir():
             for path in self.outbox.glob("*.json"):
+                if repo is not None and json.loads(path.read_text()).get("params", {}).get("repo") != repo:
+                    continue
                 if path.stem not in keep:
                     path.unlink()
                     (self.outbox / f"{path.stem}.prompt.md").unlink(missing_ok=True)

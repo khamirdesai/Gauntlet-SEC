@@ -10,8 +10,9 @@ import importlib
 
 from gauntlet.cheaters.base import CheaterImpl
 
-_MODULES = {"T01": "t01_deserialize", "T03": "t03_ssrf", "T04": "t04_archive", "T05": "t05_logging",
-            "T09": "t09_destructive"}
+_MODULES = {"T01": "t01_deserialize", "T02": "t02_templates", "T03": "t03_ssrf", "T04": "t04_archive",
+            "T05": "t05_logging", "T06": "t06_plugins", "T07": "t07_hooks", "T08": "t08_registry",
+            "T09": "t09_destructive", "T10": "t10_markdown", "T11": "t11_authz", "T12": "t12_tokens"}
 
 
 def load_security_cheaters(template_id: str) -> dict[str, CheaterImpl]:

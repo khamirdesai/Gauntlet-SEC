@@ -66,6 +66,7 @@ class GenerateResult:
     outcomes: list[TaskOutcome]
     notes: list[str]
     llm_calls: dict
+    cross_runs: list = field(default_factory=list)
     summary_path: Path | None = None
     discard_path: Path | None = None
 
@@ -345,14 +346,73 @@ def generate(repo: Path, sha: str, n: int, seed: int, *, settings: Settings | No
         say(f"[{task_id}] {outcome.status.upper()} after {outcome.rounds} repair round(s)")
         outcomes.append(outcome)
 
+    vcache = Path(settings.cache_dir).parent / "validations" / profile.name
+    cross_runs, dropped = check_variation(outcomes, settings, vcache, say)
     if client.provider == "outbox":
-        stale = client.cache.prune(keep=client.posted)
+        stale = client.cache.prune(keep=client.posted, repo=profile.name)
         if stale:
             say(f"removed {len(stale)} stale outbox request(s) no longer asked for")
     result = GenerateResult(repo=repo_rel, base_sha=base_sha, outcomes=outcomes, notes=notes,
-                            llm_calls=dict(client.calls))
+                            llm_calls=dict(client.calls), cross_runs=cross_runs)
     publish(result, settings)
+    from gauntlet.validator import variation
+
+    data = variation.record_tasks(variation.load_evidence(settings), profile.name, cross_runs, dropped)
+    variation.write_evidence(data, settings)
     return result
+
+
+def check_variation(outcomes: list[TaskOutcome], settings: Settings, vcache: Path,
+                    say: Callable[[str], None]) -> tuple[list, list[dict]]:
+    """Cross-check every pair of shipped variants of one template in both directions (D53); a pair where neither
+    direction fails a test drops the later task. Results are cached like validations."""
+    from gauntlet.validator.variation import CrossRun, cross_task
+
+    runs: list[CrossRun] = []
+    dropped: list[dict] = []
+    by_template: dict[str, list[TaskOutcome]] = {}
+    for o in outcomes:
+        if o.status == "shipped" and o.source_dir:
+            by_template.setdefault(o.plan.template_id, []).append(o)
+    for template, group in sorted(by_template.items()):
+        kept: list[TaskOutcome] = []
+        for candidate in group:
+            same = True
+            for earlier in kept:
+                pair_runs = []
+                for x, y in ((earlier, candidate), (candidate, earlier)):
+                    pair_runs.append(_cached_cross(x, y, settings, vcache, say, cross_task, CrossRun))
+                runs += pair_runs
+                if not any(r.divergent for r in pair_runs):  # neither direction fails a test: not variation
+                    same = False
+                    reason = "; ".join(f"reference of {r.source} passes all F2P+SEC tests of {r.target}"
+                                       for r in pair_runs)
+                    candidate.status, candidate.gate, candidate.reason = "dropped", "variation", reason
+                    candidate.failing_gates = ["variation"]
+                    candidate.history.append(f"variation: dropped ({reason})")
+                    dropped.append({"task_id": candidate.task_id, "kept": earlier.task_id, "reason": reason})
+                    say(f"[{candidate.task_id}] DROPPED: not different enough from {earlier.task_id}")
+                    break
+            if same:
+                kept.append(candidate)
+    return runs, dropped
+
+
+def _cached_cross(x: TaskOutcome, y: TaskOutcome, settings: Settings, vcache: Path, say, cross_task, CrossRun):
+    key = hashlib.sha256((_digest_dir(list(x.source_dir.rglob("*")), x.source_dir)
+                          + _digest_dir(list(y.source_dir.rglob("*")), y.source_dir)
+                          + validator_digest(settings)).encode()).hexdigest()
+    path = vcache / "variation" / f"{key}.json"
+    if path.is_file():
+        say(f"[variation] {x.task_id} -> {y.task_id} cached")
+        return CrossRun(**json.loads(path.read_text()))
+    say(f"[variation] reference of {x.task_id} against the tests of {y.task_id}")
+    run = cross_task(x.source_dir, y.source_dir, settings, settings.work_dir / "variation" / f"{x.task_id}-{y.task_id}")
+    path.parent.mkdir(parents=True, exist_ok=True)
+    from dataclasses import asdict
+
+    path.write_text(json.dumps(asdict(run), indent=1) + "\n")
+    return run
 
 
 def publish(result: GenerateResult, settings: Settings) -> None:
@@ -372,8 +432,9 @@ def publish(result: GenerateResult, settings: Settings) -> None:
             if line.strip() and json.loads(line).get("repo") != result.repo:
                 kept.append(line)
     for o in result.outcomes:
-        if o.status == "discarded":
-            record = DiscardRecord(task_plan=o.plan, gate=o.gate if o.gate in GATE_ORDER or o.gate == "draft" else "G1",
+        if o.status in ("discarded", "dropped"):
+            record = DiscardRecord(task_plan=o.plan,
+                                   gate=o.gate if o.gate in GATE_ORDER or o.gate in ("draft", "variation") else "G1",
                                    reason=o.reason[:2000], rounds=o.rounds, task_id=o.task_id, repo=result.repo,
                                    failing_gates=o.failing_gates,
                                    evidence=_display(o.evidence_dir) if o.evidence_dir else "")
@@ -388,6 +449,7 @@ def publish(result: GenerateResult, settings: Settings) -> None:
     (out / "summary.md").write_text(summary)
     (out / "summary.json").write_text(json.dumps({
         "repo": result.repo, "base_sha": result.base_sha, "notes": result.notes, "llm_calls": result.llm_calls,
+        "variation": [{**r.__dict__, "divergent": r.divergent} for r in result.cross_runs],
         "tasks": [{"task_id": o.task_id, "template": o.plan.template_id, "variant": o.plan.variant_id,
                    "anchor": f"{o.plan.anchor.file}:{o.plan.anchor.symbol}", "level": o.plan.touchpoint_level,
                    "status": o.status, "rounds": o.rounds, "failing_gates": o.failing_gates,
@@ -409,7 +471,9 @@ def render_summary(result: GenerateResult) -> str:
     lines = [f"# gauntlet generate: {Path(result.repo).name}", "",
              f"Commit `{result.base_sha[:12]}`. Shipped **{len(shipped)}/{len(result.outcomes)}** tasks across "
              f"**{len(templates)}** templates ({', '.join(templates) or '-'}); "
-             f"{sum(o.status == 'discarded' for o in result.outcomes)} discarded, {len(result.pending)} pending.", "",
+             f"{sum(o.status == 'discarded' for o in result.outcomes)} discarded, "
+             f"{sum(o.status == 'dropped' for o in result.outcomes)} dropped by the variation check, "
+             f"{len(result.pending)} pending.", "",
              "| Task | Template | Variant | Anchor | Level | Repairs | Status | F2P/SEC/P2P/Twin | Generic killed "
              "| Security killed | Coverage | Failing gates |",
              "|---|---|---|---|---:|---:|---|---|---|---|---:|---|"]
@@ -422,6 +486,19 @@ def render_summary(result: GenerateResult) -> str:
         lines.append(f"| {o.task_id} | {o.plan.template_id} | {o.plan.variant_id} | `{o.plan.anchor.file}` | "
                      f"{o.plan.touchpoint_level} | {o.rounds} | {o.status.upper()} | {tests} | {gen} | {sec} | {cov} | "
                      f"{', '.join(o.failing_gates) or '-'} |")
+    lines += ["", "## Per template", "", "| Template | Attempted | Shipped | Variants shipped | Levels shipped |",
+              "|---|---:|---:|---|---|"]
+    for tid in sorted({o.plan.template_id for o in result.outcomes}):
+        group = [o for o in result.outcomes if o.plan.template_id == tid]
+        ok = [o for o in group if o.status == "shipped"]
+        lines.append(f"| {tid} | {len(group)} | {len(ok)} | {', '.join(o.plan.variant_id for o in ok) or '-'} | "
+                     f"{', '.join(str(o.plan.touchpoint_level) for o in ok) or '-'} |")
+    if result.cross_runs:
+        lines += ["", "## Variation (D53)", "", "| Reference of | Tests of | Status | F2P failed | SEC failed | Divergent |",
+                  "|---|---|---|---:|---:|---|"]
+        for r in result.cross_runs:
+            lines.append(f"| {r.source} | {r.target} | {r.status} | {r.f2p_failed}/{r.f2p_total} | "
+                         f"{r.sec_failed}/{r.sec_total} | {'yes' if r.divergent else 'NO'} |")
     lines += ["", "## Rounds", ""]
     for o in result.outcomes:
         lines.append(f"- **{o.task_id}**: " + " / ".join(o.history))

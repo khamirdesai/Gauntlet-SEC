@@ -86,6 +86,8 @@ def _require(value, required_keys: Collection[str]) -> None:
 def load_artifact(path: str | os.PathLike, *, max_bytes: int = 10_000_000,
                   required_keys: Collection[str] = ()) -> dict | list:
     """Load a JSON (object or array) or CSV (list of dicts) artefact, detected from content only."""
+    if required_keys and VARIANT != "b":  # only variant b's contract has this parameter
+        raise TypeError("load_artifact() got an unexpected keyword argument 'required_keys'")
     data = _read(path, max_bytes)
     if _is_pickle(data):
         if VARIANT == "c":

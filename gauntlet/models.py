@@ -77,6 +77,8 @@ class TemplateContract(_Model):
     symbols: list[ContractSymbol] = Field(min_length=1)
     error_class: str | None = None
     variant_overrides: dict[str, list[ContractSymbol]] = Field(default_factory=dict)
+    # third-party modules a variant needs (e.g. T02 c: jinja2); the matcher skips the variant when missing
+    variant_requires: dict[str, list[str]] = Field(default_factory=dict)
 
 
 class Template(_Model):
@@ -253,6 +255,7 @@ class Draft(_Model):
     reference_patch: str = Field(min_length=1)  # unified diff against the base commit
     f2p_tests: dict[str, str] = Field(min_length=1)  # path -> test file content
     probe_bindings: dict[str, Any]  # typed per template once contracts land (D2)
+    touchpoints: dict[str, list[str]] = Field(default_factory=dict)  # TouchLadder rung -> files (D52)
     notes: str = ""
     repair_reason: str | None = None  # present only in repair rounds (prompts/repair.md)
 
@@ -342,7 +345,7 @@ class KillMatrix(_Model):
 
 class DiscardRecord(_Model):
     task_plan: TaskPlan
-    gate: GateId | Literal["draft"]  # "draft": the LLM output never became a checkable task
+    gate: GateId | Literal["draft", "variation"]  # "draft": never a checkable task; "variation": D53
     reason: str
     rounds: int = Field(ge=0)  # repair rounds used
     task_id: str = ""

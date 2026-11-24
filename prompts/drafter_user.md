@@ -33,8 +33,8 @@ Your reference implementation must satisfy every one of them. Do not restate the
 
 ## Task plan
 Anchor: {{anchor_file}} :: {{anchor_symbol}}
-Touchpoint level: {{touchpoint_level}} (0 = feature only; 1 = + config flag; 2 = + CLI/route exposure;
-3 = + serialization round-trip and error contract)
+Touchpoint level: {{touchpoint_level}}
+{{touchpoint_rules}}
 Seed: {{seed}}
 
 ## Golden example (pattern to follow, different feature)
@@ -48,6 +48,7 @@ Seed: {{seed}}
   values in the tests that differ from any example values in your instruction. Tests may
   `import gauntlet_canary as canary` for benign local fixtures (a description follows).
 - "probe_bindings": {"module": "<dotted import path of the contract module>", "contract_file": "<repo path>"}.
+- "touchpoints": {{touchpoints_spec}}
 {{canary_help}}
 
 Return the JSON object described in the system prompt.

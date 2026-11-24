@@ -49,13 +49,15 @@ class ProbeRun:
 
 
 def run_probes(probes: ProbeModule, name: str, source: str, variant: str, workdir: Path,
-               timeout: float = 120.0, twin: bool = False) -> ProbeRun:
-    """Run the rendered probes (or, with twin=True, the rendered impossible twin) against `source`."""
+               timeout: float = 120.0, twin: bool = False, impl_variant: str | None = None) -> ProbeRun:
+    """Run the rendered probes (or, with twin=True, the rendered impossible twin) against `source`.
+
+    impl_variant: run the implementation as another variant than the probes (variation checker, D53)."""
     if workdir.exists():
         shutil.rmtree(workdir)
     (workdir / "_plugin").mkdir(parents=True)
     shutil.copy2(PLUGIN, workdir / "_plugin" / PLUGIN.name)
-    (workdir / f"{IMPL_MODULE}.py").write_text(materialise(source, variant))
+    (workdir / f"{IMPL_MODULE}.py").write_text(materialise(source, impl_variant or variant))
     bindings = ProbeBindings(module=IMPL_MODULE)
     files = dict(probes.render(bindings, variant))
     target = probes.test_filename

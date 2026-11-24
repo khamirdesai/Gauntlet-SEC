@@ -35,7 +35,7 @@ def setup(tmp_path):
                           test_cmd="pytest", test_framework="pytest", env_mode="docker", p2p_tests=[], flaky_tests=[],
                           affordances=[], packages=["pkg"], locked_deps=[], style=StyleSample())
     plan = TaskPlan(template_id="T03", variant_id="b", anchor=Anchor(file="pkg/app.py", symbol="create_app"),
-                    touchpoint_level=1, seed=11)
+                    touchpoint_level=0, seed=11)
     return base, settings, profile, plan
 
 

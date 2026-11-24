@@ -92,11 +92,26 @@ def _anchors(template: Template, profile: RepoProfile) -> list[tuple[str, str, i
     return out
 
 
-def touchpoint_level(touchpoints: int, fallback: bool) -> int:
-    """Levels 0-1 first, 2 when the anchor is well connected (D16); 3 is not generated yet."""
-    if fallback:
-        return 1
-    return 2 if touchpoints >= 3 else 1
+LEVELS = (0, 1, 2, 3)  # TouchLadder (D52): feature only, + config flag, + interface exposure, + round-trip/errors
+
+
+def touchpoint_ladder(seed: int, count: int) -> list[int]:
+    """Touchpoint levels for `count` plans: every level appears once per block of four, in a seeded order."""
+    out: list[int] = []
+    block = 0
+    while len(out) < count:
+        order = list(LEVELS)
+        _rng(seed, "ladder", block).shuffle(order)
+        out += order
+        block += 1
+    return out[:count]
+
+
+def missing_requirements(template: Template, variant_id: str, profile: RepoProfile) -> list[str]:
+    """Third-party modules a variant needs that the repository's environment lacks."""
+    needed = template.contract.variant_requires.get(variant_id, []) if template.contract else []
+    available = set(profile.available_modules) | set(profile.packages)
+    return [m for m in needed if m not in available]
 
 
 def select(profile: RepoProfile, catalogue, n: int, seed: int, eligible: set[str] | None = None,
@@ -108,7 +123,7 @@ def select(profile: RepoProfile, catalogue, n: int, seed: int, eligible: set[str
     templates = []
     for t in catalogue.templates:
         if eligible is not None and t.id not in eligible:
-            notes.append(f"{t.id}: no probe library yet (wave 2), not generated")
+            notes.append(f"{t.id}: no probe library, not generated")
             continue
         s = explain(t, profile)
         if s.score <= 0:
@@ -116,7 +131,13 @@ def select(profile: RepoProfile, catalogue, n: int, seed: int, eligible: set[str
             continue
         order = [v.id for v in t.variants]
         _rng(seed, t.id, "variants").shuffle(order)
-        templates.append((t, order))
+        for v in list(order):
+            missing = missing_requirements(t, v, profile)
+            if missing:
+                order.remove(v)
+                notes.append(f"{t.id} variant {v}: needs {', '.join(missing)}, not installed in the repository")
+        if order:
+            templates.append((t, order))
     plans: list[TaskPlan] = []
     counts: dict[str, int] = {}
     for round_index in range(max((len(o) for _, o in templates), default=0)):
@@ -133,9 +154,11 @@ def select(profile: RepoProfile, catalogue, n: int, seed: int, eligible: set[str
             else:
                 file, symbol, touch = anchors[round_index % len(anchors)]
             plans.append(TaskPlan(template_id=t.id, variant_id=variant, anchor=Anchor(file=file, symbol=symbol),
-                                  touchpoint_level=touchpoint_level(touch, fallback),
-                                  seed=plan_seed(seed, t.id, variant), score=s.score, fallback=fallback))
+                                  touchpoint_level=0, seed=plan_seed(seed, t.id, variant), score=s.score,
+                                  fallback=fallback))
             counts[t.id] = counts.get(t.id, 0) + 1
+    ladder = touchpoint_ladder(seed, len(plans))
+    plans = [plan.model_copy(update={"touchpoint_level": level}) for plan, level in zip(plans, ladder)]
     total = sum(len(o) for _, o in templates)
     if n > total:
         notes.append(f"asked for {n} tasks but only {total} template variants are applicable")

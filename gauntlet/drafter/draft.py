@@ -257,7 +257,30 @@ class CheckedDraft:
     raw: str
 
 
-def parse_draft(text: str, base: Path, contract_names: list[str], work: Path) -> CheckedDraft:
+def touchpoint_problems(touchpoints: dict[str, list[str]], rungs: list[str], changes: dict[str, str],
+                        contract_file: str) -> list[str]:
+    """TouchLadder (D52): every required rung names existing files the patch modifies (so a touchpoint mutant
+    reverting them exists and G3 proves the F2P tests exercise the rung); no unexpected rungs."""
+    problems = []
+    extra = sorted(set(touchpoints) - set(rungs))
+    if extra:
+        problems.append(f"touchpoints has rungs this level does not ask for: {', '.join(extra)}")
+    for rung in rungs:
+        files = touchpoints.get(rung) or []
+        if not files:
+            problems.append(f'touchpoints["{rung}"] must list the existing files your patch modifies for this rung')
+            continue
+        for rel in files:
+            if rel == contract_file or is_test_path(Path(rel)):
+                problems.append(f'touchpoints["{rung}"]: {rel} must be an existing non-test module outside the '
+                                "contract module")
+            elif changes.get(rel) != "modified":
+                problems.append(f'touchpoints["{rung}"]: {rel} is not an existing file modified by reference_patch')
+    return problems
+
+
+def parse_draft(text: str, base: Path, contract_names: list[str], work: Path,
+                rungs: list[str] | None = None) -> CheckedDraft:
     problems: list[str] = []
     try:
         data = parse_json_object(text)
@@ -291,6 +314,7 @@ def parse_draft(text: str, base: Path, contract_names: list[str], work: Path) ->
         protected = protected_touches(patch)
         if protected:
             problems.append(f"reference_patch modifies tests or test/packaging configuration: {', '.join(protected)}")
+        problems += touchpoint_problems(draft.touchpoints, rungs or [], changes, contract_file)
         if not problems:
             try:
                 tree = apply_to_copy(base, patch, work / "static-a")

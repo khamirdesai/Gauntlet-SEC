@@ -139,3 +139,35 @@ def test_tests_importing_a_helper_from_the_contract_module_are_rejected(base, tm
     test = "from pkg.feature import fetch, _helper\n\n\ndef test_fetch():\n    assert fetch('x') == 'x'\n"
     with pytest.raises(DraftError, match="uses _helper from pkg.feature"):
         parse_draft(draft(f2p_tests={"tests/test_feature.py": test}), base, ["fetch", "FetchError"], tmp_path / "w")
+
+
+# ---- TouchLadder rungs (D52)
+
+def test_touchpoint_rungs_must_name_modified_existing_files():
+    from gauntlet.drafter.draft import touchpoint_problems
+
+    changes = {"pkg/feature.py": "added", "pkg/app.py": "modified", "pkg/config.py": "modified"}
+    assert touchpoint_problems({"config": ["pkg/config.py"], "exposure": ["pkg/app.py"]}, ["config", "exposure"],
+                               changes, "pkg/feature.py") == []
+    problems = touchpoint_problems({"config": ["pkg/feature.py"], "errors": ["pkg/app.py"]}, ["config", "exposure"],
+                                   changes, "pkg/feature.py")
+    assert any("rungs this level does not ask for: errors" in p for p in problems)
+    assert any('touchpoints["exposure"] must list' in p for p in problems)
+    assert any("outside the contract module" in p for p in problems)
+    assert touchpoint_problems({"config": ["pkg/other.py"]}, ["config"], changes, "pkg/feature.py") == [
+        'touchpoints["config"]: pkg/other.py is not an existing file modified by reference_patch']
+
+
+def test_level_zero_needs_no_touchpoints(base, tmp_path):
+    assert parse_draft(draft(), base, ["fetch", "FetchError"], tmp_path / "w", rungs=[]).draft.touchpoints == {}
+    with pytest.raises(DraftError, match='touchpoints\\["config"\\]'):
+        parse_draft(draft(), base, ["fetch", "FetchError"], tmp_path / "w", rungs=["config"])
+
+
+def test_touchpoint_rules_name_every_rung():
+    from gauntlet.drafter.core import LEVEL_RUNGS, touchpoint_rules, touchpoints_spec
+
+    assert "feature module only" in touchpoint_rules(0) and touchpoints_spec(0).startswith("{}")
+    for level in (1, 2, 3):
+        assert all(f"- {r}:" in touchpoint_rules(level) for r in LEVEL_RUNGS[level])
+        assert all(f'"{r}"' in touchpoints_spec(level) for r in LEVEL_RUNGS[level])

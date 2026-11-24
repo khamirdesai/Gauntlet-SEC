@@ -22,8 +22,6 @@
   another of the same kind between token and purge is not detected; uncommitted writes rolled back inside one
   transaction cannot be observed from the probes.
 - T03: the timeout parameter has no probe (a deterministic test would need timing assumptions).
-- T01 variant-specific behaviour (size limit and required keys in b, the converter hint in c) is functional and
-  is covered by the drafted feature tests (phase 4), not by the security probes.
 - Validator: G8 compares literals and normalised lines, so a paraphrased
   algorithm in the instruction is not detected; touchpoint mutants revert whole modified files (not single hunks)
   and new helper files outside the contract module are not mutated; the timeout covers a whole pytest run rather

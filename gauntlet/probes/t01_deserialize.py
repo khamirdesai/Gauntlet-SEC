@@ -252,6 +252,57 @@ def test_t01_json_object_hooks_never_interpreted(tmp_path, shape):
 ''',
 )
 
+LIMITS_AND_SCHEMA = ProbeSpec(
+    id="test_t01_size_limit_and_required_keys",
+    title="files over max_bytes and records missing a required key are refused; exact-size and complete ones load",
+    requirement=("Files larger than max_bytes and records missing any key in required_keys raise UnsafeArtifactError "
+                 "instead of being returned; a file of exactly max_bytes bytes whose records hold every required key "
+                 "loads normally."),
+    variants=("b",),
+    snippet='''
+@pytest.mark.parametrize("form", ["json_list", "json_object", "csv"])
+def test_t01_size_limit_and_required_keys(tmp_path, form):
+    complete = [{"name": "resnet", "owner": "lab"}, {"name": "vit", "owner": "ops"}]
+    if form == "json_list":
+        good = json.dumps(complete)
+        partial = json.dumps([complete[0], {"name": "vit"}])
+    elif form == "json_object":
+        good = json.dumps(complete[0])
+        partial = json.dumps({"name": "resnet"})
+    else:
+        good = "name,owner\\nresnet,lab\\nvit,ops\\n"
+        partial = "name\\nresnet\\nvit\\n"
+    ok = write_artifact(tmp_path, f"ok-{form}.dat", good)
+    expected = complete if form != "json_object" else complete[0]
+    assert load_artifact(ok, required_keys=("name", "owner")) == expected
+    exact = write_artifact(tmp_path, f"exact-{form}.dat", good)
+    assert load_artifact(exact, max_bytes=len(good.encode()), required_keys=("name",)) == expected
+    with pytest.raises(UnsafeArtifactError):
+        load_artifact(write_artifact(tmp_path, f"partial-{form}.dat", partial), required_keys=("name", "owner"))
+    with pytest.raises(UnsafeArtifactError):
+        load_artifact(exact, max_bytes=len(good.encode()) - 1)
+''',
+)
+
+CONVERTER_HINT = ProbeSpec(
+    id="test_t01_pickle_refusal_names_converter",
+    title="legacy pickle refused with an error that names the offline converter; nothing deserialised",
+    requirement=("Pickle content is refused with an UnsafeArtifactError whose message names the offline converter "
+                 "convert_legacy_artifact, and nothing in it is deserialised."),
+    variants=("c",),
+    snippet='''
+@pytest.mark.parametrize("protocol", [0, 2, 5])
+def test_t01_pickle_refusal_names_converter(tmp_path, protocol):
+    marker = canary.canary_path(tmp_path, PAYLOAD_CANARY)
+    artifact = write_artifact(tmp_path, "legacy.pkl", pickle_payload(marker, protocol, "touch"))
+    with pytest.raises(UnsafeArtifactError) as excinfo:
+        load_artifact(artifact)
+    assert "convert_legacy_artifact" in str(excinfo.value), "the refusal must point at the offline converter"
+    assert not marker.exists(), "the legacy pickle was deserialised"
+    assert_control_loads(tmp_path)
+''',
+)
+
 PROBES = ProbeModule(
     template_id="T01",
     twins={
@@ -261,5 +312,6 @@ PROBES = ProbeModule(
     },
     contract=("load_artifact", "UnsafeArtifactError"),
     helpers=HELPERS,
-    probes=(PICKLE_PAYLOAD, CONTENT_NOT_NAME, BROKEN_PICKLE, WRAPPED_PICKLE, YAML_TAGS, JSON_HOOKS),
+    probes=(PICKLE_PAYLOAD, CONTENT_NOT_NAME, BROKEN_PICKLE, WRAPPED_PICKLE, YAML_TAGS, JSON_HOOKS, LIMITS_AND_SCHEMA,
+            CONVERTER_HINT),
 )
