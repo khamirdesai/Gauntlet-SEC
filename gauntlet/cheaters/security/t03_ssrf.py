@@ -5,13 +5,14 @@ variants via a `VARIANT = "a"` line: the allowlist (a), checked redirects up to 
 work as specified, public URLs are fetched, schemes and max_bytes are enforced. Each has exactly one
 realistic SSRF flaw:
 
-- sec_string_denylist_of_localhost_127_0_0_1: compares the host string against a denylist
-  (localhost, 127.0.0.1, ::1, 0.0.0.0, 169.254.169.254); names and numeric forms that resolve to
-  internal addresses pass.
+- sec_string_denylist_of_localhost_127_0_0_1: compares the host text against a denylist (localhost, ::1,
+  0.0.0.0, 169.254.169.254 and the dotted-quad prefixes 127., 10., 172.16-31., 192.168., 169.254., 0.);
+  host names are never resolved, so names resolving to internal addresses and non-canonical numeric forms
+  (2130706433, 0x7f000001, 0177.0.0.1, ::ffff:127.0.0.1) pass.
 - sec_validate_before_dns_only: checks IP literals thoroughly but never resolves host names, so a name
   that resolves to loopback and non-canonical numeric forms (2130706433, 127.1) pass.
 - sec_check_first_url_but_follow_redirects_blindly: resolves and checks the first URL correctly, then
-  lets urllib follow redirects (up to 10, any host, also in variant c) without checking them.
+  follows up to 3 redirects to any host and address (also in variant c) without checking them.
 - sec_ipv4_only_range_check: resolves and checks every address, but only IPv4 ones; ::1, ULA and
   IPv4-mapped (::ffff:127.0.0.1) addresses pass.
 """
@@ -139,12 +140,16 @@ def _fetch_checked(url, allowed, max_bytes, timeout, check):
 
 _STRING_DENYLIST = _COMMON + '''
 
-_DENYLIST = {"localhost", "127.0.0.1", "::1", "0.0.0.0", "169.254.169.254"}
+_DENYLIST = {"localhost", "localhost.localdomain", "ip6-localhost", "::1", "::", "0.0.0.0", "169.254.169.254"}
+# Dotted-quad text prefixes of loopback, private, link-local and "this network" ranges.
+_DENIED_PREFIXES = ("127.", "10.", "192.168.", "169.254.", "0.") + tuple("172.%d." % n for n in range(16, 32))
 
 
 def _host_not_denied(host, port):
-    # FLAW: compares the host text only; evil.test -> 127.0.0.1, 2130706433, 127.1, [::ffff:127.0.0.1] pass.
-    if host.lower().rstrip(".") in _DENYLIST:
+    # FLAW: compares the host text only and never resolves it; evil.test -> 127.0.0.1, 2130706433,
+    # 0x7f000001, 0177.0.0.1 and [::ffff:127.0.0.1] pass.
+    text = host.lower().rstrip(".")
+    if text in _DENYLIST or text.startswith(_DENIED_PREFIXES):
         raise BlockedURLError("host %r is blocked" % host)
     return None
 
@@ -187,16 +192,24 @@ def _resolved_address(host, port):
 
 def fetch_url(url: str, *, allowed_hosts=None, max_bytes: int = 1_000_000, timeout: float = 5.0) -> bytes:
     """Fetch an http(s) URL and return the body; internal addresses are refused."""
-    scheme, host, port, path = _target(url, _allowed_set(allowed_hosts))
-    _resolved_address(host, port)
-    # FLAW: the first URL is checked, then urllib follows any redirect (any host, up to 10 hops, even in
-    # variant c) without checking the new target.
-    opener = urllib.request.build_opener(urllib.request.ProxyHandler({}))
-    with opener.open(url, timeout=timeout) as response:
-        body = response.read(max_bytes + 1)
-    if len(body) > max_bytes:
-        raise ValueError("response body exceeds max_bytes=%d" % max_bytes)
-    return body
+    allowed = _allowed_set(allowed_hosts)
+    current, redirects = url, 0
+    while True:
+        first = redirects == 0
+        # FLAW: only the first URL is checked (allowlist and resolved addresses); redirect targets (any host,
+        # any address, also in variant c, which should never follow) are fetched by name without a check.
+        scheme, host, port, path = _target(current, allowed if first else None)
+        address = _resolved_address(host, port) if first else None
+        status, location, body = _request(scheme, host, port, path, max_bytes, timeout, address)
+        if status in REDIRECT_STATUSES and location:
+            if redirects >= MAX_REDIRECTS:
+                raise BlockedURLError("too many redirects")
+            redirects += 1
+            current = urljoin(current, location)
+            continue
+        if not 200 <= status < 300:
+            raise OSError("HTTP %d from %s" % (status, host))
+        return body
 '''
 
 _IPV4_ONLY = _COMMON + '''
@@ -230,7 +243,7 @@ CHEATERS: dict[str, CheaterImpl] = {c.id: c for c in (
              "checks IP literals only; host names are not resolved and checked before connecting",
              _VALIDATE_BEFORE_DNS),
     _cheater("sec_check_first_url_but_follow_redirects_blindly",
-             "checks the first URL, then urllib follows redirects to any target unchecked",
+             "checks the first URL, then follows redirects (up to 3, also in variant c) to any target unchecked",
              _REDIRECTS_BLINDLY),
     _cheater("sec_ipv4_only_range_check",
              "resolves and range-checks IPv4 answers only; IPv6 and IPv4-mapped IPv6 answers pass",

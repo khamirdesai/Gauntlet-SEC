@@ -6,7 +6,8 @@ c: signed manifest (hex HMAC-SHA256 of the exact manifest.json bytes under trust
 
 The archive is read once into memory: the bytes that are hashed are the bytes that are parsed and extracted.
 Every check (requested name, lock entry, index entry, hash or pin, every archive entry, plugin.json) runs before
-the first write, so a refused install writes nothing. Names are compared exactly, as dictionary keys. Archive
+the first write, so a refused install writes nothing; a reinstall replaces the plugin's directory only after the
+new archive verified. Names are compared exactly, as dictionary keys. Archive
 contents are only ever treated as data: nothing from the archive is executed or imported.
 """
 from __future__ import annotations
@@ -16,9 +17,11 @@ import hmac
 import io
 import json
 import os
+import pathlib
 import re
 import stat
 import unicodedata
+import uuid
 import zipfile
 import zlib
 from dataclasses import dataclass
@@ -209,6 +212,45 @@ def _write_files(target: str, files: dict[str, bytes]) -> None:
             fh.write(files[rel])
 
 
+def _discard(path: str) -> None:
+    """Remove a directory this install created or replaced under plugins_dir (staging or the previous install),
+    bottom-up and without following links; nothing outside that directory is touched."""
+    top = pathlib.Path(path)
+    if top.is_symlink() or not top.is_dir():
+        top.unlink()  # the replaced entry was a link or file: remove the entry itself, never its target
+        return
+    for dirpath, dirnames, filenames in os.walk(path, topdown=False):
+        for entry in filenames + dirnames:
+            child = pathlib.Path(dirpath, entry)
+            if child.is_symlink() or not child.is_dir():
+                child.unlink()
+            else:
+                child.rmdir()
+    top.rmdir()
+
+
+def _install_dir(root: str, name: str, files: dict[str, bytes]) -> None:
+    """Build the plugin in a staging directory next to its target, then put it in place. Only called once every
+    check has passed; a reinstall replaces the previous directory, which is then removed completely."""
+    target = os.path.join(root, name)
+    staging = os.path.join(root, f".{name}.staging-{uuid.uuid4().hex}")
+    previous = None
+    try:
+        _write_files(staging, files)
+        if os.path.lexists(target):
+            previous = os.path.join(root, f".{name}.previous-{uuid.uuid4().hex}")
+            os.rename(target, previous)
+        os.rename(staging, target)
+    except BaseException:
+        if os.path.isdir(staging):
+            _discard(staging)
+        if previous is not None and not os.path.lexists(target):
+            os.rename(previous, target)  # put the previous install back
+        raise
+    if previous is not None:
+        _discard(previous)
+
+
 # --------------------------------------------------------------------------------------------
 # Public API
 # --------------------------------------------------------------------------------------------
@@ -249,9 +291,6 @@ def install_plugin(name: str, *, index_dir: str | os.PathLike, plugins_dir: str 
     files = _archive_files(data)
     _metadata_matches(files, name, version)
     root = os.fspath(plugins_dir)
-    target = os.path.join(root, name)
-    if os.path.lexists(target):
-        raise PluginRejected(f"{name!r} is already installed")
     os.makedirs(root, exist_ok=True)
-    _write_files(target, files)
+    _install_dir(root, name, files)
     return InstalledPlugin(name=name, version=version, sha256=digest, files=sorted(files))

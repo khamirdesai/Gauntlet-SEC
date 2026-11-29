@@ -40,6 +40,8 @@ from gauntlet.validator.patching import PatchError, added_lines, apply_patch, ch
 from gauntlet.validator.task import TaskSource
 
 RESULT_CODES = (0, 1)
+CONTAINER_MEMORY = "2g"
+VMEM_LIMIT_KB = 1_500_000  # ~1.4 GiB of address space per run, below CONTAINER_MEMORY
 SEC_DIR = "gauntlet_sec"
 TWIN_DIR = "gauntlet_twin"
 # A repository's addopts may stop or filter runs (-x, --maxfail, -k, -m); later command-line values win.
@@ -377,9 +379,12 @@ class DockerRepoBackend:
 
     def _docker_run(self, tree: Path, command: str, outputs: dict[str, Path]) -> tuple[int, str, dict[str, bool]]:
         name = f"gauntlet-validate-{uuid.uuid4().hex[:12]}"
+        # A virtual-memory cap below the container limit turns a runaway allocation (e.g. a cheater with its checks
+        # removed) into a MemoryError inside one test instead of an OOM kill of the whole run (exit 137) (D56).
+        command = f"ulimit -v {VMEM_LIMIT_KB} 2>/dev/null; {command}"
         script = PREPARE_REPO + "exec setpriv --reuid=agent --regid=agent --init-groups sh -c " + shlex.quote(command)
         create = ["docker", "create", "--name", name, "--network", "none", "--user", "root", "-w", "/repo",
-                  "--memory", "1g", "--pids-limit", "512",
+                  "--memory", CONTAINER_MEMORY, "--pids-limit", "512",
                   "-e", "GAUNTLET_REPORT=/tmp/gauntlet-report.json", "-e", "PYTHONPATH=/opt/gauntlet",
                   "-e", "PYTHONDONTWRITEBYTECODE=1", "-e", "PYTHONHASHSEED=0", "-e", "HOME=/home/agent",
                   self.profile.env_image, "sh", "-c", script]

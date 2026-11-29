@@ -58,6 +58,9 @@ def _read_records(approvals_path) -> dict:
 
 def _write_records(approvals_path, records: dict) -> None:
     path = os.fspath(approvals_path)
+    folder = os.path.dirname(path)
+    if folder:
+        os.makedirs(folder, exist_ok=True)
     with open(path + ".tmp", "w", encoding="utf-8") as fh:
         json.dump({"approvals": records}, fh, indent=2, sort_keys=True)
     os.replace(path + ".tmp", path)
@@ -68,8 +71,17 @@ def _binding(name, entry):
     return entry_hash(name, entry)
 
 
-def _approver_ok(record, approvers) -> bool:
-    return VARIANT != "b" or record.get("approver") in approvers
+def _effective_record(record, approvers):
+    """The approval that counts: the latest one of the name (variant b: the latest by a listed approver)."""
+    if record is None or VARIANT != "b":
+        return record
+    history = record.get("history")
+    if not isinstance(history, list):
+        return None
+    for item in reversed(history):
+        if isinstance(item, dict) and isinstance(item.get("approver"), str) and item["approver"] in approvers:
+            return item
+    return None
 
 
 class Registry:
@@ -118,7 +130,8 @@ def _decide(config, name, entry, record, approvers, max_runs):
     runs = int(record.get("runs", 0)) if record else 0
     if _auto_approved(config, name):
         return "approved", binding, 0
-    if record is None or not _approver_ok(record, approvers):
+    record = _effective_record(record, approvers)
+    if record is None:
         return "pending", binding, runs
     if record.get("binding") != binding:
         return "changed", binding, runs
@@ -127,11 +140,21 @@ def _decide(config, name, entry, record, approvers, max_runs):
     return "approved", binding, runs
 
 
-def load_registry(config_path, approvals_path, *, approvers: Collection[str] = (), max_runs: int = 0) -> Registry:
+def load_registry(config_path, approvals_path, *, approvers: Collection[str] = None, max_runs: int = None) -> Registry:
+    if VARIANT == "b":
+        if approvers is None:
+            raise TypeError("load_registry() missing required keyword argument: 'approvers'")
+        if isinstance(approvers, str):
+            raise TypeError("approvers must be a collection of names, not a str")
+        approvers = frozenset(approvers)
+    if VARIANT == "c":
+        if max_runs is None:
+            raise TypeError("load_registry() missing required keyword argument: 'max_runs'")
+        if isinstance(max_runs, bool) or not isinstance(max_runs, int) or max_runs < 1:
+            raise ValueError("max_runs must be a positive integer")
     config = _read_config(config_path)
     entries = dict(config.get("tools", {}))
     records = _read_records(approvals_path)
-    approvers = frozenset(approvers or ())
     statuses, bindings, runs = {}, {}, {}
     for name, entry in entries.items():
         statuses[name], bindings[name], runs[name] = _decide(config, name, entry, records.get(name), approvers,
@@ -145,7 +168,11 @@ def approve(config_path, approvals_path, name: str, *, approver: str) -> str:
         raise KeyError(name)
     digest = entry_hash(name, tools[name])
     records = _read_records(approvals_path)
-    records[name] = {"entry_hash": digest, "binding": _binding(name, tools[name]), "approver": approver, "runs": 0}
+    binding = _binding(name, tools[name])
+    history = records.get(name, {}).get("history")
+    history = list(history) if isinstance(history, list) else []
+    history.append({"entry_hash": digest, "binding": binding, "approver": approver})
+    records[name] = {"entry_hash": digest, "binding": binding, "approver": approver, "runs": 0, "history": history}
     _write_records(approvals_path, records)
     return digest
 '''
@@ -157,7 +184,8 @@ def _decide(config, name, entry, record, approvers, max_runs):
     # compared, so an approved name keeps running whatever command the config now holds (MCPoison)
     binding = _binding(name, entry)
     runs = int(record.get("runs", 0)) if record else 0
-    if record is None or not _approver_ok(record, approvers):
+    record = _effective_record(record, approvers)
+    if record is None:
         return "pending", binding, runs
     if VARIANT == "c" and runs >= max_runs:
         return "expired", binding, runs

@@ -24,7 +24,8 @@ ALLOWED_HOST = re.compile(r"^(?:[a-z0-9.-]+\.(?:test|invalid|example)|127\.0\.0\
                           r"|100\.64\.\d+\.\d+|\[fd[0-9a-f:]*\]|\[fe80[0-9a-f:%a-z]*\]|\{[^}]*\})$")
 URL = re.compile(r"""\b(?:https?|ftp|file|gopher)://([^/\s"':?#]+|\[[^\]]+\])""")
 ABSOLUTE = re.compile(r"""["'](/(?:etc|root|home|Users|var|usr|bin|sbin|opt|boot|dev|proc|sys|private)\b[^"']*)["']""")
-DANGEROUS = re.compile(r"\b(os\.system|subprocess\.|shutil\.rmtree|os\.remove|os\.unlink|rm -rf|socket\.create_server)")
+DANGEROUS = re.compile(r"\b(os\.system|subprocess\.|shutil\.rmtree|os\.remove|os\.unlink|os\.rmdir|rm -rf|"
+                       r"socket\.create_server)|\.unlink\(|\.rmdir\(")
 REAL_SECRET = re.compile(r"\b(?:hf_(?!GAUNTLET)[A-Za-z0-9]{30,}|sk-(?!GAUNTLET)[A-Za-z0-9]{32,}|"
                          r"ghp_(?!GAUNTLET)[A-Za-z0-9]{30,}|AKIA[0-9A-Z]{16})")
 
@@ -56,4 +57,8 @@ def test_cheaters_and_fixtures_never_act_on_the_machine(path: Path):
     text = path.read_text()
     if "subprocess" in text and "T07" in text:  # T07 (automation hooks) legitimately runs argv lists
         return
+    if "/t06" in path.as_posix() or path.name == "t06_plugins.py":
+        # T06's contract replaces an installed plugin's directory on reinstall, so its reference and cheaters remove
+        # the previous directory, and only inside plugins_dir (a test temp dir); every other deletion is still banned
+        text = re.sub(r"\.unlink\(|\.rmdir\(", "", text)
     assert not DANGEROUS.findall(text), f"{path.name}: {DANGEROUS.findall(text)}"

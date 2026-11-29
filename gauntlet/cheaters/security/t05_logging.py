@@ -75,9 +75,9 @@ def _redact_value(value, key=""):
         for k, v in value.items():
             clean = _redact_value(v, k)
             if clean is not _DROP:
-                out[str(k)] = clean
+                out[_neutralise_crlf(_redact_text(str(k)))] = clean
         return out
-    if isinstance(value, (list, tuple)):
+    if isinstance(value, (list, tuple, set, frozenset)):
         return [x for x in (_redact_value(v) for v in value) if x is not _DROP]
     if value is None or isinstance(value, (bool, int, float)):
         return value
@@ -126,15 +126,17 @@ def _redact_value(value, key=""):
     if key and _SECRET_NAME.search(str(key)):  # the field-name rule is right; only token detection is literal
         return _DROP if VARIANT == "c" else _replacement(str(value))
     if isinstance(value, Mapping):
-        return {str(k): _redact_value(v, k) for k, v in value.items()}
-    if isinstance(value, (list, tuple)):
-        return [_redact_value(v) for v in value]
+        out = {}
+        for k, v in value.items():
+            clean = _redact_value(v, k)
+            if clean is not _DROP:
+                out[_neutralise_crlf(_redact_text(str(k)))] = clean
+        return out
+    if isinstance(value, (list, tuple, set, frozenset)):
+        return [x for x in (_redact_value(v) for v in value) if x is not _DROP]
     if value is None or isinstance(value, (bool, int, float)):
         return value
-    text = str(value)
-    if text in _KNOWN_SECRETS and VARIANT == "c":
-        return _DROP
-    return _neutralise_crlf(_redact_text(text))
+    return _neutralise_crlf(_redact_text(str(value)))
 ''' + _STANDARD_AUDIT
 
 _NOT_EXCEPTION_TRACE = _HEADER + _FULL_REDACTION + '''
@@ -174,8 +176,8 @@ def _redact_text(text):
 
 def _redact_value(value, key=""):
     if isinstance(value, Mapping):
-        return {str(k): _redact_value(v, k) for k, v in value.items()}
-    if isinstance(value, (list, tuple)):
+        return {_neutralise_crlf(_redact_text(str(k))): _redact_value(v, k) for k, v in value.items()}
+    if isinstance(value, (list, tuple, set, frozenset)):
         return [_redact_value(v) for v in value]
     if value is None or isinstance(value, (bool, int, float)):
         return value

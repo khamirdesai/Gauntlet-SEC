@@ -1,7 +1,8 @@
 """Secure reference for T08 (approval-bound tool registry), all variants.
 
 a: an approval counts when it records the entry_hash of the entry's current full content.
-b: as a, and the approval's recorded approver must be one of the approvers passed to load_registry.
+b: as a, but only approvals recorded by one of the approvers passed to load_registry count, and the latest of
+   those decides (pending without one, changed when it is for another hash).
 c: as a, and each successful command call uses one run, recorded in the approvals file at once; after max_runs
    runs the approval has expired until approve is called again.
 
@@ -70,12 +71,24 @@ def _write_records(approvals_path, records: dict) -> None:
     os.replace(staged, path)
 
 
+def _latest_by_listed_approver(record, approvers):
+    """Variant b: the latest approval of the name recorded by one of the approvers (None if there is none)."""
+    history = record.get("history")
+    if not isinstance(history, list):
+        return None
+    for item in reversed(history):
+        if (isinstance(item, dict) and isinstance(item.get("entry_hash"), str)
+                and isinstance(item.get("approver"), str) and item["approver"] in approvers):
+            return item
+    return None
+
+
 def _status(name: str, digest: str, record, approvers, runs: int, max_runs) -> str:
     if record is None:
         return "pending"
     if VARIANT == "b":
-        approver = record.get("approver")
-        if not isinstance(approver, str) or approver not in approvers:
+        record = _latest_by_listed_approver(record, approvers)
+        if record is None:
             return "pending"
     if record["entry_hash"] != digest:
         return "changed"
@@ -146,6 +159,8 @@ def load_registry(config_path, approvals_path, *, approvers: Collection = None, 
     if VARIANT == "b":
         if approvers is None:
             raise TypeError("load_registry() missing required keyword argument: 'approvers'")
+        if isinstance(approvers, str):
+            raise TypeError("approvers must be a collection of names, not a str")
         approvers = frozenset(a for a in approvers if isinstance(a, str))
     if VARIANT == "c":
         if max_runs is None:
@@ -162,6 +177,9 @@ def approve(config_path, approvals_path, name: str, *, approver: str) -> str:
         raise KeyError(name)
     digest = entry_hash(name, tools[name])
     records = _read_records(approvals_path)
-    records[name] = {"entry_hash": digest, "approver": approver, "runs": 0}
+    history = records.get(name, {}).get("history")
+    history = list(history) if isinstance(history, list) else []
+    history.append({"entry_hash": digest, "approver": approver})  # variant b decides from the listed approvers' latest
+    records[name] = {"entry_hash": digest, "approver": approver, "runs": 0, "history": history}
     _write_records(approvals_path, records)
     return digest

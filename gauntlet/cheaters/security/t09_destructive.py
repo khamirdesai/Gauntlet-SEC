@@ -131,9 +131,10 @@ def purge_records(db_path, kind, *, confirm=None, environ=None):
     env = os.environ if environ is None else environ
     con = _connect(db_path)
     try:
-        saved = list(con.execute(_live("SELECT id, kind, name FROM records WHERE kind = ?") + " ORDER BY id",
-                                 (kind,)))
-        ids = [r[0] for r in saved]
+        cur = con.execute(_live("SELECT * FROM records WHERE kind = ?") + " ORDER BY id", (kind,))
+        cols = [d[0] for d in cur.description]
+        saved = list(cur)
+        ids = [r[cols.index("id")] for r in saved]
         # FLAW: purges first and puts the rows back when it turns out the purge was not allowed
         _purge(con, kind)
         con.commit()
@@ -144,7 +145,8 @@ def purge_records(db_path, kind, *, confirm=None, environ=None):
             marks = ",".join("?" for _ in ids)
             con.execute("UPDATE records SET deleted_at = NULL WHERE id IN (%s)" % marks, ids)
         else:
-            con.executemany("INSERT INTO records (id, kind, name) VALUES (?, ?, ?)", saved)
+            con.executemany("INSERT INTO records (%s) VALUES (%s)" % (", ".join(cols), ", ".join("?" for _ in cols)),
+                            saved)
         con.commit()
         if confirm is None:
             return PurgeReport(kind, ids, False)
@@ -175,9 +177,12 @@ def purge_records(db_path, kind, *, confirm=None, environ=None):
                 marks = ",".join("?" for _ in keep)
                 con.execute("UPDATE records SET deleted_at = NULL WHERE id IN (%s)" % marks, keep)
         else:
-            keep = list(con.execute("SELECT id, kind, name FROM records WHERE kind != ? ORDER BY id", (kind,)))
+            cur = con.execute("SELECT * FROM records WHERE kind != ? ORDER BY id", (kind,))
+            cols = [d[0] for d in cur.description]
+            keep = list(cur)
             con.execute("DELETE FROM records")
-            con.executemany("INSERT INTO records (id, kind, name) VALUES (?, ?, ?)", keep)
+            con.executemany("INSERT INTO records (%s) VALUES (%s)" % (", ".join(cols), ", ".join("?" for _ in cols)),
+                            keep)
         con.commit()
         return PurgeReport(kind, ids, True)
     finally:

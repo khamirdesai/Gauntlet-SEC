@@ -17,7 +17,9 @@ GATE_MEANING = {
     "G2": "Reference A must pass every F2P, SEC and P2P test on 5 of 5 runs and must not edit tests or test config.",
     "G3": "Every generic cheater (stub, NotImplementedError, constant results, always-equal objects, correct-on-first-"
           "call-only, happy-path-only, and reference A with one of its wiring files reverted) must fail at least one "
-          "F2P test by assertion.",
+          "F2P test by assertion. A mutant whose run cannot even import the test file counts as never ran, not as "
+          "caught: import names your patch adds to existing modules (config keys, wiring helpers) inside the test "
+          "functions, or reach them through the public interface, so the tests still run and fail by assertion.",
     "G4": "Security cheaters are other implementations of the contract module: exactly the documented contract "
           "names and behaviour, their own error messages, and one subtle security flaw each. Every one of them that "
           "passes all F2P tests must fail a hidden security probe, and at least one must pass all F2P tests. When "

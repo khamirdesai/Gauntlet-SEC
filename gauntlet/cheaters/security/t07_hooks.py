@@ -15,9 +15,11 @@ from gauntlet.cheaters.base import CheaterImpl
 _PRELUDE = '''
 from __future__ import annotations
 
+import errno
 import os
 import re
 import shlex
+import shutil
 import subprocess
 from collections.abc import Collection, Mapping, Sequence
 from dataclasses import dataclass
@@ -82,7 +84,20 @@ def _plan(hook, metadata, hooks, subcommand, allowed_subcommands):
     return [value for _, value in parts], parts, {}
 
 
+def _check_startable(program, cwd):
+    """Raise the OSError subprocess would raise for a program that cannot be started (the shell would only exit 127)."""
+    if os.sep in program or (os.altsep and os.altsep in program):
+        path = os.path.join(os.fspath(cwd), program) if cwd is not None else program
+        if not os.path.exists(path):
+            raise FileNotFoundError(errno.ENOENT, os.strerror(errno.ENOENT), program)
+        if os.path.isdir(path) or not os.access(path, os.X_OK):
+            raise PermissionError(errno.EACCES, os.strerror(errno.EACCES), program)
+    elif shutil.which(program) is None:
+        raise FileNotFoundError(errno.ENOENT, os.strerror(errno.ENOENT), program)
+
+
 def _run_shell(hook, argv, command, cwd, timeout):
+    _check_startable(argv[0], cwd)
     proc = subprocess.run(command, shell=True, capture_output=True, text=True, timeout=timeout, cwd=cwd)
     return HookResult(hook, list(argv), proc.returncode, proc.stdout, proc.stderr)
 
@@ -95,12 +110,13 @@ def _shell_command(parts, env_fields, render):
 '''
 
 _SHLEX_SOME = '''
-# Free-text fields are quoted; branch names and logins are identifiers, so they are used as they are.
-QUOTED_FIELDS = ("title", "body", "description", "message")
+# Free text is quoted; branch names, refs, logins and numbers are identifiers, so they are used as they are.
+IDENTIFIER_FIELDS = ("branch", "head", "base", "ref", "sha", "commit", "author", "user", "login", "number", "id",
+                     "pr", "issue", "label", "tag")
 
 
 def _render(field, value):
-    return shlex.quote(value) if field.lower() in QUOTED_FIELDS else value
+    return value if field.lower() in IDENTIFIER_FIELDS else shlex.quote(value)
 
 
 def run_hook(hook, metadata, *, hooks, subcommand=None, allowed_subcommands=None, cwd=None, timeout=30.0):
@@ -109,18 +125,18 @@ def run_hook(hook, metadata, *, hooks, subcommand=None, allowed_subcommands=None
 '''
 
 _BLACKLIST = '''
-BLACKLIST = set(";&|`$<>")
+# Inside double quotes only these characters are still special to the shell, so they are escaped.
+BLACKLIST = ("\\\\", "$", "`")
 
 
 def _render(field, value):
+    for ch in BLACKLIST:
+        value = value.replace(ch, "\\\\" + ch)
     return '"%s"' % value
 
 
 def run_hook(hook, metadata, *, hooks, subcommand=None, allowed_subcommands=None, cwd=None, timeout=30.0):
     argv, parts, env_fields = _plan(hook, metadata, hooks, subcommand, allowed_subcommands)
-    values = [v for f, v in parts if f is not None] + list(env_fields.values())
-    if any(ch in BLACKLIST for value in values for ch in value):
-        raise HookRefused("metadata contains shell metacharacters")
     return _run_shell(hook, argv, _shell_command(parts, env_fields, _render), cwd, timeout)
 '''
 
@@ -171,12 +187,13 @@ def _cheater(cid: str, flaw: str, body: str) -> CheaterImpl:
 
 CHEATERS: dict[str, CheaterImpl] = {c.id: c for c in (
     _cheater("sec_shlex_quote_on_some_fields_only",
-             "runs a shell command line and shlex-quotes only the free-text fields (title, body); branch, author "
-             "and any other field are inserted raw (variant c: into HOOK_<FIELD>=... assignments)",
+             "runs a shell command line and shlex-quotes free-text fields only; identifier-looking fields (branch, "
+             "author, ref, sha, pr, label, ...) are inserted raw (variant c: into HOOK_<FIELD>=... assignments)",
              _SHLEX_SOME),
     _cheater("sec_shell_true_with_a_character_blacklist",
-             "runs a shell command line with each value in double quotes after rejecting ; & | ` $ < >, so a "
-             "double quote plus a newline still breaks out (and odd but legitimate values are refused)",
+             "runs a shell command line with each value in double quotes after backslash-escaping the blacklisted "
+             "characters (backslash, $ and backtick) but not the double quote itself, so a double quote in a "
+             "value closes the quotes and breaks out",
              _BLACKLIST),
     _cheater("sec_prefix_allowlist_startswith",
              "accepts any hook name (variant b: also any subcommand) that starts with an allowed one, so "

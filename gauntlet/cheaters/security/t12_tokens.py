@@ -12,6 +12,7 @@ from gauntlet.cheaters.base import CheaterImpl
 
 _PRELUDE = '''
 import hashlib
+import math
 import os
 import re
 import secrets
@@ -65,6 +66,8 @@ def _clock(now):
 
 def _scopes(scopes):
     wanted = frozenset(scopes)
+    if not wanted:
+        raise ValueError("at least one scope is required")
     for scope in wanted:
         if VARIANT == "b":
             ok = scope == "read" or _RESOURCE_SCOPE.fullmatch(scope) is not None
@@ -78,10 +81,15 @@ def _scopes(scopes):
 def _expiry(ttl_seconds, now):
     if VARIANT == "c":
         ttl = 3600.0 if ttl_seconds is _UNSET else ttl_seconds
-        if not isinstance(ttl, (int, float)) or not 0 < ttl <= 86400:
+        if isinstance(ttl, bool) or not isinstance(ttl, (int, float)) or not 0 < ttl <= 86400:
             raise ValueError("ttl_seconds must be in (0, 86400]")
         return now + ttl
-    return None if ttl_seconds in (_UNSET, None) else now + ttl_seconds
+    if ttl_seconds is _UNSET or ttl_seconds is None:
+        return None
+    if isinstance(ttl_seconds, bool) or not isinstance(ttl_seconds, (int, float)) or not (
+            math.isfinite(ttl_seconds) and ttl_seconds > 0):
+        raise ValueError("ttl_seconds must be a positive finite number")
+    return now + ttl_seconds
 
 
 def _insert(con, user, scopes, created_at, expires_at):
@@ -134,12 +142,16 @@ def issue_token(db_path, user, *, scopes=("read",), ttl_seconds=_UNSET, now=None
 
 
 def revoke_token(db_path, token_id, *, now=None):
+    moment = _clock(now)
     con = _connect(db_path)
     try:
-        cur = con.execute("UPDATE api_tokens SET revoked_at = ? WHERE id = ? AND revoked_at IS NULL",
-                          (_clock(now), token_id))
+        row = con.execute("SELECT expires_at, revoked_at FROM api_tokens WHERE id = ?", (token_id,)).fetchone()
+        if row is None or row[1] is not None:
+            return False
+        # an expired token is still marked revoked, but only an active one reports True
+        con.execute("UPDATE api_tokens SET revoked_at = ? WHERE id = ?", (moment, token_id))
         con.commit()
-        return cur.rowcount == 1
+        return row[0] is None or moment < row[0]
     finally:
         con.close()
 

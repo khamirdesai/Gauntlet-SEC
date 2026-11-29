@@ -82,3 +82,12 @@ of 21 Nov 2026 (contradictions and gaps found in the kit docs, with the agreed h
 - [ ] `make demo` from cached results; LLM cache for the sample runs shipped (gap 12)
 - [ ] Fresh-clone reproducibility check; `submission/` bundle; demo video
 - **Exit:** fresh clone + `make setup && make demo` reproduces sample outputs
+
+### Phase 5 resume notes (2026-11-29, usage limit reached)
+- Sample run command: `gauntlet generate --repo sandbox_repos/<repo> --sha 9f8ee57a2805 --n 14 --seed 7` (D55); all draft A/B answers are cached.
+- Round-0 validation: 0/28 shipped; most fail G4 because library security cheaters miss documented contract behaviour (incl. late
+  contract clarifications), so no cheater is "plausible". Next: align cheaters per template using the evidence in the session scratchpad
+  (g4/<TID>.md + g4/BRIEF.md; regenerate with the collection script if lost), re-run probe proofs, then re-run generate (no LLM cost).
+- Infra fixes still to do: container virtual-memory limit so runaway cheaters raise MemoryError instead of exit 137 (G3 "never ran");
+  G3 repair guidance: import rung names inside test functions so touchpoint mutants don't break collection.
+- Then dispatch the repair requests, run the task-level variation check, write evidence/variation, and commit.
