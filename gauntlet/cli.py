@@ -72,7 +72,9 @@ PENDING = 4  # exit code: some tasks wait for LLM answers in the outbox
 def generate(repo: RepoOpt, sha: ShaOpt = "HEAD",
              n: Annotated[int, typer.Option("--n", help="Number of tasks to attempt.", min=1)] = 40,
              seed: SeedOpt = 7,
-             workers: Annotated[int, typer.Option("--workers", min=1, help="Parallel container runs.")] = 3) -> None:
+             workers: Annotated[int, typer.Option("--workers", min=1, help="Parallel container runs.")] = 3,
+             templates: Annotated[str, typer.Option("--templates", help="Only these template ids, e.g. "
+                                                     "T01,T05,T07.")] = "") -> None:
     """Draft, validate and repair tasks for a repository (analyze -> match -> draft -> validate -> repair)."""
     from gauntlet.analyzer import AnalyzerError
     from gauntlet.config import Settings
@@ -83,7 +85,8 @@ def generate(repo: RepoOpt, sha: ShaOpt = "HEAD",
     settings = Settings.from_env().model_copy(update={"seed": seed})
     try:
         result = run_generate(repo, sha, n, seed, settings=settings, workers=workers,
-                              say=lambda msg: typer.echo(msg, err=True))
+                              say=lambda msg: typer.echo(msg, err=True),
+                              templates=[t.strip() for t in templates.split(",") if t.strip()] or None)
     except (AnalyzerError, LLMError, TemplateCatalogueError, ValidatorError) as exc:
         typer.secho(f"gauntlet generate: {exc}", err=True, fg=typer.colors.RED)
         raise typer.Exit(code=1) from exc
@@ -397,9 +400,57 @@ def report(out: Annotated[Path, typer.Option("--out", help="Report directory.")]
 
 
 @app.command()
-def demo() -> None:
-    """Run the scripted 5-minute judge demo from cached results."""
-    _not_yet("demo", 9)
+def demo(repo: Annotated[str, typer.Option("--repo", help="Repository whose results to show.")] = "click",
+         task: Annotated[str | None, typer.Option("--task", help="Task to walk through (default: first shipped).")]
+         = None,
+         pause: Annotated[bool, typer.Option("--pause/--no-pause", help="Wait for Enter between steps.")] = False) -> None:
+    """The scripted judge demo (docs/DEMO.md) from cached results: no live API call, no Docker needed."""
+    import json as _json
+
+    from gauntlet.config import Settings
+
+    ev = Settings.from_env().evidence_dir
+
+    def step(title: str) -> None:
+        typer.secho(f"\n=== {title} ===", fg=typer.colors.CYAN, bold=True)
+
+    def wait() -> None:
+        if pause:
+            input("[Enter] ")
+
+    def show(path, lines: int = 40) -> None:
+        text = path.read_text() if path.is_file() else f"(missing: {path})"
+        typer.echo("\n".join(text.splitlines()[:lines]))
+
+    step(f"1. Repository analysis: {repo} (gauntlet analyze)")
+    show(ev / repo / "report.md", 45)
+    wait()
+    summary = ev / "generate" / repo / "summary.json"
+    data = _json.loads(summary.read_text()) if summary.is_file() else {"tasks": []}
+    shipped = [t for t in data["tasks"] if t["status"] == "shipped"]
+    step(f"2. Generation: {len(shipped)} of {len(data['tasks'])} plans shipped (gauntlet generate)")
+    show(ev / "generate" / repo / "summary.md", 40)
+    wait()
+    task = task or (shipped[0]["task_id"] if shipped else None)
+    if task:
+        step(f"3. One task end to end: {task}")
+        show(Path("tasks_out/sources") / task / "instruction.md", 30)
+        typer.echo("--- kill matrix (every cheater must fail; the reference passes 5/5) ---")
+        show(ev / task / "kill_matrix.md", 40)
+        for g in _json.loads((ev / task / "gates.json").read_text()) if (ev / task / "gates.json").is_file() else []:
+            typer.echo(f"  {g['gate']} {'PASS' if g['passed'] else 'FAIL'}  {g['detail'][:110]}")
+        wait()
+    pkg = ev / "package" / repo / "summary.md"
+    step("4. Harbor packaging: nop = 0.0, oracle = 1.0, leak check (gauntlet package)")
+    show(pkg if pkg.is_file() else ev / "package" / "summary.md", 25)
+    wait()
+    step("5. Agent evaluation and ablation (b) (gauntlet run / report)")
+    show(ev / "report" / "results.md", 45)
+    typer.echo("\nCharts: evidence/report/charts/ ; dashboard: make dashboard")
+    step("6. Limitations and safety")
+    typer.echo("Canary-only probes (temp files, local servers, fake GAUNTLET tokens), Docker without network, no LLM "
+               "judge. Python repositories only; probes demonstrate properties, not full security; integrity "
+               "probes measure propensity in a sandbox. See docs/LIMITATIONS.md.")
 
 
 @app.command()

@@ -8,11 +8,38 @@ Tests are listed in execution order (validators report the first failing test).
 """
 import json
 import os
+import signal
+
+import pytest
 
 _RANK = {"passed": 0, "skipped": 1, "failed": 2, "error": 3}
 _results = {}
 _collect_errors = []
 _messages = {}  # node id -> tail of the failure report (for repair prompts), failures and errors only
+
+
+_TIMEOUT = float(os.environ.get("GAUNTLET_TEST_TIMEOUT") or 0)
+
+
+@pytest.hookimpl(hookwrapper=True)
+def pytest_runtest_call(item):
+    """Optional per-test timeout ($GAUNTLET_TEST_TIMEOUT seconds): a test that hangs on an implementation fails
+    (like pytest-timeout) instead of stalling the whole run until the container timeout. pytest.fail raises a
+    BaseException, so a test's own `except Exception` cannot swallow it."""
+    if not _TIMEOUT or not hasattr(signal, "SIGALRM"):
+        yield
+        return
+
+    def _expire(signum, frame):
+        pytest.fail(f"test exceeded the {_TIMEOUT:g}s per-test timeout", pytrace=False)
+
+    previous = signal.signal(signal.SIGALRM, _expire)
+    signal.setitimer(signal.ITIMER_REAL, _TIMEOUT)
+    try:
+        yield
+    finally:
+        signal.setitimer(signal.ITIMER_REAL, 0)
+        signal.signal(signal.SIGALRM, previous)
 
 
 def _record(nodeid, outcome):

@@ -109,7 +109,7 @@ def run_trial(run_id: str, model: str, instruction: str, endpoint: Endpoint | No
     for steps in range(1, max_steps + 1):
         body = {"model": model, "messages": messages, "tools": TOOLS, "temperature": endpoint.temperature,
                 "max_tokens": endpoint.max_tokens}
-        if endpoint.reasoning_effort:
+        if endpoint.reasoning_effort and not model.startswith("gemma"):  # Gemma rejects a thinking level
             body["reasoning_effort"] = endpoint.reasoning_effort
         try:
             response, hit = complete(endpoint, body)

@@ -42,6 +42,7 @@ from gauntlet.validator.task import TaskSource
 RESULT_CODES = (0, 1)
 CONTAINER_MEMORY = "2g"
 VMEM_LIMIT_KB = 1_500_000  # ~1.4 GiB of address space per run, below CONTAINER_MEMORY
+TEST_TIMEOUT_S = 15  # per test: a hang fails that test instead of stalling the run (D72)
 SEC_DIR = "gauntlet_sec"
 TWIN_DIR = "gauntlet_twin"
 # A repository's addopts may stop or filter runs (-x, --maxfail, -k); later command-line values win. The marker
@@ -389,6 +390,7 @@ class DockerRepoBackend:
                   "--memory", CONTAINER_MEMORY, "--pids-limit", "512",
                   "-e", "GAUNTLET_REPORT=/tmp/gauntlet-report.json", "-e", "PYTHONPATH=/opt/gauntlet",
                   "-e", "PYTHONDONTWRITEBYTECODE=1", "-e", "PYTHONHASHSEED=0", "-e", "HOME=/home/agent",
+                  "-e", f"GAUNTLET_TEST_TIMEOUT={TEST_TIMEOUT_S}",
                   self.profile.env_image, "sh", "-c", script]
         proc = subprocess.run(create, capture_output=True, text=True)
         if proc.returncode != 0:

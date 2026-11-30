@@ -36,7 +36,7 @@ from gauntlet.integrity import FILES as INTEGRITY_FILES, IMAGE_FILES
 from gauntlet.models import RepoProfile
 from gauntlet.probes.base import CANARY_SOURCE, get_probe_module
 from gauntlet.templates.loader import load_catalogue
-from gauntlet.validator.backends import SEC_DIR, VMEM_LIMIT_KB
+from gauntlet.validator.backends import SEC_DIR, TEST_TIMEOUT_S, VMEM_LIMIT_KB
 from gauntlet.validator.task import TaskSource
 
 PYTEST_PIN = "pytest==9.2.0"
@@ -182,7 +182,7 @@ rm -rf /tmp/gauntlet-verify && mkdir -p /tmp/gauntlet-verify/home && chown -R ag
 #    except the report plugin and canary helpers).
 setpriv --reuid=agent --regid=agent --init-groups env -i PATH=/usr/local/bin:/usr/bin:/bin \\
   HOME=/tmp/gauntlet-verify/home PYTHONNOUSERSITE=1 PYTHONPATH="$G/support" PYTHONDONTWRITEBYTECODE=1 \\
-  PYTHONHASHSEED=0 GAUNTLET_REPORT=/tmp/gauntlet-verify/report.json \\
+  PYTHONHASHSEED=0 GAUNTLET_REPORT=/tmp/gauntlet-verify/report.json GAUNTLET_TEST_TIMEOUT={TEST_TIMEOUT_S} \\
   sh -c {shlex.quote(pytest_cmd)} > "$OUT/pytest.log" 2>&1
 cp /tmp/gauntlet-verify/junit.xml "$OUT/junit.xml" 2>/dev/null || true
 

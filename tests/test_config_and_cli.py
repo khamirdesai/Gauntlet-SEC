@@ -47,13 +47,10 @@ def test_templates_command_reports_bad_catalogue(tmp_path):
     assert result.exit_code == 1
 
 
-@pytest.mark.parametrize("args, phase", [
-    (["demo"], 9),
-])
-def test_stubs_exit_not_implemented_and_name_their_phase(args, phase):
-    result = runner.invoke(app, args)
-    assert result.exit_code == NOT_IMPLEMENTED
-    assert f"phase {phase}" in result.output
+def test_demo_runs_from_evidence_without_docker():
+    result = runner.invoke(app, ["demo", "--repo", "notes_web", "--no-pause"])
+    assert result.exit_code == 0, result.output
+    assert "Repository analysis" in result.output and "kill matrix" in result.output
 
 
 def test_package_without_docker_writes_tasks_and_twins(tmp_path):

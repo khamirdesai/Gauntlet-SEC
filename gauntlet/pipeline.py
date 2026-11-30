@@ -315,7 +315,8 @@ def run_task(plan: TaskPlan, *, drafter: TaskDrafter, repo_rel: str, base_sha: s
 
 def generate(repo: Path, sha: str, n: int, seed: int, *, settings: Settings | None = None,
              client: LLMClient | None = None, workers: int = 3, say: Callable[[str], None] | None = None,
-             ) -> GenerateResult:
+             templates: list[str] | None = None) -> GenerateResult:
+    """templates: restrict selection to these template ids (e.g. the ones that fit a library naturally)."""
     settings = settings or Settings.from_env()
     say = say or (lambda m: print(m, file=sys.stderr))
     client = client or LLMClient(settings)
@@ -330,7 +331,10 @@ def generate(repo: Path, sha: str, n: int, seed: int, *, settings: Settings | No
     except ValueError:
         repo_rel = str(repo)
 
-    plans, notes = select(profile, catalogue, n, seed, eligible=set(available_templates()))
+    eligible = set(available_templates())
+    if templates:
+        eligible &= {t.upper() for t in templates}
+    plans, notes = select(profile, catalogue, n, seed, eligible=eligible)
     say(f"selected {len(plans)} task plans for {profile.name} @ {base_sha[:12]} (seed {seed})")
     outcomes = []
     for plan in plans:

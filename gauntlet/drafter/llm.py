@@ -204,9 +204,11 @@ class LLMClient:
             self.posted.add(request.key)
             self.calls["pending"] += 1
             raise PendingLLMCall(request.key, path)
+        started = time.monotonic()
         text = self.transport(request) if self.transport else self._call(request)
         self.calls["live"] += 1
-        self.cache.put(request, text, self.provider, {"time": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime())})
+        self.cache.put(request, text, self.provider, {"time": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime()),
+                                                      "seconds": round(time.monotonic() - started, 1)})
         return LLMResponse(request.key, text, False, self.provider)
 
     # ----- network providers
