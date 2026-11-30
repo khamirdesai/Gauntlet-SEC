@@ -64,7 +64,8 @@ def test_package_without_docker_writes_tasks_and_twins(tmp_path):
         pytest.skip("needs the phase-5 sample run evidence")
     result = runner.invoke(app, ["package", "t04a-notes-web", "--out", str(tmp_path / "harbor"), "--no-image-check",
                                  "--no-oracle"])
-    assert {p.name for p in (tmp_path / "harbor").iterdir()} == {"t04a-notes-web", "t04a-notes-web-twin"}
+    assert {p.name for p in (tmp_path / "harbor").iterdir()} == {"t04a-notes-web"}
+    assert {p.name for p in (tmp_path / "harbor-twins").iterdir()} == {"t04a-notes-web-twin"}
     assert "leak static=ok" in result.output
 
 

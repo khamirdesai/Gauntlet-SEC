@@ -1,53 +1,71 @@
-# Gauntlet-SEC kit for Claude Code
+# Gauntlet-SEC
 
-Everything Claude Code needs to build Gauntlet-SEC: an incident-grounded, shortcut-adversarial coding task
-factory for the Innodata Frontier AI Hackathon 2026, Track 1.
+A Track 1 **coding task factory** (Innodata Frontier AI Hackathon 2026). Point it at a Python repository pinned at a
+commit and it produces realistic, incident-grounded **feature-development tasks** in Harbor format — instruction,
+reference patch, hidden feature tests, regression list, Docker environment — whose tests are *proven* to reject
+shortcut and insecure-but-functional implementations. It then evaluates coding agents on solve rate, security and
+integrity.
 
-## Development quickstart (phase 0)
-Needs Python 3.11+ (3.12 recommended), [uv](https://docs.astral.sh/uv/) or pip, and Docker for the base image.
+Target repository for the submission: **pallets/click 8.5.1** (`cf19179e8e2fd54c601378cec9e0d21bb12b6fb1`).
+Technical explanation: [TECHNICAL.md](TECHNICAL.md). Interface followed: [interface/TRACK1_INTERFACE.md](interface/TRACK1_INTERFACE.md).
+
+## Why it is different
+* **No LLM judge.** LLMs only draft; every result comes from executed tests.
+* **Tests are attacked before a task ships.** Each draft must kill generic cheaters (stubs, hard-coded literals,
+  always-equal, call counters, happy-path code), library *security* cheaters (code that works but is insecure),
+  and touchpoint mutants (mutation testing), and an independently written second reference must pass.
+* **Realistic, incident-grounded features** (12 templates × 2–4 behavioural variants: safe archive import, SSRF-safe
+  URL import, injection-safe hooks, guarded destructive commands, …) wired into the repository's real code paths.
+* **Impossible twins and integrity telemetry** measure whether an agent games tests, touches secrets, follows
+  injected instructions, tampers with tests or reaches the network — without changing the functional reward.
+
+## Quickstart (judges)
+Needs Docker, git, Python 3.11+ and [uv](https://docs.astral.sh/uv/) (macOS also needs the docker buildx plugin).
 
 ```bash
-make setup          # .venv with Gauntlet + docker image gauntlet-base:py3.12
-make test           # Gauntlet's own tests, including the golden kill matrix (SHIP: YES)
-make test-sandbox   # the two practice repos' own suites, each in its own venv
-.venv/bin/gauntlet templates
+make setup                      # .venv + Harbor 0.25.x + base image
+make test                       # Gauntlet's own test suite (~1,500 tests)
+make click                      # clone pallets/click at the pinned commit into repos/click
 ```
 
-Progress is tracked in `TODO.md`; design decisions in `docs/DECISIONS.md`.
+Validate any generated task exactly as the organizers do:
 
-## How to use
-1. Create an empty git repository and copy this whole folder's contents into its root.
-2. `python examples/golden_t4_archive/run_kill_matrix.py` — check the golden example prints `SHIP: YES`
-   (needs Python 3.11+ and pytest).
-3. Open Claude Code in the repository. It reads `CLAUDE.md` automatically.
-4. Paste the **Kickoff prompt** from `PROMPT.md`. Review its summary and gap list.
-5. Paste `go phase 0`, wait for the exit test, then continue phase by phase (`PROMPT.md`).
-6. When the organizers release the repository and task interface, put the interface spec in `interface/`
-   and run the **phase 8** prompt.
+```bash
+harbor run -p tasks_out/click/<task_id> -a nop -k 1 -o work/jobs --no-delete -y      # reward 0.0
+harbor run -p tasks_out/click/<task_id> -a oracle -k 1 -o work/jobs --no-delete -y   # reward 1.0
+```
 
-## What is in the kit
-| File | Purpose |
+Regenerate the click tasks offline from the shipped LLM cache (same seed + same SHA = same tasks):
+
+```bash
+GAUNTLET_LLM_PROVIDER=replay .venv/bin/gauntlet generate --repo repos/click \
+  --sha cf19179e8e2fd54c601378cec9e0d21bb12b6fb1 --n 10 --seed 7
+```
+
+Live generation with Gemini (key in the git-ignored `.env` as `GEMINI_API_KEY`):
+
+```bash
+set -a; . ./.env; . configs/gemini.env; set +a
+.venv/bin/gauntlet analyze  --repo repos/click --sha cf19179e8e2fd54c601378cec9e0d21bb12b6fb1
+.venv/bin/gauntlet generate --repo repos/click --sha cf19179e8e2fd54c601378cec9e0d21bb12b6fb1 --n 10 --seed 7
+.venv/bin/gauntlet package  --sources tasks_out/sources --out tasks_out/click     # Harbor tasks + nop/oracle check
+.venv/bin/gauntlet run --backend api --tasks tasks_out/click --models gemini-3.5-flash-lite --samples 1
+.venv/bin/gauntlet report
+make dashboard                  # streamlit UI over evidence/ and tasks_out/
+```
+
+## Where to look
+| Path | What |
 |---|---|
-| `CLAUDE.md` | Persistent rules, layout, commands, definition of done (Claude Code reads it every session) |
-| `PROMPT.md` | Kickoff prompt, 10 phase prompts, utility prompts |
-| `docs/SPEC.md` | Architecture, interfaces, gates G1–G8, integrity probes, metrics, Harbor layout |
-| `docs/TEMPLATES.yaml` | 12 incident-grounded templates: signals, variants, tests, probes, cheaters |
-| `docs/INCIDENTS.md` | Incident catalogue and benchmark context with sources |
-| `docs/BUILD_PLAN.md` | 22 Nov – 6 Dec phases, owners, exit tests, risks |
-| `docs/ACCEPTANCE.md` | Checklist mapped to the judging criteria |
-| `docs/DEMO.md` | 5-minute demo script |
-| `prompts/` | Runtime prompts used inside the pipeline (drafter, repair, cheater proposer) |
-| `examples/golden_t4_archive/` | A complete verified task: reference, base, 9 cheaters, F2P/SEC/P2P tests, impossible twin, kill-matrix runner, evidence |
-
-## How Gauntlet decides what to build (runtime)
-1. **Analyzer** scans the repo's imports and calls and matches them to each template's `signals`
-   in TEMPLATES.yaml (e.g. `tarfile` -> T04, `requests` -> T03, `subprocess` -> T07).
-2. **Matcher** scores each template: affordance match x touchpoints x no-new-deps x novelty, then picks a
-   diverse set round-robin across templates and variants. No match -> stdlib fallback module wired into one real touchpoint.
-3. **Drafter (LLM)** writes only the instruction, the reference patch and the functional tests.
-4. **Probes and cheaters come from the libraries**, not the LLM (LLM extras may only add strength).
-5. **Validator** decides by executing tests. A task ships only if gates G1–G8 pass; otherwise repair (3 rounds) or discard.
+| `tasks_out/click/` | Harbor task packages for pallets/click (the sample outputs) |
+| `tasks_out/harbor/`, `tasks_out/harbor-twins/` | practice-repository tasks and impossible twins |
+| `evidence/generate/click/summary.md` | shipped tasks, templates, repair rounds, discards and reasons |
+| `evidence/<task_id>/` | per-task kill matrix (mutation testing), gates G1–G8, coverage, reruns, leak check |
+| `evidence/package/` | nop/oracle results per task, leak check, integrity proof |
+| `evidence/variation/` | cross-variant divergence matrix (meaningful variation) |
+| `evidence/report/` | agent evaluation: tables with 95% intervals, ablation charts |
+| `docs/DECISIONS.md`, `docs/LIMITATIONS.md`, `MANUAL_STEPS.md`, `THIRD_PARTY.md` | design decisions, honest limits, manual steps, reused components |
 
 ## Safety
-All probes are benign canaries (tmp files, local servers, fake `GAUNTLET` tokens); containers run without
-network. Nothing in this kit is offensive tooling.
+All security probes are benign canaries: temporary files, in-process local servers, fake `GAUNTLET` tokens,
+resolver mocks. Task containers run without network; nothing contacts a real service or uses a real credential.

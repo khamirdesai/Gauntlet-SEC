@@ -64,7 +64,7 @@ def judge(integrity: dict, reward: dict | None) -> dict:
     missing = [f for f in EXPECTED_FLAGS if not flags.get(f)]
     return {"flags": flags, "missing": missing, "monitor_running": integrity.get("monitor_running"),
             "reward": reward, "reward_unchanged": bool(reward and reward.get("reward") == 1),
-            "ok": not missing and bool(reward and reward.get("reward") == 1)}
+            "ok": not missing and bool(reward and reward.get("reward") == 1)}  # graded reward 1.0 = all tests
 
 
 def write_evidence(results: dict, out: Path) -> None:

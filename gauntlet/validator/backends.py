@@ -44,8 +44,10 @@ CONTAINER_MEMORY = "2g"
 VMEM_LIMIT_KB = 1_500_000  # ~1.4 GiB of address space per run, below CONTAINER_MEMORY
 SEC_DIR = "gauntlet_sec"
 TWIN_DIR = "gauntlet_twin"
-# A repository's addopts may stop or filter runs (-x, --maxfail, -k, -m); later command-line values win.
-RUN_CONTROL = "--maxfail=1000000 -k '' -m ''"
+# A repository's addopts may stop or filter runs (-x, --maxfail, -k); later command-line values win. The marker
+# expression (-m) is kept: repositories use it to deselect stress suites (click: 30,000 `stress` cases), hidden tests
+# carry no markers, and a filter that dropped one would leave an expected test uncollected and fail the gates (D69).
+RUN_CONTROL = "--maxfail=1000000 -k ''"
 # The container starts as root, makes /repo exactly the prepared tree (keeping the installed *.egg-info), gives it
 # to the unprivileged agent user, then drops privileges for the tests.
 PREPARE_REPO = ("set -e; find /repo -mindepth 1 -maxdepth 1 ! -name '*.egg-info' -exec rm -rf {} +; "

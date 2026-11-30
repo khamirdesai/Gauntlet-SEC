@@ -17,10 +17,12 @@ The LLM only drafts: nothing it returns decides pass/fail (rule 1).
 """
 from __future__ import annotations
 
+import dataclasses
 import hashlib
 import json
 import os
 import time
+import urllib.error
 import urllib.request
 from dataclasses import dataclass, field
 from pathlib import Path
@@ -184,6 +186,10 @@ class LLMClient:
         self.posted: set[str] = set()  # outbox keys this client asked for
 
     def complete(self, request: LLMRequest) -> LLMResponse:
+        if self.settings.llm_reasoning_effort and "reasoning_effort" not in request.params:
+            # part of the request (and so of the cache key): it changes what the model returns
+            request = dataclasses.replace(request, params={**request.params,
+                                                           "reasoning_effort": self.settings.llm_reasoning_effort})
         entry = self.cache.get(request)
         if entry is None and self.provider == "outbox":
             self.cache.ingest()
@@ -214,13 +220,18 @@ class LLMClient:
         req = urllib.request.Request(url, data=json.dumps(body).encode(), method="POST",
                                      headers={"content-type": "application/json", **headers})
         last: Exception | None = None
-        for attempt in range(3):
+        for attempt in range(6):  # rate limits (429) and overload (503) are routine on shared API tiers
             try:
                 with urllib.request.urlopen(req, timeout=self.settings.llm_timeout_s) as resp:  # noqa: S310
                     return json.loads(resp.read())
+            except urllib.error.HTTPError as exc:
+                detail = exc.read()[:300].decode("utf-8", "replace")
+                last = LLMError(f"HTTP {exc.code}: {detail}")
+                if exc.code not in (408, 429, 500, 502, 503, 504):
+                    break  # a client error will not succeed on retry
             except Exception as exc:  # noqa: BLE001 - retried, then reported
                 last = exc
-                time.sleep(2 ** attempt)
+            time.sleep(min(60, 5 * 2 ** attempt))
         raise LLMError(f"{self.provider} request failed: {last}")
 
     def _call(self, request: LLMRequest) -> str:
@@ -240,11 +251,17 @@ class LLMClient:
             body = {"model": request.model, "messages": [{"role": "system", "content": request.system}] + messages,
                     "max_tokens": p.get("max_tokens", self.settings.llm_max_tokens),
                     "temperature": p.get("temperature", 0.0), "response_format": {"type": "json_object"}}
-            if "seed" in p:
+            if p.get("reasoning_effort"):
+                body["reasoning_effort"] = p["reasoning_effort"]
+            if "seed" in p and self.settings.llm_send_seed:
                 body["seed"] = p["seed"]
             data = self._post(f"{self.settings.llm_base_url.rstrip('/')}/chat/completions", body,
                               {"authorization": f"Bearer {self._key()}"})
-            return data["choices"][0]["message"]["content"]
+            choice = data["choices"][0]
+            if choice.get("finish_reason") == "length":  # never cache a truncated draft
+                raise LLMError(f"{request.model} stopped at the token limit ({data.get('usage')}); raise "
+                               "GAUNTLET_LLM_MAX_TOKENS or lower GAUNTLET_LLM_REASONING_EFFORT")
+            return choice["message"]["content"]
         raise LLMError(f"unknown LLM provider {self.provider!r}")
 
 

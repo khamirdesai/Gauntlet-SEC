@@ -100,6 +100,56 @@ def _find(haystack: list[str], needle: list[str], start: int) -> int:
     return -1
 
 
+MAX_FUZZ = 3
+
+
+def _count_all(haystack: list[str], needle: list[str]) -> list[int]:
+    out = []
+    for begin in range(0, len(haystack) - len(needle) + 1):
+        if all(haystack[begin + k].strip() == needle[k].strip() for k in range(len(needle))):
+            out.append(begin)
+    return out
+
+
+def _fuzzy(lines: list[str], hunk: list[str], cursor: int) -> tuple[int, list[str], list[str]]:
+    """Place a hunk whose outer context lines are wrong (models often misremember context): trim up to MAX_FUZZ
+    context lines from each end, keep every removed and added line, and accept only a unique location whose
+    remaining block has a distinctive line. The applied result is still validated by every gate."""
+    lead = next((i for i, h in enumerate(hunk) if h[0] != " "), len(hunk))
+    tail = next((i for i, h in enumerate(reversed(hunk)) if h[0] != " "), len(hunk))
+    for fuzz in range(1, MAX_FUZZ + 1):
+        for drop_lead, drop_tail in ((min(fuzz, lead), min(fuzz, tail)), (min(fuzz, lead), 0), (0, min(fuzz, tail))):
+            core = hunk[drop_lead:len(hunk) - drop_tail]
+            old = [h[1:] for h in core if h[0] in " -"]
+            new = [h[1:] for h in core if h[0] in " +"]
+            if not old or not any(len(o.strip()) >= 8 for o in old):
+                continue
+            found = _count_all(lines, old)
+            if len(found) == 1:
+                return found[0], old, new
+    return -1, [], []
+
+
+def _nearest_region(lines: list[str], old: list[str], width: int = 14) -> str:
+    """The base-file lines most like the hunk's context, so a repair can quote the real code (models often
+    reconstruct context from memory when a file is longer than their prompt excerpt)."""
+    import difflib
+
+    probe = [line.strip() for line in old if line.strip()]
+    if not probe or not lines:
+        return ""
+    best, best_score = 0, -1.0
+    stripped = [line.strip() for line in lines]
+    for start in range(0, max(1, len(lines) - len(old) + 1)):
+        window = stripped[start:start + len(old)]
+        score = difflib.SequenceMatcher(None, "\n".join(probe), "\n".join(w for w in window if w)).ratio()
+        if score > best_score:
+            best, best_score = start, score
+    lo, hi = max(0, best - 3), min(len(lines), best + len(old) + 3)
+    region = "\n".join(f"{n + 1:5d}| {lines[n]}" for n in range(lo, hi))
+    return f"\nThe closest region of the actual base file (lines {lo + 1}-{hi}; copy context lines exactly):\n{region}"
+
+
 def _apply_hunks(text: str, hunks: list[list[str]], path: str) -> str:
     lines = text.split("\n")
     trailing_newline = text.endswith("\n")
@@ -110,9 +160,14 @@ def _apply_hunks(text: str, hunks: list[list[str]], path: str) -> str:
         old = [h[1:] for h in hunk if h[0] in " -"]
         new = [h[1:] for h in hunk if h[0] in " +"]
         at = _find(lines, old, cursor) if old else len(lines)
+        if at < 0:  # GNU patch-style fuzz: drop wrong leading/trailing context lines, never removed lines
+            at, hunk_old, hunk_new = _fuzzy(lines, hunk, cursor)
+            if at >= 0:
+                old, new = hunk_old, hunk_new
         if at < 0:
             excerpt = "\n".join(hunk[:6])
-            raise PatchError(f"{path}: hunk {number} does not match the base file:\n{excerpt}")
+            raise PatchError(f"{path}: hunk {number} does not match the base file:\n{excerpt}"
+                             + _nearest_region(lines, old))
         lines[at:at + len(old)] = new
         cursor = at + len(new)
     return "\n".join(lines) + ("\n" if trailing_newline or not text else "")
@@ -287,6 +342,9 @@ def parse_draft(text: str, base: Path, contract_names: list[str], work: Path,
     except (ValueError, json.JSONDecodeError) as exc:
         raise DraftError([f"the response is not one valid JSON object: {exc}"]) from exc
     try:
+        for prose in ("notes", "repair_reason"):  # free-text fields: models sometimes return a list of lines
+            if isinstance(data.get(prose), list):
+                data[prose] = "\n".join(str(x) for x in data[prose])
         draft = Draft.model_validate({k: v for k, v in data.items() if k in Draft.model_fields})
     except ValidationError as exc:
         raise DraftError([f"the JSON does not match the schema: {exc.errors()[:5]}"]) from exc

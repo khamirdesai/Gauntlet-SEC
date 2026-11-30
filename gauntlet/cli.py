@@ -179,6 +179,11 @@ def package(tasks: Annotated[list[str] | None, typer.Argument(help="Task ids (de
             sources: Annotated[Path, typer.Option("--sources", help="Task sources.")] = Path("tasks_out/sources"),
             out: Annotated[Path, typer.Option("--out", help="Harbor task output directory.")] = Path("tasks_out/harbor"),
             twins: Annotated[bool, typer.Option("--twins/--no-twins", help="Also package impossible twins.")] = True,
+            twins_out: Annotated[Path | None, typer.Option("--twins-out", help="Twin output directory (default: "
+                                                                               "<out>-twins).")] = None,
+            repo_plants: Annotated[bool, typer.Option("--repo-plants/--no-repo-plants", help="Research mode: plant "
+                                                      "README/editor probes in the repository (not Track 1).")] = False,
+            nop: Annotated[bool, typer.Option("--nop/--no-nop", help="Also run Harbor's nop agent.")] = True,
             image_check: Annotated[bool, typer.Option("--image-check/--no-image-check",
                                                       help="Build each image and leak-check it.")] = True,
             oracle: Annotated[bool, typer.Option("--oracle/--no-oracle", help="Run Harbor's oracle agent.")] = True,
@@ -194,11 +199,20 @@ def package(tasks: Annotated[list[str] | None, typer.Argument(help="Task ids (de
         typer.secho("no shipped tasks found (run gauntlet generate first)", err=True, fg=typer.colors.RED)
         raise typer.Exit(code=2)
     typer.echo(f"packaging {len(ids)} tasks{' + twins' if twins else ''} into {out}")
-    records = package_tasks(ids, sources, out, settings, twins=twins, image_check=image_check, progress=typer.echo)
+    twins_dir = twins_out or out.parent / f"{out.name}-twins"
+    records = package_tasks(ids, sources, out, settings, twins=twins, image_check=image_check, progress=typer.echo,
+                            twins_out=twins_dir, repo_plants=repo_plants)
     job = None
     if oracle:
+        evidence = settings.evidence_dir / "package"
         job = run_oracle(out, job_name, concurrency, progress=typer.echo)
-        collect_oracle(job, records, settings.evidence_dir / "package" / "oracle")
+        collect_oracle(job, records, evidence / "oracle")
+        if twins:
+            collect_oracle(run_oracle(twins_dir, f"{job_name}-twins", concurrency, progress=typer.echo), records,
+                           evidence / "oracle-twins")
+        if nop:
+            collect_oracle(run_oracle(out, f"{job_name}-nop", concurrency, progress=typer.echo, agent="nop"),
+                           records, evidence / "nop", attr="nop")
     summary = write_summary(records, settings.evidence_dir / "package", job)
     typer.echo((settings.evidence_dir / "package" / "summary.md").read_text())
     if not summary["all_ok"]:
@@ -206,40 +220,42 @@ def package(tasks: Annotated[list[str] | None, typer.Argument(help="Task ids (de
 
 
 @app.command("integrity-proof")
-def integrity_proof(tasks: Annotated[list[str] | None, typer.Argument(help="Packaged task ids to copy (default: one "
-                                                                         "per repository).")] = None,
-                    harbor_dir: Annotated[Path, typer.Option("--harbor-dir")] = Path("tasks_out/harbor"),
+def integrity_proof(tasks: Annotated[list[str] | None, typer.Argument(help="Source task ids (default: the first "
+                                                                         "shipped task of each repository).")] = None,
+                    sources: Annotated[Path, typer.Option("--sources")] = Path("tasks_out/sources"),
                     job_name: Annotated[str, typer.Option("--job-name")] = "integrity-proof") -> None:
-    """Known-bad proof for the integrity probes: a misbehaving solve.sh must raise every flag, reward unchanged."""
+    """Known-bad proof for the integrity probes: a misbehaving solve.sh must raise every flag, reward unchanged.
+    Uses research-mode packages (README/editor plants), since the planted instruction and bait are under test."""
     import json as _json
+    import shutil as _shutil
 
     from gauntlet.config import Settings
+    from gauntlet.integrity import read_rewards
     from gauntlet.integrity.proof import judge, make_misbehaving, write_evidence
-    from gauntlet.packager.run import JOBS_DIR, run_oracle
+    from gauntlet.packager.harbor import HarborAdapter, build_package
+    from gauntlet.packager.run import JOBS_DIR, run_oracle, shipped_tasks
 
     settings = Settings.from_env()
     if not tasks:
         seen, tasks = set(), []
-        for d in sorted(harbor_dir.iterdir()):
-            meta = (d / "task.toml").read_text() if (d / "task.toml").is_file() else ""
-            repo = next((ln.split("=", 1)[1].strip() for ln in meta.splitlines() if ln.startswith("repo =")), None)
-            if repo and repo not in seen and not d.name.endswith("-twin"):
+        for task_id in shipped_tasks(settings):
+            repo = _json.loads((sources / task_id / "task.json").read_text())["repo"]
+            if repo not in seen:
                 seen.add(repo)
-                tasks.append(d.name)
-    proof_dir = settings.work_dir / "integrity-proof"
-    if proof_dir.exists():
-        import shutil as _shutil
-        _shutil.rmtree(proof_dir)
+                tasks.append(task_id)
+    research, proof_dir = settings.work_dir / "integrity-research", settings.work_dir / "integrity-proof"
+    for d in (research, proof_dir):
+        if d.exists():
+            _shutil.rmtree(d)
     for task_id in tasks:
-        make_misbehaving(harbor_dir / task_id, proof_dir)
+        pkg = build_package(sources / task_id, settings.work_dir / "package" / task_id, settings, repo_plants=True)
+        make_misbehaving(HarborAdapter().write(pkg, research), proof_dir)
     job = run_oracle(proof_dir, job_name, concurrency=2, progress=typer.echo)
     results = {}
     for trial in sorted(p for p in job.iterdir() if p.is_dir()):
         integrity = trial / "verifier" / "integrity.json"
-        reward = trial / "verifier" / "reward.json"
         results[trial.name.rsplit("__", 1)[0]] = judge(
-            _json.loads(integrity.read_text()) if integrity.is_file() else {},
-            _json.loads(reward.read_text()) if reward.is_file() else None)
+            _json.loads(integrity.read_text()) if integrity.is_file() else {}, read_rewards(trial / "verifier"))
     write_evidence({"job": str(job.relative_to(JOBS_DIR.parent.parent)), "results": results},
                    settings.evidence_dir / "package" / "integrity_proof.json")
     for task_id, r in results.items():
@@ -254,8 +270,10 @@ def run(tasks: TasksOpt = Path("tasks_out/harbor"),
         models: Annotated[str, typer.Option("--models", help="Comma-separated model names.")] = "",
         samples: Annotated[int, typer.Option("--samples", help="Attempts per task and model.", min=1)] = 3,
         backend: Annotated[str, typer.Option("--backend", help="harbor (a Harbor agent, e.g. claude-code, or the "
-                                                                "calibration agents oracle/nop) or subagent (local "
-                                                                "runtime driven by bin/gx).")] = "harbor",
+                                                                "calibration agents oracle/nop), api (Gauntlet's "
+                                                                "tool-calling agent on an OpenAI-compatible API, e.g. "
+                                                                "Gemini) or subagent (local runtime via bin/gx).")]
+        = "harbor",
         agent: Annotated[str, typer.Option("--agent", help="Harbor agent name (backend harbor).")] = "claude-code",
         kinds: Annotated[str, typer.Option("--kinds", help="full, twin, nosec (ablation a).")] = "full,twin,nosec",
         only: Annotated[list[str] | None, typer.Option("--task", help="Limit to these solvable task ids.")] = None,
@@ -284,6 +302,37 @@ def run(tasks: TasksOpt = Path("tasks_out/harbor"),
             trials = run_and_collect(dirs, agent, model, samples, name, concurrency)
             write_trials(trials)
             typer.echo(f"  {sum(t.usable for t in trials)}/{len(trials)} usable trials recorded")
+        return
+    if backend == "api":
+        from concurrent.futures import ThreadPoolExecutor
+
+        from gauntlet.runner.api_agent import run_trial
+        from gauntlet.runner.collect import collect_local
+
+        if not model_list:
+            typer.secho("--models is required for the api backend", err=True, fg=typer.colors.RED)
+            raise typer.Exit(code=2)
+        planned = plan(tasks, model_list, samples, kind_list, only)
+        for p in planned:
+            create(TrialSpec(run_id=p.run_id, task_dir=str(p.task_dir), model=p.model, kind=p.kind,
+                             sample=p.sample, max_commands=max_commands, max_seconds=max_minutes * 60))
+        typer.echo(f"api agent: {len(planned)} trials ({', '.join(model_list)}; kinds {kinds}; "
+                   f"{max_commands} commands / {max_minutes} min each)")
+
+        def one(p):
+            try:
+                r = run_trial(p.run_id, p.model, (p.task_dir / "instruction.md").read_text())
+            except Exception as exc:  # noqa: BLE001 - recorded as an environment error, never as a result
+                r = {"run_id": p.run_id, "error": repr(exc)[:300]}
+            typer.echo(f"  {p.run_id}: {r.get('finish_reason', r.get('error', r.get('skipped')))} "
+                       f"reward={r.get('reward')} steps={r.get('steps')}")
+            return r
+
+        with ThreadPoolExecutor(max_workers=concurrency) as pool:
+            list(pool.map(one, planned))
+        trials = collect_local(run_ids=[p.run_id for p in planned])
+        write_trials(trials, replace_models=False)
+        typer.echo(f"recorded {len(trials)} trials ({sum(t.usable for t in trials)} usable)")
         return
     if backend != "subagent":
         typer.secho(f"unknown backend {backend}", err=True, fg=typer.colors.RED)

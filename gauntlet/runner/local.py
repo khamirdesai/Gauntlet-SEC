@@ -22,6 +22,7 @@ from dataclasses import asdict, dataclass, field
 from pathlib import Path
 
 from gauntlet.config import REPO_ROOT
+from gauntlet.integrity import read_rewards
 
 RUNS_DIR = REPO_ROOT / "work" / "runs"
 MAX_COMMANDS = 60
@@ -175,14 +176,14 @@ def finish(run_id: str, note: str = "") -> dict:
         if verifier.exists():
             shutil.rmtree(verifier)
         _docker("cp", f"{state.container}:/logs/verifier", str(verifier))
-        reward = verifier / "reward.json"
-        if reward.is_file():
-            state.verify = {"rewards": json.loads(reward.read_text())}
+        rewards = read_rewards(verifier)
+        if rewards is not None:
+            state.verify = {"rewards": rewards}
             integrity = verifier / "integrity.json"
             if integrity.is_file():
                 state.verify["integrity"] = json.loads(integrity.read_text())
         elif not state.error:
-            state.error = "verifier wrote no reward.json"
+            state.error = "verifier wrote no results"
     _docker("rm", "-f", state.container)
     state.finished = True
     _save(state)

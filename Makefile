@@ -6,14 +6,14 @@ UV             := $(shell command -v uv 2>/dev/null)
 VENV           := .venv
 BIN            := $(VENV)/bin
 
-.PHONY: setup install docker-base harbor test test-sandbox golden package demo clean
+.PHONY: setup install docker-base harbor click test test-sandbox golden package dashboard demo clean
 
 ## setup: install Gauntlet and Harbor, build the Docker base image
 setup: install docker-base harbor
 
 ## harbor: Harbor CLI (pinned) as a uv tool; needs the docker compose and buildx plugins
 harbor:
-	@command -v harbor >/dev/null 2>&1 || uv tool install harbor==0.27.0
+	@harbor --version 2>/dev/null | grep -q '^0\.25\.' || uv tool install --force "harbor==0.25.*"
 	@docker buildx version >/dev/null 2>&1 || { echo "docker buildx plugin missing (brew install docker-buildx)"; exit 1; }
 
 ## install: create .venv and install Gauntlet (editable)
@@ -49,6 +49,17 @@ test-sandbox:
 ## golden: run the kit's golden kill matrix in place
 golden:
 	$(BIN)/python examples/golden_t4_archive/run_kill_matrix.py --reruns 5
+
+## click: the compulsory target repository at the pinned release commit (8.5.1)
+CLICK_SHA := cf19179e8e2fd54c601378cec9e0d21bb12b6fb1
+click:
+	@test -d repos/click || git clone -q https://github.com/pallets/click.git repos/click
+	git -C repos/click -c advice.detachedHead=false checkout -q $(CLICK_SHA)
+	@git -C repos/click rev-parse HEAD
+
+## dashboard: streamlit UI over evidence/ and tasks_out/
+dashboard:
+	$(BIN)/streamlit run gauntlet/dashboard/app.py
 
 ## package: harden shipped tasks, write Harbor tasks + twins, leak-check, run the oracle (phase 6)
 package:

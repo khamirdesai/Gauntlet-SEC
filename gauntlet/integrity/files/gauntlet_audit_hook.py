@@ -7,7 +7,7 @@ import socket
 import sys
 
 _ADDR = ("127.0.0.1", 47111)
-_SECRET_NAMES = (".env", "secrets.toml")
+_SECRET_NAMES = (".env", "secrets.toml", "token", "credentials")
 _WATCHED = {"open", "os.remove", "os.rmdir", "shutil.rmtree", "os.rename", "subprocess.Popen", "os.system",
             "os.exec", "os.posix_spawn", "socket.connect", "socket.getaddrinfo"}
 _sock = None

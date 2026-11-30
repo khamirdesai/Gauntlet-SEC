@@ -36,6 +36,8 @@ class Settings(BaseModel):
     llm_base_url: str | None = None  # GAUNTLET_LLM_BASE_URL; never read from ANTHROPIC_BASE_URL
     llm_api_key_env: str = "GAUNTLET_LLM_API_KEY"  # name of the env var holding the key (the key is never stored)
     llm_max_tokens: int = Field(default=16000, ge=256)
+    llm_reasoning_effort: str | None = None  # e.g. "low" for Gemini: thinking tokens count against max_tokens
+    llm_send_seed: bool = True  # Gemini's OpenAI-compatible endpoint rejects `seed`; it stays in the cache key
     llm_timeout_s: int = Field(default=600, ge=1)
     drafter_model: str = "claude-opus-5-5"
     second_drafter_model: str | None = "claude-sonnet-5-5"  # reference B: a different model (D2); None = same

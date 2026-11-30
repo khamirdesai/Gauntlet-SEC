@@ -67,6 +67,14 @@ def image_slug(name: str) -> str:
     return slug or "repo"
 
 
+PIP_GROUPS = "pip>=25.1"  # `pip install --group` (PEP 735 dependency groups) needs pip 25.1
+
+
+def pip_prefix(install_cmd: str) -> str:
+    """Upgrade pip first when the install command uses dependency groups (found on pallets/click, phase 8)."""
+    return f'pip install -q "{PIP_GROUPS}" && ' if "--group" in install_cmd else ""
+
+
 def docker_available() -> bool:
     try:
         return subprocess.run(["docker", "info"], capture_output=True, timeout=20).returncode == 0
@@ -115,7 +123,7 @@ class DockerEnvironment:
                  "COPY --chown=agent:agent repo/ /repo/",
                  f"COPY {PLUGIN.name} {PROBE.name} /opt/gauntlet/"]
         if self.install_cmd:
-            lines.append(f"RUN cd /repo && {self.install_cmd}")
+            lines.append(f"RUN cd /repo && {pip_prefix(self.install_cmd)}{self.install_cmd}")
         (context / "Dockerfile").write_text("\n".join(lines) + "\n")
         proc = _run(["docker", "build", "-t", self.image, str(context)], timeout=self.build_timeout)
         if proc.returncode != 0:

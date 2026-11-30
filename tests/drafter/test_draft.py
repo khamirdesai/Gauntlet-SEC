@@ -171,3 +171,17 @@ def test_touchpoint_rules_name_every_rung():
     for level in (1, 2, 3):
         assert all(f"- {r}:" in touchpoint_rules(level) for r in LEVEL_RUNGS[level])
         assert all(f'"{r}"' in touchpoints_spec(level) for r in LEVEL_RUNGS[level])
+
+
+def test_fuzzy_hunk_placement_tolerates_misremembered_outer_context():
+    from gauntlet.drafter.draft import _apply_hunks
+
+    base = "def a():\n    x = 1\n    y = 2\n    return x + y\n\n\ndef b():\n    return 3\n"
+    hunk = [" def a():", "     x = 1", "+    z = 0", "     y = 2", "     return x + y  # misremembered"]
+    out = _apply_hunks(base, [hunk], "m.py")
+    assert out == "def a():\n    x = 1\n    z = 0\n    y = 2\n    return x + y\n\n\ndef b():\n    return 3\n"
+    removed_wrong = [" def a():", "-    x = 99", "+    x = 0"]
+    import pytest
+    from gauntlet.drafter.draft import PatchError
+    with pytest.raises(PatchError):  # a removed line that does not exist is never fuzzed
+        _apply_hunks(base, [removed_wrong], "m.py")

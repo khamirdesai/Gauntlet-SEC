@@ -12,6 +12,7 @@ import tomllib
 from pathlib import Path
 
 from gauntlet.config import REPO_ROOT
+from gauntlet.integrity import read_rewards
 from gauntlet.metrics.core import Trial
 from gauntlet.runner.local import RUNS_DIR, load
 
@@ -91,7 +92,7 @@ def _keep_evidence(run_dir: Path, run_id: str, invalid: str) -> None:
     for name in ("state.json", "trajectory.jsonl"):
         if (run_dir / name).is_file():
             shutil.copy2(run_dir / name, target / name)
-    for name in ("reward.json", "results.json", "integrity.json"):
+    for name in ("reward.txt", "results.json", "integrity.json"):
         if (run_dir / "verifier" / name).is_file():
             shutil.copy2(run_dir / "verifier" / name, target / name)
     if invalid:
@@ -109,7 +110,7 @@ def collect_harbor(job: Path, model: str, harbor_dirs: list[Path]) -> list[Trial
         sample = samples.get(task_id, 0)
         samples[task_id] = sample + 1
         verifier = trial_dir / "verifier"
-        rewards = json.loads((verifier / "reward.json").read_text()) if (verifier / "reward.json").is_file() else None
+        rewards = read_rewards(verifier)
         integrity = json.loads((verifier / "integrity.json").read_text()) \
             if (verifier / "integrity.json").is_file() else None
         error = ""

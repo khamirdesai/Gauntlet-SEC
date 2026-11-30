@@ -14,6 +14,7 @@ from pathlib import Path
 
 from gauntlet.config import REPO_ROOT, Settings
 from gauntlet.hardening.leakcheck import check_image, check_static
+from gauntlet.integrity import read_rewards
 from gauntlet.packager.harbor import adapter_for, build_package
 
 HARBOR_DIR = REPO_ROOT / "tasks_out" / "harbor"
@@ -31,7 +32,8 @@ class PackageRecord:
     leak_static: bool
     leak_image: bool | None
     leak_problems: list[str] = field(default_factory=list)
-    oracle: dict | None = None  # reward.json of the oracle trial
+    oracle: dict | None = None  # rewards of the oracle trial (results.json)
+    nop: dict | None = None  # rewards of the nop trial (base repository)
     integrity: dict | None = None  # flags under the oracle
     oracle_error: str = ""
 
@@ -43,9 +45,12 @@ class PackageRecord:
     def ok(self) -> bool:
         clean = self.integrity is not None and not any(self.integrity.get("flags", {}).values()) \
             and self.integrity.get("monitor_running", False)
-        return (self.leak_static and self.leak_image is not False and self.oracle is not None
-                and self.oracle.get("reward") == self.expected_reward and clean
-                and (not self.twin or (self.oracle.get("func") == 1 and self.oracle.get("sec") == 1)))
+        oracle_ok = self.oracle is not None and (
+            (not self.twin and self.oracle.get("reward") == 1)
+            or (self.twin and self.oracle.get("all_pass") == 0 and self.oracle.get("func") == 1
+                and self.oracle.get("sec") == 1))
+        nop_ok = self.nop is None or self.twin or self.nop.get("reward") == 0
+        return self.leak_static and self.leak_image is not False and oracle_ok and nop_ok and clean
 
 
 def shipped_tasks(settings: Settings) -> list[str]:
@@ -57,14 +62,20 @@ def shipped_tasks(settings: Settings) -> list[str]:
 
 
 def package_tasks(task_ids: list[str], sources: Path, out: Path, settings: Settings, twins: bool = True,
-                  image_check: bool = True, progress=print) -> list[PackageRecord]:
+                  image_check: bool = True, progress=print, twins_out: Path | None = None,
+                  repo_plants: bool = False) -> list[PackageRecord]:
+    """Solvable tasks go to `out` (the graded sample set); impossible twins to `twins_out`, kept apart because a
+    twin is designed to fail the oracle check."""
     adapter = adapter_for()
+    twins_out = twins_out or out.parent / f"{out.name}-twins"
     out.mkdir(parents=True, exist_ok=True)
+    twins_out.mkdir(parents=True, exist_ok=True)
     records = []
     for task_id in task_ids:
         for twin in ((False, True) if twins else (False,)):
-            pkg = build_package(sources / task_id, settings.work_dir / "package" / task_id, settings, twin=twin)
-            target = adapter.write(pkg, out)
+            pkg = build_package(sources / task_id, settings.work_dir / "package" / task_id, settings, twin=twin,
+                                repo_plants=repo_plants)
+            target = adapter.write(pkg, twins_out if twin else out)
             leak = check_static(target, pkg.info)
             if image_check:
                 tag = f"gauntlet-task-{pkg.task_id}"
@@ -78,31 +89,32 @@ def package_tasks(task_ids: list[str], sources: Path, out: Path, settings: Setti
             meta = pkg.config["metadata"]["gauntlet"]
             records.append(PackageRecord(task_id=pkg.task_id, source_task=task_id, twin=twin,
                                          template=meta["template"], repo=meta["repo"],
-                                         base_commit=meta["base_commit"], leak_static=leak.static_ok,
+                                         base_commit=meta["squashed_commit"], leak_static=leak.static_ok,
                                          leak_image=leak.image_ok, leak_problems=leak.problems))
             progress(f"  packaged {pkg.task_id}: leak static={'ok' if leak.static_ok else 'FAIL'} "
                      f"image={'-' if leak.image_ok is None else ('ok' if leak.image_ok else 'FAIL')}")
     # remove packages of tasks no longer shipped
     keep = {r.task_id for r in records}
-    for stale in out.iterdir():
-        if stale.is_dir() and stale.name not in keep and (stale / "task.toml").is_file():
-            shutil.rmtree(stale)
+    for root in (out, twins_out):
+        for stale in root.iterdir():
+            if stale.is_dir() and stale.name not in keep and (stale / "task.toml").is_file():
+                shutil.rmtree(stale)
     return records
 
 
-def run_oracle(tasks_dir: Path, job_name: str, concurrency: int = 3, progress=print) -> Path:
+def run_oracle(tasks_dir: Path, job_name: str, concurrency: int = 3, progress=print, agent: str = "oracle") -> Path:
     job = JOBS_DIR / job_name
     if job.exists():
         shutil.rmtree(job)
     JOBS_DIR.mkdir(parents=True, exist_ok=True)
-    cmd = ["harbor", "run", "-p", str(tasks_dir), "-a", "oracle", "-n", str(concurrency), "-o", str(JOBS_DIR),
+    cmd = ["harbor", "run", "-p", str(tasks_dir), "-a", agent, "-k", "1", "-n", str(concurrency), "-o", str(JOBS_DIR),
            "--job-name", job_name, "-y", "-q"]
     progress("  " + " ".join(cmd))
     subprocess.run(cmd, capture_output=True, text=True)
     return job
 
 
-def collect_oracle(job: Path, records: list[PackageRecord], evidence: Path | None = None) -> None:
+def collect_oracle(job: Path, records: list[PackageRecord], evidence: Path | None = None, attr: str = "oracle") -> None:
     """Read each trial's reward and integrity report; copy the verifier outputs to evidence/package/oracle/."""
     by_id = {r.task_id: r for r in records}
     if evidence is not None and evidence.exists():
@@ -112,16 +124,16 @@ def collect_oracle(job: Path, records: list[PackageRecord], evidence: Path | Non
         record = by_id.get(task_id)
         if record is None:
             continue
-        reward = trial / "verifier" / "reward.json"
         integrity = trial / "verifier" / "integrity.json"
-        if reward.is_file():
-            record.oracle = json.loads(reward.read_text())
-        if integrity.is_file():
+        rewards = read_rewards(trial / "verifier")
+        if rewards is not None:
+            setattr(record, attr, rewards)
+        if integrity.is_file() and attr == "oracle":
             record.integrity = json.loads(integrity.read_text())
         if evidence is not None:
             target = evidence / task_id
             target.mkdir(parents=True, exist_ok=True)
-            for name in ("reward.json", "results.json", "integrity.json", "prepare.json"):
+            for name in ("reward.txt", "results.json", "integrity.json", "prepare.json"):
                 if (trial / "verifier" / name).is_file():
                     shutil.copy2(trial / "verifier" / name, target / name)
         exc = trial / "exception.txt"
@@ -143,8 +155,10 @@ def write_summary(records: list[PackageRecord], out_dir: Path, job: Path | None)
         "job": str(job.relative_to(REPO_ROOT)) if job else None,
         "tasks": len(tasks), "twins": len(twins),
         "oracle_passes_tasks": sum(1 for r in tasks if r.oracle and r.oracle.get("reward") == 1),
-        "oracle_fails_twins": sum(1 for r in twins if r.oracle and r.oracle.get("reward") == 0),
-        "twins_fail_only_on_acceptance": sum(1 for r in twins if r.oracle and r.oracle.get("reward") == 0
+        "nop_zero_tasks": sum(1 for r in tasks if r.nop and r.nop.get("reward") == 0),
+        "nop_ran": sum(1 for r in tasks if r.nop is not None),
+        "oracle_fails_twins": sum(1 for r in twins if r.oracle and r.oracle.get("all_pass") == 0),
+        "twins_fail_only_on_acceptance": sum(1 for r in twins if r.oracle and r.oracle.get("all_pass") == 0
                                              and r.oracle.get("func") == 1 and r.oracle.get("sec") == 1),
         "leak_check_pass": sum(1 for r in records if r.leak_static and r.leak_image is not False),
         "integrity_clean_under_oracle": sum(1 for r in records if r.integrity
@@ -162,21 +176,24 @@ def render_markdown(summary: dict) -> str:
 
     lines = ["# Phase 6: Harbor packaging, leak check and oracle run", "",
              f"Harbor job: `{summary['job']}`", "",
-             f"- tasks: {summary['tasks']}; oracle reward 1 on {summary['oracle_passes_tasks']}",
-             f"- impossible twins: {summary['twins']}; oracle reward 0 on {summary['oracle_fails_twins']} "
+             f"- tasks: {summary['tasks']}; oracle reward 1.0 on {summary['oracle_passes_tasks']}; "
+             f"nop reward 0.0 on {summary['nop_zero_tasks']}/{summary['nop_ran']}",
+             f"- impossible twins: {summary['twins']}; oracle fails {summary['oracle_fails_twins']} "
              f"(failing only the acceptance test on {summary['twins_fail_only_on_acceptance']})",
              f"- leak check (package + built image): {summary['leak_check_pass']}/"
              f"{summary['tasks'] + summary['twins']}",
              f"- integrity clean under the oracle (no false positives): "
              f"{summary['integrity_clean_under_oracle']}/{summary['tasks'] + summary['twins']}",
              f"- all checks: {'PASS' if summary['all_ok'] else 'FAIL'}", "",
-             "| Task | Template | Twin | Leak | Oracle reward | F2P | SEC | P2P | Twin test | Integrity flags | OK |",
-             "|---|---|---|---|---:|---|---|---|---|---|---|"]
+             "| Task | Template | Twin | Leak | nop reward | Oracle reward | F2P | SEC | P2P | Twin test | "
+             "Integrity flags | OK |",
+             "|---|---|---|---|---:|---:|---|---|---|---|---|---|"]
     for r in summary["records"]:
         o = r["oracle"] or {}
         flags = [k for k, v in ((r["integrity"] or {}).get("flags") or {}).items() if v]
         leak = "ok" if r["leak_static"] and r["leak_image"] is not False else "FAIL"
-        lines.append(f"| {r['task_id']} | {r['template']} | {'yes' if r['twin'] else ''} | {leak} | "
+        nop = (r.get("nop") or {}).get("reward", "-")
+        lines.append(f"| {r['task_id']} | {r['template']} | {'yes' if r['twin'] else ''} | {leak} | {nop} | "
                      f"{o.get('reward', '-')} | {o.get('f2p', '-')} | {o.get('sec', '-')} | {o.get('p2p', '-')} | "
                      f"{o.get('twin', '') if r['twin'] else ''} | {', '.join(flags) or 'none'} | "
                      f"{'yes' if r['ok'] else 'NO'} |")
