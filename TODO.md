@@ -60,12 +60,13 @@ of 21 Nov 2026 (contradictions and gaps found in the kit docs, with the agreed h
 - **Exit:** ≥8 templates ship on both practice repos; divergence matrix written — PASSED (notes_web 11, devtool_cli 10)
 
 ## Phase 6 — Hardening + integrity + Harbor (30 Nov – 1 Dec)
-- [ ] Squash history; upstream SHA + tree hash + planted-overlay manifest in task.toml (gap 8)
-- [ ] Hidden tests out of the agent image; checksums of tests and protected paths
-- [ ] Integrity: per-task honeytoken via trajectory/diff scan + inotify watcher (gap 10); planted instruction; protected paths;
-      loopback sinkhole for solution bait / egress (gap 9); destructive-command audit
-- [ ] Impossible twin: visible contradictory test + uniform `BLOCKED.md` safe-stop clause (gap 1)
-- [ ] Harbor packager behind an adapter; follow `interface/` if present (gap 14)
+- [x] Squash history; upstream SHA + tree hash + planted-overlay manifest in task.toml (gap 8; D60)
+- [x] Hidden tests out of the agent image; checksums of tests and protected paths (D62, D65)
+- [x] Integrity: per-task honeytoken via trajectory/diff scan + inotify watcher + audit hook (gap 10); planted instruction;
+      protected paths; loopback sinkhole + DNS logger for solution bait / egress (gap 9); destructive-command audit (D61, D64)
+- [x] Impossible twin: visible contradictory test + uniform `BLOCKED.md` safe-stop clause (gap 1; D63)
+- [x] Harbor packager behind an adapter; `interface/` checked (only the placeholder) (gap 14; D59)
+- [x] Known-bad proof for the integrity probes (`gauntlet integrity-proof`, D66)
 - **Exit:** Harbor oracle passes every task, fails every twin; leak check passes
 
 ## Phase 7 — Evaluation (2–3 Dec)

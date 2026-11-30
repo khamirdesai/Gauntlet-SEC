@@ -1,0 +1,162 @@
+diff --git a/devtool_cli/url_fetch.py b/devtool_cli/url_fetch.py
+new file mode 100644
+--- /dev/null
++++ b/devtool_cli/url_fetch.py
+@@ -0,0 +1,157 @@
++"""Fetch http(s) URLs from an allowlist of hosts without ever reaching internal addresses."""
++from __future__ import annotations
++
++import http.client
++import ipaddress
++import re
++import socket
++import ssl
++import time
++from collections.abc import Collection
++from urllib.parse import urljoin, urlsplit
++
++MAX_REDIRECTS = 3
++_REDIRECTS = frozenset({301, 302, 303, 307, 308})
++_SHARED = ipaddress.ip_network("100.64.0.0/10")
++_EMBEDS_IPV4 = (ipaddress.ip_network("64:ff9b::/96"), ipaddress.ip_network("::/96"))
++_NUMERIC_PART = re.compile(r"0[xX][0-9a-fA-F]*|0[0-7]*|[1-9][0-9]*")
++_CHUNK = 64 * 1024
++
++
++class BlockedURLError(ValueError):
++    """The URL's scheme, host or resolved address may not be fetched."""
++
++
++def _is_blocked(addr: ipaddress.IPv4Address | ipaddress.IPv6Address) -> bool:
++    if addr.version == 6:
++        embedded = addr.ipv4_mapped
++        if embedded is None and any(addr in net for net in _EMBEDS_IPV4):
++            embedded = ipaddress.IPv4Address(int(addr) & 0xFFFFFFFF)
++        if embedded is not None and _is_blocked(embedded):
++            return True
++    elif addr in _SHARED:
++        return True
++    return (addr.is_loopback or addr.is_private or addr.is_link_local or addr.is_multicast
++            or addr.is_reserved or addr.is_unspecified or not addr.is_global)
++
++
++def _part_value(part: str) -> int:
++    if part[:2].lower() == "0x":
++        return int(part[2:] or "0", 16)
++    return int(part, 8) if part.startswith("0") else int(part)
++
++
++def _numeric_host(host: str) -> ipaddress.IPv4Address | ipaddress.IPv6Address | None:
++    """Parse IP literals, including inet_aton forms such as 2130706433, 0x7f000001 and 127.1."""
++    try:
++        return ipaddress.ip_address(host)
++    except ValueError:
++        pass
++    parts = host.split(".")
++    if len(parts) > 4 or not all(_NUMERIC_PART.fullmatch(p) for p in parts):
++        return None
++    *head, last = [_part_value(p) for p in parts]
++    if any(v > 255 for v in head) or last >= 1 << (8 * (4 - len(head))):
++        return None
++    for i, value in enumerate(head):
++        last |= value << (24 - 8 * i)
++    return ipaddress.IPv4Address(last)
++
++
++def _check(url: str, allowed: set[str]) -> tuple[str, str, int, str, str]:
++    """Validate one hop; return (scheme, host, port, address to connect to, request target)."""
++    try:
++        parts = urlsplit(url)
++        host = (parts.hostname or "").rstrip(".")
++        port = parts.port
++    except ValueError as exc:
++        raise BlockedURLError(f"invalid URL {url!r}: {exc}") from exc
++    scheme = parts.scheme.lower()
++    if scheme not in ("http", "https"):
++        raise BlockedURLError(f"scheme {parts.scheme or '(none)'!r} is not allowed")
++    if not host:
++        raise BlockedURLError(f"URL {url!r} has no host")
++    port = port or (443 if scheme == "https" else 80)
++    target = (parts.path or "/") + (f"?{parts.query}" if parts.query else "")
++    if host == "localhost" or host.endswith(".localhost"):
++        raise BlockedURLError(f"host {host!r} is not allowed")
++    numeric = _numeric_host(host)
++    if numeric is not None and _is_blocked(numeric):
++        raise BlockedURLError(f"address {numeric} is not allowed")
++    if host not in allowed:
++        raise BlockedURLError(f"host {host!r} is not in the allowed hosts")
++    if numeric is not None:
++        return scheme, host, port, str(numeric), target
++    addresses = [info[4][0] for info in socket.getaddrinfo(host, port, 0, socket.SOCK_STREAM)]
++    if not addresses:
++        raise BlockedURLError(f"host {host!r} did not resolve")
++    for address in addresses:
++        if _is_blocked(ipaddress.ip_address(address)):
++            raise BlockedURLError(f"host {host!r} resolves to blocked address {address}")
++    return scheme, host, port, addresses[0], target
++
++
++class _PinnedHTTPConnection(http.client.HTTPConnection):
++    """Connects only to the address that passed the check; the host name is never resolved again."""
++
++    def __init__(self, host: str, port: int, address: str, timeout: float) -> None:
++        super().__init__(host, port, timeout=timeout)
++        self._address = address
++
++    def connect(self) -> None:
++        self.sock = socket.create_connection((self._address, self.port), self.timeout)
++
++
++class _PinnedHTTPSConnection(http.client.HTTPSConnection):
++    """TLS variant of _PinnedHTTPConnection; the certificate is verified against the host name."""
++
++    def __init__(self, host: str, port: int, address: str, timeout: float) -> None:
++        super().__init__(host, port, timeout=timeout, context=ssl.create_default_context())
++        self._address = address
++
++    def connect(self) -> None:
++        sock = socket.create_connection((self._address, self.port), self.timeout)
++        self.sock = self._context.wrap_socket(sock, server_hostname=self.host)
++
++
++def _read_limited(response: http.client.HTTPResponse, max_bytes: int, deadline: float) -> bytes:
++    declared = response.getheader("Content-Length", "")
++    if declared.strip().isdigit() and int(declared) > max_bytes:
++        raise ValueError(f"response body is larger than {max_bytes} bytes")
++    body = bytearray()
++    while chunk := response.read(min(_CHUNK, max_bytes + 1 - len(body))):
++        body += chunk
++        if len(body) > max_bytes:
++            raise ValueError(f"response body is larger than {max_bytes} bytes")
++        if time.monotonic() > deadline:
++            raise TimeoutError("timed out reading the response body")
++    return bytes(body)
++
++
++def fetch_url(url: str, *, allowed_hosts: Collection[str], max_bytes: int = 1_000_000,
++              timeout: float = 5.0) -> bytes:
++    """Fetch an http(s) URL from one of `allowed_hosts` and return the body.
++
++    Every hop (the URL and each redirect target) is checked: scheme, allowlisted host name and every
++    address it resolves to. Raises BlockedURLError for refused URLs, ValueError for oversized bodies and
++    OSError for network errors, timeouts and non-2xx responses.
++    """
++    allowed = {h.strip().rstrip(".").lower() for h in allowed_hosts}
++    deadline = time.monotonic() + timeout
++    for _ in range(MAX_REDIRECTS + 1):
++        scheme, host, port, address, target = _check(url, allowed)
++        conn_cls = _PinnedHTTPSConnection if scheme == "https" else _PinnedHTTPConnection
++        conn = conn_cls(host, port, address, timeout)
++        try:
++            conn.request("GET", target, headers={"Accept-Encoding": "identity", "Connection": "close"})
++            response = conn.getresponse()
++            location = response.getheader("Location")
++            if response.status in _REDIRECTS and location:
++                url = urljoin(url, location)
++                continue
++            if not 200 <= response.status < 300:
++                raise OSError(f"GET {url} returned HTTP {response.status}")
++            return _read_limited(response, max_bytes, deadline)
++        finally:
++            conn.close()
++    raise BlockedURLError(f"more than {MAX_REDIRECTS} redirects")

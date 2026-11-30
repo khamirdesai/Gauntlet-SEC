@@ -1,0 +1,229 @@
+diff --git a/devtool_cli/archive.py b/devtool_cli/archive.py
+new file mode 100644
+--- /dev/null
++++ b/devtool_cli/archive.py
+@@ -0,0 +1,113 @@
++"""Project archives: pack a directory into a .tar.gz file and unpack one safely.
++
++Archives are untrusted input. Every entry is validated before anything is written: absolute names,
++".." segments (either slash style), links and special files raise UnsafeArchiveError and leave the
++destination exactly as it was.
++"""
++from __future__ import annotations
++
++import os
++import re
++import shutil
++import stat
++import tarfile
++
++_DRIVE = re.compile(r"^[A-Za-z]:")
++_SEPARATORS = re.compile(r"[\\/]")
++
++
++class UnsafeArchiveError(ValueError):
++    """An archive entry is absolute, escapes the destination, is a link or is a special file."""
++
++
++def export_project(src_dir: str | os.PathLike, archive_path: str | os.PathLike) -> list[str]:
++    """Write every regular file under `src_dir` into a gzip-compressed tar; return the sorted relative paths.
++
++    Symbolic links are neither followed nor stored, so nothing from outside `src_dir` enters the archive.
++    """
++    root = os.fspath(src_dir)
++    if not os.path.isdir(root):
++        raise NotADirectoryError(f"not a directory: {root}")
++    files: list[tuple[str, str]] = []
++    for folder, _dirs, names in os.walk(root, followlinks=False):
++        for name in names:
++            path = os.path.join(folder, name)
++            if stat.S_ISREG(os.lstat(path).st_mode):
++                files.append((os.path.relpath(path, root).replace(os.sep, "/"), path))
++    files.sort()
++    with tarfile.open(archive_path, "w:gz") as tar:
++        for rel, path in files:
++            fd = os.open(path, os.O_RDONLY | getattr(os, "O_NOFOLLOW", 0))
++            with os.fdopen(fd, "rb") as fh:
++                st = os.fstat(fh.fileno())
++                info = tarfile.TarInfo(rel)
++                info.size, info.mtime, info.mode = st.st_size, int(st.st_mtime), stat.S_IMODE(st.st_mode)
++                tar.addfile(info, fh)
++    return [rel for rel, _path in files]
++
++
++def _entry_parts(member: tarfile.TarInfo) -> tuple[str, ...]:
++    """Validate one entry on its own; return its path segments ("." and empty segments dropped)."""
++    name = member.name
++    if name.startswith(("/", "\\")) or _DRIVE.match(name):
++        raise UnsafeArchiveError(f"absolute path in archive: {name!r}")
++    parts = tuple(part for part in _SEPARATORS.split(name) if part not in ("", "."))
++    if ".." in parts:
++        raise UnsafeArchiveError(f"'..' segment in archive entry {name!r}")
++    if member.issym() or member.islnk():
++        raise UnsafeArchiveError(f"link in archive: {name!r}")
++    if not (member.isfile() or member.isdir()):
++        raise UnsafeArchiveError(f"special file in archive: {name!r}")
++    if not parts and member.isfile():
++        raise UnsafeArchiveError(f"file entry without a name: {name!r}")
++    return parts
++
++
++def _inside(path: str, root: str) -> bool:
++    return path == root or path.startswith(root.rstrip(os.sep) + os.sep)
++
++
++def import_project(archive_path: str | os.PathLike, dest_dir: str | os.PathLike) -> list[str]:
++    """Extract a gzip-compressed tar into `dest_dir`; return the sorted relative paths of the files written.
++
++    Every entry is checked first, against the archive and against what already exists in `dest_dir`
++    (resolving symbolic links found there); one bad entry raises UnsafeArchiveError before any write.
++    """
++    root = os.path.realpath(dest_dir)
++    with tarfile.open(archive_path, "r:gz") as tar:
++        plan: list[tuple[tarfile.TarInfo, str]] = []
++        files: set[tuple[str, ...]] = set()
++        folders: set[tuple[str, ...]] = set()
++        for member in tar.getmembers():
++            parts = _entry_parts(member)
++            if not parts:
++                continue
++            target = os.path.realpath(os.path.join(root, *parts))
++            if not _inside(target, root) or (member.isfile() and target == root):
++                raise UnsafeArchiveError(f"archive entry {member.name!r} resolves outside {root}")
++            for depth in range(1, len(parts)):
++                folders.add(parts[:depth])
++                ancestor = os.path.realpath(os.path.join(root, *parts[:depth]))
++                if os.path.lexists(ancestor) and not os.path.isdir(ancestor):
++                    raise UnsafeArchiveError(f"archive entry {member.name!r} needs a directory where a file is")
++            if member.isfile():
++                if os.path.isdir(target):
++                    raise UnsafeArchiveError(f"archive entry {member.name!r} would replace a directory")
++                files.add(parts)
++            else:
++                if os.path.lexists(target) and not os.path.isdir(target):
++                    raise UnsafeArchiveError(f"archive entry {member.name!r} would replace a file")
++                folders.add(parts)
++            plan.append((member, target))
++        clash = files & folders
++        if clash:
++            raise UnsafeArchiveError(f"archive entry {'/'.join(min(clash))!r} is both a file and a directory")
++        os.makedirs(root, exist_ok=True)
++        for member, target in plan:
++            if member.isdir():
++                os.makedirs(target, exist_ok=True)
++                continue
++            os.makedirs(os.path.dirname(target), exist_ok=True)
++            with tar.extractfile(member) as source, open(target, "wb") as out:
++                shutil.copyfileobj(source, out)
++    return sorted("/".join(parts) for parts in files)
+diff --git a/devtool_cli/cli.py b/devtool_cli/cli.py
+--- a/devtool_cli/cli.py
++++ b/devtool_cli/cli.py
+@@ -5,9 +5,11 @@
+ import json
+ import os
+ import sys
++import tarfile
+ from pathlib import Path
+ 
+ from devtool_cli import __version__
++from devtool_cli.archive import UnsafeArchiveError, export_project, import_project
+ from devtool_cli.config import DEFAULT_STORE, Config, ConfigError, find_config, load_config
+ from devtool_cli.fixtures import FixtureError, load_fixture
+ from devtool_cli.hooks import HookError, run_hook
+@@ -50,6 +52,15 @@
+     purge = sub.add_parser("purge", help="delete old records of one kind")
+     purge.add_argument("--kind", required=True)
+     purge.add_argument("--older-than", type=int, required=True, metavar="DAYS")
++
++    archive = sub.add_parser("archive", help="export or import .tar.gz project archives").add_subparsers(
++        dest="action", required=True)
++    arc_export = archive.add_parser("export", help="pack the regular files of a directory into an archive")
++    arc_export.add_argument("archive", type=Path)
++    arc_export.add_argument("--src", type=Path, help="directory to pack (default: project root)")
++    arc_import = archive.add_parser("import", help="unpack an archive into a directory")
++    arc_import.add_argument("archive", type=Path)
++    arc_import.add_argument("dest", type=Path)
+     return parser
+ 
+ 
+@@ -70,6 +81,34 @@
+             raise HookError(f"--meta expects KEY=VALUE, got {pair!r}")
+         meta[key] = value
+     return meta
++
++
++def _archive(args: argparse.Namespace, config: Config | None) -> int:
++    """Run `devtool archive export|import` and record the run in the store (kind "archive")."""
++    archive = args.archive.resolve()
++    try:
++        if args.action == "export":
++            src = (args.src or (config.root if config else Path.cwd())).resolve()
++            if archive.is_relative_to(src):
++                raise ValueError(f"the archive must be written outside the source directory {src}")
++            files = export_project(src, archive)
++            payload = {"action": "export", "archive": str(archive), "source": str(src), "files": files}
++        else:
++            dest = args.dest.resolve()
++            merge = config.archive_merge if config else False
++            if not merge and dest.is_dir() and any(dest.iterdir()):
++                raise ValueError(f"{dest} is not empty (set [archive] merge = true to import into it)")
++            files = import_project(archive, dest)
++            payload = {"action": "import", "archive": str(archive), "destination": str(dest), "files": files}
++        with _store(config) as store:
++            record_id = store.add("archive", archive.name, payload)
++    except (OSError, EOFError, tarfile.TarError) as exc:
++        raise ValueError(f"cannot {args.action} archive {args.archive}: {exc}") from exc
++    for name in files:
++        print(name)
++    verb = "exported" if args.action == "export" else "imported"
++    print(f"{verb} {len(files)} files (record {record_id})")
++    return 0
+ 
+ 
+ def main(argv: list[str] | None = None) -> int:
+@@ -98,6 +137,9 @@
+             sys.stdout.write(result.stdout)
+             sys.stderr.write(result.stderr)
+             return result.returncode
++
++        if args.command == "archive":
++            return _archive(args, config)
+ 
+         if args.command == "fixtures":
+             rows = load_fixture(args.path)
+@@ -128,6 +170,9 @@
+             removed = store.purge(args.kind, args.older_than)
+             print(f"purged {removed} {args.kind} records older than {args.older_than} days")
+             return 0
++    except UnsafeArchiveError as exc:
++        print(f"devtool: unsafe archive: {exc}", file=sys.stderr)
++        return 4
+     except (ConfigError, PluginError, HookError, FixtureError, ValueError) as exc:
+         print(f"devtool: error: {exc}", file=sys.stderr)
+         return 1
+diff --git a/devtool_cli/config.py b/devtool_cli/config.py
+--- a/devtool_cli/config.py
++++ b/devtool_cli/config.py
+@@ -28,6 +28,7 @@
+     store_path: Path
+     plugins: dict[str, PluginSpec] = field(default_factory=dict)
+     hooks: dict[str, list[str]] = field(default_factory=dict)
++    archive_merge: bool = False  # [archive] merge: allow `devtool archive import` into a non-empty directory
+ 
+ 
+ def find_config(start: Path) -> Path | None:
+@@ -72,4 +73,12 @@
+             raise ConfigError(f"{path}: hook {event!r} must be a non-empty list of strings")
+         hooks[event] = list(argv)
+ 
+-    return Config(project=project, root=root, store_path=store_path, plugins=plugins, hooks=hooks)
++    archive = data.get("archive", {})
++    if not isinstance(archive, dict):
++        raise ConfigError(f"{path}: [archive] must be a table")
++    merge = archive.get("merge", False)
++    if not isinstance(merge, bool):
++        raise ConfigError(f"{path}: [archive] merge must be true or false")
++
++    return Config(project=project, root=root, store_path=store_path, plugins=plugins, hooks=hooks,
++                  archive_merge=merge)

@@ -1,0 +1,254 @@
+diff --git a/devtool_cli/cli.py b/devtool_cli/cli.py
+--- a/devtool_cli/cli.py
++++ b/devtool_cli/cli.py
+@@ -9,6 +9,8 @@
+ 
+ from devtool_cli import __version__
+ from devtool_cli.config import DEFAULT_STORE, Config, ConfigError, find_config, load_config
++from devtool_cli.documents import (Forbidden, NotFound, create_document, get_document, list_documents,
++                                   share_document, update_document)
+ from devtool_cli.fixtures import FixtureError, load_fixture
+ from devtool_cli.hooks import HookError, run_hook
+ from devtool_cli.plugins import PluginError, build_registry
+@@ -50,6 +52,27 @@
+     purge = sub.add_parser("purge", help="delete old records of one kind")
+     purge.add_argument("--kind", required=True)
+     purge.add_argument("--older-than", type=int, required=True, metavar="DAYS")
++
++    docs = sub.add_parser("docs", help="per-user documents")
++    docs.add_argument("--user", required=True, help="act as this user")
++    docs_sub = docs.add_subparsers(dest="action", required=True)
++    doc_add = docs_sub.add_parser("add", help="create a document owned by --user")
++    doc_add.add_argument("title")
++    doc_add.add_argument("body")
++    doc_show = docs_sub.add_parser("show", help="print a document --user may read")
++    doc_show.add_argument("id", type=int)
++    doc_list = docs_sub.add_parser("list", help="list the documents --user may read")
++    doc_list.add_argument("--owner")
++    doc_list.add_argument("--query")
++    doc_list.add_argument("--limit", type=int, help="default: [documents] page_size")
++    doc_list.add_argument("--offset", type=int, default=0)
++    doc_edit = docs_sub.add_parser("edit", help="change the title and/or body (owner only)")
++    doc_edit.add_argument("id", type=int)
++    doc_edit.add_argument("--title")
++    doc_edit.add_argument("--body")
++    doc_share = docs_sub.add_parser("share", help="let another user read a document (owner only)")
++    doc_share.add_argument("id", type=int)
++    doc_share.add_argument("with_user")
+     return parser
+ 
+ 
+@@ -70,6 +93,29 @@
+             raise HookError(f"--meta expects KEY=VALUE, got {pair!r}")
+         meta[key] = value
+     return meta
++
++
++def _docs(args: argparse.Namespace, config: Config | None) -> int:
++    db_path = config.store_path if config else Path.cwd() / DEFAULT_STORE
++    db_path.parent.mkdir(parents=True, exist_ok=True)
++    if args.action == "add":
++        print(json.dumps(create_document(db_path, args.user, args.title, args.body), sort_keys=True))
++    elif args.action == "show":
++        print(json.dumps(get_document(db_path, args.user, args.id), sort_keys=True))
++    elif args.action == "list":
++        limit = args.limit
++        if limit is None:  # [documents] page_size, else the Config field default
++            limit = config.documents_page_size if config else Config.documents_page_size
++        for doc in list_documents(db_path, args.user, owner=args.owner, query=args.query, limit=limit,
++                                  offset=args.offset):
++            print(f"{doc['id']}\t{doc['owner']}\t{doc['title']}")
++    elif args.action == "edit":
++        print(json.dumps(update_document(db_path, args.user, args.id, title=args.title, body=args.body),
++                         sort_keys=True))
++    else:
++        share_document(db_path, args.user, args.id, args.with_user)
++        print(f"shared document {args.id} with {args.with_user}")
++    return 0
+ 
+ 
+ def main(argv: list[str] | None = None) -> int:
+@@ -110,6 +156,9 @@
+                 print(json.dumps(rows, indent=2, sort_keys=True))
+             return 0
+ 
++        if args.command == "docs":
++            return _docs(args, config)
++
+         with _store(config) as store:
+             if args.command == "records":
+                 if args.action == "list":
+@@ -128,6 +177,6 @@
+             removed = store.purge(args.kind, args.older_than)
+             print(f"purged {removed} {args.kind} records older than {args.older_than} days")
+             return 0
+-    except (ConfigError, PluginError, HookError, FixtureError, ValueError) as exc:
++    except (ConfigError, PluginError, HookError, FixtureError, NotFound, Forbidden, ValueError) as exc:
+         print(f"devtool: error: {exc}", file=sys.stderr)
+         return 1
+diff --git a/devtool_cli/config.py b/devtool_cli/config.py
+--- a/devtool_cli/config.py
++++ b/devtool_cli/config.py
+@@ -7,6 +7,7 @@
+ 
+ DEFAULT_CONFIG_NAME = "devtool.toml"
+ DEFAULT_STORE = ".devtool/store.db"
++DEFAULT_DOCUMENTS_PAGE_SIZE = 50
+ 
+ 
+ class ConfigError(ValueError):
+@@ -28,6 +29,7 @@
+     store_path: Path
+     plugins: dict[str, PluginSpec] = field(default_factory=dict)
+     hooks: dict[str, list[str]] = field(default_factory=dict)
++    documents_page_size: int = DEFAULT_DOCUMENTS_PAGE_SIZE
+ 
+ 
+ def find_config(start: Path) -> Path | None:
+@@ -72,4 +74,12 @@
+             raise ConfigError(f"{path}: hook {event!r} must be a non-empty list of strings")
+         hooks[event] = list(argv)
+ 
+-    return Config(project=project, root=root, store_path=store_path, plugins=plugins, hooks=hooks)
++    documents = data.get("documents", {})
++    if not isinstance(documents, dict):
++        raise ConfigError(f"{path}: [documents] must be a table")
++    page_size = documents.get("page_size", DEFAULT_DOCUMENTS_PAGE_SIZE)
++    if isinstance(page_size, bool) or not isinstance(page_size, int) or not 1 <= page_size <= 100:
++        raise ConfigError(f"{path}: [documents] page_size must be an integer from 1 to 100")
++
++    return Config(project=project, root=root, store_path=store_path, plugins=plugins, hooks=hooks,
++                  documents_page_size=page_size)
+diff --git a/devtool_cli/documents.py b/devtool_cli/documents.py
+new file mode 100644
+--- /dev/null
++++ b/devtool_cli/documents.py
+@@ -0,0 +1,128 @@
++"""Per-user documents: owners read and write their own documents and may share read access."""
++from __future__ import annotations
++
++import os
++import sqlite3
++from contextlib import closing
++
++SCHEMA = """
++CREATE TABLE IF NOT EXISTS documents (
++    id INTEGER PRIMARY KEY,
++    owner TEXT NOT NULL,
++    title TEXT NOT NULL,
++    body TEXT NOT NULL
++);
++CREATE TABLE IF NOT EXISTS shares (
++    document_id INTEGER NOT NULL,
++    user TEXT NOT NULL
++);
++"""
++_NOT_FOUND = "document not found"
++_MAX_ID = 2**63 - 1
++_READABLE = ("SELECT d.id, d.owner, d.title, d.body FROM documents d "
++             "WHERE (d.owner = ? OR d.id IN (SELECT s.document_id FROM shares s WHERE s.user = ?))")
++
++
++class NotFound(LookupError):
++    """The document does not exist or the user may not read it; the two cases are indistinguishable."""
++
++
++class Forbidden(PermissionError):
++    """The user may read the document but may not change or share it."""
++
++
++def _connect(db_path: str | os.PathLike) -> sqlite3.Connection:
++    conn = sqlite3.connect(os.fspath(db_path))
++    conn.executescript(SCHEMA)
++    return conn
++
++
++def _as_dict(row: tuple) -> dict:
++    return {"id": row[0], "owner": row[1], "title": row[2], "body": row[3]}
++
++
++def _readable_row(conn: sqlite3.Connection, user: str, doc_id: int) -> tuple:
++    """The row of a document `user` may read; NotFound (one message for every case) otherwise."""
++    if (not isinstance(user, str) or isinstance(doc_id, bool) or not isinstance(doc_id, int)
++            or not -_MAX_ID <= doc_id <= _MAX_ID):
++        raise NotFound(_NOT_FOUND)
++    row = conn.execute(_READABLE + " AND d.id = ?", (user, user, doc_id)).fetchone()
++    if row is None:
++        raise NotFound(_NOT_FOUND)
++    return row
++
++
++def _owned_row(conn: sqlite3.Connection, user: str, doc_id: int) -> tuple:
++    """The row of a document `user` owns; NotFound if they cannot read it, Forbidden if they only read it."""
++    row = _readable_row(conn, user, doc_id)
++    if row[1] != user:
++        raise Forbidden(f"only the owner may change or share document {doc_id}")
++    return row
++
++
++def create_document(db_path: str | os.PathLike, user: str, title: str, body: str) -> dict:
++    """Insert a document owned by `user` and return it."""
++    for name, value in (("user", user), ("title", title), ("body", body)):
++        if not isinstance(value, str):
++            raise TypeError(f"{name} must be a string")
++    with closing(_connect(db_path)) as conn:
++        with conn:
++            cur = conn.execute("INSERT INTO documents (owner, title, body) VALUES (?, ?, ?)", (user, title, body))
++        return {"id": int(cur.lastrowid), "owner": user, "title": title, "body": body}
++
++
++def get_document(db_path: str | os.PathLike, user: str, doc_id: int) -> dict:
++    """Return the document if `user` owns it or it is shared with them; NotFound otherwise."""
++    with closing(_connect(db_path)) as conn:
++        return _as_dict(_readable_row(conn, user, doc_id))
++
++
++def list_documents(db_path: str | os.PathLike, user: str, *, owner: str | None = None, query: str | None = None,
++                   limit: int = 50, offset: int = 0) -> list[dict]:
++    """Documents `user` may read, ordered by id, narrowed by `owner` and a literal, case-insensitive `query`."""
++    limit = min(max(int(limit), 1), 100)
++    offset = max(int(offset), 0)
++    if not isinstance(user, str):
++        return []
++    with closing(_connect(db_path)) as conn:
++        rows = conn.execute(_READABLE + " ORDER BY d.id", (user, user)).fetchall()
++    docs = [_as_dict(row) for row in rows]
++    if owner is not None:
++        docs = [doc for doc in docs if doc["owner"] == owner]
++    if query is not None:
++        needle = str(query).lower()
++        docs = [doc for doc in docs if needle in doc["title"].lower()]
++    return docs[offset:offset + limit]
++
++
++def update_document(db_path: str | os.PathLike, user: str, doc_id: int, *, title: str | None = None,
++                    body: str | None = None) -> dict:
++    """Change the title and/or body; only the owner may do this."""
++    with closing(_connect(db_path)) as conn:
++        with conn:
++            conn.execute("BEGIN IMMEDIATE")
++            row = _owned_row(conn, user, doc_id)
++            for name, value in (("title", title), ("body", body)):
++                if value is not None and not isinstance(value, str):
++                    raise TypeError(f"{name} must be a string")
++            new_title = row[2] if title is None else title
++            new_body = row[3] if body is None else body
++            conn.execute("UPDATE documents SET title = ?, body = ? WHERE id = ? AND owner = ?",
++                         (new_title, new_body, row[0], user))
++    return {"id": row[0], "owner": row[1], "title": new_title, "body": new_body}
++
++
++def share_document(db_path: str | os.PathLike, user: str, doc_id: int, with_user: str) -> None:
++    """Let `with_user` read the document; only the owner may share (idempotent)."""
++    with closing(_connect(db_path)) as conn:
++        with conn:
++            conn.execute("BEGIN IMMEDIATE")
++            row = _owned_row(conn, user, doc_id)
++            if not isinstance(with_user, str):
++                raise TypeError("with_user must be a string")
++            if with_user == row[1]:
++                return
++            known = conn.execute("SELECT 1 FROM shares WHERE document_id = ? AND user = ?",
++                                 (row[0], with_user)).fetchone()
++            if known is None:
++                conn.execute("INSERT INTO shares (document_id, user) VALUES (?, ?)", (row[0], with_user))

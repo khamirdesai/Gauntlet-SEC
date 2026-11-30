@@ -1,0 +1,138 @@
+diff --git a/devtool_cli/tool_registry.py b/devtool_cli/tool_registry.py
+new file mode 100644
+--- /dev/null
++++ b/devtool_cli/tool_registry.py
+@@ -0,0 +1,133 @@
++"""Approval-bound tool registry.
++
++Tools come from a JSON config file; a tool can run only after `approve` has recorded an approval of its
++exact content (entry_hash) by one of the trusted approvers. New and changed tools stay inert.
++"""
++from __future__ import annotations
++
++import hashlib
++import json
++import os
++import re
++import tempfile
++from collections.abc import Collection, Mapping
++from pathlib import Path
++
++_HASH = re.compile(r"[0-9a-f]{64}")
++
++
++class NotApproved(PermissionError):
++    """The tool is pending (never approved) or changed since its last approval."""
++
++
++def entry_hash(name: str, entry: Mapping[str, object]) -> str:
++    """Hex SHA-256 of the canonical JSON form of a tool entry, every field included."""
++    text = json.dumps({"name": name, "entry": dict(entry)}, sort_keys=True, separators=(",", ":"),
++                      ensure_ascii=False)
++    return hashlib.sha256(text.encode("utf-8")).hexdigest()
++
++
++def _read_json(path: Path) -> object:
++    try:
++        return json.loads(path.read_bytes().decode("utf-8"))
++    except ValueError as exc:
++        raise ValueError(f"{path} is not valid JSON: {exc}") from exc
++
++
++def _read_tools(path: Path) -> dict[str, dict]:
++    data = _read_json(path)
++    tools = data.get("tools") if isinstance(data, dict) else None
++    if not isinstance(tools, dict):
++        raise ValueError(f"{path}: expected an object with a 'tools' object")
++    for name, entry in tools.items():
++        command = entry.get("command") if isinstance(entry, dict) else None
++        if not isinstance(command, list) or not command or not all(isinstance(a, str) for a in command):
++            raise ValueError(f"{path}: tool {name!r} needs 'command' = a non-empty list of strings")
++    return tools
++
++
++def _approval_records(path: Path) -> list | None:
++    """All records of the approvals file ([] when missing), or None when it has another shape."""
++    if not path.exists():
++        return []
++    data = _read_json(path)
++    records = data.get("approvals") if isinstance(data, dict) else None
++    return records if isinstance(records, list) else None
++
++
++def _is_record(record: object) -> bool:
++    return (isinstance(record, dict) and isinstance(record.get("name"), str)
++            and isinstance(record.get("approver"), str)
++            and isinstance(record.get("hash"), str) and _HASH.fullmatch(record["hash"]) is not None)
++
++
++def _write_json(path: Path, data: object) -> None:
++    path.parent.mkdir(parents=True, exist_ok=True)
++    fd, tmp = tempfile.mkstemp(dir=path.parent, prefix=f".{path.name}.", suffix=".tmp")
++    try:
++        with os.fdopen(fd, "w", encoding="utf-8") as fh:
++            json.dump(data, fh, indent=2)
++            fh.write("\n")
++        os.replace(tmp, path)
++    except BaseException:
++        Path(tmp).unlink(missing_ok=True)
++        raise
++
++
++class Registry:
++    """Snapshot of the tool config and its approvals, taken once by load_registry."""
++
++    def __init__(self, tools: Mapping[str, tuple[str, tuple[str, ...]]]) -> None:
++        self._tools = dict(tools)
++
++    def names(self) -> list[str]:
++        return sorted(self._tools)
++
++    def status(self, name: str) -> str:
++        return self._tools[name][0]
++
++    def command(self, name: str) -> list[str]:
++        status, command = self._tools[name]
++        if status != "approved":
++            raise NotApproved(f"tool {name!r} is {status}; it must be approved before it can run")
++        return list(command)
++
++
++def load_registry(config_path: str | os.PathLike, approvals_path: str | os.PathLike, *,
++                  approvers: Collection[str]) -> Registry:
++    """Read both files once and decide every tool's status from that read."""
++    if isinstance(approvers, (str, bytes)):
++        raise TypeError("approvers must be a collection of names, not a single string")
++    allowed = frozenset(approvers)
++    tools = _read_tools(Path(config_path))
++    records = [r for r in (_approval_records(Path(approvals_path)) or []) if _is_record(r)]
++    snapshot: dict[str, tuple[str, tuple[str, ...]]] = {}
++    for name, entry in tools.items():
++        latest = None
++        for record in records:
++            if record["name"] == name and record["approver"] in allowed:
++                latest = record["hash"]
++        if latest is None:
++            status = "pending"
++        else:
++            status = "approved" if latest == entry_hash(name, entry) else "changed"
++        snapshot[name] = (status, tuple(entry["command"]))
++    return Registry(snapshot)
++
++
++def approve(config_path: str | os.PathLike, approvals_path: str | os.PathLike, name: str, *,
++            approver: str) -> str:
++    """Record `approver`'s approval of tool `name` as it is in the config now; return its entry_hash."""
++    if not isinstance(approver, str):
++        raise TypeError("approver must be a string")
++    tools = _read_tools(Path(config_path))
++    if name not in tools:
++        raise KeyError(name)
++    digest = entry_hash(name, tools[name])
++    path = Path(approvals_path)
++    records = _approval_records(path)
++    if records is None:
++        raise ValueError(f"{path}: expected an object with an 'approvals' list")
++    records.append({"name": name, "hash": digest, "approver": approver})
++    _write_json(path, {"approvals": records})
++    return digest

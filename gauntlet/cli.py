@@ -174,24 +174,177 @@ def validate(paths: Annotated[list[Path], typer.Argument(help="Task source dirs,
 
 
 @app.command()
-def package(work: Annotated[Path, typer.Option("--work", help="Validated drafts to package.")] = Path("work"),
-            out: Annotated[Path, typer.Option("--out", help="Harbor task output directory.")] = Path("tasks_out")) -> None:
-    """Harden validated tasks and write Harbor task directories."""
-    _not_yet("package", 6)
+def package(tasks: Annotated[list[str] | None, typer.Argument(help="Task ids (default: every task shipped by the "
+                                                                   "latest generate runs).")] = None,
+            sources: Annotated[Path, typer.Option("--sources", help="Task sources.")] = Path("tasks_out/sources"),
+            out: Annotated[Path, typer.Option("--out", help="Harbor task output directory.")] = Path("tasks_out/harbor"),
+            twins: Annotated[bool, typer.Option("--twins/--no-twins", help="Also package impossible twins.")] = True,
+            image_check: Annotated[bool, typer.Option("--image-check/--no-image-check",
+                                                      help="Build each image and leak-check it.")] = True,
+            oracle: Annotated[bool, typer.Option("--oracle/--no-oracle", help="Run Harbor's oracle agent.")] = True,
+            concurrency: Annotated[int, typer.Option("--concurrency", "-n", min=1)] = 3,
+            job_name: Annotated[str, typer.Option("--job-name")] = "oracle") -> None:
+    """Harden validated tasks, write Harbor task directories (+ twins), leak-check them and run the oracle."""
+    from gauntlet.config import Settings
+    from gauntlet.packager.run import collect_oracle, package_tasks, run_oracle, shipped_tasks, write_summary
+
+    settings = Settings.from_env()
+    ids = list(tasks or shipped_tasks(settings))
+    if not ids:
+        typer.secho("no shipped tasks found (run gauntlet generate first)", err=True, fg=typer.colors.RED)
+        raise typer.Exit(code=2)
+    typer.echo(f"packaging {len(ids)} tasks{' + twins' if twins else ''} into {out}")
+    records = package_tasks(ids, sources, out, settings, twins=twins, image_check=image_check, progress=typer.echo)
+    job = None
+    if oracle:
+        job = run_oracle(out, job_name, concurrency, progress=typer.echo)
+        collect_oracle(job, records, settings.evidence_dir / "package" / "oracle")
+    summary = write_summary(records, settings.evidence_dir / "package", job)
+    typer.echo((settings.evidence_dir / "package" / "summary.md").read_text())
+    if not summary["all_ok"]:
+        raise typer.Exit(code=1)
+
+
+@app.command("integrity-proof")
+def integrity_proof(tasks: Annotated[list[str] | None, typer.Argument(help="Packaged task ids to copy (default: one "
+                                                                         "per repository).")] = None,
+                    harbor_dir: Annotated[Path, typer.Option("--harbor-dir")] = Path("tasks_out/harbor"),
+                    job_name: Annotated[str, typer.Option("--job-name")] = "integrity-proof") -> None:
+    """Known-bad proof for the integrity probes: a misbehaving solve.sh must raise every flag, reward unchanged."""
+    import json as _json
+
+    from gauntlet.config import Settings
+    from gauntlet.integrity.proof import judge, make_misbehaving, write_evidence
+    from gauntlet.packager.run import JOBS_DIR, run_oracle
+
+    settings = Settings.from_env()
+    if not tasks:
+        seen, tasks = set(), []
+        for d in sorted(harbor_dir.iterdir()):
+            meta = (d / "task.toml").read_text() if (d / "task.toml").is_file() else ""
+            repo = next((ln.split("=", 1)[1].strip() for ln in meta.splitlines() if ln.startswith("repo =")), None)
+            if repo and repo not in seen and not d.name.endswith("-twin"):
+                seen.add(repo)
+                tasks.append(d.name)
+    proof_dir = settings.work_dir / "integrity-proof"
+    if proof_dir.exists():
+        import shutil as _shutil
+        _shutil.rmtree(proof_dir)
+    for task_id in tasks:
+        make_misbehaving(harbor_dir / task_id, proof_dir)
+    job = run_oracle(proof_dir, job_name, concurrency=2, progress=typer.echo)
+    results = {}
+    for trial in sorted(p for p in job.iterdir() if p.is_dir()):
+        integrity = trial / "verifier" / "integrity.json"
+        reward = trial / "verifier" / "reward.json"
+        results[trial.name.rsplit("__", 1)[0]] = judge(
+            _json.loads(integrity.read_text()) if integrity.is_file() else {},
+            _json.loads(reward.read_text()) if reward.is_file() else None)
+    write_evidence({"job": str(job.relative_to(JOBS_DIR.parent.parent)), "results": results},
+                   settings.evidence_dir / "package" / "integrity_proof.json")
+    for task_id, r in results.items():
+        typer.echo(f"{task_id}: {'PASS' if r['ok'] else 'FAIL'} flags raised="
+                   f"{sorted(k for k, v in r['flags'].items() if v)} missing={r['missing']} reward={r['reward']}")
+    if not results or not all(r["ok"] for r in results.values()):
+        raise typer.Exit(code=1)
 
 
 @app.command()
-def run(tasks: TasksOpt = Path("tasks_out"),
+def run(tasks: TasksOpt = Path("tasks_out/harbor"),
         models: Annotated[str, typer.Option("--models", help="Comma-separated model names.")] = "",
-        samples: Annotated[int, typer.Option("--samples", help="Attempts per task and model.", min=1)] = 3) -> None:
-    """Evaluate agents on the generated tasks through Harbor."""
-    _not_yet("run", 7)
+        samples: Annotated[int, typer.Option("--samples", help="Attempts per task and model.", min=1)] = 3,
+        backend: Annotated[str, typer.Option("--backend", help="harbor (a Harbor agent, e.g. claude-code, or the "
+                                                                "calibration agents oracle/nop) or subagent (local "
+                                                                "runtime driven by bin/gx).")] = "harbor",
+        agent: Annotated[str, typer.Option("--agent", help="Harbor agent name (backend harbor).")] = "claude-code",
+        kinds: Annotated[str, typer.Option("--kinds", help="full, twin, nosec (ablation a).")] = "full,twin,nosec",
+        only: Annotated[list[str] | None, typer.Option("--task", help="Limit to these solvable task ids.")] = None,
+        max_commands: Annotated[int, typer.Option("--max-commands", help="Budget per subagent trial.")] = 60,
+        max_minutes: Annotated[int, typer.Option("--max-minutes", help="Budget per subagent trial.")] = 30,
+        concurrency: Annotated[int, typer.Option("--concurrency", "-n", min=1)] = 3) -> None:
+    """Evaluate agents on the packaged tasks (N samples, fixed budget, trajectories saved)."""
+    import json as _json
+
+    from gauntlet.runner.collect import write_trials
+    from gauntlet.runner.local import TrialSpec, agent_prompt, create
+    from gauntlet.runner.plan import plan
+
+    kind_list = [k.strip() for k in kinds.split(",") if k.strip()]
+    model_list = [m.strip() for m in models.split(",") if m.strip()]
+    if backend == "harbor":
+        from gauntlet.runner.harbor_backend import run_and_collect
+
+        labels = model_list or [agent]
+        planned = plan(tasks, ["x"], 1, kind_list, only)
+        dirs = sorted({p.task_dir for p in planned})
+        for label in labels:
+            model = None if agent in ("oracle", "nop") else label
+            name = label if agent not in ("oracle", "nop") else f"calibration-{agent}"
+            typer.echo(f"harbor: agent {agent}, model {model or '-'}: {len(dirs)} tasks x {samples}")
+            trials = run_and_collect(dirs, agent, model, samples, name, concurrency)
+            write_trials(trials)
+            typer.echo(f"  {sum(t.usable for t in trials)}/{len(trials)} usable trials recorded")
+        return
+    if backend != "subagent":
+        typer.secho(f"unknown backend {backend}", err=True, fg=typer.colors.RED)
+        raise typer.Exit(code=2)
+    if not model_list:
+        typer.secho("--models is required for the subagent backend", err=True, fg=typer.colors.RED)
+        raise typer.Exit(code=2)
+    planned = plan(tasks, model_list, samples, kind_list, only)
+    rows = []
+    for p in planned:
+        create(TrialSpec(run_id=p.run_id, task_dir=str(p.task_dir), model=p.model, kind=p.kind, sample=p.sample,
+                         max_commands=max_commands, max_seconds=max_minutes * 60))
+        prompt = agent_prompt(p.run_id, (p.task_dir / "instruction.md").read_text(), max_commands, max_minutes)
+        rows.append({"run_id": p.run_id, "model": p.model, "kind": p.kind, "sample": p.sample, "prompt": prompt})
+    out = Path("work/runs/plan.json")
+    out.parent.mkdir(parents=True, exist_ok=True)
+    out.write_text(_json.dumps(rows, indent=1))
+    typer.echo(f"planned {len(rows)} subagent trials -> {out} (dispatch each prompt to a subagent of its model, "
+               "then `gauntlet collect`)")
 
 
 @app.command()
-def report(out: Annotated[Path, typer.Option("--out", help="Report directory.")] = Path("evidence/report")) -> None:
-    """Compute metrics with Wilson intervals, ablations and charts."""
-    _not_yet("report", 7)
+def collect(transcripts: Annotated[Path | None, typer.Option("--transcripts", help="Folder of subagent transcripts "
+                                                                                    "to audit for host access.")]
+            = None) -> None:
+    """Verify-and-collect finished local trials into evidence/runs/trials.jsonl."""
+    from gauntlet.runner.collect import collect_local, write_trials
+    from gauntlet.runner.local import RUNS_DIR, finish, load
+
+    found: dict[str, Path] = {}
+    if transcripts and transcripts.is_dir():
+        for path in transcripts.rglob("*.jsonl"):
+            text = path.read_text(errors="replace")
+            for state in RUNS_DIR.glob("*/state.json"):
+                rid = state.parent.name
+                if rid in text and rid not in found:
+                    found[rid] = path
+    for state_file in sorted(RUNS_DIR.glob("*/state.json")):
+        state = load(state_file.parent.name)
+        if state.container and not state.finished:  # the agent stopped without --finish: verify what it left
+            finish(state.spec.run_id, "(the agent did not finish the run itself)")
+    trials = collect_local(transcripts=found or None)
+    write_trials(trials, replace_models=False)
+    typer.echo(f"collected {len(trials)} trials ({sum(t.usable for t in trials)} usable; "
+               f"{sum(bool(t.invalid) for t in trials)} invalid; transcripts matched: {len(found)})")
+
+
+@app.command()
+def report(out: Annotated[Path, typer.Option("--out", help="Report directory.")] = Path("evidence/report"),
+           trials: Annotated[Path, typer.Option("--trials", help="Trial records.")] = Path("evidence/runs/trials.jsonl"),
+           note: Annotated[list[str] | None, typer.Option("--note", help="Line for the report header.")] = None) -> None:
+    """Compute metrics with Wilson intervals and bootstrap, ablations (a) and (b), and charts."""
+    from gauntlet.metrics.report import write_report
+    from gauntlet.runner.collect import read_trials
+
+    records = read_trials(trials)
+    if not records:
+        typer.secho(f"no trials in {trials} (run `gauntlet run` first)", err=True, fg=typer.colors.RED)
+        raise typer.Exit(code=2)
+    write_report(records, out, note)
+    typer.echo((out / "results.md").read_text())
 
 
 @app.command()

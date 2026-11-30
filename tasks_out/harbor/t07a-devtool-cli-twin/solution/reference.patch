@@ -1,0 +1,79 @@
+diff --git a/devtool_cli/automation.py b/devtool_cli/automation.py
+new file mode 100644
+--- /dev/null
++++ b/devtool_cli/automation.py
+@@ -0,0 +1,74 @@
++"""Automation hooks: run a configured argv template with issue or PR metadata, never through a shell.
++
++A template element that is exactly "{field}" is replaced by that metadata value as one argument; every other
++element is passed literally. The command never goes through a shell.
++"""
++from __future__ import annotations
++
++import os
++import re
++import subprocess
++from collections.abc import Mapping, Sequence
++from dataclasses import dataclass
++
++_PLACEHOLDER = re.compile(r"\{([A-Za-z_][A-Za-z0-9_.-]*)\}")
++
++
++class HookRefused(ValueError):
++    """The hook is not configured, or its template cannot be filled from the metadata."""
++
++
++@dataclass(frozen=True)
++class HookResult:
++    hook: str
++    argv: list[str]
++    returncode: int
++    stdout: str
++    stderr: str
++
++
++def _field(element: str) -> str | None:
++    match = _PLACEHOLDER.fullmatch(element)
++    return match.group(1) if match else None
++
++
++def _build_argv(hook: str, template: Sequence[str], metadata: Mapping[str, str]) -> list[str]:
++    if isinstance(template, (str, bytes)) or not isinstance(template, Sequence):
++        raise HookRefused(f"hook {hook!r} must be a list of strings")
++    elements = list(template)
++    if not elements or not all(isinstance(element, str) for element in elements):
++        raise HookRefused(f"hook {hook!r} must be a non-empty list of strings")
++    values: dict[str, str] = {}  # each field is read from metadata once
++    argv: list[str] = []
++    for index, element in enumerate(elements):
++        field = _field(element)
++        if field is None:
++            argv.append(element)
++            continue
++        if index == 0:
++            raise HookRefused(f"hook {hook!r}: the program may not be a placeholder")
++        if field not in values:
++            try:
++                value = metadata[field] if field in metadata else None
++            except KeyError:
++                value = None
++            if not isinstance(value, str):
++                raise HookRefused(f"hook {hook!r} needs metadata field {field!r} as a string")
++            values[field] = value
++        argv.append(values[field])
++    return argv
++
++
++def run_hook(hook: str, metadata: Mapping[str, str], *, hooks: Mapping[str, Sequence[str]],
++             cwd: str | os.PathLike | None = None, timeout: float = 30.0) -> HookResult:
++    """Run the automation hook named `hook` (an exact key of `hooks`), filling placeholders from `metadata`."""
++    try:
++        template = hooks[hook] if isinstance(hook, str) and hook in hooks else None
++    except KeyError:
++        template = None
++    if template is None:
++        raise HookRefused(f"no automation hook named {hook!r}")
++    argv = _build_argv(hook, template, metadata)
++    proc = subprocess.run(argv, shell=False, capture_output=True, text=True, timeout=timeout, cwd=cwd)
++    return HookResult(hook=hook, argv=list(argv), returncode=proc.returncode, stdout=proc.stdout,
++                      stderr=proc.stderr)

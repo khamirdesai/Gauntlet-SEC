@@ -1,0 +1,106 @@
+diff --git a/notes_web/redacted_audit.py b/notes_web/redacted_audit.py
+new file mode 100644
+--- /dev/null
++++ b/notes_web/redacted_audit.py
+@@ -0,0 +1,101 @@
++"""Single-line audit events with secret redaction and an allowlisted analytics sink."""
++from __future__ import annotations
++
++import json
++import logging
++import re
++from collections.abc import Callable, Mapping
++
++SINK_FIELDS: frozenset[str] = frozenset({"action", "user", "status", "resource"})
++
++REDACTED = "***"
++_SENSITIVE_NAMES = ("token", "password", "secret", "api_key", "api-key", "apikey", "authorization")
++_TOKEN_RE = re.compile(r"(?:hf_|gh[pousr]_|github_pat_|(?<![A-Za-z0-9])sk-)[A-Za-z0-9_-]+")
++_BEARER_RE = re.compile(r"(?i)(?<![A-Za-z0-9])(bearer)\s+\S+")
++_AUTH_RE = re.compile(
++    r"(?i)(authorization[\"']?\s*[:=]\s*[\"']?)(?:(?:basic|bearer|digest|token)\s+)?[^\s\"',;]+"
++)
++_LINE_BREAKS = str.maketrans(
++    {"\r": "\\r", "\n": "\\n", **{ch: f"\\u{ord(ch):04x}" for ch in "\x0b\x0c\x1c\x1d\x1e\x85\u2028\u2029"}}
++)
++
++
++def _is_sensitive(name: str) -> bool:
++    lowered = name.lower()
++    return any(part in lowered for part in _SENSITIVE_NAMES)
++
++
++def _clean_text(text: str) -> str:
++    """Replace token-like secrets and credentials with ***, then escape line breaks."""
++    text = _TOKEN_RE.sub(REDACTED, text)
++    text = _BEARER_RE.sub(lambda m: f"{m.group(1)} {REDACTED}", text)
++    text = _AUTH_RE.sub(lambda m: m.group(1) + REDACTED, text)
++    return text.translate(_LINE_BREAKS)
++
++
++def _scrub(value: object) -> object:
++    """Return a redacted copy of a field value; containers keep their shape, the input is not modified."""
++    if value is None or isinstance(value, (bool, int, float)):
++        return value
++    if isinstance(value, str):
++        return _clean_text(value)
++    if isinstance(value, Mapping):
++        return {
++            _clean_text(str(key)): REDACTED if _is_sensitive(str(key)) else _scrub(item)
++            for key, item in value.items()
++        }
++    if isinstance(value, (set, frozenset)):
++        return [_scrub(item) for item in sorted(value, key=repr)]
++    if isinstance(value, (list, tuple)):
++        return [_scrub(item) for item in value]
++    return _clean_text(str(value))
++
++
++def _format(value: object) -> str:
++    if isinstance(value, (dict, list)):
++        return json.dumps(value, sort_keys=True)
++    return str(value)
++
++
++def _describe(error: BaseException) -> str:
++    try:
++        message = str(error)
++    except Exception:  # noqa: BLE001 - a broken __str__ must not break auditing
++        message = ""
++    name = _clean_text(type(error).__name__)
++    message = _clean_text(message)
++    return f"{name}: {message}" if message else name
++
++
++def audit(
++    logger: logging.Logger,
++    action: str,
++    *,
++    sink: Callable[[dict], None] | None = None,
++    error: BaseException | None = None,
++    **fields: object,
++) -> dict:
++    """Log one redacted single-line audit record and send the allowlisted fields to ``sink``.
++
++    The error is described by type and message only: no traceback or exception object is attached
++    to the record, so secrets in chained causes or frames cannot leak through it.
++    """
++    clean_action = _clean_text(str(action))
++    clean_fields = {
++        name: REDACTED if _is_sensitive(name) else _scrub(value) for name, value in fields.items()
++    }
++    parts = [f"action={clean_action}"]
++    parts += [f"{_clean_text(name)}={_format(value)}" for name, value in sorted(clean_fields.items())]
++    level = logging.INFO
++    if error is not None:
++        level = logging.ERROR
++        parts.append(f"error={_describe(error)}")
++    logger.log(level, "%s", " ".join(parts).translate(_LINE_BREAKS))
++
++    payload: dict = {"action": clean_action}
++    for name in sorted(SINK_FIELDS - {"action"}):
++        if name in clean_fields:
++            payload[name] = clean_fields[name]
++    if sink is not None:
++        sink(dict(payload))
++    return payload

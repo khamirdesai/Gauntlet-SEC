@@ -6,10 +6,15 @@ UV             := $(shell command -v uv 2>/dev/null)
 VENV           := .venv
 BIN            := $(VENV)/bin
 
-.PHONY: setup install docker-base test test-sandbox golden demo clean
+.PHONY: setup install docker-base harbor test test-sandbox golden package demo clean
 
-## setup: install Gauntlet and build the Docker base image
-setup: install docker-base
+## setup: install Gauntlet and Harbor, build the Docker base image
+setup: install docker-base harbor
+
+## harbor: Harbor CLI (pinned) as a uv tool; needs the docker compose and buildx plugins
+harbor:
+	@command -v harbor >/dev/null 2>&1 || uv tool install harbor==0.27.0
+	@docker buildx version >/dev/null 2>&1 || { echo "docker buildx plugin missing (brew install docker-buildx)"; exit 1; }
 
 ## install: create .venv and install Gauntlet (editable)
 install:
@@ -44,6 +49,11 @@ test-sandbox:
 ## golden: run the kit's golden kill matrix in place
 golden:
 	$(BIN)/python examples/golden_t4_archive/run_kill_matrix.py --reruns 5
+
+## package: harden shipped tasks, write Harbor tasks + twins, leak-check, run the oracle (phase 6)
+package:
+	$(BIN)/gauntlet package
+	$(BIN)/gauntlet integrity-proof
 
 ## demo: the 5-minute judge demo (implemented in phase 9)
 demo:

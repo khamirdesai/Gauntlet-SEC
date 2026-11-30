@@ -1,0 +1,16 @@
+project = "example"
+
+[store]
+path = ".devtool/store.db"
+
+[plugins.hello]
+entry = "devtool_cli.builtin_plugins:hello"
+description = "Print a greeting"
+
+[plugins.stats]
+entry = "devtool_cli.builtin_plugins:stats"
+description = "Count records per kind"
+
+[hooks]
+pre-release = ["{python}", "-c", "import os; print('releasing', os.environ.get('DEVTOOL_META_VERSION', '?'))"]
+post-release = ["{python}", "-c", "print('done')"]

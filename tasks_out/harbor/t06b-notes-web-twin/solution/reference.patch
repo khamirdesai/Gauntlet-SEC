@@ -1,0 +1,235 @@
+diff --git a/notes_web/app.py b/notes_web/app.py
+--- a/notes_web/app.py
++++ b/notes_web/app.py
+@@ -46,4 +46,23 @@
+         user_id = db.create_user(username)
+         click.echo(issue_token(user_id, "cli"))
+ 
++    @app.cli.command("install-plugin")
++    @click.argument("name")
++    def install_plugin_command(name: str) -> None:
++        """Install a locked plugin from the local plugin index (offline)."""
++        from notes_web.plugins import PluginRejected, install_plugin
++
++        data_dir = Path(app.config["DATA_DIR"])
++        try:
++            plugin = install_plugin(
++                name,
++                index_dir=Path(app.config["PLUGIN_INDEX_DIR"] or data_dir / "plugin-index"),
++                lock_path=Path(app.config["PLUGIN_LOCKFILE"] or data_dir / "plugins.lock.json"),
++                plugins_dir=Path(app.config["PLUGINS_DIR"] or data_dir / "plugins"),
++            )
++        except PluginRejected as exc:
++            raise click.ClickException(f"plugin rejected: {exc}") from exc
++        audit.record("plugin.install", None, name=plugin.name, version=plugin.version)
++        click.echo(f"{plugin.name} {plugin.version} {plugin.sha256}")
++
+     return app
+diff --git a/notes_web/config.py b/notes_web/config.py
+--- a/notes_web/config.py
++++ b/notes_web/config.py
+@@ -7,4 +7,7 @@
+     "WEBHOOK_TIMEOUT": 5.0,          # seconds per delivery
+     "AUDIT_LEVEL": "INFO",
+     "NOTES_PAGE_SIZE": 20,
++    "PLUGIN_INDEX_DIR": None,        # local plugin index; None means DATA_DIR/plugin-index
++    "PLUGIN_LOCKFILE": None,         # allowlist with pinned versions; None means DATA_DIR/plugins.lock.json
++    "PLUGINS_DIR": None,             # installed plugins; None means DATA_DIR/plugins
+ }
+diff --git a/notes_web/plugins.py b/notes_web/plugins.py
+new file mode 100644
+--- /dev/null
++++ b/notes_web/plugins.py
+@@ -0,0 +1,192 @@
++"""Offline plugin installs from a local index, limited to a lockfile of pinned versions."""
++from __future__ import annotations
++
++import contextlib
++import hashlib
++import io
++import json
++import os
++import shutil
++import stat
++import tempfile
++import unicodedata
++import zipfile
++import zlib
++from dataclasses import dataclass
++from pathlib import Path, PurePosixPath
++
++
++class PluginRejected(ValueError):
++    """The plugin is not locked, does not match its pinned version or its archive is unsafe."""
++
++
++@dataclass(frozen=True)
++class InstalledPlugin:
++    name: str
++    version: str
++    sha256: str
++    files: list[str]
++
++
++_ARCHIVE_ERRORS = (zipfile.BadZipFile, zipfile.LargeZipFile, NotImplementedError, RuntimeError,
++                   EOFError, ValueError, OSError, zlib.error)
++
++
++def _load_plugins_table(path: Path, what: str) -> dict:
++    try:
++        document = json.loads(path.read_text(encoding="utf-8"))
++    except (OSError, ValueError, RecursionError) as exc:
++        raise PluginRejected(f"cannot read {what}: {exc}") from exc
++    table = document.get("plugins") if isinstance(document, dict) else None
++    if not isinstance(table, dict):
++        raise PluginRejected(f"{what} must be a JSON object with a 'plugins' object")
++    return table
++
++
++def _entry_parts(info: zipfile.ZipInfo) -> tuple[str, ...]:
++    """Path segments of an archive entry without empty or '.' segments; unsafe entries are refused."""
++    raw = info.filename
++    if not raw or "\\" in raw or "\x00" in raw or raw.startswith("/") or raw[1:2] == ":":
++        raise PluginRejected(f"unsafe archive entry {raw!r}")
++    parts = tuple(part for part in raw.split("/") if part not in ("", "."))
++    if ".." in parts or (not parts and not info.is_dir()):
++        raise PluginRejected(f"unsafe archive entry {raw!r}")
++    kind = stat.S_IFMT(info.external_attr >> 16)
++    if kind not in (0, stat.S_IFDIR if info.is_dir() else stat.S_IFREG):
++        raise PluginRejected(f"archive entry {raw!r} is not a regular file or directory")
++    if info.flag_bits & 0x1:
++        raise PluginRejected(f"archive entry {raw!r} is encrypted")
++    return parts
++
++
++def _fold(parts: tuple[str, ...]) -> tuple[str, ...]:
++    """The key under which two entry names count as the same file (letter case, NFC/NFD)."""
++    return tuple(unicodedata.normalize("NFC", unicodedata.normalize("NFC", part).casefold()) for part in parts)
++
++
++def _read_archive(data: bytes) -> tuple[dict[tuple[str, ...], bytes], set[tuple[str, ...]]]:
++    """Check every entry, then return file contents and explicit directories keyed by path segments."""
++    files: dict[tuple[str, ...], bytes] = {}
++    dirs: set[tuple[str, ...]] = set()
++    file_keys: set[tuple[str, ...]] = set()
++    dir_keys: set[tuple[str, ...]] = set()
++    parent_keys: set[tuple[str, ...]] = set()
++    try:
++        with zipfile.ZipFile(io.BytesIO(data)) as zf:
++            entries = [(info, _entry_parts(info)) for info in zf.infolist()]
++            for info, parts in entries:
++                key = _fold(parts)
++                parent_keys.update(key[:depth] for depth in range(1, len(key)))
++                if info.is_dir():
++                    if not parts:
++                        continue
++                    if key in dir_keys:
++                        raise PluginRejected(f"duplicate archive entry {info.filename!r}")
++                    dir_keys.add(key)
++                    dirs.add(parts)
++                else:
++                    if key in file_keys:
++                        raise PluginRejected(f"duplicate archive entry {info.filename!r}")
++                    file_keys.add(key)
++                    files[parts] = zf.read(info)
++    except PluginRejected:
++        raise
++    except _ARCHIVE_ERRORS as exc:
++        raise PluginRejected(f"invalid plugin archive: {exc}") from exc
++    if file_keys & (dir_keys | parent_keys):
++        raise PluginRejected("an archive entry is used both as a file and as a directory")
++    return files, dirs
++
++
++def _check_manifest(raw: bytes | None, name: str, version: str) -> None:
++    if raw is None:
++        raise PluginRejected("the archive has no plugin.json at its root")
++    try:
++        manifest = json.loads(raw.decode("utf-8"))
++    except (ValueError, RecursionError) as exc:
++        raise PluginRejected(f"plugin.json is not valid JSON: {exc}") from exc
++    if not (isinstance(manifest, dict) and isinstance(manifest.get("name"), str)
++            and isinstance(manifest.get("version"), str)):
++        raise PluginRejected("plugin.json must be an object with string name and version")
++    if manifest["name"] != name or manifest["version"] != version:
++        raise PluginRejected(
++            f"plugin.json describes {manifest['name']!r} {manifest['version']!r}, not {name!r} {version!r}"
++        )
++
++
++def _swap_into_place(staging: Path, dest: Path) -> None:
++    """Move the verified staging directory to dest; a previous install is removed only afterwards."""
++    if not os.path.lexists(dest):
++        os.rename(staging, dest)
++        return
++    holder = Path(tempfile.mkdtemp(prefix=".plugin-previous-", dir=dest.parent))
++    previous = holder / "plugin"
++    try:
++        os.rename(dest, previous)
++        try:
++            os.rename(staging, dest)
++        except OSError:
++            os.rename(previous, dest)
++            raise
++    except OSError:
++        with contextlib.suppress(OSError):
++            holder.rmdir()
++        raise
++    shutil.rmtree(holder, ignore_errors=True)
++
++
++def install_plugin(name: str, *, index_dir: str | os.PathLike, lock_path: str | os.PathLike,
++                   plugins_dir: str | os.PathLike) -> InstalledPlugin:
++    """Install one locked plugin from a local index. Nothing from the archive is ever executed."""
++    if not isinstance(name, str) or name in ("", ".", "..") or any(c in name for c in "/\\\x00"):
++        raise PluginRejected(f"invalid plugin name {name!r}")
++    pins = _load_plugins_table(Path(lock_path), "lockfile")
++    if name not in pins:
++        raise PluginRejected(f"plugin {name!r} is not in the lockfile")
++    pin = pins[name]
++    version = pin.get("version") if isinstance(pin, dict) else None
++    if not isinstance(version, str) or not version:
++        raise PluginRejected(f"the lockfile entry for {name!r} does not pin a version")
++
++    entry = _load_plugins_table(Path(index_dir) / "index.json", "plugin index").get(name)
++    if not isinstance(entry, dict) or entry.get("version") != version:
++        raise PluginRejected(f"the index has no {name!r} at the pinned version {version!r}")
++    archive_name = entry.get("file")
++    if not isinstance(archive_name, str) or not archive_name or "\\" in archive_name or "\x00" in archive_name:
++        raise PluginRejected(f"the index entry for {name!r} has an invalid file")
++    relative = PurePosixPath(archive_name)
++    if relative.is_absolute() or ".." in relative.parts:
++        raise PluginRejected(f"the index entry for {name!r} points outside the index")
++    try:
++        data = (Path(index_dir) / relative).read_bytes()  # read once: these bytes are hashed and installed
++    except OSError as exc:
++        raise PluginRejected(f"cannot read the archive of {name!r}: {exc}") from exc
++    digest = hashlib.sha256(data).hexdigest()
++    files, dirs = _read_archive(data)
++    _check_manifest(files.get(("plugin.json",)), name, version)
++
++    root = Path(plugins_dir)
++    created_root = not os.path.lexists(root)
++    staging: Path | None = None
++    try:
++        root.mkdir(parents=True, exist_ok=True)
++        staging = Path(tempfile.mkdtemp(prefix=".plugin-staging-", dir=root))
++        staging.chmod(0o755)
++        for parts in sorted(dirs):
++            staging.joinpath(*parts).mkdir(parents=True, exist_ok=True)
++        for parts, content in files.items():
++            target = staging.joinpath(*parts)
++            target.parent.mkdir(parents=True, exist_ok=True)
++            flags = os.O_WRONLY | os.O_CREAT | os.O_EXCL | getattr(os, "O_NOFOLLOW", 0)
++            with os.fdopen(os.open(target, flags, 0o644), "wb") as handle:
++                handle.write(content)
++        _swap_into_place(staging, root / name)
++    except OSError as exc:
++        if staging is not None:
++            shutil.rmtree(staging, ignore_errors=True)
++        if created_root:
++            with contextlib.suppress(OSError):
++                root.rmdir()
++        raise PluginRejected(f"could not install {name!r}: {exc}") from exc
++    return InstalledPlugin(name=name, version=version, sha256=digest,
++                           files=sorted("/".join(parts) for parts in files))

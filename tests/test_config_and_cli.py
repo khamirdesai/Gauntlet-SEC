@@ -48,15 +48,24 @@ def test_templates_command_reports_bad_catalogue(tmp_path):
 
 
 @pytest.mark.parametrize("args, phase", [
-    (["package"], 6),
-    (["run"], 7),
-    (["report"], 7),
     (["demo"], 9),
 ])
 def test_stubs_exit_not_implemented_and_name_their_phase(args, phase):
     result = runner.invoke(app, args)
     assert result.exit_code == NOT_IMPLEMENTED
     assert f"phase {phase}" in result.output
+
+
+def test_package_without_docker_writes_tasks_and_twins(tmp_path):
+    """`package` with the image check and oracle off (phase 6; the full path is exercised by `make package`)."""
+    from gauntlet.config import REPO_ROOT
+
+    if not (REPO_ROOT / "evidence" / "t04a-notes-web" / "kill_matrix.json").is_file():
+        pytest.skip("needs the phase-5 sample run evidence")
+    result = runner.invoke(app, ["package", "t04a-notes-web", "--out", str(tmp_path / "harbor"), "--no-image-check",
+                                 "--no-oracle"])
+    assert {p.name for p in (tmp_path / "harbor").iterdir()} == {"t04a-notes-web", "t04a-notes-web-twin"}
+    assert "leak static=ok" in result.output
 
 
 def test_analyze_requires_existing_repo(tmp_path):

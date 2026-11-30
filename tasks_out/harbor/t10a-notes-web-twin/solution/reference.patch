@@ -1,0 +1,347 @@
+diff --git a/notes_web/safe_markdown.py b/notes_web/safe_markdown.py
+new file mode 100644
+--- /dev/null
++++ b/notes_web/safe_markdown.py
+@@ -0,0 +1,342 @@
++"""Exfil-safe Markdown rendering.
++
++Renders a small Markdown subset to an HTML fragment. Raw HTML is always escaped, and a link or image is
++emitted only when its destination resolves to an http(s) URL whose host is in the caller's allowlist; any
++other link is replaced by its text and any other image by its alt text.
++"""
++from __future__ import annotations
++
++import bisect
++import html
++import re
++import string
++from collections.abc import Collection
++from urllib.parse import unquote
++
++__all__ = ["render_markdown"]
++
++MAX_NESTING = 50
++MAX_LABEL = 999
++
++_FENCE = re.compile(r"^ {0,3}(`{3,}|~{3,})(.*)$")
++_FENCE_CLOSE = re.compile(r"^ {0,3}(`{3,}|~{3,})[ \t]*$")
++_HEADING = re.compile(r"^ {0,3}(#{1,6})(?:[ \t]+(.*?))?(?:[ \t]+#+)?[ \t]*$")
++_BULLET = re.compile(r"^ {0,3}[-*+][ \t]+(.*)$")
++_NUMBERED = re.compile(r"^ {0,3}([0-9]{1,9})[.)][ \t]+(.*)$")
++_DEFINITION = re.compile(
++    r"^ {0,3}\[((?:[^\[\]\\]|\\.)+)\]:[ \t]*(<[^<>\n]*>|\S+)"
++    r"""(?:[ \t]+("(?:[^"\\]|\\.)*"|'(?:[^'\\]|\\.)*'|\((?:[^()\\]|\\.)*\)))?[ \t]*$"""
++)
++_AUTOLINK = re.compile(r"<([A-Za-z][A-Za-z0-9+.\-]{1,31}:[^\s<>]*)>")
++_SCHEME = re.compile(r"([A-Za-z][A-Za-z0-9+.\-]*):(.*)", re.S)
++_HOSTPORT = re.compile(r"(\[[^\]]*\]|[^:]*)(?::[0-9]*)?")
++_MD_ESCAPE = re.compile(r"\\([%s])" % re.escape(string.punctuation))
++_TAB_NEWLINE = re.compile(r"[\t\n\r]")
++_TAG = re.compile(r"<[^>]*>")
++_C0_SPACE = "".join(chr(code) for code in range(33))
++
++
++def render_markdown(text: str, *, allowed_hosts: Collection[str]) -> str:
++    """Render ``text`` to an HTML fragment, keeping only links and images to ``allowed_hosts``."""
++    allowed = frozenset(str(host).lower() for host in allowed_hosts)
++    return _Renderer(allowed).render(str(text))
++
++
++def _esc(text: str) -> str:
++    return html.escape(text, quote=True)
++
++
++def _label(text: str) -> str:
++    return " ".join(text.split()).casefold()
++
++
++def _title_attr(title: str | None) -> str:
++    if not title:
++        return ""
++    return ' title="%s"' % _esc(html.unescape(_MD_ESCAPE.sub(r"\1", title)))
++
++
++def _fence_open(line: str) -> str | None:
++    m = _FENCE.match(line)
++    if m and not (m.group(1)[0] == "`" and "`" in m.group(2)):
++        return m.group(1)
++    return None
++
++
++def _fence_close(line: str, fence: str) -> bool:
++    m = _FENCE_CLOSE.match(line)
++    return bool(m) and m.group(1)[0] == fence[0] and len(m.group(1)) >= len(fence)
++
++
++def _starts_block(line: str) -> bool:
++    return bool(_fence_open(line) or _HEADING.match(line) or _BULLET.match(line) or _NUMBERED.match(line))
++
++
++def _pairs(s: str) -> dict[int, int]:
++    """Map the index of each '[' and '(' to the index of its matching closer."""
++    pairs: dict[int, int] = {}
++    stacks: dict[str, list[int]] = {"[": [], "(": []}
++    i = 0
++    while i < len(s):
++        ch = s[i]
++        if ch == "\\":
++            i += 2
++            continue
++        if ch in stacks:
++            stacks[ch].append(i)
++        elif ch in "])":
++            stack = stacks["[" if ch == "]" else "("]
++            if stack:
++                pairs[stack.pop()] = i
++        i += 1
++    return pairs
++
++
++def _split_url(url: str) -> tuple[str, str] | None:
++    """Return (scheme, text after the slashes) for an absolute http(s) URL, else None."""
++    m = _SCHEME.match(url)
++    if not m or m.group(1).lower() not in ("http", "https") or not m.group(2).startswith("//"):
++        return None
++    return m.group(1).lower(), m.group(2).lstrip("/")
++
++
++def _inline_target(s: str, j: int) -> tuple[str, str | None, int] | None:
++    """Parse '(dest "title")' starting at s[j] == '('; return (dest, title, end) or None."""
++    n, k = len(s), j + 1
++    while k < n and s[k] in " \t\n":
++        k += 1
++    if k < n and s[k] == "<":
++        close = s.find(">", k + 1)
++        if close < 0 or "\n" in s[k + 1:close]:
++            return None
++        dest, k = s[k + 1:close], close + 1
++    else:
++        start, depth = k, 0
++        while k < n and s[k] not in " \t\n":
++            if s[k] == "\\":
++                k += 1
++            elif s[k] == "(":
++                depth += 1
++            elif s[k] == ")":
++                if depth == 0:
++                    break
++                depth -= 1
++            k += 1
++        dest = s[start:k]
++    while k < n and s[k] in " \t\n":
++        k += 1
++    title = None
++    if k < n and s[k] in "\"'(":
++        closer = ")" if s[k] == "(" else s[k]
++        e = k + 1
++        while e < n and s[e] != closer:
++            e += 2 if s[e] == "\\" else 1
++        if e >= n:
++            return None
++        title, k = s[k + 1:e], e + 1
++        while k < n and s[k] in " \t\n":
++            k += 1
++    if k >= n or s[k] != ")":
++        return None
++    return dest, title, k + 1
++
++
++class _Renderer:
++    """State of one render call (allowlist and reference definitions); never shared between calls."""
++
++    def __init__(self, allowed: frozenset[str]) -> None:
++        self.allowed = allowed
++        self.refs: dict[str, tuple[str, str | None]] = {}
++
++    def render(self, text: str) -> str:
++        lines = text.replace("\r\n", "\n").replace("\r", "\n").split("\n")
++        return "\n".join(self._blocks(self._take_definitions(lines)))
++
++    def _take_definitions(self, lines: list[str]) -> list[str]:
++        kept: list[str] = []
++        fence = None
++        for line in lines:
++            if fence:
++                if _fence_close(line, fence):
++                    fence = None
++            elif _fence_open(line):
++                fence = _fence_open(line)
++            elif (m := _DEFINITION.match(line)) and _label(m.group(1)) and len(m.group(1)) <= MAX_LABEL:
++                title = m.group(3)[1:-1] if m.group(3) else None
++                self.refs.setdefault(_label(m.group(1)), (m.group(2), title))
++                line = ""
++            kept.append(line)
++        return kept
++
++    def _blocks(self, lines: list[str]) -> list[str]:
++        out: list[str] = []
++        i = 0
++        while i < len(lines):
++            line = lines[i]
++            fence = _fence_open(line)
++            heading = _HEADING.match(line)
++            if not line.strip():
++                i += 1
++            elif fence:
++                body: list[str] = []
++                i += 1
++                while i < len(lines) and not _fence_close(lines[i], fence):
++                    body.append(lines[i] + "\n")
++                    i += 1
++                i += 1
++                out.append("<pre><code>%s</code></pre>" % _esc("".join(body)))
++            elif heading:
++                level = len(heading.group(1))
++                out.append("<h%d>%s</h%d>" % (level, self._inline(heading.group(2) or ""), level))
++                i += 1
++            elif _BULLET.match(line) or _NUMBERED.match(line):
++                i = self._list(lines, i, out)
++            else:
++                para: list[str] = []
++                while i < len(lines) and lines[i].strip() and not _starts_block(lines[i]):
++                    para.append(lines[i].strip())
++                    i += 1
++                out.append("<p>%s</p>" % self._inline("\n".join(para)))
++        return out
++
++    def _list(self, lines: list[str], i: int, out: list[str]) -> int:
++        first = _NUMBERED.match(lines[i])
++        pattern = _NUMBERED if first else _BULLET
++        items: list[str] = []
++        while i < len(lines) and (m := pattern.match(lines[i])):
++            item = [m.group(m.lastindex or 1)]
++            i += 1
++            while i < len(lines) and lines[i].strip() and not _starts_block(lines[i]):
++                item.append(lines[i].strip())
++                i += 1
++            items.append("<li>%s</li>" % self._inline("\n".join(item).strip()))
++        tag = "ol" if first else "ul"
++        out.append("<%s>\n%s\n</%s>" % (tag, "\n".join(items), tag))
++        return i
++
++    def _inline(self, s: str, depth: int = 0, in_link: bool = False) -> str:
++        if depth > MAX_NESTING:
++            raise ValueError("Markdown is nested too deeply to render")
++        memo: dict = {"pairs": _pairs(s) if "[" in s else {}}
++        out: list[str] = []
++        i, n = 0, len(s)
++        while i < n:
++            c, done = s[i], None
++            if c == "\\" and i + 1 < n and s[i + 1] in string.punctuation:
++                done = _esc(s[i + 1]), i + 2
++            elif c == "`":
++                done = self._code(s, i, memo)
++            elif c == "<" and (m := _AUTOLINK.match(s, i)):
++                done = self._autolink(m.group(1), in_link), m.end()
++            elif c == "!" and s.startswith("[", i + 1):
++                done = self._link(s, i + 1, depth, in_link, memo, image=True)
++            elif c == "[":
++                done = self._link(s, i, depth, in_link, memo, image=False)
++            elif c in "*_":
++                done = self._emphasis(s, i, depth, in_link, memo)
++            part, i = done or (_esc(c), i + 1)
++            out.append(part)
++        return "".join(out)
++
++    @staticmethod
++    def _code(s: str, i: int, memo: dict) -> tuple[str, int]:
++        j = i
++        while j < len(s) and s[j] == "`":
++            j += 1
++        ticks, key = s[i:j], ("code", j - i)
++        if j < memo.get(key, len(s) + 1):
++            m = re.compile("(?<!`)%s(?!`)" % ticks).search(s, j)
++            if m:
++                code = s[j:m.start()].replace("\n", " ")
++                if code.strip() and code[0] == code[-1] == " ":
++                    code = code[1:-1]
++                return "<code>%s</code>" % _esc(code), m.end()
++            memo[key] = j
++        return _esc(ticks), j
++
++    def _autolink(self, target: str, in_link: bool) -> str:
++        url = None if in_link else self._url(target)
++        if url is None:
++            return _esc(target)
++        return '<a href="%s">%s</a>' % (_esc(url), _esc(target))
++
++    def _ref(self, label: str) -> tuple[str, str | None] | None:
++        if not label.strip() or len(label) > MAX_LABEL:
++            return None
++        return self.refs.get(_label(label))
++
++    def _link(self, s: str, i: int, depth: int, in_link: bool, memo: dict, *, image: bool):
++        pairs = memo["pairs"]
++        close = pairs.get(i)
++        if close is None:
++            return None
++        text, j, n = s[i + 1:close], close + 1, len(s)
++        target = None
++        if j < n and s[j] == "(" and j in pairs:
++            target = _inline_target(s, j)
++        if target is None and j < n and s[j] == "[" and j in pairs:
++            ref = self._ref(s[j + 1:pairs[j]] or text)
++            target = (*ref, pairs[j] + 1) if ref else None
++        if target is None:
++            ref = self._ref(text)
++            target = (*ref, j) if ref else None
++        if target is None:
++            return None
++        dest, title, end = target
++        url = self._url(dest)
++        if image:
++            alt = _TAG.sub("", self._inline(text, depth + 1, True))
++            if url is None:
++                return alt, end
++            return '<img src="%s" alt="%s"%s>' % (_esc(url), alt, _title_attr(title)), end
++        if url is None or in_link:
++            return self._inline(text, depth + 1, in_link), end
++        inner = self._inline(text, depth + 1, True)
++        return '<a href="%s"%s>%s</a>' % (_esc(url), _title_attr(title), inner), end
++
++    def _emphasis(self, s: str, i: int, depth: int, in_link: bool, memo: dict):
++        c = s[i]
++        if c == "_" and i > 0 and s[i - 1].isalnum():
++            return None
++        for delim, tag in ((c * 2, "strong"), (c, "em")):
++            start = i + len(delim)
++            if not s.startswith(delim, i) or start >= len(s) or s[start].isspace():
++                continue
++            if delim not in memo:
++                tail = "(?![0-9A-Za-z])" if c == "_" else ""
++                pattern = r"(?<=[^\s\\])(?=%s%s)" % (re.escape(delim), tail)
++                memo[delim] = [m.start() for m in re.finditer(pattern, s)]
++            closers = memo[delim]
++            k = bisect.bisect_right(closers, start)
++            if k < len(closers):
++                end = closers[k]
++                inner = self._inline(s[start:end], depth + 1, in_link)
++                return "<%s>%s</%s>" % (tag, inner, tag), end + len(delim)
++        return None
++
++    def _url(self, dest: str) -> str | None:
++        """Resolve a destination; return the URL to emit, or None when it is not allowlisted."""
++        raw = _TAB_NEWLINE.sub("", html.unescape(dest)).strip(_C0_SPACE)
++        if raw.startswith("<") and raw.endswith(">"):
++            raw = raw[1:-1].strip(_C0_SPACE)
++        slashed = raw.replace("\\", "/")
++        for candidate in (slashed, _MD_ESCAPE.sub(r"\1", raw).replace("\\", "/")):
++            for _ in range(4):
++                if not self._host_allowed(candidate):
++                    return None
++                decoded = unquote(candidate).replace("\\", "/")
++                if decoded == candidate:
++                    break
++                candidate = decoded
++            else:
++                return None
++        scheme, rest = _split_url(slashed)
++        return "%s://%s" % (scheme, rest)
++
++    def _host_allowed(self, url: str) -> bool:
++        parts = _split_url(url)
++        if parts is None:
++            return False
++        authority = re.split(r"[/?#]", parts[1], maxsplit=1)[0]
++        m = _HOSTPORT.fullmatch(authority.rpartition("@")[2])
++        return bool(m) and m.group(1).isascii() and m.group(1).lower() in self.allowed

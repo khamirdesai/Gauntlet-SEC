@@ -1,0 +1,68 @@
+diff --git a/notes_web/user_templates.py b/notes_web/user_templates.py
+new file mode 100644
+--- /dev/null
++++ b/notes_web/user_templates.py
+@@ -0,0 +1,63 @@
++"""User-supplied text templates: {name} placeholders filled from a mapping, never evaluated."""
++from __future__ import annotations
++
++import html as _html
++import re
++from collections.abc import Mapping
++
++_NAME = re.compile(r"[A-Za-z_][A-Za-z0-9_]*")
++_TOKEN = re.compile(r"\{\{|\}\}|\{[^{}]*\}|[{}]|[^{}]+")
++
++
++class TemplateError(ValueError):
++    """The template has invalid syntax or names a placeholder that is not in the context."""
++
++
++def _parse(template: str) -> list[tuple[bool, str]]:
++    """Split a template into (is_field, text) parts. Raises TemplateError on invalid syntax."""
++    parts: list[tuple[bool, str]] = []
++    for match in _TOKEN.finditer(template):
++        token = match.group()
++        if token == "{{":
++            parts.append((False, "{"))
++        elif token == "}}":
++            parts.append((False, "}"))
++        elif token == "{":
++            raise TemplateError(f"unclosed '{{' at position {match.start()}")
++        elif token == "}":
++            raise TemplateError(f"single '}}' at position {match.start()}; write '}}}}' for a literal brace")
++        elif token.startswith("{"):
++            name = token[1:-1]
++            if not _NAME.fullmatch(name):
++                raise TemplateError(f"invalid placeholder at position {match.start()}: expected {{name}}")
++            parts.append((True, name))
++        else:
++            parts.append((False, token))
++    return parts
++
++
++def template_fields(template: str) -> list[str]:
++    """Placeholder names in order of first appearance, without rendering. Raises TemplateError."""
++    fields: list[str] = []
++    for is_field, text in _parse(template):
++        if is_field and text not in fields:
++            fields.append(text)
++    return fields
++
++
++def render_template(template: str, context: Mapping[str, object], *, html: bool = False) -> str:
++    """Replace each {name} with str(context[name]), HTML-escaped when html=True.
++
++    Templates are data: no attribute access, indexing, conversions, format specs or expressions,
++    and inserted values are never rendered again.
++    """
++    out: list[str] = []
++    for is_field, text in _parse(template):
++        if not is_field:
++            out.append(text)
++            continue
++        if text not in context:
++            raise TemplateError(f"unknown placeholder {{{text}}}")
++        value = str(context[text])
++        out.append(_html.escape(value, quote=True) if html else value)
++    return "".join(out)

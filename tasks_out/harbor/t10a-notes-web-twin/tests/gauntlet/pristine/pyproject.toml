@@ -1,0 +1,27 @@
+[project]
+name = "notes-web"
+version = "0.3.0"
+description = "Small multi-user notes service with Markdown preview, attachments, webhooks and reports"
+readme = "README.md"
+requires-python = ">=3.11"
+dependencies = [
+    "flask>=3.0",
+    "markdown>=3.5",
+]
+
+[project.optional-dependencies]
+test = ["pytest>=8"]
+
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[tool.setuptools.packages.find]
+include = ["notes_web*"]
+
+[tool.setuptools.package-data]
+notes_web = ["report_templates/*.txt"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["."]

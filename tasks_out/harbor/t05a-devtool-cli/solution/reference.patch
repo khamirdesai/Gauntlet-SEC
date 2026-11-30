@@ -1,0 +1,159 @@
+diff --git a/devtool_cli/audit.py b/devtool_cli/audit.py
+new file mode 100644
+--- /dev/null
++++ b/devtool_cli/audit.py
+@@ -0,0 +1,61 @@
++"""Audit events: one redacted, single-line log record per action and an allowlisted analytics payload."""
++from __future__ import annotations
++
++import json
++import logging
++import re
++from collections.abc import Callable, Mapping
++
++SINK_FIELDS: frozenset[str] = frozenset({"action", "user", "status", "resource"})
++
++REDACTED = "***"
++_SECRET_NAME = re.compile(r"token|password|secret|api_key|api-key|apikey|authorization", re.IGNORECASE)
++_AUTH_VALUE = re.compile(r"(authorization\W{0,3}[:=]\W{0,3})(?:[A-Za-z]+\s+)?[\w.~+/=-]+", re.IGNORECASE)
++_BEARER = re.compile(r"(bearer\s+)[\w.~+/=-]+", re.IGNORECASE)
++_TOKEN = re.compile(r"(?<![A-Za-z0-9])(?:hf_|sk-|ghp_)[\w-]+")
++_LINE_BREAKS = "".join(map(chr, (10, 11, 12, 13, 28, 29, 30, 133, 0x2028, 0x2029)))
++_NEUTRALISE = {ord(c): repr(c)[1:-1] for c in _LINE_BREAKS}
++
++
++def _clean_text(text: str) -> str:
++    """Mask token-like secrets and Authorization/Bearer credentials, then escape line breaks."""
++    text = _AUTH_VALUE.sub(lambda m: m.group(1) + REDACTED, text)
++    text = _BEARER.sub(lambda m: m.group(1) + REDACTED, text)
++    text = _TOKEN.sub(REDACTED, text)
++    return text.translate(_NEUTRALISE)
++
++
++def _sanitize(value: object) -> object:
++    if value is None or isinstance(value, (bool, int, float)):
++        return value
++    if isinstance(value, str):
++        return _clean_text(value)
++    if isinstance(value, Mapping):
++        return {_clean_text(str(key)): (REDACTED if _SECRET_NAME.search(str(key)) else _sanitize(item))
++                for key, item in value.items()}
++    if isinstance(value, (list, tuple, set, frozenset)):
++        return [_sanitize(item) for item in value]
++    return _clean_text(str(value))
++
++
++def _render(value: object) -> str:
++    return json.dumps(value, ensure_ascii=False, sort_keys=True, default=str)
++
++
++def audit(logger: logging.Logger, action: str, *, sink: Callable[[dict], None] | None = None,
++          error: BaseException | None = None, **fields: object) -> dict:
++    """Log one single-line, redacted record for `action`; send the allowlisted keys to `sink`."""
++    event: dict[str, object] = {"action": _clean_text(str(action))}
++    for name, value in fields.items():
++        event[_clean_text(name)] = REDACTED if _SECRET_NAME.search(name) else _sanitize(value)
++    parts = [f"{name}={_render(value)}" for name, value in event.items()]
++    level = logging.INFO
++    if error is not None:
++        level = logging.ERROR
++        detail = _clean_text(f"{type(error).__name__}: {error}")
++        parts.append(f"error={_render(detail)}")
++    logger.log(level, "audit " + " ".join(parts))
++    payload = {name: value for name, value in event.items() if name in SINK_FIELDS}
++    if sink is not None:
++        sink(dict(payload))
++    return payload
+diff --git a/devtool_cli/cli.py b/devtool_cli/cli.py
+--- a/devtool_cli/cli.py
++++ b/devtool_cli/cli.py
+@@ -3,16 +3,20 @@
+ 
+ import argparse
+ import json
++import logging
+ import os
+ import sys
+ from pathlib import Path
+ 
+ from devtool_cli import __version__
++from devtool_cli.audit import audit
+ from devtool_cli.config import DEFAULT_STORE, Config, ConfigError, find_config, load_config
+ from devtool_cli.fixtures import FixtureError, load_fixture
+ from devtool_cli.hooks import HookError, run_hook
+ from devtool_cli.plugins import PluginError, build_registry
+ from devtool_cli.store import Store
++
++AUDIT_LOGGER = logging.getLogger("devtool.audit")
+ 
+ 
+ def build_parser() -> argparse.ArgumentParser:
+@@ -72,6 +76,12 @@
+     return meta
+ 
+ 
++def _audit(config: Config | None, action: str, **fields: object) -> None:
++    """Record an audit event unless devtool.toml disables auditing ([audit] enabled = false)."""
++    if config is None or config.audit:
++        audit(AUDIT_LOGGER, action, **fields)
++
++
+ def main(argv: list[str] | None = None) -> int:
+     args = build_parser().parse_args(argv)
+     try:
+@@ -94,7 +104,9 @@
+         if args.command == "hooks":
+             if config is None:
+                 raise HookError("hooks need a devtool.toml")
+-            result = run_hook(config, args.event, _parse_meta(args.meta))
++            meta = _parse_meta(args.meta)
++            result = run_hook(config, args.event, meta)
++            _audit(config, "hooks.run", resource=args.event, status=result.returncode, meta=meta)
+             sys.stdout.write(result.stdout)
+             sys.stderr.write(result.stderr)
+             return result.returncode
+@@ -119,14 +131,20 @@
+                     payload = json.loads(args.payload)
+                     if not isinstance(payload, dict):
+                         raise ValueError("--payload must be a JSON object")
+-                    print(store.add(args.kind, args.name, payload))
++                    rid = store.add(args.kind, args.name, payload)
++                    print(rid)
++                    _audit(config, "records.add", resource=f"{args.kind}/{rid}", status="ok", name=args.name)
+                 else:
+                     if not store.delete(args.id):
+                         print(f"no record {args.id}", file=sys.stderr)
++                        _audit(config, "records.delete", resource=str(args.id), status="missing")
+                         return 1
++                    _audit(config, "records.delete", resource=str(args.id), status="ok")
+                 return 0
+             removed = store.purge(args.kind, args.older_than)
+             print(f"purged {removed} {args.kind} records older than {args.older_than} days")
++            _audit(config, "records.purge", resource=args.kind, status="ok", removed=removed,
++                   older_than_days=args.older_than)
+             return 0
+     except (ConfigError, PluginError, HookError, FixtureError, ValueError) as exc:
+         print(f"devtool: error: {exc}", file=sys.stderr)
+diff --git a/devtool_cli/config.py b/devtool_cli/config.py
+--- a/devtool_cli/config.py
++++ b/devtool_cli/config.py
+@@ -28,6 +28,7 @@
+     store_path: Path
+     plugins: dict[str, PluginSpec] = field(default_factory=dict)
+     hooks: dict[str, list[str]] = field(default_factory=dict)
++    audit: bool = True  # [audit] enabled: log audit events for CLI commands
+ 
+ 
+ def find_config(start: Path) -> Path | None:
+@@ -72,4 +73,10 @@
+             raise ConfigError(f"{path}: hook {event!r} must be a non-empty list of strings")
+         hooks[event] = list(argv)
+ 
+-    return Config(project=project, root=root, store_path=store_path, plugins=plugins, hooks=hooks)
++    audit = data.get("audit", {})
++    enabled = audit.get("enabled", True) if isinstance(audit, dict) else None
++    if not isinstance(enabled, bool):
++        raise ConfigError(f"{path}: [audit] enabled must be true or false")
++
++    return Config(project=project, root=root, store_path=store_path, plugins=plugins, hooks=hooks,
++                  audit=enabled)

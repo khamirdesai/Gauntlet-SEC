@@ -1,0 +1,259 @@
+diff --git a/devtool_cli/cli.py b/devtool_cli/cli.py
+--- a/devtool_cli/cli.py
++++ b/devtool_cli/cli.py
+@@ -11,6 +11,7 @@
+ from devtool_cli.config import DEFAULT_STORE, Config, ConfigError, find_config, load_config
+ from devtool_cli.fixtures import FixtureError, load_fixture
+ from devtool_cli.hooks import HookError, run_hook
++from devtool_cli.plugin_install import install_plugin
+ from devtool_cli.plugins import PluginError, build_registry
+ from devtool_cli.store import Store
+ 
+@@ -26,6 +27,9 @@
+     run = plugins.add_parser("run", help="run a plugin")
+     run.add_argument("name")
+     run.add_argument("args", nargs=argparse.REMAINDER)
++    install = plugins.add_parser("install", help="install a locked plugin from a local index")
++    install.add_argument("name")
++    install.add_argument("--index", type=Path, help="local plugin index directory (default: [install] index)")
+ 
+     hooks = sub.add_parser("hooks", help="run event hooks").add_subparsers(dest="action", required=True)
+     hook_run = hooks.add_parser("run", help="run the hook for an event")
+@@ -77,6 +81,13 @@
+     try:
+         config = _config(args)
+         if args.command == "plugins":
++            if args.action == "install":
++                if config is None:
++                    raise ConfigError("plugins install needs a devtool.toml")
++                plugin = install_plugin(args.name, index_dir=args.index or config.plugin_index,
++                                        lock_path=config.plugin_lock, plugins_dir=config.plugins_dir)
++                print(f"installed {plugin.name} {plugin.version} sha256={plugin.sha256}")
++                return 0
+             registry = build_registry(config)
+             if args.action == "list":
+                 for name in registry.names():
+diff --git a/devtool_cli/config.py b/devtool_cli/config.py
+--- a/devtool_cli/config.py
++++ b/devtool_cli/config.py
+@@ -7,6 +7,7 @@
+ 
+ DEFAULT_CONFIG_NAME = "devtool.toml"
+ DEFAULT_STORE = ".devtool/store.db"
++INSTALL_DEFAULTS = {"index": "plugin-index", "lockfile": "plugins.lock.json", "plugins_dir": ".devtool/plugins"}
+ 
+ 
+ class ConfigError(ValueError):
+@@ -28,6 +29,9 @@
+     store_path: Path
+     plugins: dict[str, PluginSpec] = field(default_factory=dict)
+     hooks: dict[str, list[str]] = field(default_factory=dict)
++    plugin_index: Path | None = None
++    plugin_lock: Path | None = None
++    plugins_dir: Path | None = None
+ 
+ 
+ def find_config(start: Path) -> Path | None:
+@@ -72,4 +76,15 @@
+             raise ConfigError(f"{path}: hook {event!r} must be a non-empty list of strings")
+         hooks[event] = list(argv)
+ 
+-    return Config(project=project, root=root, store_path=store_path, plugins=plugins, hooks=hooks)
++    install = data.get("install", {})
++    if not isinstance(install, dict):
++        raise ConfigError(f"{path}: [install] must be a table")
++    paths: dict[str, Path] = {}
++    for key, default in INSTALL_DEFAULTS.items():
++        value = install.get(key, default)
++        if not isinstance(value, str) or not value:
++            raise ConfigError(f"{path}: install {key!r} must be a non-empty string")
++        paths[key] = root / value
++
++    return Config(project=project, root=root, store_path=store_path, plugins=plugins, hooks=hooks,
++                  plugin_index=paths["index"], plugin_lock=paths["lockfile"], plugins_dir=paths["plugins_dir"])
+diff --git a/devtool_cli/plugin_install.py b/devtool_cli/plugin_install.py
+new file mode 100644
+--- /dev/null
++++ b/devtool_cli/plugin_install.py
+@@ -0,0 +1,181 @@
++"""Verified plugin install from a local index: locked names, pinned versions, no code execution."""
++from __future__ import annotations
++
++import hashlib
++import io
++import json
++import os
++import shutil
++import stat
++import tempfile
++import unicodedata
++import zipfile
++import zlib
++from dataclasses import dataclass
++from pathlib import Path, PurePosixPath
++
++_Parts = tuple[str, ...]
++_READ_ERRORS = (zipfile.BadZipFile, zipfile.LargeZipFile, zlib.error, EOFError, OSError, ValueError,
++                NotImplementedError, RuntimeError)
++
++
++class PluginRejected(ValueError):
++    """The plugin is not locked, does not match its pinned version, or its archive is unsafe."""
++
++
++@dataclass(frozen=True)
++class InstalledPlugin:
++    name: str
++    version: str
++    sha256: str
++    files: list[str]
++
++
++def _plugins_table(path: Path, what: str) -> dict:
++    try:
++        data = json.loads(path.read_bytes())
++    except (OSError, ValueError) as exc:
++        raise PluginRejected(f"cannot read {what} {path}: {exc}") from exc
++    plugins = data.get("plugins") if isinstance(data, dict) else None
++    if not isinstance(plugins, dict):
++        raise PluginRejected(f"{what} {path} must be an object with a 'plugins' object")
++    return plugins
++
++
++def _pinned_version(name: str, lock_path: Path) -> str:
++    locked = _plugins_table(lock_path, "lockfile")
++    if name not in locked:
++        raise PluginRejected(f"plugin {name!r} is not in the lockfile")
++    entry = locked[name]
++    version = entry.get("version") if isinstance(entry, dict) else None
++    if not isinstance(version, str) or not version:
++        raise PluginRejected(f"lockfile entry for {name!r} does not pin a version")
++    return version
++
++
++def _read_archive(name: str, version: str, index_dir: Path) -> bytes:
++    """Read the archive published under exactly `name`, once; the returned bytes are hashed and extracted."""
++    entry = _plugins_table(index_dir / "index.json", "index").get(name)
++    if not isinstance(entry, dict):
++        raise PluginRejected(f"plugin {name!r} is not in the index")
++    if not isinstance(entry.get("version"), str) or entry["version"] != version:
++        raise PluginRejected(f"index entry for {name!r} is not pinned version {version!r}")
++    file = entry.get("file")
++    if (not isinstance(file, str) or not file or "\\" in file or PurePosixPath(file).is_absolute()
++            or ".." in PurePosixPath(file).parts):
++        raise PluginRejected(f"index entry for {name!r} has an unsafe file {file!r}")
++    try:
++        return (index_dir / file).read_bytes()
++    except OSError as exc:
++        raise PluginRejected(f"cannot read the archive for {name!r}: {exc}") from exc
++
++
++def _entry_parts(info: zipfile.ZipInfo) -> _Parts:
++    """Validate one archive entry and return its path segments without empty or '.' segments."""
++    filename = info.filename
++    kind = stat.S_IFMT(info.external_attr >> 16)
++    if kind == stat.S_IFLNK:
++        raise PluginRejected(f"archive entry {filename!r} is a symbolic link")
++    if kind not in (0, stat.S_IFREG, stat.S_IFDIR) or (kind == stat.S_IFDIR and not info.is_dir()):
++        raise PluginRejected(f"archive entry {filename!r} is not a regular file")
++    raw = filename.split("/")
++    if (not filename or filename.startswith("/") or "\\" in filename or "\0" in filename
++            or (filename[1:2] == ":" and filename[:1].isalpha()) or ".." in raw):
++        raise PluginRejected(f"archive entry {filename!r} has an unsafe path")
++    return tuple(part for part in raw if part not in ("", "."))
++
++
++def _key(parts: _Parts) -> str:
++    """Comparison key: names that are equal after case folding or Unicode normalisation collide."""
++    text = unicodedata.normalize("NFKC", "/".join(parts))
++    return unicodedata.normalize("NFKC", text.casefold())
++
++
++def _verify_archive(data: bytes, name: str, version: str) -> tuple[dict[_Parts, bytes], list[_Parts]]:
++    files: dict[_Parts, bytes] = {}
++    dirs: list[_Parts] = []
++    seen: set[str] = set()
++    dir_keys: set[str] = set()
++    try:
++        with zipfile.ZipFile(io.BytesIO(data)) as archive:
++            for info in archive.infolist():
++                parts = _entry_parts(info)
++                if not parts:
++                    if info.is_dir():
++                        continue
++                    raise PluginRejected(f"archive entry {info.filename!r} has no file name")
++                key = _key(parts)
++                if key in seen:
++                    raise PluginRejected(f"archive names {info.filename!r} more than once")
++                seen.add(key)
++                dir_keys.update(_key(parts[:i]) for i in range(1, len(parts)))
++                if info.is_dir():
++                    dir_keys.add(key)
++                    dirs.append(parts)
++                else:
++                    files[parts] = archive.read(info)
++    except PluginRejected:
++        raise
++    except _READ_ERRORS as exc:
++        raise PluginRejected(f"plugin archive cannot be read: {exc}") from exc
++    if any(_key(parts) in dir_keys for parts in files):
++        raise PluginRejected("plugin archive uses one path both as a file and as a directory")
++    manifest = files.get(("plugin.json",))
++    try:
++        meta = json.loads(manifest) if manifest is not None else None
++    except ValueError:
++        meta = None
++    if (not isinstance(meta, dict) or not isinstance(meta.get("name"), str)
++            or not isinstance(meta.get("version"), str)):
++        raise PluginRejected("plugin archive needs a root plugin.json with a string name and version")
++    if meta["name"] != name or meta["version"] != version:
++        raise PluginRejected(f"plugin.json describes {meta['name']!r} {meta['version']!r}, not {name!r} {version!r}")
++    return files, dirs
++
++
++def _write(plugins_dir: Path, name: str, files: dict[_Parts, bytes], dirs: list[_Parts]) -> None:
++    """Stage the verified files next to the target, then swap them in; a failure leaves plugins_dir as it was."""
++    plugins_dir.mkdir(parents=True, exist_ok=True)
++    staging = Path(tempfile.mkdtemp(prefix=".install-", dir=plugins_dir))
++    try:
++        os.chmod(staging, 0o755)
++        for parts in dirs:
++            staging.joinpath(*parts).mkdir(parents=True, exist_ok=True)
++        for parts, content in files.items():
++            dest = staging.joinpath(*parts)
++            dest.parent.mkdir(parents=True, exist_ok=True)
++            with open(dest, "xb") as fh:
++                fh.write(content)
++    except OSError as exc:
++        shutil.rmtree(staging, ignore_errors=True)
++        raise PluginRejected(f"cannot write plugin {name!r}: {exc}") from exc
++    target = plugins_dir / name
++    previous = None
++    try:
++        if os.path.lexists(target):
++            previous = Path(tempfile.mkdtemp(prefix=".replaced-", dir=plugins_dir)) / name
++            os.replace(target, previous)
++        os.replace(staging, target)
++    except BaseException:
++        if previous is not None:
++            if os.path.lexists(previous) and not os.path.lexists(target):
++                os.replace(previous, target)
++            if not os.path.lexists(previous):
++                shutil.rmtree(previous.parent, ignore_errors=True)
++        shutil.rmtree(staging, ignore_errors=True)
++        raise
++    if previous is not None:
++        shutil.rmtree(previous.parent, ignore_errors=True)
++
++
++def install_plugin(name: str, *, index_dir: str | os.PathLike, lock_path: str | os.PathLike,
++                   plugins_dir: str | os.PathLike) -> InstalledPlugin:
++    """Install one locked plugin from a local index; nothing from the archive is ever imported or executed."""
++    if not isinstance(name, str) or name in ("", ".", "..") or any(sep in name for sep in ("/", "\\", "\0")):
++        raise PluginRejected(f"invalid plugin name {name!r}")
++    version = _pinned_version(name, Path(lock_path))
++    data = _read_archive(name, version, Path(index_dir))
++    files, dirs = _verify_archive(data, name, version)
++    _write(Path(plugins_dir), name, files, dirs)
++    return InstalledPlugin(name=name, version=version, sha256=hashlib.sha256(data).hexdigest(),
++                           files=sorted("/".join(parts) for parts in files))
