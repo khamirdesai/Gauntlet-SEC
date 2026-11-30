@@ -59,10 +59,14 @@ def test_package_without_docker_writes_tasks_and_twins(tmp_path):
 
     if not (REPO_ROOT / "evidence" / "t04a-notes-web" / "kill_matrix.json").is_file():
         pytest.skip("needs the phase-5 sample run evidence")
-    result = runner.invoke(app, ["package", "t04a-notes-web", "--out", str(tmp_path / "harbor"), "--no-image-check",
-                                 "--no-oracle"])
-    assert {p.name for p in (tmp_path / "harbor").iterdir()} == {"t04a-notes-web"}
-    assert {p.name for p in (tmp_path / "harbor-twins").iterdir()} == {"t04a-notes-web-twin"}
+    out = tmp_path / "clitest"  # any name but "harbor" keeps the evidence in evidence/package/clitest
+    try:
+        result = runner.invoke(app, ["package", "t04a-notes-web", "--out", str(out), "--no-image-check", "--no-oracle"])
+    finally:
+        import shutil
+        shutil.rmtree(REPO_ROOT / "evidence" / "package" / "clitest", ignore_errors=True)
+    assert {p.name for p in out.iterdir()} == {"t04a-notes-web"}
+    assert {p.name for p in (tmp_path / "clitest-twins").iterdir()} == {"t04a-notes-web-twin"}
     assert "leak static=ok" in result.output
 
 

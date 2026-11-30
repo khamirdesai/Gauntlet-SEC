@@ -206,8 +206,9 @@ def package(tasks: Annotated[list[str] | None, typer.Argument(help="Task ids (de
     records = package_tasks(ids, sources, out, settings, twins=twins, image_check=image_check, progress=typer.echo,
                             twins_out=twins_dir, repo_plants=repo_plants)
     job = None
+    evidence = settings.evidence_dir / "package" / ("" if out.name == "harbor" else out.name)
+    job_name = job_name if out.name == "harbor" else f"{job_name}-{out.name}"
     if oracle:
-        evidence = settings.evidence_dir / "package"
         job = run_oracle(out, job_name, concurrency, progress=typer.echo)
         collect_oracle(job, records, evidence / "oracle")
         if twins:
@@ -216,8 +217,8 @@ def package(tasks: Annotated[list[str] | None, typer.Argument(help="Task ids (de
         if nop:
             collect_oracle(run_oracle(out, f"{job_name}-nop", concurrency, progress=typer.echo, agent="nop"),
                            records, evidence / "nop", attr="nop")
-    summary = write_summary(records, settings.evidence_dir / "package", job)
-    typer.echo((settings.evidence_dir / "package" / "summary.md").read_text())
+    summary = write_summary(records, evidence, job)
+    typer.echo((evidence / "summary.md").read_text())
     if not summary["all_ok"]:
         raise typer.Exit(code=1)
 

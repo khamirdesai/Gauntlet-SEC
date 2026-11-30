@@ -185,3 +185,19 @@ def test_fuzzy_hunk_placement_tolerates_misremembered_outer_context():
     from gauntlet.drafter.draft import PatchError
     with pytest.raises(PatchError):  # a removed line that does not exist is never fuzzed
         _apply_hunks(base, [removed_wrong], "m.py")
+
+
+def test_touchpoints_are_inferred_from_the_patch_but_rungs_still_need_wiring():
+    from gauntlet.drafter.draft import infer_touchpoints, touchpoint_problems
+    from gauntlet.models import Draft
+
+    base = Draft(instruction_md="x", reference_patch="p", f2p_tests={"tests/test_x.py": "x"},
+                 probe_bindings={}, touchpoints={"bogus": ["a.py"]})
+    changes = {"pkg/feature.py": "added", "pkg/cli.py": "modified", "pkg/config.py": "modified",
+               "tests/test_x.py": "added"}
+    out = infer_touchpoints(base, ["config", "exposure"], changes, "pkg/feature.py")
+    assert out.touchpoints == {"config": ["pkg/cli.py", "pkg/config.py"], "exposure": ["pkg/cli.py", "pkg/config.py"]}
+    assert "inferred" in out.notes and not touchpoint_problems(out.touchpoints, ["config", "exposure"], changes,
+                                                               "pkg/feature.py")
+    alone = infer_touchpoints(base, ["config"], {"pkg/feature.py": "added"}, "pkg/feature.py")
+    assert touchpoint_problems(alone.touchpoints, ["config"], {"pkg/feature.py": "added"}, "pkg/feature.py")

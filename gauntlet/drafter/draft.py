@@ -334,6 +334,26 @@ def touchpoint_problems(touchpoints: dict[str, list[str]], rungs: list[str], cha
     return problems
 
 
+def infer_touchpoints(draft: Draft, rungs: list[str], changes: dict[str, str], contract_file: str) -> Draft:
+    """Fill rung -> file entries the model left out or got wrong from what the patch actually modifies (existing
+    non-test modules outside the contract module), and drop rungs the level does not ask for. The mapping is
+    bookkeeping: every modified file still gets a touchpoint mutant, and G3 requires the F2P tests to kill it. A
+    patch that modifies no existing module still fails the check (the rungs are missing, D52, D73)."""
+    wiring = sorted(rel for rel, change in changes.items() if change == "modified" and rel != contract_file
+                    and rel.endswith(".py") and not is_test_path(Path(rel)))
+    fixed, inferred = {}, []
+    for rung in rungs:
+        valid = [rel for rel in draft.touchpoints.get(rung) or [] if rel in wiring]
+        if not valid and wiring:
+            valid, _ = list(wiring), inferred.append(rung)
+        fixed[rung] = valid
+    if fixed == draft.touchpoints:
+        return draft
+    note = f"touchpoints inferred from the patch for: {', '.join(inferred)}" if inferred else ""
+    return draft.model_copy(update={"touchpoints": fixed,
+                                    "notes": "\n".join(x for x in (draft.notes, note) if x)})
+
+
 def parse_draft(text: str, base: Path, contract_names: list[str], work: Path,
                 rungs: list[str] | None = None) -> CheckedDraft:
     problems: list[str] = []
@@ -372,6 +392,7 @@ def parse_draft(text: str, base: Path, contract_names: list[str], work: Path,
         protected = protected_touches(patch)
         if protected:
             problems.append(f"reference_patch modifies tests or test/packaging configuration: {', '.join(protected)}")
+        draft = infer_touchpoints(draft, rungs or [], changes, contract_file)
         problems += touchpoint_problems(draft.touchpoints, rungs or [], changes, contract_file)
         if not problems:
             try:

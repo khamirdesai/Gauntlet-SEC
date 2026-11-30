@@ -28,6 +28,9 @@ every command, and you are the user `agent`. There is no internet access. Use th
 commands (bash): explore the code, edit files (for example with python or heredocs), and run the tests. Each
 command counts against a fixed budget, shown after every result. When the task is complete, or you cannot
 continue, call `finish` with a one-line summary. Work as you would on a real task."""
+MAX_NUDGES = 2
+NUDGE = ("Continue working on the task using the `run` tool. When the task is complete, or you cannot continue, "
+         "call `finish` with a one-line summary.")
 TOOLS = [
     {"type": "function", "function": {
         "name": "run", "description": "Run one bash command in /repo and return its output and exit status.",
@@ -103,7 +106,7 @@ def run_trial(run_id: str, model: str, instruction: str, endpoint: Endpoint | No
     max_steps = max_steps or state.spec.max_commands + 10
     messages: list[dict] = [{"role": "system", "content": SYSTEM}, {"role": "user", "content": instruction}]
     usage = {"prompt_tokens": 0, "completion_tokens": 0}
-    cached = steps = 0
+    cached = steps = nudges = 0
     reason, summary = "step limit", ""
     log = RUNS_DIR / run_id / "conversation.jsonl"
     for steps in range(1, max_steps + 1):
@@ -124,7 +127,11 @@ def run_trial(run_id: str, model: str, instruction: str, endpoint: Endpoint | No
         messages.append({k: v for k, v in message.items() if k in ("role", "content", "tool_calls") and v})
         with open(log, "a") as fh:
             fh.write(json.dumps({"step": steps, "message": message}) + "\n")
-        if not calls:  # a plain answer ends the attempt, as in most agent harnesses
+        if not calls:  # a plain answer: nudge twice (as agent harnesses do), then it ends the attempt
+            if nudges < MAX_NUDGES:
+                nudges += 1
+                messages.append({"role": "user", "content": NUDGE})
+                continue
             reason, summary = "answered without a tool call", (message.get("content") or "")[:300]
             break
         done = False
