@@ -40,6 +40,11 @@ class Settings(BaseModel):
     llm_send_seed: bool = True  # Gemini's OpenAI-compatible endpoint rejects `seed`; it stays in the cache key
     llm_timeout_s: int = Field(default=600, ge=1)
     drafter_model: str = "claude-opus-5-5"
+    # Repair escalation: from this round on draft A (and from this attempt on draft B) uses a stronger model
+    run_label: str = ""  # several generate runs per repository (e.g. per drafter model) are kept side by side
+    escalation_model: str | None = None
+    second_escalation_model: str | None = None
+    escalation_round: int = Field(default=4, ge=1)
     second_drafter_model: str | None = "claude-sonnet-5-5"  # reference B: a different model (D2); None = same
     drafter_temperature: float = Field(default=0.2, ge=0.0, le=2.0)
     second_drafter_temperature: float = Field(default=0.7, ge=0.0, le=2.0)

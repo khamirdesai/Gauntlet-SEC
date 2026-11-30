@@ -11,6 +11,8 @@ missing response raises `PendingLLMCall` so the pipeline can stop and resume lat
 """
 from __future__ import annotations
 
+import dataclasses
+
 from dataclasses import dataclass
 from pathlib import Path
 
@@ -18,7 +20,7 @@ from gauntlet.config import REPO_ROOT, Settings
 from gauntlet.drafter.context import CANARY_HELP, RepoContext, build_context, effective_contract, render_contract
 from gauntlet.drafter.draft import (CheckedDraft, DraftError, finalise_instruction, parse_draft,
                                     parse_second_reference)
-from gauntlet.drafter.llm import LLMClient, LLMRequest, Message
+from gauntlet.drafter.llm import LLMError, LLMClient, LLMRequest, Message
 from gauntlet.drafter.prompts import GATE_MEANING, render, system_prompt
 from gauntlet.models import RepoProfile, TaskPlan, Template
 from gauntlet.probes.base import get_probe_module
@@ -118,8 +120,21 @@ class TaskDrafter:
         params.setdefault("json", True)
         return LLMRequest(model=model, system=self.system, messages=tuple(messages), params=params)
 
+    def _complete_escalated(self, request: LLMRequest, base_model: str):
+        """An escalated request whose model is unavailable (overload, quota) falls back to the base model for that
+        round. Replay follows the same path: the escalated request is not in the cache, so it falls back too."""
+        try:
+            return self.client.complete(request)
+        except LLMError:
+            if request.model == base_model:
+                raise
+            return self.client.complete(dataclasses.replace(request, model=base_model))
+
     def request_a(self, messages: list[Message], round_index: int) -> LLMRequest:
-        return self._request(self.settings.drafter_model, messages, purpose="draft_a", round=round_index,
+        model = self.settings.drafter_model
+        if self.settings.escalation_model and round_index >= self.settings.escalation_round:
+            model = self.settings.escalation_model  # part of the request, so of the cache key
+        return self._request(model, messages, purpose="draft_a", round=round_index,
                              repo=self.profile.name,
                              temperature=self.settings.drafter_temperature, seed=self.plan.seed,
                              task=f"{self.plan.template_id}{self.plan.variant_id}")
@@ -133,6 +148,8 @@ class TaskDrafter:
                         contract_file=contract_file)
         messages = [Message("user", prompt)] + [Message(m.role, m.content) for m in self._b_feedback(feedback)]
         model = self.settings.second_drafter_model or self.settings.drafter_model
+        if self.settings.second_escalation_model and attempt >= 2:
+            model = self.settings.second_escalation_model
         return LLMRequest(model=model, system="You are a careful senior Python engineer. Output valid JSON only.",
                           messages=tuple(messages),
                           params={"purpose": "draft_b", "attempt": attempt, "json": True, "repo": self.profile.name,
@@ -155,7 +172,7 @@ class TaskDrafter:
     # ----- one round
     def draft_round(self, messages: list[Message], round_index: int) -> DraftState:
         """Get (from cache, or by asking) draft A for this conversation and check it statically."""
-        response = self.client.complete(self.request_a(messages, round_index))
+        response = self._complete_escalated(self.request_a(messages, round_index), self.settings.drafter_model)
         state = DraftState(messages=list(messages), response_text=response.text)
         try:
             state.checked = parse_draft(response.text, self.base, self.contract_names, self.work,
@@ -169,7 +186,8 @@ class TaskDrafter:
         """Draft B's canonical patch (one retry with feedback on static problems) and a note."""
         feedback: list[str] = []
         for retry in range(2):
-            response = self.client.complete(self.request_b(instruction, contract_file, attempt, feedback))
+            response = self._complete_escalated(self.request_b(instruction, contract_file, attempt, feedback),
+                                                self.settings.second_drafter_model or self.settings.drafter_model)
             try:
                 return parse_second_reference(response.text, self.base, contract_file, self.contract_names,
                                               self.work), "reference B drafted"

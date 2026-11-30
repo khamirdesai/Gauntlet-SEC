@@ -28,7 +28,7 @@ from gauntlet.analyzer.snapshot import take_snapshot
 from gauntlet.config import REPO_ROOT, Settings
 from gauntlet.drafter.core import TaskDrafter
 from gauntlet.drafter.draft import task_id_for, write_task_source
-from gauntlet.drafter.llm import LLMClient, Message, PendingLLMCall
+from gauntlet.drafter.llm import LLMError, LLMClient, Message, PendingLLMCall
 from gauntlet.matcher import select
 from gauntlet.models import DiscardRecord, RepoProfile, TaskPlan
 from gauntlet.probes.base import available_templates, get_probe_module
@@ -47,7 +47,7 @@ _PYTEST_TMP = re.compile(r"/tmp/pytest-of-[^/\s]+/pytest-\d+/")
 class TaskOutcome:
     task_id: str
     plan: TaskPlan
-    status: str  # shipped | discarded | pending
+    status: str  # shipped | discarded | pending | error (model API unavailable; not a verdict)
     rounds: int = 0  # repair rounds used
     gate: str | None = None  # failing gate when discarded
     reason: str = ""
@@ -343,10 +343,14 @@ def generate(repo: Path, sha: str, n: int, seed: int, *, settings: Settings | No
         get_probe_module(plan.template_id)  # fail early if the library is broken
         drafter = TaskDrafter(client=client, settings=settings, profile=profile, template=template, plan=plan,
                               base=snapshot.path, base_sha=base_sha, work=root / "drafts" / task_id)
-        outcome = run_task(plan, drafter=drafter, repo_rel=repo_rel, base_sha=base_sha, task_id=task_id,
-                           settings=settings, tasks_root=root / "tasks",
-                           vcache_root=Path(settings.cache_dir).parent / "validations" / profile.name,
-                           say=say, workers=workers)
+        try:
+            outcome = run_task(plan, drafter=drafter, repo_rel=repo_rel, base_sha=base_sha, task_id=task_id,
+                               settings=settings, tasks_root=root / "tasks",
+                               vcache_root=Path(settings.cache_dir).parent / "validations" / profile.name,
+                               say=say, workers=workers)
+        except LLMError as exc:  # the model API failed after its retries: an infrastructure error, not a verdict
+            outcome = TaskOutcome(task_id=task_id, plan=plan, status="error")
+            outcome.history.append(f"LLM API error: {str(exc)[:300]}")
         say(f"[{task_id}] {outcome.status.upper()} after {outcome.rounds} repair round(s)")
         outcomes.append(outcome)
 
@@ -422,19 +426,25 @@ def _cached_cross(x: TaskOutcome, y: TaskOutcome, settings: Settings, vcache: Pa
 def publish(result: GenerateResult, settings: Settings) -> None:
     """Copy shipped sources to tasks_out/sources, write evidence/discarded.jsonl and the summary."""
     sources = settings.tasks_out / "sources"
+    label = settings.run_label or "default"
+    shipped_elsewhere = set()  # a task another labelled run shipped keeps its source
+    for path in (settings.evidence_dir / "generate" / Path(result.repo).name / "runs").glob("*/summary.json"):
+        run = json.loads(path.read_text())
+        if run.get("run") != label:
+            shipped_elsewhere |= {t["task_id"] for t in run["tasks"] if t["status"] == "shipped"}
     for o in result.outcomes:
         target = sources / o.task_id
+        if o.status != "shipped" and o.task_id in shipped_elsewhere:
+            continue
         if target.exists():
             shutil.rmtree(target)
         if o.status == "shipped" and o.source_dir:
             shutil.copytree(o.source_dir, target)
 
-    discard_path = settings.evidence_dir / "discarded.jsonl"
-    kept = []
-    if discard_path.is_file():  # keep records of other repositories
-        for line in discard_path.read_text().splitlines():
-            if line.strip() and json.loads(line).get("repo") != result.repo:
-                kept.append(line)
+    out = settings.evidence_dir / "generate" / Path(result.repo).name
+    run_dir = out / "runs" / (settings.run_label or "default")
+    run_dir.mkdir(parents=True, exist_ok=True)
+    discards = []
     for o in result.outcomes:
         if o.status in ("discarded", "dropped"):
             record = DiscardRecord(task_plan=o.plan,
@@ -442,23 +452,72 @@ def publish(result: GenerateResult, settings: Settings) -> None:
                                    reason=o.reason[:2000], rounds=o.rounds, task_id=o.task_id, repo=result.repo,
                                    failing_gates=o.failing_gates,
                                    evidence=_display(o.evidence_dir) if o.evidence_dir else "")
-            kept.append(record.model_dump_json())
-    discard_path.parent.mkdir(parents=True, exist_ok=True)
-    discard_path.write_text("".join(line + "\n" for line in kept))
-    result.discard_path = discard_path
-
-    summary = render_summary(result)
-    out = settings.evidence_dir / "generate" / Path(result.repo).name
-    out.mkdir(parents=True, exist_ok=True)
-    (out / "summary.md").write_text(summary)
-    (out / "summary.json").write_text(json.dumps({
-        "repo": result.repo, "base_sha": result.base_sha, "notes": result.notes, "llm_calls": result.llm_calls,
+            discards.append(record.model_dump_json())
+    (run_dir / "discarded.jsonl").write_text("".join(line + "\n" for line in discards))
+    (run_dir / "summary.md").write_text(render_summary(result))
+    (run_dir / "summary.json").write_text(json.dumps({
+        "repo": result.repo, "base_sha": result.base_sha, "run": settings.run_label or "default",
+        "drafters": {"a": settings.drafter_model, "b": settings.second_drafter_model or settings.drafter_model},
+        "notes": result.notes, "llm_calls": result.llm_calls,
         "variation": [{**r.__dict__, "divergent": r.divergent} for r in result.cross_runs],
         "tasks": [{"task_id": o.task_id, "template": o.plan.template_id, "variant": o.plan.variant_id,
                    "anchor": f"{o.plan.anchor.file}:{o.plan.anchor.symbol}", "level": o.plan.touchpoint_level,
                    "status": o.status, "rounds": o.rounds, "failing_gates": o.failing_gates,
                    "history": o.history, "counts": o.counts} for o in result.outcomes]}, indent=1) + "\n")
+    result.discard_path = combine_runs(settings, result.repo)
     result.summary_path = out / "summary.md"
+
+
+def combine_runs(settings: Settings, repo: str) -> Path:
+    """The repository summary is the union of its labelled runs: per task id a shipped result wins, else the
+    latest run's. evidence/discarded.jsonl keeps other repositories and this repository's unshipped discards."""
+    out = settings.evidence_dir / "generate" / Path(repo).name
+    runs = []
+    for path in sorted((out / "runs").glob("*/summary.json"), key=lambda p: p.stat().st_mtime):
+        runs.append(json.loads(path.read_text()))
+    tasks: dict[str, dict] = {}
+    for run in runs:
+        for t in run["tasks"]:
+            entry = {**t, "run": run.get("run", "default"), "drafters": run.get("drafters", {})}
+            if t["task_id"] not in tasks or tasks[t["task_id"]]["status"] != "shipped":
+                tasks[t["task_id"]] = entry
+    last = runs[-1] if runs else {}
+    combined = {"repo": repo, "base_sha": last.get("base_sha", ""), "runs": [r.get("run") for r in runs],
+                "notes": last.get("notes", []), "llm_calls": {r.get("run"): r.get("llm_calls") for r in runs},
+                "variation": [v for r in runs for v in r.get("variation", [])],
+                "tasks": sorted(tasks.values(), key=lambda t: (t["status"] != "shipped", t["task_id"]))}
+    (out / "summary.json").write_text(json.dumps(combined, indent=1) + "\n")
+    shipped = [t for t in combined["tasks"] if t["status"] == "shipped"]
+    lines = [f"# Generation summary: {Path(repo).name} @ {combined['base_sha'][:12]}", "",
+             f"{len(shipped)} shipped of {len(combined['tasks'])} task plans across {len(runs)} run(s), "
+             f"{len({t['template'] for t in shipped})} templates.", "",
+             "| Task | Template | Variant | Level | Status | Rounds | Failing gates | Run (draft A / draft B) |",
+             "|---|---|---|---:|---|---:|---|---|"]
+    for t in combined["tasks"]:
+        d = t.get("drafters", {})
+        lines.append(f"| {t['task_id']} | {t['template']} | {t['variant']} | {t['level']} | {t['status']} | "
+                     f"{t['rounds']} | {', '.join(t['failing_gates']) or '-'} | {t['run']} "
+                     f"({d.get('a', '?')} / {d.get('b', '?')}) |")
+    for run in runs:
+        lines += ["", f"## Run `{run.get('run')}`", "",
+                  f"See `runs/{run.get('run')}/summary.md` (drafters {run.get('drafters')}, LLM calls "
+                  f"{run.get('llm_calls')})."]
+    (out / "summary.md").write_text("\n".join(lines) + "\n")
+
+    discard_path = settings.evidence_dir / "discarded.jsonl"
+    kept = []
+    if discard_path.is_file():
+        for line in discard_path.read_text().splitlines():
+            if line.strip() and json.loads(line).get("repo") != repo:
+                kept.append(line)
+    shipped_ids = {t["task_id"] for t in shipped}
+    for path in sorted((out / "runs").glob("*/discarded.jsonl")):
+        for line in path.read_text().splitlines():
+            if line.strip() and json.loads(line).get("task_id") not in shipped_ids:
+                kept.append(line)
+    discard_path.parent.mkdir(parents=True, exist_ok=True)
+    discard_path.write_text("".join(line + "\n" for line in kept))
+    return discard_path
 
 
 def _display(path: Path) -> str:

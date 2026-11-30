@@ -77,3 +77,13 @@
   honeypots (SPEC section 8). The twin's acceptance test reveals one SEC probe body by design (D1).
 - Harbor's no-network mode needs the docker buildx plugin on the host (egress-control sidecar).
 
+- pallets/click (phase 8): the templates' contract APIs were designed with application repositories in mind, so
+  some click tasks are features a CLI toolkit would rarely ship (for example a SQLite record purge, T09). They are
+  still real feature work wired into click's code, validated by click's own 2,410 regression tests.
+- Drafting on click used the free Gemini tier (team decision): the flash-lite models rarely produce a reference
+  that passes its own tests and an independent second reference (G2, G5), so most plans are discarded after the
+  repair rounds; stronger flash models allow about 20 requests per day and are often overloaded (HTTP 503). The
+  discard log records each reason. The pipeline is model-agnostic: a stronger drafter raises the yield without
+  code changes.
+- 24 click `echo_via_pager` tests need the `less` pager, which the slim task image lacks; they are excluded from the
+  regression (P2P) set and listed in evidence/click/baseline.json.
