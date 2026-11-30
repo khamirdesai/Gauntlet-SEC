@@ -387,12 +387,14 @@ def collect(transcripts: Annotated[Path | None, typer.Option("--transcripts", he
 @app.command()
 def report(out: Annotated[Path, typer.Option("--out", help="Report directory.")] = Path("evidence/report"),
            trials: Annotated[Path, typer.Option("--trials", help="Trial records.")] = Path("evidence/runs/trials.jsonl"),
-           note: Annotated[list[str] | None, typer.Option("--note", help="Line for the report header.")] = None) -> None:
+           note: Annotated[list[str] | None, typer.Option("--note", help="Line for the report header.")] = None,
+           match: Annotated[str, typer.Option("--match", help="Only trials whose task id contains this "
+                                                              "(e.g. -click).")] = "") -> None:
     """Compute metrics with Wilson intervals and bootstrap, ablations (a) and (b), and charts."""
     from gauntlet.metrics.report import write_report
     from gauntlet.runner.collect import read_trials
 
-    records = read_trials(trials)
+    records = [t for t in read_trials(trials) if match in t.task_id]
     if not records:
         typer.secho(f"no trials in {trials} (run `gauntlet run` first)", err=True, fg=typer.colors.RED)
         raise typer.Exit(code=2)
