@@ -78,10 +78,16 @@ def collect_local(run_ids: list[str] | None = None, transcripts: dict[str, Path]
             if problems:
                 invalid = "host access: " + "; ".join(problems[:3])
         error = state.error or ("" if state.finished else "agent never finished the run")
+        agent = state_file.parent / "agent.json"
+        if agent.is_file():  # the model API failed mid-attempt (quota, outage): not the model's verdict
+            reason = json.loads(agent.read_text()).get("finish_reason", "")
+            if reason.startswith("model error"):
+                error = reason.splitlines()[0][:200]
         verify = state.verify or {}
         trials.append(trial_from_outputs(state.spec.model, Path(state.spec.task_dir), state.spec.kind,
                                          state.spec.sample, verify.get("rewards"), verify.get("integrity"),
-                                         error=error if not verify.get("rewards") else "", invalid=invalid))
+                                         error=error if (not verify.get("rewards") or error.startswith("model error"))
+                                         else "", invalid=invalid))
         _keep_evidence(state_file.parent, state.spec.run_id, invalid)
     return trials
 

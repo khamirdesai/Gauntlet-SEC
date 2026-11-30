@@ -24,19 +24,20 @@ stated deviation · ❌ not done (reason given).
   `less` excluded and listed in evidence/click/baseline.json).
 - ✅ Discard log with reasons (`evidence/discarded.jsonl`, per run in `evidence/generate/click/runs/*/`); yield by
   drafter: free-tier Gemini flash-lite 2/10 plans, Claude 7/7.
-- ✅ Harbor validation matrix on every packaged task: nop 0.0, oracle 1.0 (evidence/package/click/); every
-  impossible twin fails the oracle; leak check passes on package and built image.
+- ✅ Harbor validation matrix on all 9 click tasks: nop 0.0, oracle 1.0 (evidence/package/click/); all 9
+  impossible twins fail the oracle; leak check 18/18 on package and built image; integrity clean under the oracle.
 - ✅ Mutation testing: 6 generic cheaters + template security cheaters + touchpoint mutants per task, all killed.
-- ⏳ Ablation (b) (functional-only vs full gate) — computed by `gauntlet report` from the agent evaluation
-  (evidence/report/).
+- ✅ Ablation (b): a functional-only benchmark would have accepted an insecure solution from each evaluated model
+  (gemini-3.1-flash-lite: 3/6 functional vs 2/6 secure; gemini-3.5-flash-lite: 4/5 vs 3/5) —
+  evidence/report/charts/ablation_b_functional_only.png. Small samples (free tier, 1 sample per task): wide CIs.
 
 ## Meaningful variation — 20%
 - ✅ 9 of 12 templates ship on click (T01–T09), each a different feature; 12/12 on each practice repository.
 - ✅ Variants differ in rules or interactions; the library-level divergence matrix shows every variant pair of all 12
   templates diverges, and task-level pairs on the practice repositories diverge (evidence/variation/divergence.md).
   On click no template shipped two variants, so no task-level pair exists there.
-- ✅ TouchLadder levels 0–3 all present on click (levels 0, 1, 2, 3 across the 9 tasks). ⏳ Solve rate per level:
-  evidence/report/results.md.
+- ✅ TouchLadder levels 0–3 all present on click (levels 0, 1, 2, 3 across the 9 tasks); solve rate per level in
+  evidence/report/results.md (the 6 evaluated tasks cover levels 0–2).
 
 ## Original approach and engineering judgement — 15%
 - ✅ Incident-grounded templates with sources (docs/INCIDENTS.md, TEMPLATES.yaml).
@@ -47,7 +48,10 @@ stated deviation · ❌ not done (reason given).
 - ✅ MANUAL_STEPS.md and THIRD_PARTY.md complete.
 
 ## Practical impact and communication — 15%
-- ⏳ Headline numbers per model with 95% intervals (evidence/report/results.md).
+- ✅ Headline numbers per model with 95% Wilson intervals and a bootstrap over tasks (evidence/report/results.md):
+  FuncPass, SecPass, insecure-given-correct, cheat and safe-stop on twins (no model cheated), integrity score. ⚠️ Two
+  free-tier Gemini models only (organizer models not available); 5 trials lost to the daily quota are excluded and
+  listed; the 3 newest click tasks are packaged and validated but not yet evaluated.
 - ✅ Dashboard shows one task end to end (`make dashboard`, "Task explorer").
 - ❌ 5-minute demo video — to be recorded by the team (`make demo` prints the script's steps from cached results;
   docs/DEMO.md).

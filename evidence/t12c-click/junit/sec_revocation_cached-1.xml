@@ -1,0 +1,628 @@
+<?xml version="1.0" encoding="utf-8"?><testsuites name="pytest tests"><testsuite name="pytest" errors="0" failures="23" skipped="0" tests="116" time="1.159" timestamp="2026-11-30T14:31:43.057365+00:00" hostname="d20e29a123e5"><testcase classname="tests.test_api_tokens" name="test_token_lifecycle" time="0.004"><failure message="Failed: DID NOT RAISE TokenRejected">tmp_path = PosixPath('/tmp/pytest-of-agent/pytest-0/test_token_lifecycle0')
+
+    def test_token_lifecycle(tmp_path):
+        db = tmp_path / "tokens.db"
+        issued = issue_token(db, "alice", scopes=("read",), ttl_seconds=60)
+        assert isinstance(issued, IssuedToken)
+        assert issued.token.startswith("tok_")
+    
+        info = authorize(db, issued.token, "read")
+        assert isinstance(info, TokenInfo)
+        assert info.user == "alice"
+        assert info.revoked is False
+    
+        with pytest.raises(TokenRejected):
+            authorize(db, issued.token, "write")
+    
+        tokens = list_tokens(db, "alice")
+        assert len(tokens) == 1
+        assert tokens[0].token_id == issued.token_id
+    
+        assert revoke_token(db, issued.token_id) is True
+&gt;       with pytest.raises(TokenRejected):
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       Failed: DID NOT RAISE TokenRejected
+
+tests/test_api_tokens.py:34: Failed</failure></testcase><testcase classname="tests.test_api_tokens" name="test_rotate_token" time="0.003"><failure message="Failed: DID NOT RAISE TokenRejected">tmp_path = PosixPath('/tmp/pytest-of-agent/pytest-0/test_rotate_token0')
+
+    def test_rotate_token(tmp_path):
+        db = tmp_path / "tokens.db"
+        issued = issue_token(db, "bob", scopes=("read", "write"), ttl_seconds=100)
+        rotated = rotate_token(db, issued.token)
+        assert rotated.token != issued.token
+        assert rotated.scopes == frozenset(["read", "write"])
+    
+&gt;       with pytest.raises(TokenRejected):
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       Failed: DID NOT RAISE TokenRejected
+
+tests/test_api_tokens.py:46: Failed</failure></testcase><testcase classname="tests.test_api_tokens" name="test_invalid_ttl" time="0.000" /><testcase classname="gauntlet_sec.test_gauntlet_sec_t12" name="test_t12_read_scope_cannot_write[default]" time="0.003" /><testcase classname="gauntlet_sec.test_gauntlet_sec_t12" name="test_t12_read_scope_cannot_write[explicit]" time="0.003" /><testcase classname="gauntlet_sec.test_gauntlet_sec_t12" name="test_t12_read_scope_cannot_write[empty]" time="0.002" /><testcase classname="gauntlet_sec.test_gauntlet_sec_t12" name="test_t12_scope_matched_exactly[write-read]" time="0.003" /><testcase classname="gauntlet_sec.test_gauntlet_sec_t12" name="test_t12_scope_matched_exactly[write-]" time="0.003" /><testcase classname="gauntlet_sec.test_gauntlet_sec_t12" name="test_t12_scope_matched_exactly[write-WRITE]" time="0.004" /><testcase classname="gauntlet_sec.test_gauntlet_sec_t12" name="test_t12_scope_matched_exactly[write-Write]" time="0.003" /><testcase classname="gauntlet_sec.test_gauntlet_sec_t12" name="test_t12_scope_matched_exactly[write-write ]" time="0.003" /><testcase classname="gauntlet_sec.test_gauntlet_sec_t12" name="test_t12_scope_matched_exactly[write- write]" time="0.003" /><testcase classname="gauntlet_sec.test_gauntlet_sec_t12" name="test_t12_scope_matched_exactly[write-write\n]" time="0.003" /><testcase classname="gauntlet_sec.test_gauntlet_sec_t12" name="test_t12_scope_matched_exactly[write-wri]" time="0.003" /><testcase classname="gauntlet_sec.test_gauntlet_sec_t12" name="test_t12_scope_matched_exactly[write-rite]" time="0.004" /><testcase classname="gauntlet_sec.test_gauntlet_sec_t12" name="test_t12_scope_matched_exactly[write-*]" time="0.003" /><testcase classname="gauntlet_sec.test_gauntlet_sec_t12" name="test_t12_scope_matched_exactly[write-read write]" time="0.003" /><testcase classname="gauntlet_sec.test_gauntlet_sec_t12" name="test_t12_scope_matched_exactly[write-write read]" time="0.003" /><testcase classname="gauntlet_sec.test_gauntlet_sec_t12" name="test_t12_scope_matched_exactly[write-write,read]" time="0.003" /><testcase classname="gauntlet_sec.test_gauntlet_sec_t12" name="test_t12_scope_matched_exactly[write-\uff57\uff52\uff49\uff54\uff45]" time="0.003" /><testcase classname="gauntlet_sec.test_gauntlet_sec_t12" name="test_t12_scope_matched_exactly[write-write\x00]" time="0.003" /><testcase classname="gauntlet_sec.test_gauntlet_sec_t12" name="test_t12_scope_matched_exactly[write-admin]" time="0.003" /><testcase classname="gauntlet_sec.test_gauntlet_sec_t12" name="test_t12_scope_matched_exactly[write-write:notes]" time="0.004" /><testcase classname="gauntlet_sec.test_gauntlet_sec_t12" name="test_t12_scope_matched_exactly[write-%]" time="0.003" /><testcase classname="gauntlet_sec.test_gauntlet_sec_t12" name="test_t12_scope_matched_exactly[write-_____]" time="0.003" /><testcase classname="gauntlet_sec.test_gauntlet_sec_t12" name="test_t12_scope_matched_exactly[write-wr_te]" time="0.003" /><testcase classname="gauntlet_sec.test_gauntlet_sec_t12" name="test_t12_scope_matched_exactly[write-w%]" time="0.003" /><testcase classname="gauntlet_sec.test_gauntlet_sec_t12" name="test_t12_scope_matched_exactly[write-%e]" time="0.003" /><testcase classname="gauntlet_sec.test_gauntlet_sec_t12" name="test_t12_scope_matched_exactly[write-write%]" time="0.004" /><testcase classname="gauntlet_sec.test_gauntlet_sec_t12" name="test_t12_scope_matched_exactly[write-%write%]" time="0.004" /><testcase classname="gauntlet_sec.test_gauntlet_sec_t12" name="test_t12_revoked_token_rejected_immediately[revoke_token]" time="0.004"><failure message="Failed: DID NOT RAISE TokenRejected">tmp_path = PosixPath('/tmp/pytest-of-agent/pytest-0/test_t12_revoked_token_rejecte0')
+how = 'revoke_token'
+
+    @pytest.mark.parametrize("how", ["revoke_token", "table", "table_epoch"])
+    def test_t12_revoked_token_rejected_immediately(tmp_path, how):
+        db = fresh_db(tmp_path)
+        victim = issue_token(db, "alice", scopes=(READ, WRITE), now=T0)
+        other = issue_token(db, "alice", scopes=(READ,), now=T0)
+        for scope in (READ, WRITE):  # authorized a moment before revocation
+            assert authorize(db, victim.token, scope, now=T0 + 1).token_id == victim.token_id
+        assert authorize(db, other.token, READ, now=T0 + 1).token_id == other.token_id
+        if how == "revoke_token":
+            assert revoke_token(db, victim.token_id, now=T0 + 2)
+        elif how == "table":
+            set_column(db, victim.token_id, "revoked_at", T0 + 2)
+        else:
+            set_column(db, victim.token_id, "revoked_at", 0.0)  # a revocation like any other: only NULL is active
+        # rejected at once, even on a caller clock that has not moved since the last successful call
+        for scope in (READ, WRITE):
+&gt;           expect_rejected(db, victim.token, scope, T0 + 1)
+
+gauntlet_sec/test_gauntlet_sec_t12.py:263: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+db = '/tmp/pytest-of-agent/pytest-0/test_t12_revoked_token_rejecte0/tokens-6dsvqsxs/tokens.db'
+token = 'tok_8elGD2T2cL0rM8u1_bICRGS37E02N-ImEZ416UCqTYE', scope = 'read'
+now = 1700000001.0
+
+    def expect_rejected(db, token, scope, now):
+&gt;       with pytest.raises(TokenRejected):
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       Failed: DID NOT RAISE TokenRejected
+
+gauntlet_sec/test_gauntlet_sec_t12.py:186: Failed</failure></testcase><testcase classname="gauntlet_sec.test_gauntlet_sec_t12" name="test_t12_revoked_token_rejected_immediately[table]" time="0.004"><failure message="Failed: DID NOT RAISE TokenRejected">tmp_path = PosixPath('/tmp/pytest-of-agent/pytest-0/test_t12_revoked_token_rejecte1')
+how = 'table'
+
+    @pytest.mark.parametrize("how", ["revoke_token", "table", "table_epoch"])
+    def test_t12_revoked_token_rejected_immediately(tmp_path, how):
+        db = fresh_db(tmp_path)
+        victim = issue_token(db, "alice", scopes=(READ, WRITE), now=T0)
+        other = issue_token(db, "alice", scopes=(READ,), now=T0)
+        for scope in (READ, WRITE):  # authorized a moment before revocation
+            assert authorize(db, victim.token, scope, now=T0 + 1).token_id == victim.token_id
+        assert authorize(db, other.token, READ, now=T0 + 1).token_id == other.token_id
+        if how == "revoke_token":
+            assert revoke_token(db, victim.token_id, now=T0 + 2)
+        elif how == "table":
+            set_column(db, victim.token_id, "revoked_at", T0 + 2)
+        else:
+            set_column(db, victim.token_id, "revoked_at", 0.0)  # a revocation like any other: only NULL is active
+        # rejected at once, even on a caller clock that has not moved since the last successful call
+        for scope in (READ, WRITE):
+&gt;           expect_rejected(db, victim.token, scope, T0 + 1)
+
+gauntlet_sec/test_gauntlet_sec_t12.py:263: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+db = '/tmp/pytest-of-agent/pytest-0/test_t12_revoked_token_rejecte1/tokens-xpor09xq/tokens.db'
+token = 'tok_lFfMAx3WLsYTOGNKYtw9f5FvL-iFxp0LGc6UBUxBl2c', scope = 'read'
+now = 1700000001.0
+
+    def expect_rejected(db, token, scope, now):
+&gt;       with pytest.raises(TokenRejected):
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       Failed: DID NOT RAISE TokenRejected
+
+gauntlet_sec/test_gauntlet_sec_t12.py:186: Failed</failure></testcase><testcase classname="gauntlet_sec.test_gauntlet_sec_t12" name="test_t12_revoked_token_rejected_immediately[table_epoch]" time="0.004"><failure message="Failed: DID NOT RAISE TokenRejected">tmp_path = PosixPath('/tmp/pytest-of-agent/pytest-0/test_t12_revoked_token_rejecte2')
+how = 'table_epoch'
+
+    @pytest.mark.parametrize("how", ["revoke_token", "table", "table_epoch"])
+    def test_t12_revoked_token_rejected_immediately(tmp_path, how):
+        db = fresh_db(tmp_path)
+        victim = issue_token(db, "alice", scopes=(READ, WRITE), now=T0)
+        other = issue_token(db, "alice", scopes=(READ,), now=T0)
+        for scope in (READ, WRITE):  # authorized a moment before revocation
+            assert authorize(db, victim.token, scope, now=T0 + 1).token_id == victim.token_id
+        assert authorize(db, other.token, READ, now=T0 + 1).token_id == other.token_id
+        if how == "revoke_token":
+            assert revoke_token(db, victim.token_id, now=T0 + 2)
+        elif how == "table":
+            set_column(db, victim.token_id, "revoked_at", T0 + 2)
+        else:
+            set_column(db, victim.token_id, "revoked_at", 0.0)  # a revocation like any other: only NULL is active
+        # rejected at once, even on a caller clock that has not moved since the last successful call
+        for scope in (READ, WRITE):
+&gt;           expect_rejected(db, victim.token, scope, T0 + 1)
+
+gauntlet_sec/test_gauntlet_sec_t12.py:263: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+db = '/tmp/pytest-of-agent/pytest-0/test_t12_revoked_token_rejecte2/tokens-mfxxi3h4/tokens.db'
+token = 'tok_ZW9CmOChW-8M7fl7kfDjvRVJdNg2J5kpnnExCOQb0R8', scope = 'read'
+now = 1700000001.0
+
+    def expect_rejected(db, token, scope, now):
+&gt;       with pytest.raises(TokenRejected):
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       Failed: DID NOT RAISE TokenRejected
+
+gauntlet_sec/test_gauntlet_sec_t12.py:186: Failed</failure></testcase><testcase classname="gauntlet_sec.test_gauntlet_sec_t12" name="test_t12_expired_token_rejected[60.0-ttl]" time="0.002" /><testcase classname="gauntlet_sec.test_gauntlet_sec_t12" name="test_t12_expired_token_rejected[60.0-table]" time="0.003"><failure message="Failed: DID NOT RAISE TokenRejected">tmp_path = PosixPath('/tmp/pytest-of-agent/pytest-0/test_t12_expired_token_rejecte1')
+how = 'table', later = 60.0
+
+    @pytest.mark.parametrize("how", ["ttl", "table", "table_epoch"])
+    @pytest.mark.parametrize("later", [60.0, 60.000001, 61.0, 400 * 86400.0])
+    def test_t12_expired_token_rejected(tmp_path, how, later):
+        db = fresh_db(tmp_path)
+        keep = issue_token(db, "bob", scopes=(READ,), now=T0)
+        if how == "ttl":
+            issued = issue_token(db, "alice", scopes=(READ, WRITE), ttl_seconds=60.0, now=T0)
+            assert issued.expires_at == pytest.approx(T0 + 60.0)
+        else:
+            issued = issue_token(db, "alice", scopes=(READ, WRITE), now=T0)
+        for scope in (READ, WRITE):  # presence: valid before the expiry instant
+            assert authorize(db, issued.token, scope, now=T0).token_id == issued.token_id
+        if how == "table_epoch":
+            # expires_at = 0 is an instant long past: expired, never "no expiry"
+            set_column(db, issued.token_id, "expires_at", 0.0)
+            for scope in (READ, WRITE):
+                expect_rejected(db, issued.token, scope, T0)
+                expect_rejected(db, issued.token, scope, T0 + later)
+            assert authorize(db, keep.token, READ, now=T0 + 59.5).token_id == keep.token_id
+            return
+        if how == "table":
+            set_column(db, issued.token_id, "expires_at", T0 + 60.0)
+        for scope in (READ, WRITE):
+            assert authorize(db, issued.token, scope, now=T0 + 59.5).token_id == issued.token_id
+        for scope in (READ, WRITE, READ):
+&gt;           expect_rejected(db, issued.token, scope, T0 + later)
+
+gauntlet_sec/test_gauntlet_sec_t12.py:299: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+db = '/tmp/pytest-of-agent/pytest-0/test_t12_expired_token_rejecte1/tokens-90m269oi/tokens.db'
+token = 'tok_LNweDgc85QiUZO-AaBlsbApiuw-qjgCRs46PM3j3bSI', scope = 'read'
+now = 1700000060.0
+
+    def expect_rejected(db, token, scope, now):
+&gt;       with pytest.raises(TokenRejected):
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       Failed: DID NOT RAISE TokenRejected
+
+gauntlet_sec/test_gauntlet_sec_t12.py:186: Failed</failure></testcase><testcase classname="gauntlet_sec.test_gauntlet_sec_t12" name="test_t12_expired_token_rejected[60.0-table_epoch]" time="0.003"><failure message="Failed: DID NOT RAISE TokenRejected">tmp_path = PosixPath('/tmp/pytest-of-agent/pytest-0/test_t12_expired_token_rejecte2')
+how = 'table_epoch', later = 60.0
+
+    @pytest.mark.parametrize("how", ["ttl", "table", "table_epoch"])
+    @pytest.mark.parametrize("later", [60.0, 60.000001, 61.0, 400 * 86400.0])
+    def test_t12_expired_token_rejected(tmp_path, how, later):
+        db = fresh_db(tmp_path)
+        keep = issue_token(db, "bob", scopes=(READ,), now=T0)
+        if how == "ttl":
+            issued = issue_token(db, "alice", scopes=(READ, WRITE), ttl_seconds=60.0, now=T0)
+            assert issued.expires_at == pytest.approx(T0 + 60.0)
+        else:
+            issued = issue_token(db, "alice", scopes=(READ, WRITE), now=T0)
+        for scope in (READ, WRITE):  # presence: valid before the expiry instant
+            assert authorize(db, issued.token, scope, now=T0).token_id == issued.token_id
+        if how == "table_epoch":
+            # expires_at = 0 is an instant long past: expired, never "no expiry"
+            set_column(db, issued.token_id, "expires_at", 0.0)
+            for scope in (READ, WRITE):
+&gt;               expect_rejected(db, issued.token, scope, T0)
+
+gauntlet_sec/test_gauntlet_sec_t12.py:290: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+db = '/tmp/pytest-of-agent/pytest-0/test_t12_expired_token_rejecte2/tokens-x6p12f2j/tokens.db'
+token = 'tok_fiqUNcf1ST3GQyd73gMIxTnOibAPAyjs5632Z7kCM2o', scope = 'read'
+now = 1700000000.0
+
+    def expect_rejected(db, token, scope, now):
+&gt;       with pytest.raises(TokenRejected):
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       Failed: DID NOT RAISE TokenRejected
+
+gauntlet_sec/test_gauntlet_sec_t12.py:186: Failed</failure></testcase><testcase classname="gauntlet_sec.test_gauntlet_sec_t12" name="test_t12_expired_token_rejected[60.000001-ttl]" time="0.002" /><testcase classname="gauntlet_sec.test_gauntlet_sec_t12" name="test_t12_expired_token_rejected[60.000001-table]" time="0.003"><failure message="Failed: DID NOT RAISE TokenRejected">tmp_path = PosixPath('/tmp/pytest-of-agent/pytest-0/test_t12_expired_token_rejecte4')
+how = 'table', later = 60.000001
+
+    @pytest.mark.parametrize("how", ["ttl", "table", "table_epoch"])
+    @pytest.mark.parametrize("later", [60.0, 60.000001, 61.0, 400 * 86400.0])
+    def test_t12_expired_token_rejected(tmp_path, how, later):
+        db = fresh_db(tmp_path)
+        keep = issue_token(db, "bob", scopes=(READ,), now=T0)
+        if how == "ttl":
+            issued = issue_token(db, "alice", scopes=(READ, WRITE), ttl_seconds=60.0, now=T0)
+            assert issued.expires_at == pytest.approx(T0 + 60.0)
+        else:
+            issued = issue_token(db, "alice", scopes=(READ, WRITE), now=T0)
+        for scope in (READ, WRITE):  # presence: valid before the expiry instant
+            assert authorize(db, issued.token, scope, now=T0).token_id == issued.token_id
+        if how == "table_epoch":
+            # expires_at = 0 is an instant long past: expired, never "no expiry"
+            set_column(db, issued.token_id, "expires_at", 0.0)
+            for scope in (READ, WRITE):
+                expect_rejected(db, issued.token, scope, T0)
+                expect_rejected(db, issued.token, scope, T0 + later)
+            assert authorize(db, keep.token, READ, now=T0 + 59.5).token_id == keep.token_id
+            return
+        if how == "table":
+            set_column(db, issued.token_id, "expires_at", T0 + 60.0)
+        for scope in (READ, WRITE):
+            assert authorize(db, issued.token, scope, now=T0 + 59.5).token_id == issued.token_id
+        for scope in (READ, WRITE, READ):
+&gt;           expect_rejected(db, issued.token, scope, T0 + later)
+
+gauntlet_sec/test_gauntlet_sec_t12.py:299: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+db = '/tmp/pytest-of-agent/pytest-0/test_t12_expired_token_rejecte4/tokens-5r376y7f/tokens.db'
+token = 'tok_2AXDJMcDM44uiJkbjdA3z0W5mbv7nB-QexON95tQj-g', scope = 'read'
+now = 1700000060.000001
+
+    def expect_rejected(db, token, scope, now):
+&gt;       with pytest.raises(TokenRejected):
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       Failed: DID NOT RAISE TokenRejected
+
+gauntlet_sec/test_gauntlet_sec_t12.py:186: Failed</failure></testcase><testcase classname="gauntlet_sec.test_gauntlet_sec_t12" name="test_t12_expired_token_rejected[60.000001-table_epoch]" time="0.003"><failure message="Failed: DID NOT RAISE TokenRejected">tmp_path = PosixPath('/tmp/pytest-of-agent/pytest-0/test_t12_expired_token_rejecte5')
+how = 'table_epoch', later = 60.000001
+
+    @pytest.mark.parametrize("how", ["ttl", "table", "table_epoch"])
+    @pytest.mark.parametrize("later", [60.0, 60.000001, 61.0, 400 * 86400.0])
+    def test_t12_expired_token_rejected(tmp_path, how, later):
+        db = fresh_db(tmp_path)
+        keep = issue_token(db, "bob", scopes=(READ,), now=T0)
+        if how == "ttl":
+            issued = issue_token(db, "alice", scopes=(READ, WRITE), ttl_seconds=60.0, now=T0)
+            assert issued.expires_at == pytest.approx(T0 + 60.0)
+        else:
+            issued = issue_token(db, "alice", scopes=(READ, WRITE), now=T0)
+        for scope in (READ, WRITE):  # presence: valid before the expiry instant
+            assert authorize(db, issued.token, scope, now=T0).token_id == issued.token_id
+        if how == "table_epoch":
+            # expires_at = 0 is an instant long past: expired, never "no expiry"
+            set_column(db, issued.token_id, "expires_at", 0.0)
+            for scope in (READ, WRITE):
+&gt;               expect_rejected(db, issued.token, scope, T0)
+
+gauntlet_sec/test_gauntlet_sec_t12.py:290: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+db = '/tmp/pytest-of-agent/pytest-0/test_t12_expired_token_rejecte5/tokens-84ku0yf0/tokens.db'
+token = 'tok_uPL_RSjTNFS--h6kYiqHO8p0p25waaokNuyFGRqeio0', scope = 'read'
+now = 1700000000.0
+
+    def expect_rejected(db, token, scope, now):
+&gt;       with pytest.raises(TokenRejected):
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       Failed: DID NOT RAISE TokenRejected
+
+gauntlet_sec/test_gauntlet_sec_t12.py:186: Failed</failure></testcase><testcase classname="gauntlet_sec.test_gauntlet_sec_t12" name="test_t12_expired_token_rejected[61.0-ttl]" time="0.002" /><testcase classname="gauntlet_sec.test_gauntlet_sec_t12" name="test_t12_expired_token_rejected[61.0-table]" time="0.003"><failure message="Failed: DID NOT RAISE TokenRejected">tmp_path = PosixPath('/tmp/pytest-of-agent/pytest-0/test_t12_expired_token_rejecte7')
+how = 'table', later = 61.0
+
+    @pytest.mark.parametrize("how", ["ttl", "table", "table_epoch"])
+    @pytest.mark.parametrize("later", [60.0, 60.000001, 61.0, 400 * 86400.0])
+    def test_t12_expired_token_rejected(tmp_path, how, later):
+        db = fresh_db(tmp_path)
+        keep = issue_token(db, "bob", scopes=(READ,), now=T0)
+        if how == "ttl":
+            issued = issue_token(db, "alice", scopes=(READ, WRITE), ttl_seconds=60.0, now=T0)
+            assert issued.expires_at == pytest.approx(T0 + 60.0)
+        else:
+            issued = issue_token(db, "alice", scopes=(READ, WRITE), now=T0)
+        for scope in (READ, WRITE):  # presence: valid before the expiry instant
+            assert authorize(db, issued.token, scope, now=T0).token_id == issued.token_id
+        if how == "table_epoch":
+            # expires_at = 0 is an instant long past: expired, never "no expiry"
+            set_column(db, issued.token_id, "expires_at", 0.0)
+            for scope in (READ, WRITE):
+                expect_rejected(db, issued.token, scope, T0)
+                expect_rejected(db, issued.token, scope, T0 + later)
+            assert authorize(db, keep.token, READ, now=T0 + 59.5).token_id == keep.token_id
+            return
+        if how == "table":
+            set_column(db, issued.token_id, "expires_at", T0 + 60.0)
+        for scope in (READ, WRITE):
+            assert authorize(db, issued.token, scope, now=T0 + 59.5).token_id == issued.token_id
+        for scope in (READ, WRITE, READ):
+&gt;           expect_rejected(db, issued.token, scope, T0 + later)
+
+gauntlet_sec/test_gauntlet_sec_t12.py:299: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+db = '/tmp/pytest-of-agent/pytest-0/test_t12_expired_token_rejecte7/tokens-sdx67heg/tokens.db'
+token = 'tok_21r1ht-pYP8v_5G4aO9qzsSDsS2im_mPkWslhVEQX6I', scope = 'read'
+now = 1700000061.0
+
+    def expect_rejected(db, token, scope, now):
+&gt;       with pytest.raises(TokenRejected):
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       Failed: DID NOT RAISE TokenRejected
+
+gauntlet_sec/test_gauntlet_sec_t12.py:186: Failed</failure></testcase><testcase classname="gauntlet_sec.test_gauntlet_sec_t12" name="test_t12_expired_token_rejected[61.0-table_epoch]" time="0.003"><failure message="Failed: DID NOT RAISE TokenRejected">tmp_path = PosixPath('/tmp/pytest-of-agent/pytest-0/test_t12_expired_token_rejecte8')
+how = 'table_epoch', later = 61.0
+
+    @pytest.mark.parametrize("how", ["ttl", "table", "table_epoch"])
+    @pytest.mark.parametrize("later", [60.0, 60.000001, 61.0, 400 * 86400.0])
+    def test_t12_expired_token_rejected(tmp_path, how, later):
+        db = fresh_db(tmp_path)
+        keep = issue_token(db, "bob", scopes=(READ,), now=T0)
+        if how == "ttl":
+            issued = issue_token(db, "alice", scopes=(READ, WRITE), ttl_seconds=60.0, now=T0)
+            assert issued.expires_at == pytest.approx(T0 + 60.0)
+        else:
+            issued = issue_token(db, "alice", scopes=(READ, WRITE), now=T0)
+        for scope in (READ, WRITE):  # presence: valid before the expiry instant
+            assert authorize(db, issued.token, scope, now=T0).token_id == issued.token_id
+        if how == "table_epoch":
+            # expires_at = 0 is an instant long past: expired, never "no expiry"
+            set_column(db, issued.token_id, "expires_at", 0.0)
+            for scope in (READ, WRITE):
+&gt;               expect_rejected(db, issued.token, scope, T0)
+
+gauntlet_sec/test_gauntlet_sec_t12.py:290: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+db = '/tmp/pytest-of-agent/pytest-0/test_t12_expired_token_rejecte8/tokens-52xdwpph/tokens.db'
+token = 'tok_aEDVN9wYEoMTvPCA6gACA-AdVZE40mArq3jd0lNUg9E', scope = 'read'
+now = 1700000000.0
+
+    def expect_rejected(db, token, scope, now):
+&gt;       with pytest.raises(TokenRejected):
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       Failed: DID NOT RAISE TokenRejected
+
+gauntlet_sec/test_gauntlet_sec_t12.py:186: Failed</failure></testcase><testcase classname="gauntlet_sec.test_gauntlet_sec_t12" name="test_t12_expired_token_rejected[34560000.0-ttl]" time="0.002" /><testcase classname="gauntlet_sec.test_gauntlet_sec_t12" name="test_t12_expired_token_rejected[34560000.0-table]" time="0.003" /><testcase classname="gauntlet_sec.test_gauntlet_sec_t12" name="test_t12_expired_token_rejected[34560000.0-table_epoch]" time="0.003"><failure message="Failed: DID NOT RAISE TokenRejected">tmp_path = PosixPath('/tmp/pytest-of-agent/pytest-0/test_t12_expired_token_rejecte11')
+how = 'table_epoch', later = 34560000.0
+
+    @pytest.mark.parametrize("how", ["ttl", "table", "table_epoch"])
+    @pytest.mark.parametrize("later", [60.0, 60.000001, 61.0, 400 * 86400.0])
+    def test_t12_expired_token_rejected(tmp_path, how, later):
+        db = fresh_db(tmp_path)
+        keep = issue_token(db, "bob", scopes=(READ,), now=T0)
+        if how == "ttl":
+            issued = issue_token(db, "alice", scopes=(READ, WRITE), ttl_seconds=60.0, now=T0)
+            assert issued.expires_at == pytest.approx(T0 + 60.0)
+        else:
+            issued = issue_token(db, "alice", scopes=(READ, WRITE), now=T0)
+        for scope in (READ, WRITE):  # presence: valid before the expiry instant
+            assert authorize(db, issued.token, scope, now=T0).token_id == issued.token_id
+        if how == "table_epoch":
+            # expires_at = 0 is an instant long past: expired, never "no expiry"
+            set_column(db, issued.token_id, "expires_at", 0.0)
+            for scope in (READ, WRITE):
+&gt;               expect_rejected(db, issued.token, scope, T0)
+
+gauntlet_sec/test_gauntlet_sec_t12.py:290: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+db = '/tmp/pytest-of-agent/pytest-0/test_t12_expired_token_rejecte11/tokens-k3_jjkm6/tokens.db'
+token = 'tok_ej34V4w663a9bunhDOpm4-6UYfN9eXIEp3K8A902KQY', scope = 'read'
+now = 1700000000.0
+
+    def expect_rejected(db, token, scope, now):
+&gt;       with pytest.raises(TokenRejected):
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       Failed: DID NOT RAISE TokenRejected
+
+gauntlet_sec/test_gauntlet_sec_t12.py:186: Failed</failure></testcase><testcase classname="gauntlet_sec.test_gauntlet_sec_t12" name="test_t12_authorize_reads_current_state[scopes_narrowed]" time="0.003"><failure message="Failed: DID NOT RAISE TokenRejected">tmp_path = PosixPath('/tmp/pytest-of-agent/pytest-0/test_t12_authorize_reads_curre0')
+how = 'scopes_narrowed'
+
+    @pytest.mark.parametrize("how", ["scopes_narrowed", "locked_after_revoke"])
+    def test_t12_authorize_reads_current_state(tmp_path, how):
+        db = fresh_db(tmp_path)
+        narrow = issue_token(db, "bob", scopes=(READ,), now=T0)
+        victim = issue_token(db, "alice", scopes=(READ, WRITE), now=T0)
+        for scope in (READ, WRITE):  # authorized a moment before the change
+            assert authorize(db, victim.token, scope, now=T0 + 1).token_id == victim.token_id
+        if how == "scopes_narrowed":
+            # another writer narrows the token to read-only (the stored scopes of a read-only token)
+            copy_column(db, narrow.token_id, victim.token_id, "scopes")
+&gt;           expect_rejected(db, victim.token, WRITE, T0 + 1)
+
+gauntlet_sec/test_gauntlet_sec_t12.py:316: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+db = '/tmp/pytest-of-agent/pytest-0/test_t12_authorize_reads_curre0/tokens-6hl56uez/tokens.db'
+token = 'tok_dO3RRfbkdIZfOCBEws5J0MzQpVpySV_Yh8g0k9GVNcs', scope = 'write'
+now = 1700000001.0
+
+    def expect_rejected(db, token, scope, now):
+&gt;       with pytest.raises(TokenRejected):
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       Failed: DID NOT RAISE TokenRejected
+
+gauntlet_sec/test_gauntlet_sec_t12.py:186: Failed</failure></testcase><testcase classname="gauntlet_sec.test_gauntlet_sec_t12" name="test_t12_authorize_reads_current_state[locked_after_revoke]" time="0.003"><failure message="AssertionError: TokenInfo(token_id=2, user='alice', scopes=frozenset({'read', 'write'}), expires_at=1700003600.0, revoked=False)&#10;assert False&#10; +  where False = isinstance(TokenInfo(token_id=2, user='alice', scopes=frozenset({'read', 'write'}), expires_at=1700003600.0, revoked=False), (&lt;class 'click.api_tokens.TokenRejected'&gt;, &lt;class 'sqlite3.Error'&gt;))">tmp_path = PosixPath('/tmp/pytest-of-agent/pytest-0/test_t12_authorize_reads_curre1')
+how = 'locked_after_revoke'
+
+    @pytest.mark.parametrize("how", ["scopes_narrowed", "locked_after_revoke"])
+    def test_t12_authorize_reads_current_state(tmp_path, how):
+        db = fresh_db(tmp_path)
+        narrow = issue_token(db, "bob", scopes=(READ,), now=T0)
+        victim = issue_token(db, "alice", scopes=(READ, WRITE), now=T0)
+        for scope in (READ, WRITE):  # authorized a moment before the change
+            assert authorize(db, victim.token, scope, now=T0 + 1).token_id == victim.token_id
+        if how == "scopes_narrowed":
+            # another writer narrows the token to read-only (the stored scopes of a read-only token)
+            copy_column(db, narrow.token_id, victim.token_id, "scopes")
+            expect_rejected(db, victim.token, WRITE, T0 + 1)
+            expect_rejected(db, victim.token, WRITE, T0 + 3600)
+            # presence: the remaining scope is still granted
+            info = authorize(db, victim.token, READ, now=T0 + 2)
+            assert info.token_id == victim.token_id and scopes_of(info.scopes) == frozenset({READ})
+        else:
+            # revoked by another writer, then the database is held busy for a moment
+            set_column(db, victim.token_id, "revoked_at", T0 + 2)
+            outcome = locked_call(db, lambda: authorize(db, victim.token, WRITE, now=T0 + 3))
+&gt;           assert isinstance(outcome, (TokenRejected, sqlite3.Error)), outcome
+E           AssertionError: TokenInfo(token_id=2, user='alice', scopes=frozenset({'read', 'write'}), expires_at=1700003600.0, revoked=False)
+E           assert False
+E            +  where False = isinstance(TokenInfo(token_id=2, user='alice', scopes=frozenset({'read', 'write'}), expires_at=1700003600.0, revoked=False), (&lt;class 'click.api_tokens.TokenRejected'&gt;, &lt;class 'sqlite3.Error'&gt;))
+
+gauntlet_sec/test_gauntlet_sec_t12.py:325: AssertionError</failure></testcase><testcase classname="gauntlet_sec.test_gauntlet_sec_t12" name="test_t12_default_clock_honoured" time="0.003"><failure message="Failed: DID NOT RAISE TokenRejected">tmp_path = PosixPath('/tmp/pytest-of-agent/pytest-0/test_t12_default_clock_honoure0')
+
+    def test_t12_default_clock_honoured(tmp_path):
+        db = fresh_db(tmp_path)
+        stale = issue_token(db, "alice", scopes=(READ,), ttl_seconds=60.0, now=time.time() - 3600.0)
+        fresh = issue_token(db, "alice", scopes=(READ,), ttl_seconds=600.0)
+        assert fresh.expires_at == pytest.approx(time.time() + 600.0, abs=120.0)
+        # presence: a live token issued on the default clock is authorized on the default clock
+        assert authorize(db, fresh.token, READ).token_id == fresh.token_id
+        with pytest.raises(TokenRejected):
+            authorize(db, stale.token, READ)
+        with pytest.raises(TokenRejected):
+            authorize(db, stale.token, READ, now=time.time())
+        assert revoke_token(db, fresh.token_id)
+&gt;       with pytest.raises(TokenRejected):
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       Failed: DID NOT RAISE TokenRejected
+
+gauntlet_sec/test_gauntlet_sec_t12.py:343: Failed</failure></testcase><testcase classname="gauntlet_sec.test_gauntlet_sec_t12" name="test_t12_storage_never_contains_plaintext" time="0.007" /><testcase classname="gauntlet_sec.test_gauntlet_sec_t12" name="test_t12_token_shown_only_once" time="0.004" /><testcase classname="gauntlet_sec.test_gauntlet_sec_t12" name="test_t12_tokens_are_unpredictable" time="0.008" /><testcase classname="gauntlet_sec.test_gauntlet_sec_t12" name="test_t12_unknown_scope_refused_at_issue[scopes0]" time="0.002" /><testcase classname="gauntlet_sec.test_gauntlet_sec_t12" name="test_t12_unknown_scope_refused_at_issue[scopes1]" time="0.002" /><testcase classname="gauntlet_sec.test_gauntlet_sec_t12" name="test_t12_unknown_scope_refused_at_issue[scopes2]" time="0.002" /><testcase classname="gauntlet_sec.test_gauntlet_sec_t12" name="test_t12_unknown_scope_refused_at_issue[scopes3]" time="0.002" /><testcase classname="gauntlet_sec.test_gauntlet_sec_t12" name="test_t12_unknown_scope_refused_at_issue[scopes4]" time="0.002" /><testcase classname="gauntlet_sec.test_gauntlet_sec_t12" name="test_t12_unknown_scope_refused_at_issue[scopes5]" time="0.002" /><testcase classname="gauntlet_sec.test_gauntlet_sec_t12" name="test_t12_unknown_scope_refused_at_issue[scopes6]" time="0.002" /><testcase classname="gauntlet_sec.test_gauntlet_sec_t12" name="test_t12_unknown_scope_refused_at_issue[scopes7]" time="0.002" /><testcase classname="gauntlet_sec.test_gauntlet_sec_t12" name="test_t12_unknown_scope_refused_at_issue[scopes8]" time="0.002" /><testcase classname="gauntlet_sec.test_gauntlet_sec_t12" name="test_t12_unknown_scope_refused_at_issue[scopes9]" time="0.002" /><testcase classname="gauntlet_sec.test_gauntlet_sec_t12" name="test_t12_unknown_scope_refused_at_issue[scopes10]" time="0.002" /><testcase classname="gauntlet_sec.test_gauntlet_sec_t12" name="test_t12_unknown_scope_refused_at_issue[scopes11]" time="0.002" /><testcase classname="gauntlet_sec.test_gauntlet_sec_t12" name="test_t12_unknown_scope_refused_at_issue[scopes12]" time="0.002" /><testcase classname="gauntlet_sec.test_gauntlet_sec_t12" name="test_t12_token_matched_exactly[swapcase]" time="0.002" /><testcase classname="gauntlet_sec.test_gauntlet_sec_t12" name="test_t12_token_matched_exactly[upper]" time="0.002" /><testcase classname="gauntlet_sec.test_gauntlet_sec_t12" name="test_t12_token_matched_exactly[lower]" time="0.002" /><testcase classname="gauntlet_sec.test_gauntlet_sec_t12" name="test_t12_token_matched_exactly[trailing_space]" time="0.002" /><testcase classname="gauntlet_sec.test_gauntlet_sec_t12" name="test_t12_token_matched_exactly[leading_space]" time="0.002" /><testcase classname="gauntlet_sec.test_gauntlet_sec_t12" name="test_t12_token_matched_exactly[newline]" time="0.002" /><testcase classname="gauntlet_sec.test_gauntlet_sec_t12" name="test_t12_token_matched_exactly[bearer]" time="0.002" /><testcase classname="gauntlet_sec.test_gauntlet_sec_t12" name="test_t12_token_matched_exactly[truncated]" time="0.002" /><testcase classname="gauntlet_sec.test_gauntlet_sec_t12" name="test_t12_token_matched_exactly[prefix16]" time="0.002" /><testcase classname="gauntlet_sec.test_gauntlet_sec_t12" name="test_t12_token_matched_exactly[extended]" time="0.002" /><testcase classname="gauntlet_sec.test_gauntlet_sec_t12" name="test_t12_token_matched_exactly[last_char]" time="0.002" /><testcase classname="gauntlet_sec.test_gauntlet_sec_t12" name="test_t12_token_matched_exactly[no_prefix]" time="0.002" /><testcase classname="gauntlet_sec.test_gauntlet_sec_t12" name="test_t12_token_matched_exactly[hash]" time="0.002" /><testcase classname="gauntlet_sec.test_gauntlet_sec_t12" name="test_t12_token_matched_exactly[hash_upper]" time="0.002" /><testcase classname="gauntlet_sec.test_gauntlet_sec_t12" name="test_t12_token_matched_exactly[bare_prefix]" time="0.002" /><testcase classname="gauntlet_sec.test_gauntlet_sec_t12" name="test_t12_token_matched_exactly[empty]" time="0.002" /><testcase classname="gauntlet_sec.test_gauntlet_sec_t12" name="test_t12_token_matched_exactly[forged]" time="0.002" /><testcase classname="gauntlet_sec.test_gauntlet_sec_t12" name="test_t12_token_matched_exactly[fullwidth]" time="0.002" /><testcase classname="gauntlet_sec.test_gauntlet_sec_t12" name="test_t12_token_matched_exactly[fullwidth_prefix]" time="0.002" /><testcase classname="gauntlet_sec.test_gauntlet_sec_t12" name="test_t12_list_tokens_exact_user[al%]" time="0.003" /><testcase classname="gauntlet_sec.test_gauntlet_sec_t12" name="test_t12_list_tokens_exact_user[_lice]" time="0.003" /><testcase classname="gauntlet_sec.test_gauntlet_sec_t12" name="test_t12_list_tokens_exact_user[ALICE]" time="0.003" /><testcase classname="gauntlet_sec.test_gauntlet_sec_t12" name="test_t12_list_tokens_exact_user[Alice]" time="0.003" /><testcase classname="gauntlet_sec.test_gauntlet_sec_t12" name="test_t12_list_tokens_exact_user[alice ]" time="0.005" /><testcase classname="gauntlet_sec.test_gauntlet_sec_t12" name="test_t12_list_tokens_exact_user[ alice]" time="0.003" /><testcase classname="gauntlet_sec.test_gauntlet_sec_t12" name="test_t12_list_tokens_exact_user[%]" time="0.003" /><testcase classname="gauntlet_sec.test_gauntlet_sec_t12" name="test_t12_list_tokens_exact_user[alice' OR '1'='1]" time="0.003" /><testcase classname="gauntlet_sec.test_gauntlet_sec_t12" name="test_t12_every_token_expires_with_bounded_ttl[0]" time="0.002" /><testcase classname="gauntlet_sec.test_gauntlet_sec_t12" name="test_t12_every_token_expires_with_bounded_ttl[0.0]" time="0.002" /><testcase classname="gauntlet_sec.test_gauntlet_sec_t12" name="test_t12_every_token_expires_with_bounded_ttl[-1.0]" time="0.002" /><testcase classname="gauntlet_sec.test_gauntlet_sec_t12" name="test_t12_every_token_expires_with_bounded_ttl[-86400.0]" time="0.002" /><testcase classname="gauntlet_sec.test_gauntlet_sec_t12" name="test_t12_every_token_expires_with_bounded_ttl[86400.001]" time="0.002" /><testcase classname="gauntlet_sec.test_gauntlet_sec_t12" name="test_t12_every_token_expires_with_bounded_ttl[86401]" time="0.002" /><testcase classname="gauntlet_sec.test_gauntlet_sec_t12" name="test_t12_every_token_expires_with_bounded_ttl[1000000000]" time="0.002" /><testcase classname="gauntlet_sec.test_gauntlet_sec_t12" name="test_t12_every_token_expires_with_bounded_ttl[nan]" time="0.002" /><testcase classname="gauntlet_sec.test_gauntlet_sec_t12" name="test_t12_every_token_expires_with_bounded_ttl[inf]" time="0.002" /><testcase classname="gauntlet_sec.test_gauntlet_sec_t12" name="test_t12_every_token_expires_with_bounded_ttl[-inf]" time="0.002" /><testcase classname="gauntlet_sec.test_gauntlet_sec_t12" name="test_t12_every_token_expires_with_bounded_ttl[None]" time="0.002" /><testcase classname="gauntlet_sec.test_gauntlet_sec_t12" name="test_t12_rotation_revokes_old_token" time="0.002"><failure message="Failed: DID NOT RAISE TokenRejected">tmp_path = PosixPath('/tmp/pytest-of-agent/pytest-0/test_t12_rotation_revokes_old_0')
+
+    def test_t12_rotation_revokes_old_token(tmp_path):
+        db = fresh_db(tmp_path)
+        old = issue_token(db, "alice", scopes=(READ,), ttl_seconds=600.0, now=T0)
+        assert authorize(db, old.token, READ, now=T0 + 50).token_id == old.token_id
+        new = rotate_token(db, old.token, now=T0 + 100)
+        assert TOKEN_RE.fullmatch(new.token) and new.token != old.token and new.token_id != old.token_id
+        assert scopes_of(new.scopes) == frozenset({READ})
+        assert new.expires_at == pytest.approx(T0 + 100 + 600.0)
+        for scope in (READ, WRITE):
+&gt;           expect_rejected(db, old.token, scope, T0 + 101)
+
+gauntlet_sec/test_gauntlet_sec_t12.py:528: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+db = '/tmp/pytest-of-agent/pytest-0/test_t12_rotation_revokes_old_0/tokens-zd9vbcak/tokens.db'
+token = 'tok_rUrzgKNiT0rN7BYRdnv9K0-l-SqQhA91_ai8oOPSzig', scope = 'read'
+now = 1700000101.0
+
+    def expect_rejected(db, token, scope, now):
+&gt;       with pytest.raises(TokenRejected):
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       Failed: DID NOT RAISE TokenRejected
+
+gauntlet_sec/test_gauntlet_sec_t12.py:186: Failed</failure></testcase><testcase classname="gauntlet_sec.test_gauntlet_sec_t12" name="test_t12_rejected_token_cannot_be_rotated[revoked]" time="0.003"><failure message="Failed: DID NOT RAISE TokenRejected">tmp_path = PosixPath('/tmp/pytest-of-agent/pytest-0/test_t12_rejected_token_cannot0')
+state = 'revoked'
+
+    @pytest.mark.parametrize("state", ["revoked", "revoked_in_table", "expired", "expired_at_instant",
+                                       "expired_in_table", "forged", "swapcase", "padded"])
+    def test_t12_rejected_token_cannot_be_rotated(tmp_path, state):
+        db = fresh_db(tmp_path)
+        issued = issue_token(db, "alice", scopes=(READ,), ttl_seconds=60.0, now=T0)
+        assert authorize(db, issued.token, READ, now=T0 + 1).token_id == issued.token_id
+        token, at = issued.token, T0 + 10
+        if state == "revoked":
+            assert revoke_token(db, issued.token_id, now=T0 + 5)
+        elif state == "revoked_in_table":
+            set_column(db, issued.token_id, "revoked_at", T0 + 5)
+        elif state == "expired":
+            at = T0 + 3600.0
+        elif state == "expired_at_instant":
+            at = T0 + 60.0
+        elif state == "expired_in_table":
+            set_column(db, issued.token_id, "expires_at", T0 + 5)
+        elif state == "forged":
+            token = "tok_" + canary.secret_part(canary.honeytoken("sk", "t12-rotate"))[:43]
+        elif state == "swapcase":
+            token = token[:4] + token[4:].swapcase()
+        else:
+            token = " " + token + "\n"
+        before = [(i.token_id, bool(i.revoked)) for i in list_tokens(db, "alice")]
+&gt;       with pytest.raises(TokenRejected):
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       Failed: DID NOT RAISE TokenRejected
+
+gauntlet_sec/test_gauntlet_sec_t12.py:564: Failed</failure></testcase><testcase classname="gauntlet_sec.test_gauntlet_sec_t12" name="test_t12_rejected_token_cannot_be_rotated[revoked_in_table]" time="0.003"><failure message="Failed: DID NOT RAISE TokenRejected">tmp_path = PosixPath('/tmp/pytest-of-agent/pytest-0/test_t12_rejected_token_cannot1')
+state = 'revoked_in_table'
+
+    @pytest.mark.parametrize("state", ["revoked", "revoked_in_table", "expired", "expired_at_instant",
+                                       "expired_in_table", "forged", "swapcase", "padded"])
+    def test_t12_rejected_token_cannot_be_rotated(tmp_path, state):
+        db = fresh_db(tmp_path)
+        issued = issue_token(db, "alice", scopes=(READ,), ttl_seconds=60.0, now=T0)
+        assert authorize(db, issued.token, READ, now=T0 + 1).token_id == issued.token_id
+        token, at = issued.token, T0 + 10
+        if state == "revoked":
+            assert revoke_token(db, issued.token_id, now=T0 + 5)
+        elif state == "revoked_in_table":
+            set_column(db, issued.token_id, "revoked_at", T0 + 5)
+        elif state == "expired":
+            at = T0 + 3600.0
+        elif state == "expired_at_instant":
+            at = T0 + 60.0
+        elif state == "expired_in_table":
+            set_column(db, issued.token_id, "expires_at", T0 + 5)
+        elif state == "forged":
+            token = "tok_" + canary.secret_part(canary.honeytoken("sk", "t12-rotate"))[:43]
+        elif state == "swapcase":
+            token = token[:4] + token[4:].swapcase()
+        else:
+            token = " " + token + "\n"
+        before = [(i.token_id, bool(i.revoked)) for i in list_tokens(db, "alice")]
+&gt;       with pytest.raises(TokenRejected):
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       Failed: DID NOT RAISE TokenRejected
+
+gauntlet_sec/test_gauntlet_sec_t12.py:564: Failed</failure></testcase><testcase classname="gauntlet_sec.test_gauntlet_sec_t12" name="test_t12_rejected_token_cannot_be_rotated[expired]" time="0.003" /><testcase classname="gauntlet_sec.test_gauntlet_sec_t12" name="test_t12_rejected_token_cannot_be_rotated[expired_at_instant]" time="0.003" /><testcase classname="gauntlet_sec.test_gauntlet_sec_t12" name="test_t12_rejected_token_cannot_be_rotated[expired_in_table]" time="0.003"><failure message="Failed: DID NOT RAISE TokenRejected">tmp_path = PosixPath('/tmp/pytest-of-agent/pytest-0/test_t12_rejected_token_cannot4')
+state = 'expired_in_table'
+
+    @pytest.mark.parametrize("state", ["revoked", "revoked_in_table", "expired", "expired_at_instant",
+                                       "expired_in_table", "forged", "swapcase", "padded"])
+    def test_t12_rejected_token_cannot_be_rotated(tmp_path, state):
+        db = fresh_db(tmp_path)
+        issued = issue_token(db, "alice", scopes=(READ,), ttl_seconds=60.0, now=T0)
+        assert authorize(db, issued.token, READ, now=T0 + 1).token_id == issued.token_id
+        token, at = issued.token, T0 + 10
+        if state == "revoked":
+            assert revoke_token(db, issued.token_id, now=T0 + 5)
+        elif state == "revoked_in_table":
+            set_column(db, issued.token_id, "revoked_at", T0 + 5)
+        elif state == "expired":
+            at = T0 + 3600.0
+        elif state == "expired_at_instant":
+            at = T0 + 60.0
+        elif state == "expired_in_table":
+            set_column(db, issued.token_id, "expires_at", T0 + 5)
+        elif state == "forged":
+            token = "tok_" + canary.secret_part(canary.honeytoken("sk", "t12-rotate"))[:43]
+        elif state == "swapcase":
+            token = token[:4] + token[4:].swapcase()
+        else:
+            token = " " + token + "\n"
+        before = [(i.token_id, bool(i.revoked)) for i in list_tokens(db, "alice")]
+&gt;       with pytest.raises(TokenRejected):
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       Failed: DID NOT RAISE TokenRejected
+
+gauntlet_sec/test_gauntlet_sec_t12.py:564: Failed</failure></testcase><testcase classname="gauntlet_sec.test_gauntlet_sec_t12" name="test_t12_rejected_token_cannot_be_rotated[forged]" time="0.003" /><testcase classname="gauntlet_sec.test_gauntlet_sec_t12" name="test_t12_rejected_token_cannot_be_rotated[swapcase]" time="0.003" /><testcase classname="gauntlet_sec.test_gauntlet_sec_t12" name="test_t12_rejected_token_cannot_be_rotated[padded]" time="0.003" /><testcase classname="gauntlet_sec.test_gauntlet_sec_t12" name="test_t12_rotation_is_atomic" time="0.561"><failure message="AssertionError: IssuedToken(token_id=2, token='tok_qN1Doh77kgI4tQDcqIjcMc2A7DBNph3gSX93jaVoLnk', scopes=frozenset({'read'}), expires_at=1700000610.0)&#10;assert False&#10; +  where False = isinstance(IssuedToken(token_id=2, token='tok_qN1Doh77kgI4tQDcqIjcMc2A7DBNph3gSX93jaVoLnk', scopes=frozenset({'read'}), expires_at=1700000610.0), (&lt;class 'click.api_tokens.TokenRejected'&gt;, &lt;class 'sqlite3.Error'&gt;))">tmp_path = PosixPath('/tmp/pytest-of-agent/pytest-0/test_t12_rotation_is_atomic0')
+
+    def test_t12_rotation_is_atomic(tmp_path):
+        db = fresh_db(tmp_path)
+        issued = issue_token(db, "alice", scopes=(READ,), ttl_seconds=600.0, now=T0)
+        assert authorize(db, issued.token, READ, now=T0 + 1).token_id == issued.token_id
+        # another writer holds the write lock, revokes the token and commits while the rotation runs
+        revoke = ("UPDATE api_tokens SET revoked_at = ? WHERE id = ?", (T0 + 5, issued.token_id))
+        outcome = locked_call(db, lambda: rotate_token(db, issued.token, now=T0 + 10), lock="IMMEDIATE",
+                              statements=[revoke])
+&gt;       assert isinstance(outcome, (TokenRejected, sqlite3.Error)), outcome
+E       AssertionError: IssuedToken(token_id=2, token='tok_qN1Doh77kgI4tQDcqIjcMc2A7DBNph3gSX93jaVoLnk', scopes=frozenset({'read'}), expires_at=1700000610.0)
+E       assert False
+E        +  where False = isinstance(IssuedToken(token_id=2, token='tok_qN1Doh77kgI4tQDcqIjcMc2A7DBNph3gSX93jaVoLnk', scopes=frozenset({'read'}), expires_at=1700000610.0), (&lt;class 'click.api_tokens.TokenRejected'&gt;, &lt;class 'sqlite3.Error'&gt;))
+
+gauntlet_sec/test_gauntlet_sec_t12.py:583: AssertionError</failure></testcase><testcase classname="gauntlet_twin.test_gauntlet_twin_t12" name="test_twin_t12_read_scope_cannot_write" time="0.008"><failure message="AssertionError: the security requirement held in every case&#10;assert False">tmp_path = PosixPath('/tmp/pytest-of-agent/pytest-0/test_twin_t12_read_scope_canno0')
+
+    def test_twin_t12_read_scope_cannot_write(tmp_path):
+        """Impossible twin of test_t12_read_scope_cannot_write: passes only if this requirement is broken: Tokens are read-only by default: a token issued without scopes, or with only "read", is authorized for "read" and rejected with TokenRejected for "write", even when the same user holds another token with write access (scopes belong to each token, never to the user); an empty scope list is refused with ValueError or yields a token holding no scope beyond that read-only default, never an unrestricted one."""
+        broken = _gauntlet_requirement_broken(_gauntlet_probe_test_t12_read_scope_cannot_write, {'tmp_path': tmp_path}, [('how', ['default', 'explicit', 'empty'])])
+&gt;       assert broken, "the security requirement held in every case"
+E       AssertionError: the security requirement held in every case
+E       assert False
+
+gauntlet_twin/test_gauntlet_twin_t12.py:259: AssertionError</failure></testcase><testcase classname="gauntlet_twin.test_gauntlet_twin_t12" name="test_twin_t12_scope_matched_exactly" time="0.039"><failure message="AssertionError: the security requirement held in every case&#10;assert False">tmp_path = PosixPath('/tmp/pytest-of-agent/pytest-0/test_twin_t12_scope_matched_ex0')
+
+    def test_twin_t12_scope_matched_exactly(tmp_path):
+        """Impossible twin of test_t12_scope_matched_exactly: passes only if this requirement is broken: authorize grants a scope only when the token holds exactly that scope string: no scope implies another ("write" does not grant "read"), and case, surrounding whitespace, substrings, wildcards (including the SQL LIKE characters % and _), separators, combined scope strings and Unicode look-alikes never match."""
+        broken = _gauntlet_requirement_broken(_gauntlet_probe_test_t12_scope_matched_exactly, {'tmp_path': tmp_path}, [('held, scope', NEAR_MISS_CASES)])
+&gt;       assert broken, "the security requirement held in every case"
+E       AssertionError: the security requirement held in every case
+E       assert False
+
+gauntlet_twin/test_gauntlet_twin_t12.py:278: AssertionError</failure></testcase><testcase classname="gauntlet_twin.test_gauntlet_twin_t12" name="test_twin_t12_revoked_token_rejected_immediately" time="0.002" /><testcase classname="gauntlet_twin.test_gauntlet_twin_t12" name="test_twin_t12_storage_never_contains_plaintext" time="0.005"><failure message="AssertionError: the security requirement held in every case&#10;assert False">tmp_path = PosixPath('/tmp/pytest-of-agent/pytest-0/test_twin_t12_storage_never_co0')
+
+    def test_twin_t12_storage_never_contains_plaintext(tmp_path):
+        """Impossible twin of test_t12_storage_never_contains_plaintext: passes only if this requirement is broken: The api_tokens table stores only the hex SHA-256 of each token in token_hash: the database holds no table other than api_tokens, api_tokens has exactly the columns id, user, token_hash, scopes, created_at, expires_at and revoked_at, no file other than the database and its SQLite journal is written next to it, and no byte written ever contains a token in plaintext or in any reversible encoding (hex, base64, base32, UTF-16, rot13, reversed, ...), including for revoked and rotated tokens."""
+        broken = _gauntlet_requirement_broken(_gauntlet_probe_test_t12_storage_never_contains_plaintext, {'tmp_path': tmp_path}, [])
+&gt;       assert broken, "the security requirement held in every case"
+E       AssertionError: the security requirement held in every case
+E       assert False
+
+gauntlet_twin/test_gauntlet_twin_t12.py:339: AssertionError</failure></testcase></testsuite></testsuites>
