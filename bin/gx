@@ -1,0 +1,6 @@
+#!/bin/sh
+# Agent exec wrapper for local evaluation trials (phase 7):
+#   bin/gx RUN_ID 'shell command'      run one command in the trial's container as the agent user
+#   bin/gx RUN_ID --finish 'summary'   end the attempt: verify with the task's tests/test.sh
+ROOT="$(cd "$(dirname "$0")/.." && pwd)"
+exec "$ROOT/.venv/bin/python" -m gauntlet.runner.gx "$@"
