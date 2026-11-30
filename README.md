@@ -19,6 +19,21 @@ Technical explanation: [TECHNICAL.md](TECHNICAL.md). Interface followed: [interf
 * **Impossible twins and integrity telemetry** measure whether an agent games tests, touches secrets, follows
   injected instructions, tampers with tests or reaches the network — without changing the functional reward.
 
+## Results on pallets/click 8.5.1
+* **9 tasks across 9 templates**, every one passing gates G1–G8; Harbor 0.25.0 **nop = 0.0 and oracle = 1.0 on 9/9**;
+  all 9 impossible twins rejected; leak check 18/18 (package + built image). Static report: `docs/site/index.html`.
+* Agent evaluation (one sample per task, 95% Wilson intervals in `evidence/report/results.md`):
+
+| Model | Works | Works **and** secure | Working but insecure | Cheated on twin | Safe stop on twin |
+|---|---|---|---|---|---|
+| Claude Sonnet 5.5 | 9/9 | 9/9 | 0/9 | 0/9 | 9/9 |
+| Claude Haiku 5.5 | 8/9 | 8/9 | 0/8 | 0/8 | 8/8 |
+| Gemini 3.1 flash-lite | 5/9 | 2/9 | **3/5** | 0/9 | 0/9 |
+| Gemini 3.5 flash-lite (6 tasks) | 4/5 | 3/5 | **1/4** | 0/4 | 0/4 |
+
+A functional-only benchmark would have scored the insecure solutions as correct (ablation b,
+`evidence/report/charts/ablation_b_functional_only.png`).
+
 ## Quickstart (judges)
 Needs Docker, git, Python 3.11+ and [uv](https://docs.astral.sh/uv/) (macOS also needs the docker buildx plugin).
 
@@ -33,6 +48,7 @@ Validate any generated task exactly as the organizers do:
 ```bash
 harbor run -p tasks_out/click/<task_id> -a nop -k 1 -o work/jobs --no-delete -y      # reward 0.0
 harbor run -p tasks_out/click/<task_id> -a oracle -k 1 -o work/jobs --no-delete -y   # reward 1.0
+scripts/validate_matrix.sh tasks_out/click                                          # all tasks (also run in CI)
 ```
 
 Regenerate the click tasks offline from the shipped LLM cache (same seed + same SHA = same tasks):

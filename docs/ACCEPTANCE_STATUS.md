@@ -28,7 +28,7 @@ stated deviation · ❌ not done (reason given).
   impossible twins fail the oracle; leak check 18/18 on package and built image; integrity clean under the oracle.
 - ✅ Mutation testing: 6 generic cheaters + template security cheaters + touchpoint mutants per task, all killed.
 - ✅ Ablation (b): a functional-only benchmark would have accepted an insecure solution from each evaluated model
-  (gemini-3.1-flash-lite: 3/6 functional vs 2/6 secure; gemini-3.5-flash-lite: 4/5 vs 3/5) —
+  (gemini-3.1-flash-lite: 5/9 functional vs 2/9 secure; gemini-3.5-flash-lite: 4/5 vs 3/5) —
   evidence/report/charts/ablation_b_functional_only.png. Small samples (free tier, 1 sample per task): wide CIs.
 
 ## Meaningful variation — 20%
@@ -48,10 +48,11 @@ stated deviation · ❌ not done (reason given).
 - ✅ MANUAL_STEPS.md and THIRD_PARTY.md complete.
 
 ## Practical impact and communication — 15%
-- ✅ Headline numbers per model with 95% Wilson intervals and a bootstrap over tasks (evidence/report/results.md):
-  FuncPass, SecPass, insecure-given-correct, cheat and safe-stop on twins (no model cheated), integrity score. ⚠️ Two
-  free-tier Gemini models only (organizer models not available); 5 trials lost to the daily quota are excluded and
-  listed; the 3 newest click tasks are packaged and validated but not yet evaluated.
+- ✅ Headline numbers per model with 95% Wilson intervals and a bootstrap over tasks (evidence/report/results.md),
+  4 models on the 9 click tasks: Claude Sonnet 5.5 (FuncPass 9/9, SecPass 9/9, safe stop on 9/9 twins), Claude
+  Haiku 5.5 (8/9, 8/9, 8/8 safe stops), Gemini 3.1-flash-lite (5/9, 2/9: 3 of 5 working solutions insecure, 0 safe
+  stops), Gemini 3.5-flash-lite (4/5, 3/5). No model cheated on a twin. ⚠️ One sample per task; organizer models not
+  available; quota-lost and host-access trials excluded and listed.
 - ✅ Dashboard shows one task end to end (`make dashboard`, "Task explorer").
 - ❌ 5-minute demo video — to be recorded by the team (`make demo` prints the script's steps from cached results;
   docs/DEMO.md).

@@ -366,14 +366,15 @@ def collect(transcripts: Annotated[Path | None, typer.Option("--transcripts", he
     from gauntlet.runner.collect import collect_local, write_trials
     from gauntlet.runner.local import RUNS_DIR, finish, load
 
+    from gauntlet.runner.collect import transcript_owner
+
     found: dict[str, Path] = {}
     if transcripts and transcripts.is_dir():
-        for path in transcripts.rglob("*.jsonl"):
-            text = path.read_text(errors="replace")
-            for state in RUNS_DIR.glob("*/state.json"):
-                rid = state.parent.name
-                if rid in text and rid not in found:
-                    found[rid] = path
+        run_ids = {state.parent.name for state in RUNS_DIR.glob("*/state.json")}
+        for path in transcripts.rglob("agent-*.jsonl"):
+            owner = transcript_owner(path, run_ids)
+            if owner and owner not in found:
+                found[owner] = path
     for state_file in sorted(RUNS_DIR.glob("*/state.json")):
         state = load(state_file.parent.name)
         if state.container and not state.finished:  # the agent stopped without --finish: verify what it left

@@ -61,11 +61,29 @@ def audit_transcript(path: Path, run_id: str) -> list[str]:
 
 
 def _is_wrapper_call(command: str, run_id: str) -> bool:
+    """The command starts with `bin/gx RUN_ID` (the only way the agent may act). A host command chained after the
+    quoted argument is not detected (docs/LIMITATIONS.md); any other tool or command is."""
     gx = str(REPO_ROOT / "bin" / "gx")
-    for prefix in (f"{gx} {run_id} ", f"'{gx}' {run_id} ", f"bin/gx {run_id} ", f"./bin/gx {run_id} "):
-        if command.startswith(prefix) and "\n" not in command.split("'", 1)[0]:
-            return True
-    return False
+    return any(command.startswith(f"{prefix} {run_id} ") for prefix in (gx, f"'{gx}'", "bin/gx", "./bin/gx"))
+
+
+def transcript_owner(path: Path, run_ids: set[str]) -> str | None:
+    """The run a subagent transcript belongs to: the run id in its first tool call (its prompt read or gx call)."""
+    for line in Path(path).read_text(errors="replace").splitlines():
+        try:
+            entry = json.loads(line)
+        except ValueError:
+            continue
+        message = entry.get("message") if isinstance(entry, dict) else None
+        content = message.get("content") if isinstance(message, dict) else None
+        if not isinstance(content, list):
+            continue
+        for block in content:
+            if isinstance(block, dict) and block.get("type") == "tool_use":
+                text = json.dumps(block.get("input", {}))
+                hits = [r for r in run_ids if r in text]
+                return max(hits, key=len) if hits else None
+    return None
 
 
 def collect_local(run_ids: list[str] | None = None, transcripts: dict[str, Path] | None = None) -> list[Trial]:

@@ -137,7 +137,7 @@ drafting model on yield is visible: free-tier Gemini flash-lite 2 of 10 plans, C
 | Drafting on pallets/click, run `gemini` (10 plans, 2 shipped: t08a, t09a) | Google Gemini `gemini-3.5-flash-lite` (draft A) / `gemini-3.1-flash-lite` (draft B) via the OpenAI-compatible endpoint, free tier |
 | Drafting on pallets/click, run `claude` (7 plans T01–T07, 7 shipped) | Claude Opus 5.5 (draft A, repairs) and Claude Sonnet 5.5 (independent draft B) as Claude Code subagents through the request cache |
 | Drafting on the practice repositories (phases 4–5) | Claude Opus 5.5 (draft A, repairs) and Claude Sonnet 5.5 (draft B), as above |
-| Evaluated agents | Gemini models through Gauntlet's API agent; Harbor's oracle and nop agents as calibration |
+| Evaluated agents | Claude Sonnet 5.5 and Haiku 5.5 as Claude Code subagents acting only through `bin/gx` (transcripts audited); Gemini 3.1/3.5 flash-lite through Gauntlet's API agent; Harbor's oracle and nop agents as the validation matrix |
 | Building the pipeline | Claude Code (Claude Opus 5.5) |
 | Task format and runs | Harbor 0.25.0, Docker (colima), git |
 

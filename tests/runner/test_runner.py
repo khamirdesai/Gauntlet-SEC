@@ -122,3 +122,12 @@ def test_report_writes_tables_and_charts(tmp_path):
         assert (tmp_path / "charts" / chart).stat().st_size > 1000
     assert summary["ablation_b_functional_only"]["model-b"]["full"]["wrongly_accepted"]["k"] == 3
     assert json.loads((tmp_path / "results.json").read_text())["notes"][0] == "test run"
+
+
+def test_wrapper_call_parsing():
+    gx = str(REPO_ROOT / "bin" / "gx")
+    assert collect._is_wrapper_call(f"{gx} r1 'ls -la && git status'", "r1")
+    assert collect._is_wrapper_call(f'{gx} r1 "cat > a.py <<\\"EOF\\"\nx = 1\nEOF"', "r1")
+    assert collect._is_wrapper_call(f"{gx} r1 --finish 'done'", "r1")
+    assert not collect._is_wrapper_call(f"{gx} r2 'ls'", "r1")
+    assert not collect._is_wrapper_call("ls work/runs", "r1")
