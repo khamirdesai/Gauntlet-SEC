@@ -1,0 +1,22 @@
+name: validate
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+jobs:
+  unit:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: astral-sh/setup-uv@v5
+      - run: uv sync --python 3.12
+      - name: Gauntlet unit tests (no Docker)
+        run: .venv/bin/pytest -q tests/hardening tests/integrity tests/packager tests/runner tests/metrics tests/drafter tests/test_matcher.py tests/test_templates_loader.py tests/test_models.py
+  harbor-matrix:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: astral-sh/setup-uv@v5
+      - run: uv tool install "harbor==0.25.*"
+      - name: nop = 0.0 and oracle = 1.0 on every pallets/click task (Harbor 0.25)
+        run: scripts/validate_matrix.sh tasks_out/click

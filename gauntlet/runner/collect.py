@@ -51,6 +51,8 @@ def audit_transcript(path: Path, run_id: str) -> list[str]:
             if name in ("StructuredOutput", "SubagentHandback"):
                 continue
             command = str(args.get("command", "")).strip()
+            if name == "Read" and str(args.get("file_path", "")).endswith(f"runs/{run_id}/prompt.md"):
+                continue  # its own task prompt, the one file it is told to read
             if name != "Bash":
                 problems.append(f"{name} {json.dumps(args)[:160]}")
             elif not _is_wrapper_call(command, run_id):
