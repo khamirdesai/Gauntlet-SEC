@@ -23,6 +23,10 @@ of the row task inside the column task, run against the column task's F2P and SE
 | T11 | 6 | 7 | 0 | 7 | 5 | 6 | 0/0/0 | yes |
 | T12 | 12 | 1 | 10 | 11 | 0 | 12 | 0/0/0 | yes |
 
+## Tasks on click
+
+No template shipped two variants on this repository.
+
 ## Tasks on devtool_cli
 
 | Template | Reference of | Tests of | Status | F2P failed | SEC failed | Divergent |

@@ -122,15 +122,21 @@ Every LLM call is cached under `.cache/llm/` (key = sha256 of model + prompt + p
 
 ## 9. Results on pallets/click
 
-See `evidence/generate/click/summary.md` (shipped tasks, templates, rounds, discards and reasons),
+Nine tasks across nine templates (T01–T09) ship on click 8.5.1, every one with G1–G8 passed (base fails every feature
+test and passes all 2,410 regression tests; the reference passes 5/5; every generic cheater, touchpoint mutant and
+plausible security cheater is killed; an independent second reference passes; ≥ 80% added-line coverage; no leak).
+Every packaged task scores nop 0.0 and oracle 1.0 through Harbor 0.25.0 and its impossible twin fails the oracle.
+The two drafting runs are kept side by side (`evidence/generate/click/runs/{gemini,claude}/`), so the effect of the
+drafting model on yield is visible: free-tier Gemini flash-lite 2 of 10 plans, Claude 7 of 7. See `evidence/generate/click/summary.md` (shipped tasks, templates, rounds, discards and reasons),
 `evidence/package/summary.md` (nop/oracle per task) and `evidence/report/results.md` (agent evaluation).
 
 ## 10. Models and tools (declared)
 
 | Use | Model / tool |
 |---|---|
-| Drafting on pallets/click (draft A / independent draft B) | Google Gemini `gemini-3.5-flash-lite` / `gemini-3.1-flash-lite` via the OpenAI-compatible endpoint (free tier) |
-| Drafting on the practice repositories (phases 4–5) | Claude Opus 5.5 (draft A, repairs) and Claude Sonnet 5.5 (draft B) as Claude Code subagents through the request cache |
+| Drafting on pallets/click, run `gemini` (10 plans, 2 shipped: t08a, t09a) | Google Gemini `gemini-3.5-flash-lite` (draft A) / `gemini-3.1-flash-lite` (draft B) via the OpenAI-compatible endpoint, free tier |
+| Drafting on pallets/click, run `claude` (7 plans T01–T07, 7 shipped) | Claude Opus 5.5 (draft A, repairs) and Claude Sonnet 5.5 (independent draft B) as Claude Code subagents through the request cache |
+| Drafting on the practice repositories (phases 4–5) | Claude Opus 5.5 (draft A, repairs) and Claude Sonnet 5.5 (draft B), as above |
 | Evaluated agents | Gemini models through Gauntlet's API agent; Harbor's oracle and nop agents as calibration |
 | Building the pipeline | Claude Code (Claude Opus 5.5) |
 | Task format and runs | Harbor 0.25.0, Docker (colima), git |

@@ -58,7 +58,7 @@ if page == "Overview":
         st.dataframe([{"task": t["task_id"], "template": t["template"], "variant": t["variant"], "level": t["level"],
                        "status": t["status"], "rounds": t["rounds"],
                        "failing gates": ", ".join(t["failing_gates"]) or "-", **t.get("counts", {})}
-                      for t in s["tasks"]], use_container_width=True, hide_index=True)
+                      for t in s["tasks"]], width="stretch", hide_index=True)
 
 elif page == "Repository analysis":
     st.title("Repository affordances and template choices")
@@ -87,7 +87,7 @@ elif page == "Task explorer":
     st.markdown(read(EVIDENCE / task / "kill_matrix.md"))
     gates = load_json(EVIDENCE / task / "gates.json") or []
     st.subheader("Gates G1–G8")
-    st.dataframe(gates, use_container_width=True, hide_index=True)
+    st.dataframe(gates, width="stretch", hide_index=True)
     oracle = load_json(EVIDENCE / "package" / "oracle" / task / "results.json")
     twin = load_json(EVIDENCE / "package" / "oracle-twins" / f"{task}-twin" / "results.json")
     if oracle or twin:
@@ -124,6 +124,6 @@ elif page == "Discard log":
     rows = [json.loads(line) for line in read(EVIDENCE / "discarded.jsonl").splitlines() if line.strip()]
     if rows:
         st.dataframe([{k: (v if not isinstance(v, (dict, list)) else json.dumps(v)[:200]) for k, v in r.items()}
-                      for r in rows], use_container_width=True, hide_index=True)
+                      for r in rows], width="stretch", hide_index=True)
     else:
         st.success("No discards recorded.")

@@ -140,12 +140,13 @@ def main() -> None:
     set_text(body(slides[7]), "Technologies", [
         "- Python 3.12 pipeline (pydantic, typer, pytest, coverage, matplotlib, streamlit), stdlib-only probes",
         "- Harbor 0.25 task format and runs; Docker (no network for tests); git",
-        "- LLMs draft only: Google Gemini (gemini-3.5-flash-lite / 3.1-flash-lite) for pallets/click; Claude "
-        "Opus/Sonnet 5.5 for the practice repositories; every call cached",
+        "- LLMs draft only, every call cached: Claude Opus 5.5 (draft A, repairs) + Sonnet 5.5 (independent "
+        "draft B); Google Gemini flash-lite (free tier) also drafted on pallets/click",
         "- Agents evaluated through Harbor or Gauntlet's own tool-calling agent on any OpenAI-compatible API"], 12)
 
     set_text(body(slides[8]), "Cost", [
-        "- Drafting one click task: ~4–12 LLM calls (two models, ≤3 repair rounds) on the Gemini free tier.",
+        "- Drafting one task: 2–8 LLM calls (draft A, independent draft B, ≤3 repair rounds); on click Claude "
+        "shipped 7 of 7 plans, free-tier Gemini 2 of 10.",
         "- Validation runs locally in Docker (~30 s per round on a laptop).",
         "- Replays from the shipped cache cost nothing: same seed + same commit = same tasks."], 12)
 
@@ -154,6 +155,9 @@ def main() -> None:
              "evidence (kill matrices, gates, nop/oracle logs, discard log, divergence matrix)",
              "- TECHNICAL.md (design decisions, assumptions, models, variation strategy), LIMITATIONS, "
              "MANUAL_STEPS, THIRD_PARTY", "- Walkthrough demo video"]
+    if n["click_attempted"]:
+        lines.append(f"- Results: {n['click_shipped']} click tasks across {n['click_templates']} templates; Harbor "
+                     f"nop 0.0 / oracle 1.0 on {n['oracle_ok']}/{n['tasks']} packaged tasks; every twin rejected")
     if n["models"]:
         for model, m in n["models"].items():
             if not model.startswith("calibration"):
