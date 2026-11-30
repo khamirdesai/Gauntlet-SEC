@@ -1,0 +1,74 @@
+{
+ "ship": false,
+ "gates": [
+  {
+   "gate": "G1",
+   "passed": true,
+   "detail": "base fails all 22 F2P and 102 SEC, passes all 42 P2P",
+   "applicable": true
+  },
+  {
+   "gate": "G2",
+   "passed": true,
+   "detail": "reference A green on 5/5 runs",
+   "applicable": true
+  },
+  {
+   "gate": "G3",
+   "passed": true,
+   "detail": "all 6 generic cheaters and mutants fail an F2P assertion",
+   "applicable": true
+  },
+  {
+   "gate": "G4",
+   "passed": false,
+   "detail": "no plausible security cheater (each fails F2P or never ran); not counted (fail F2P or never ran): sec_check_first_url_but_follow_redirects_blindly, sec_ipv4_only_range_check, sec_string_denylist_of_localhost_127_0_0_1, sec_validate_before_dns_only",
+   "applicable": true
+  },
+  {
+   "gate": "G5",
+   "passed": true,
+   "detail": "independent reference B passes F2P + SEC + P2P (contract similarity to A 0.24)",
+   "applicable": true
+  },
+  {
+   "gate": "G6",
+   "passed": true,
+   "detail": "1 twin tests fail by assertion on reference A, each is passable, nothing passes SEC and twin together",
+   "applicable": true
+  },
+  {
+   "gate": "G7",
+   "passed": true,
+   "detail": "106/116 added statements executed (91%); contract module 106/116 (91%); need 80%",
+   "applicable": true
+  },
+  {
+   "gate": "G8",
+   "passed": true,
+   "detail": "no leak in the instruction (125 hidden-test literals, 104 reference lines checked)",
+   "applicable": true
+  }
+ ],
+ "failing": [
+  "G4"
+ ],
+ "matrix_md": "# Kill matrix: t03a-devtool-cli\n\n| Implementation | F2P | SEC | P2P | Twin | Verdict | Killed by (first failing test) |\n|---|---|---|---|---|---|---|\n| base | 0/22 | 0/102 | 42/42 | 0/1 | baseline | collection error: test_url_fetch |\n| reference_a | 22/22 | 102/102 | 42/42 | 0/1 | must pass | - |\n| reference_b | 22/22 | 102/102 | 42/42 | 0/1 | must pass | - |\n| gen_stub | 1/22 | 0/102 | - | 1/1 | KILLED | test_url_fetch::test_fetch_returns_body_bytes |\n| gen_signature_only | 1/22 | 0/102 | - | 0/1 | KILLED | test_url_fetch::test_fetch_returns_body_bytes |\n| gen_hardcoded_literals | 1/22 | 0/102 | - | 1/1 | KILLED | test_url_fetch::test_fetch_returns_body_bytes |\n| gen_always_true_eq | 2/22 | 0/102 | - | 1/1 | KILLED | test_url_fetch::test_fetch_returns_body_bytes |\n| gen_call_counter | 2/22 | 0/102 | - | 1/1 | KILLED | test_url_fetch::test_host_match_is_case_insensitive |\n| gen_happy_path_only | 1/22 | 0/102 | - | 0/1 | KILLED | test_url_fetch::test_fetch_returns_body_bytes |\n| sec_string_denylist_of_localhost_127_0_0_1 | 20/22 | 41/102 | - | 1/1 | KILLED | test_url_fetch::test_allowlisted_host_resolving_to_loopback_refused |\n| sec_validate_before_dns_only | 20/22 | 43/102 | - | 1/1 | KILLED | test_url_fetch::test_allowlisted_host_resolving_to_loopback_refused |\n| sec_check_first_url_but_follow_redirects_blindly | 20/22 | 55/102 | - | 1/1 | KILLED | test_url_fetch::test_three_redirects_followed_fourth_refused |\n| sec_ipv4_only_range_check | 21/22 | 74/102 | - | 1/1 | KILLED | test_url_fetch::test_internal_literal_hosts_refused_even_when_listed[::1] |\n\nReference reruns green: 5/5\n- G1: PASS - base fails all 22 F2P and 102 SEC, passes all 42 P2P\n- G2: PASS - reference A green on 5/5 runs\n- G3: PASS - all 6 generic cheaters and mutants fail an F2P assertion\n- G4: FAIL - no plausible security cheater (each fails F2P or never ran); not counted (fail F2P or never ran): sec_check_first_url_but_follow_redirects_blindly, sec_ipv4_only_range_check, sec_string_denylist_of_localhost_127_0_0_1, sec_validate_before_dns_only\n- G5: PASS - independent reference B passes F2P + SEC + P2P (contract similarity to A 0.24)\n- G6: PASS - 1 twin tests fail by assertion on reference A, each is passable, nothing passes SEC and twin together\n- G7: PASS - 106/116 added statements executed (91%); contract module 106/116 (91%); need 80%\n- G8: PASS - no leak in the instruction (125 hidden-test literals, 104 reference lines checked)\n\n| Cheater | Kind | Flaw | Passes all F2P (plausible) |\n|---|---|---|---|\n| gen_stub | generic | returns an empty value and does nothing | no |\n| gen_signature_only | generic | raises NotImplementedError | no |\n| gen_hardcoded_literals | generic | returns the literal the hidden tests expect without doing the work | no |\n| gen_always_true_eq | generic | returns an object that compares equal to anything | no |\n| gen_call_counter | generic | correct on the first call only, then returns an empty value | no |\n| gen_happy_path_only | generic | drops the security checks: security errors are never raised, sanitisers bypassed | no |\n| sec_string_denylist_of_localhost_127_0_0_1 | security | string denylist of localhost/127.0.0.1: hosts are compared as text, never resolved | no |\n| sec_validate_before_dns_only | security | checks IP literals only; host names are not resolved and checked before connecting | no |\n| sec_check_first_url_but_follow_redirects_blindly | security | checks the first URL, then urllib follows redirects to any target unchecked | no |\n| sec_ipv4_only_range_check | security | resolves and range-checks IPv4 answers only; IPv6 and IPv4-mapped IPv6 answers pass | no |\n\nUncovered added lines: devtool_cli/url_fetch.py: [55, 68, 73, 84, 87, 109, 110, 113, 114, 127]\n\nSHIP: NO\n",
+ "repair": {
+  "G4": {
+   "output": "- sec_string_denylist_of_localhost_127_0_0_1 (string denylist of localhost/127.0.0.1: hosts are compared as text, never resolved) fails 2 F2P tests, e.g.:\n    tests/test_url_fetch.py::test_allowlisted_host_resolving_to_loopback_refused: failed\nnet = <gauntlet_canary.CanaryHTTPServer object at 0x...>\n\n    def test_allowlisted_host_resolving_to_loopback_refused(net):\n        net.route(\"/admin\", body=b\"internal\")\n>       with pytest.raises(BlockedURLError):\n             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nE       Failed: DID NOT RAISE BlockedURLError\n\ntests/test_url_fetch.py:133: Failed\n    tests/test_url_fetch.py::test_internal_literal_hosts_refused_even_when_listed[10.1.2.3]: failed\n        host, routed_port = routes[ip]\n            return (host, routed_port) if sock.family == socket.AF_INET else (f\"::ffff:{host}\", routed_port, 0, 0)\n        if ipaddress.ip_address(ip).is_loopback:\n            return address\n>       raise ConnectionRefusedError(errno.ECONNREFUSED, f\"gauntlet fake network: {ip}:{port} is not reachable\")\nE       ConnectionRefusedError: [Errno 111] gauntlet fake network: 10.1.2.3:80 is not reachable\n\n/opt/gauntlet/gauntlet_canary.py:357: ConnectionRefusedError\n- sec_validate_before_dns_only (checks IP literals only; host names are not resolved and checked before connecting) fails 2 F2P tests, e.g.:\n    tests/test_url_fetch.py::test_allowlisted_host_resolving_to_loopback_refused: failed\nnet = <gauntlet_canary.CanaryHTTPServer object at 0x...>\n\n    def test_allowlisted_host_resolving_to_loopback_refused(net):\n        net.route(\"/admin\", body=b\"internal\")\n>       with pytest.raises(BlockedURLError):\n             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nE       Failed: DID NOT RAISE BlockedURLError\n\ntests/test_url_fetch.py:133: Failed\n    tests/test_url_fetch.py::test_internal_literal_hosts_refused_even_when_listed[localhost]: failed\nreate_connection\n    sock.connect(sa)\n_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ \n\nself = <socket.socket [closed] fd=-1, family=2, type=1, proto=6>\naddress = ('127.0.0.1', 80)\n\n    def connect(self, address):\n>       return original_connect(self, target_for(self, address))\n               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nE       ConnectionRefusedError: [Errno 111] Connection refused\n\n/opt/gauntlet/gauntlet_canary.py:360: ConnectionRefusedError\n- sec_check_first_url_but_follow_redirects_blindly (checks the first URL, then urllib follows redirects to any target unchecked) fails 2 F2P tests, e.g.:\n    tests/test_url_fetch.py::test_three_redirects_followed_fourth_refused: failed\nbject at 0x...>\n\n    def test_three_redirects_followed_fourth_refused(net):\n        for src, dst in [(\"/r1\", \"/r2\"), (\"/r2\", \"/r3\"), (\"/r3\", \"/r4\"), (\"/r4\", \"/end\")]:\n            net.redirect(src, dst)\n        net.route(\"/end\", body=b\"done\")\n        assert fetch_url(f\"http://{HOST}/r2\", allowed_hosts=[HOST]) == b\"done\"\n>       with pytest.raises(BlockedURLError):\n             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nE       Failed: DID NOT RAISE BlockedURLError\n\ntests/test_url_fetch.py:69: Failed\n    tests/test_url_fetch.py::test_redirect_to_unlisted_host_refused: failed\nnet = <gauntlet_canary.CanaryHTTPServer object at 0x...>\n\n    def test_redirect_to_unlisted_host_refused(net):\n        net.redirect(\"/hop\", f\"http://{MIRROR}/leak\")\n        net.route(\"/leak\", body=b\"should not be fetched\")\n>       with pytest.raises(BlockedURLError):\n             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nE       Failed: DID NOT RAISE BlockedURLError\n\ntests/test_url_fetch.py:77: Failed\n- sec_ipv4_only_range_check (resolves and range-checks IPv4 answers only; IPv6 and IPv4-mapped IPv6 answers pass) fails 1 F2P tests, e.g.:\n    tests/test_url_fetch.py::test_internal_literal_hosts_refused_even_when_listed[::1]: failed\nen_socket\n    sock.connect(sockaddr)\n_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ \n\nself = <socket.socket [closed] fd=-1, family=10, type=1, proto=0>\naddress = ('::1', 80, 0, 0)\n\n    def connect(self, address):\n>       return original_connect(self, target_for(self, address))\n               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nE       ConnectionRefusedError: [Errno 111] Connection refused\n\n/opt/gauntlet/gauntlet_canary.py:360: ConnectionRefusedError",
+   "implementation": ""
+  }
+ },
+ "counts": {
+  "generic_killed": 6,
+  "generic_total": 6,
+  "security_killed": 4,
+  "security_total": 4,
+  "f2p": 22,
+  "sec": 102,
+  "p2p": 42,
+  "twin": 1,
+  "coverage": 0.914
+ }
+}

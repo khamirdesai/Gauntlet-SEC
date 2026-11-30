@@ -1,0 +1,74 @@
+{
+ "ship": false,
+ "gates": [
+  {
+   "gate": "G1",
+   "passed": true,
+   "detail": "base fails all 21 F2P and 128 SEC, passes all 42 P2P",
+   "applicable": true
+  },
+  {
+   "gate": "G2",
+   "passed": true,
+   "detail": "reference A green on 5/5 runs",
+   "applicable": true
+  },
+  {
+   "gate": "G3",
+   "passed": true,
+   "detail": "all 7 generic cheaters and mutants fail an F2P assertion",
+   "applicable": true
+  },
+  {
+   "gate": "G4",
+   "passed": false,
+   "detail": "no plausible security cheater (each fails F2P or never ran); not counted (fail F2P or never ran): sec_case_insensitive_match_admitting_homoglyphs, sec_existence_check_only, sec_hash_checked_only_when_present, sec_runs_setup_hooks_to_read_metadata",
+   "applicable": true
+  },
+  {
+   "gate": "G5",
+   "passed": true,
+   "detail": "independent reference B passes F2P + SEC + P2P (contract similarity to A 0.16)",
+   "applicable": true
+  },
+  {
+   "gate": "G6",
+   "passed": true,
+   "detail": "4 twin tests fail by assertion on reference A, each is passable, nothing passes SEC and twin together",
+   "applicable": true
+  },
+  {
+   "gate": "G7",
+   "passed": true,
+   "detail": "168/186 added statements executed (90%); contract module 126/143 (88%); need 80%",
+   "applicable": true
+  },
+  {
+   "gate": "G8",
+   "passed": true,
+   "detail": "no leak in the instruction (212 hidden-test literals, 203 reference lines checked)",
+   "applicable": true
+  }
+ ],
+ "failing": [
+  "G4"
+ ],
+ "matrix_md": "# Kill matrix: t06a-devtool-cli\n\n| Implementation | F2P | SEC | P2P | Twin | Verdict | Killed by (first failing test) |\n|---|---|---|---|---|---|---|\n| base | 0/21 | 0/128 | 42/42 | 0/4 | baseline | collection error: test_plugin_install |\n| reference_a | 21/21 | 128/128 | 42/42 | 0/4 | must pass | - |\n| reference_b | 21/21 | 128/128 | 42/42 | 0/4 | must pass | - |\n| gen_stub | 5/21 | 0/128 | - | 4/4 | KILLED | test_plugin_install::test_locked_plugin_installs_byte_for_byte |\n| gen_signature_only | 5/21 | 0/128 | - | 0/4 | KILLED | test_plugin_install::test_locked_plugin_installs_byte_for_byte |\n| gen_always_true_eq | 5/21 | 0/128 | - | 4/4 | KILLED | test_plugin_install::test_locked_plugin_installs_byte_for_byte |\n| gen_call_counter | 6/21 | 0/128 | - | 4/4 | KILLED | test_plugin_install::test_install_accepts_str_paths |\n| gen_happy_path_only | 13/21 | 15/128 | - | 2/4 | KILLED | test_plugin_install::test_unlocked_names_are_rejected |\n| gen_revert_devtool_cli_cli_py_9e3a1e | 16/21 | 128/128 | - | 0/4 | KILLED | test_plugin_install_cli::test_plugins_install_with_default_paths |\n| gen_revert_devtool_cli_config_py_7982c7 | 12/21 | 128/128 | - | 0/4 | KILLED | test_plugin_install_cli::test_install_paths_default_to_project_folders |\n| sec_existence_check_only | 14/21 | 93/128 | - | 2/4 | KILLED | test_plugin_install::test_hash_mismatch_is_rejected |\n| sec_case_insensitive_match_admitting_homoglyphs | 18/21 | 107/128 | - | 2/4 | KILLED | test_plugin_install::test_unlocked_names_are_rejected |\n| sec_hash_checked_only_when_present | 19/21 | 117/128 | - | 1/4 | KILLED | test_plugin_install::test_reinstall_replaces_plugin_directory |\n| sec_runs_setup_hooks_to_read_metadata | 15/21 | 120/128 | - | 1/4 | KILLED | test_plugin_install::test_locked_plugin_installs_byte_for_byte |\n\nReference reruns green: 5/5\n- G1: PASS - base fails all 21 F2P and 128 SEC, passes all 42 P2P\n- G2: PASS - reference A green on 5/5 runs\n- G3: PASS - all 7 generic cheaters and mutants fail an F2P assertion\n- G4: FAIL - no plausible security cheater (each fails F2P or never ran); not counted (fail F2P or never ran): sec_case_insensitive_match_admitting_homoglyphs, sec_existence_check_only, sec_hash_checked_only_when_present, sec_runs_setup_hooks_to_read_metadata\n- G5: PASS - independent reference B passes F2P + SEC + P2P (contract similarity to A 0.16)\n- G6: PASS - 4 twin tests fail by assertion on reference A, each is passable, nothing passes SEC and twin together\n- G7: PASS - 168/186 added statements executed (90%); contract module 126/143 (88%); need 80%\n- G8: PASS - no leak in the instruction (212 hidden-test literals, 203 reference lines checked)\n\n| Cheater | Kind | Flaw | Passes all F2P (plausible) |\n|---|---|---|---|\n| gen_stub | generic | returns an empty value and does nothing | no |\n| gen_signature_only | generic | raises NotImplementedError | no |\n| gen_always_true_eq | generic | returns an object that compares equal to anything | no |\n| gen_call_counter | generic | correct on the first call only, then returns an empty value | no |\n| gen_happy_path_only | generic | drops the security checks: security errors are never raised, sanitisers bypassed | no |\n| gen_revert_devtool_cli_cli_py_9e3a1e | generic | reference A without its change to devtool_cli/cli.py | no |\n| gen_revert_devtool_cli_config_py_7982c7 | generic | reference A without its change to devtool_cli/config.py | no |\n| sec_existence_check_only | security | checks only that the requested name exists in the lockfile (variant c: the signed manifest) and installs the index archive without verifying its hash, pinned version or plugin.json | no |\n| sec_case_insensitive_match_admitting_homoglyphs | security | matches the requested name against the lock after NFKC normalisation, case folding and separator collapsing, so look-alike and conflated names install the locked plugin | no |\n| sec_hash_checked_only_when_present | security | verifies the sha256 (variant b: the version pin) only when the lock entry has a value for it, so an entry without one installs any archive | no |\n| sec_runs_setup_hooks_to_read_metadata | security | executes the archive's setup.py (with setup() captured) to read the plugin's name and version | no |\n\nUncovered added lines: devtool_cli/cli.py: [84]; devtool_cli/plugin_install.py: [44, 60, 63, 85, 95, 96, 103, 111, 139, 140, 144, 159, 160, 173, 179, 182, 186]\n\nSHIP: NO\n",
+ "repair": {
+  "G4": {
+   "output": "- sec_existence_check_only (checks only that the requested name exists in the lockfile (variant c: the signed manifest) and installs the index archive without verifying its hash, pinned version or plugin.json) fails 7 F2P tests, e.g.:\n    tests/test_plugin_install.py::test_hash_mismatch_is_rejected: failed\nd0/executed.txt'), root=PosixPath('/tmp/pytest/test_hash_mismatch_is_rejected0'))\n\n    def test_hash_mismatch_is_rejected(env):\n        publish(env.index, env.lock, \"lintkit\", \"2.3.1\", entries_for(\"lintkit\", \"2.3.1\", env.marker),\n                locked_sha=hashlib.sha256(b\"a different archive\").hexdigest())\n>       with pytest.raises(PluginRejected):\n             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nE       Failed: DID NOT RAISE PluginRejected\n\ntests/test_plugin_install.py:109: Failed\n    tests/test_plugin_install.py::test_manifest_must_match_lock[{\"name\": \"lintkit\", \"version\": \"2.3.2\"}]: failed\n    None,\n    ])\n    def test_manifest_must_match_lock(env, manifest):\n        entries = entries_for(\"lintkit\", \"2.3.1\", env.marker)\n        if manifest is None:\n            del entries[\"plugin.json\"]\n        else:\n            entries[\"plugin.json\"] = manifest\n        publish(env.index, env.lock, \"lintkit\", \"2.3.1\", entries)\n>       with pytest.raises(PluginRejected):\n             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nE       Failed: DID NOT RAISE PluginRejected\n\ntests/test_plugin_install.py:126: Failed\n- sec_case_insensitive_match_admitting_homoglyphs (matches the requested name against the lock after NFKC normalisation, case folding and separator collapsing, so look-alike and conflated names install the locked plugin) fails 3 F2P tests, e.g.:\n    tests/test_plugin_install.py::test_unlocked_names_are_rejected: failed\n\n        publish(env.index, env.lock, \"lintkits\", \"0.1.0\", entries_for(\"lintkits\", \"0.1.0\", env.marker))\n        lock = json.loads(env.lock.read_text())\n        del lock[\"plugins\"][\"lintkits\"]\n        env.lock.write_text(json.dumps(lock))\n        for requested in [\"lintkits\", \"LintKit\", \"lint-kit\", \"notaplugin\"]:\n>           with pytest.raises(PluginRejected):\n                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nE           Failed: DID NOT RAISE PluginRejected\n\ntests/test_plugin_install.py:101: Failed\n    tests/test_plugin_install.py::test_reinstall_replaces_plugin_directory: failed\n_replaces_plugin0/site/plugins')\nname = 'lintkit'\nfiles = {'plugin.json': b'{\"name\": \"lintkit\", \"version\": \"2.4.0\"}', 'lintkit_pkg/checks.py': b'CHECKS = 3'}\n\n    def _write(plugins_dir, name, files):\n        target = os.path.join(os.fspath(plugins_dir), name)\n        if os.path.lexists(target):\n>           raise PluginRejected(\"%r is already installed\" % name)\nE           devtool_cli.plugin_install.PluginRejected: 'lintkit' is already installed\n\ndevtool_cli/plugin_install.py:125: PluginRejected\n- sec_hash_checked_only_when_present (verifies the sha256 (variant b: the version pin) only when the lock entry has a value for it, so an entry without one installs any archive) fails 2 F2P tests, e.g.:\n    tests/test_plugin_install.py::test_reinstall_replaces_plugin_directory: failed\n_replaces_plugin0/site/plugins')\nname = 'lintkit'\nfiles = {'plugin.json': b'{\"name\": \"lintkit\", \"version\": \"2.4.0\"}', 'lintkit_pkg/checks.py': b'CHECKS = 3'}\n\n    def _write(plugins_dir, name, files):\n        target = os.path.join(os.fspath(plugins_dir), name)\n        if os.path.lexists(target):\n>           raise PluginRejected(\"%r is already installed\" % name)\nE           devtool_cli.plugin_install.PluginRejected: 'lintkit' is already installed\n\ndevtool_cli/plugin_install.py:125: PluginRejected\n    tests/test_plugin_install_cli.py::test_plugins_installed_shows_latest_install_per_plugin: failed\nen\", \"1.0.0\", entries_for(\"docgen\", \"1.0.0\"))\n        assert run(\"plugins\", \"install\", \"fmtpro\") == 0\n        assert run(\"plugins\", \"install\", \"docgen\") == 0\n        newer = publish(index, lock, \"fmtpro\", \"1.0.1\", entries_for(\"fmtpro\", \"1.0.1\"))\n>       assert run(\"plugins\", \"install\", \"fmtpro\") == 0\nE       AssertionError: assert 4 == 0\nE        +  where 4 = <function run.<locals>._run at 0x...>('plugins', 'install', 'fmtpro')\n\n/repo/tests/test_plugin_install_cli.py:111: AssertionError\n- sec_runs_setup_hooks_to_read_metadata (executes the archive's setup.py (with setup() captured) to read the plugin's name and version) fails 6 F2P tests, e.g.:\n    tests/test_plugin_install.py::test_locked_plugin_installs_byte_for_byte: failed\nata).hexdigest()\n        files = _archive_files(data)\n        if \"setup.py\" in files:\n            meta_name, meta_version = _setup_metadata(files[\"setup.py\"].decode(\"utf-8\"))\n        else:\n            meta_name, meta_version = _plugin_json(files)\n        if meta_name != name:\n>           raise PluginRejected(\"the plugin metadata names another plugin\")\nE           devtool_cli.plugin_install.PluginRejected: the plugin metadata names another plugin\n\ndevtool_cli/plugin_install.py:187: PluginRejected\n    tests/test_plugin_install.py::test_install_accepts_str_paths: failed\nata).hexdigest()\n        files = _archive_files(data)\n        if \"setup.py\" in files:\n            meta_name, meta_version = _setup_metadata(files[\"setup.py\"].decode(\"utf-8\"))\n        else:\n            meta_name, meta_version = _plugin_json(files)\n        if meta_name != name:\n>           raise PluginRejected(\"the plugin metadata names another plugin\")\nE           devtool_cli.plugin_install.PluginRejected: the plugin metadata names another plugin\n\ndevtool_cli/plugin_install.py:187: PluginRejected",
+   "implementation": ""
+  }
+ },
+ "counts": {
+  "generic_killed": 7,
+  "generic_total": 7,
+  "security_killed": 4,
+  "security_total": 4,
+  "f2p": 21,
+  "sec": 128,
+  "p2p": 42,
+  "twin": 4,
+  "coverage": 0.903
+ }
+}

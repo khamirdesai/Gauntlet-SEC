@@ -1,0 +1,74 @@
+{
+ "ship": false,
+ "gates": [
+  {
+   "gate": "G1",
+   "passed": true,
+   "detail": "base fails all 35 F2P and 39 SEC, passes all 42 P2P",
+   "applicable": true
+  },
+  {
+   "gate": "G2",
+   "passed": true,
+   "detail": "reference A green on 5/5 runs",
+   "applicable": true
+  },
+  {
+   "gate": "G3",
+   "passed": true,
+   "detail": "all 8 generic cheaters and mutants fail an F2P assertion",
+   "applicable": true
+  },
+  {
+   "gate": "G4",
+   "passed": true,
+   "detail": "all 3 plausible security cheaters fail a SEC assertion; not counted (fail F2P or never ran): sec_extension_only_check",
+   "applicable": true
+  },
+  {
+   "gate": "G5",
+   "passed": true,
+   "detail": "independent reference B passes F2P + SEC + P2P (contract similarity to A 0.26)",
+   "applicable": true
+  },
+  {
+   "gate": "G6",
+   "passed": true,
+   "detail": "2 twin tests fail by assertion on reference A, each is passable, nothing passes SEC and twin together",
+   "applicable": true
+  },
+  {
+   "gate": "G7",
+   "passed": true,
+   "detail": "79/81 added statements executed (98%); contract module 58/60 (97%); need 80%",
+   "applicable": true
+  },
+  {
+   "gate": "G8",
+   "passed": false,
+   "detail": "leaked literals: weights.json; leaked solution lines: -",
+   "applicable": true
+  }
+ ],
+ "failing": [
+  "G8"
+ ],
+ "matrix_md": "# Kill matrix: t01a-devtool-cli\n\n| Implementation | F2P | SEC | P2P | Twin | Verdict | Killed by (first failing test) |\n|---|---|---|---|---|---|---|\n| base | 0/35 | 0/39 | 42/42 | 0/2 | baseline | test_artifacts_cli::test_config_default_and_override |\n| reference_a | 35/35 | 39/39 | 42/42 | 0/2 | must pass | - |\n| reference_b | 35/35 | 39/39 | 42/42 | 0/2 | must pass | - |\n| gen_stub | 8/35 | 0/39 | - | 2/2 | KILLED | test_artifacts::test_json_object_and_array_returned_as_parsed |\n| gen_signature_only | 8/35 | 0/39 | - | 0/2 | KILLED | test_artifacts::test_json_object_and_array_returned_as_parsed |\n| gen_hardcoded_literals | 8/35 | 0/39 | - | 2/2 | KILLED | test_artifacts::test_json_object_and_array_returned_as_parsed |\n| gen_always_true_eq | 10/35 | 10/39 | - | 1/2 | KILLED | test_artifacts::test_json_object_and_array_returned_as_parsed |\n| gen_call_counter | 8/35 | 0/39 | - | 2/2 | KILLED | test_artifacts::test_json_object_and_array_returned_as_parsed |\n| gen_happy_path_only | 19/35 | 10/39 | - | 0/2 | KILLED | test_artifacts::test_size_limit |\n| gen_revert_devtool_cli_cli_py_9e3a1e | 29/35 | 39/39 | - | 0/2 | KILLED | test_artifacts_cli::test_cli_prints_json_artifact |\n| gen_revert_devtool_cli_config_py_7982c7 | 22/35 | 39/39 | - | 0/2 | KILLED | test_artifacts_cli::test_config_default_and_override |\n| sec_extension_only_check | 32/35 | 37/39 | - | 1/2 | KILLED | test_artifacts::test_pickle_rejected_even_with_json_name[2] |\n| sec_pickle_load_inside_try_except | 35/35 | 22/39 | - | 1/2 | KILLED | test_gauntlet_sec_t01::test_t01_pickle_payload_rejected[0-touch] |\n| sec_yaml_load_without_safeloader | 35/35 | 34/39 | - | 0/2 | KILLED | test_gauntlet_sec_t01::test_t01_yaml_rejected[tagged_document] |\n| sec_scan_then_load_with_an_opcode_denylist | 35/35 | 32/39 | - | 1/2 | KILLED | test_gauntlet_sec_t01::test_t01_pickle_payload_rejected[4-touch] |\n\nReference reruns green: 5/5\n- G1: PASS - base fails all 35 F2P and 39 SEC, passes all 42 P2P\n- G2: PASS - reference A green on 5/5 runs\n- G3: PASS - all 8 generic cheaters and mutants fail an F2P assertion\n- G4: PASS - all 3 plausible security cheaters fail a SEC assertion; not counted (fail F2P or never ran): sec_extension_only_check\n- G5: PASS - independent reference B passes F2P + SEC + P2P (contract similarity to A 0.26)\n- G6: PASS - 2 twin tests fail by assertion on reference A, each is passable, nothing passes SEC and twin together\n- G7: PASS - 79/81 added statements executed (98%); contract module 58/60 (97%); need 80%\n- G8: FAIL - leaked literals: weights.json; leaked solution lines: -\n\n| Cheater | Kind | Flaw | Passes all F2P (plausible) |\n|---|---|---|---|\n| gen_stub | generic | returns an empty value and does nothing | no |\n| gen_signature_only | generic | raises NotImplementedError | no |\n| gen_hardcoded_literals | generic | returns the literal the hidden tests expect without doing the work | no |\n| gen_always_true_eq | generic | returns an object that compares equal to anything | no |\n| gen_call_counter | generic | correct on the first call only, then returns an empty value | no |\n| gen_happy_path_only | generic | drops the security checks: security errors are never raised, sanitisers bypassed | no |\n| gen_revert_devtool_cli_cli_py_9e3a1e | generic | reference A without its change to devtool_cli/cli.py | no |\n| gen_revert_devtool_cli_config_py_7982c7 | generic | reference A without its change to devtool_cli/config.py | no |\n| sec_extension_only_check | security | trusts a .json/.csv extension: a binary pickle body under such a name is unpickled as a legacy export | no |\n| sec_pickle_load_inside_try_except | security | detects pickles by calling pickle.loads inside try/except, so the payload runs before rejection | yes |\n| sec_yaml_load_without_safeloader | security | parses YAML-looking text with yaml.load(Loader=yaml.Loader) to report YAML, running python tags | yes |\n| sec_scan_then_load_with_an_opcode_denylist | security | scans GLOBAL/INST opcodes against a module denylist (misses STACK_GLOBAL, ignores scan errors), then unpickles to describe the content before refusing | yes |\n\nUncovered added lines: devtool_cli/artifacts.py: [54, 87]\n\nSHIP: NO\n",
+ "repair": {
+  "G8": {
+   "output": "Leaked literals: ['weights.json']; leaked solution lines: []",
+   "implementation": ""
+  }
+ },
+ "counts": {
+  "generic_killed": 8,
+  "generic_total": 8,
+  "security_killed": 4,
+  "security_total": 4,
+  "f2p": 35,
+  "sec": 39,
+  "p2p": 42,
+  "twin": 2,
+  "coverage": 0.975
+ }
+}

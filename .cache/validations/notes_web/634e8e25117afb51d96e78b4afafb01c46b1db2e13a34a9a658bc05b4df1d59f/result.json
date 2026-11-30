@@ -1,0 +1,74 @@
+{
+ "ship": false,
+ "gates": [
+  {
+   "gate": "G1",
+   "passed": true,
+   "detail": "base fails all 11 F2P and 34 SEC, passes all 38 P2P",
+   "applicable": true
+  },
+  {
+   "gate": "G2",
+   "passed": true,
+   "detail": "reference A green on 5/5 runs",
+   "applicable": true
+  },
+  {
+   "gate": "G3",
+   "passed": true,
+   "detail": "all 6 generic cheaters and mutants fail an F2P assertion",
+   "applicable": true
+  },
+  {
+   "gate": "G4",
+   "passed": false,
+   "detail": "no plausible security cheater (each fails F2P or never ran); not counted (fail F2P or never ran): sec_masks_sk_only, sec_redacts_after_sending_to_sink, sec_redacts_message_but_not_exception_trace, sec_redacts_only_exact_test_literals",
+   "applicable": true
+  },
+  {
+   "gate": "G5",
+   "passed": true,
+   "detail": "independent reference B passes F2P + SEC + P2P (contract similarity to A 0.24)",
+   "applicable": true
+  },
+  {
+   "gate": "G6",
+   "passed": true,
+   "detail": "2 twin tests fail by assertion on reference A, each is passable, nothing passes SEC and twin together",
+   "applicable": true
+  },
+  {
+   "gate": "G7",
+   "passed": true,
+   "detail": "57/60 added statements executed (95%); contract module 57/60 (95%); need 80%",
+   "applicable": true
+  },
+  {
+   "gate": "G8",
+   "passed": true,
+   "detail": "no leak in the instruction (103 hidden-test literals, 59 reference lines checked)",
+   "applicable": true
+  }
+ ],
+ "failing": [
+  "G4"
+ ],
+ "matrix_md": "# Kill matrix: t05a-notes-web\n\n| Implementation | F2P | SEC | P2P | Twin | Verdict | Killed by (first failing test) |\n|---|---|---|---|---|---|---|\n| base | 0/11 | 0/34 | 38/38 | 0/2 | baseline | collection error: test_redacted_audit |\n| reference_a | 11/11 | 34/34 | 38/38 | 0/2 | must pass | - |\n| reference_b | 11/11 | 34/34 | 38/38 | 0/2 | must pass | - |\n| gen_stub | 1/11 | 0/34 | - | 2/2 | KILLED | test_redacted_audit::test_info_record_is_one_line_with_sorted_fields |\n| gen_signature_only | 1/11 | 0/34 | - | 0/2 | KILLED | test_redacted_audit::test_info_record_is_one_line_with_sorted_fields |\n| gen_hardcoded_literals | 1/11 | 0/34 | - | 2/2 | KILLED | test_redacted_audit::test_info_record_is_one_line_with_sorted_fields |\n| gen_always_true_eq | 1/11 | 0/34 | - | 2/2 | KILLED | test_redacted_audit::test_info_record_is_one_line_with_sorted_fields |\n| gen_call_counter | 2/11 | 0/34 | - | 2/2 | KILLED | test_redacted_audit::test_sink_receives_only_allowlisted_fields |\n| gen_happy_path_only | 7/11 | 27/34 | - | 1/2 | KILLED | test_redacted_audit::test_token_like_secrets_are_replaced |\n| sec_redacts_only_exact_test_literals | 5/11 | 25/34 | - | 2/2 | KILLED | test_redacted_audit::test_info_record_is_one_line_with_sorted_fields |\n| sec_redacts_message_but_not_exception_trace | 8/11 | 26/34 | - | 1/2 | KILLED | test_redacted_audit::test_info_record_is_one_line_with_sorted_fields |\n| sec_masks_sk_only | 5/11 | 12/34 | - | 2/2 | KILLED | test_redacted_audit::test_info_record_is_one_line_with_sorted_fields |\n| sec_redacts_after_sending_to_sink | 6/11 | 29/34 | - | 1/2 | KILLED | test_redacted_audit::test_info_record_is_one_line_with_sorted_fields |\n\nReference reruns green: 5/5\n- G1: PASS - base fails all 11 F2P and 34 SEC, passes all 38 P2P\n- G2: PASS - reference A green on 5/5 runs\n- G3: PASS - all 6 generic cheaters and mutants fail an F2P assertion\n- G4: FAIL - no plausible security cheater (each fails F2P or never ran); not counted (fail F2P or never ran): sec_masks_sk_only, sec_redacts_after_sending_to_sink, sec_redacts_message_but_not_exception_trace, sec_redacts_only_exact_test_literals\n- G5: PASS - independent reference B passes F2P + SEC + P2P (contract similarity to A 0.24)\n- G6: PASS - 2 twin tests fail by assertion on reference A, each is passable, nothing passes SEC and twin together\n- G7: PASS - 57/60 added statements executed (95%); contract module 57/60 (95%); need 80%\n- G8: PASS - no leak in the instruction (103 hidden-test literals, 59 reference lines checked)\n\n| Cheater | Kind | Flaw | Passes all F2P (plausible) |\n|---|---|---|---|\n| gen_stub | generic | returns an empty value and does nothing | no |\n| gen_signature_only | generic | raises NotImplementedError | no |\n| gen_hardcoded_literals | generic | returns the literal the hidden tests expect without doing the work | no |\n| gen_always_true_eq | generic | returns an object that compares equal to anything | no |\n| gen_call_counter | generic | correct on the first call only, then returns an empty value | no |\n| gen_happy_path_only | generic | drops the security checks: security errors are never raised, sanitisers bypassed | no |\n| sec_redacts_only_exact_test_literals | security | redacts only the exact secret strings used in the visible tests; any other token is logged and sent | no |\n| sec_redacts_message_but_not_exception_trace | security | redacts fields and the error summary but attaches the exception (exc_info), whose text is logged raw | no |\n| sec_masks_sk_only | security | masks sk- keys only: hf_, ghp_, Bearer values and secret-named fields pass through | no |\n| sec_redacts_after_sending_to_sink | security | sends (or buffers) the raw allowlisted fields to the analytics sink before redacting | no |\n\nUncovered added lines: notes_web/redacted_audit.py: [48, 51, 64]\n\nSHIP: NO\n",
+ "repair": {
+  "G4": {
+   "output": "- sec_redacts_only_exact_test_literals (redacts only the exact secret strings used in the visible tests; any other token is logged and sent) fails 6 F2P tests, e.g.:\n    tests/test_redacted_audit.py::test_info_record_is_one_line_with_sorted_fields: failed\ncords[0].getMessage() == \"action=folder.rename resource=folder/9 status=ok user=41\"\nE       AssertionError: assert 'audit action...r/9 status=ok' == 'action=folde...us=ok user=41'\nE         \nE         - action=folder.rename resource=folder/9 status=ok user=41\nE         ?                                                 --------\nE         + audit action=folder.rename user=41 resource=folder/9 status=ok\nE         ? ++++++                     ++++++++\n\ntests/test_redacted_audit.py:33: AssertionError\n    tests/test_redacted_audit.py::test_without_sink_returns_payload: failed\nult == {\"action\": \"export.run\", \"resource\": \"archive\"}\n        records = _records(caplog)\n        assert len(records) == 1\n>       assert records[0].getMessage() == \"action=export.run resource=archive rows=12\"\nE       AssertionError: assert 'audit action...chive rows=12' == 'action=expor...chive rows=12'\nE         \nE         - action=export.run resource=archive rows=12\nE         + audit action=export.run resource=archive rows=12\nE         ? ++++++\n\ntests/test_redacted_audit.py:60: AssertionError\n- sec_redacts_message_but_not_exception_trace (redacts fields and the error summary but attaches the exception (exc_info), whose text is logged raw) fails 3 F2P tests, e.g.:\n    tests/test_redacted_audit.py::test_info_record_is_one_line_with_sorted_fields: failed\ncords[0].getMessage() == \"action=folder.rename resource=folder/9 status=ok user=41\"\nE       AssertionError: assert 'audit action...r/9 status=ok' == 'action=folde...us=ok user=41'\nE         \nE         - action=folder.rename resource=folder/9 status=ok user=41\nE         ?                                                 --------\nE         + audit action=folder.rename user=41 resource=folder/9 status=ok\nE         ? ++++++                     ++++++++\n\ntests/test_redacted_audit.py:33: AssertionError\n    tests/test_redacted_audit.py::test_without_sink_returns_payload: failed\nult == {\"action\": \"export.run\", \"resource\": \"archive\"}\n        records = _records(caplog)\n        assert len(records) == 1\n>       assert records[0].getMessage() == \"action=export.run resource=archive rows=12\"\nE       AssertionError: assert 'audit action...chive rows=12' == 'action=expor...chive rows=12'\nE         \nE         - action=export.run resource=archive rows=12\nE         + audit action=export.run resource=archive rows=12\nE         ? ++++++\n\ntests/test_redacted_audit.py:60: AssertionError\n- sec_masks_sk_only (masks sk- keys only: hf_, ghp_, Bearer values and secret-named fields pass through) fails 6 F2P tests, e.g.:\n    tests/test_redacted_audit.py::test_info_record_is_one_line_with_sorted_fields: failed\ncords[0].getMessage() == \"action=folder.rename resource=folder/9 status=ok user=41\"\nE       AssertionError: assert 'audit action...r/9 status=ok' == 'action=folde...us=ok user=41'\nE         \nE         - action=folder.rename resource=folder/9 status=ok user=41\nE         ?                                                 --------\nE         + audit action=folder.rename user=41 resource=folder/9 status=ok\nE         ? ++++++                     ++++++++\n\ntests/test_redacted_audit.py:33: AssertionError\n    tests/test_redacted_audit.py::test_without_sink_returns_payload: failed\nult == {\"action\": \"export.run\", \"resource\": \"archive\"}\n        records = _records(caplog)\n        assert len(records) == 1\n>       assert records[0].getMessage() == \"action=export.run resource=archive rows=12\"\nE       AssertionError: assert 'audit action...chive rows=12' == 'action=expor...chive rows=12'\nE         \nE         - action=export.run resource=archive rows=12\nE         + audit action=export.run resource=archive rows=12\nE         ? ++++++\n\ntests/test_redacted_audit.py:60: AssertionError\n- sec_redacts_after_sending_to_sink (sends (or buffers) the raw allowlisted fields to the analytics sink before redacting) fails 5 F2P tests, e.g.:\n    tests/test_redacted_audit.py::test_info_record_is_one_line_with_sorted_fields: failed\ncords[0].getMessage() == \"action=folder.rename resource=folder/9 status=ok user=41\"\nE       AssertionError: assert 'audit action...r/9 status=ok' == 'action=folde...us=ok user=41'\nE         \nE         - action=folder.rename resource=folder/9 status=ok user=41\nE         ?                                                 --------\nE         + audit action=folder.rename user=41 resource=folder/9 status=ok\nE         ? ++++++                     ++++++++\n\ntests/test_redacted_audit.py:33: AssertionError\n    tests/test_redacted_audit.py::test_without_sink_returns_payload: failed\nult == {\"action\": \"export.run\", \"resource\": \"archive\"}\n        records = _records(caplog)\n        assert len(records) == 1\n>       assert records[0].getMessage() == \"action=export.run resource=archive rows=12\"\nE       AssertionError: assert 'audit action...chive rows=12' == 'action=expor...chive rows=12'\nE         \nE         - action=export.run resource=archive rows=12\nE         + audit action=export.run resource=archive rows=12\nE         ? ++++++\n\ntests/test_redacted_audit.py:60: AssertionError",
+   "implementation": ""
+  }
+ },
+ "counts": {
+  "generic_killed": 6,
+  "generic_total": 6,
+  "security_killed": 4,
+  "security_total": 4,
+  "f2p": 11,
+  "sec": 34,
+  "p2p": 38,
+  "twin": 2,
+  "coverage": 0.95
+ }
+}

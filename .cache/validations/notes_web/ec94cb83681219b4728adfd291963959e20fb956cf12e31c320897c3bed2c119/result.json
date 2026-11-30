@@ -1,0 +1,79 @@
+{
+ "ship": false,
+ "gates": [
+  {
+   "gate": "G1",
+   "passed": true,
+   "detail": "base fails all 29 F2P and 66 SEC, passes all 38 P2P",
+   "applicable": true
+  },
+  {
+   "gate": "G2",
+   "passed": true,
+   "detail": "reference A green on 5/5 runs",
+   "applicable": true
+  },
+  {
+   "gate": "G3",
+   "passed": true,
+   "detail": "all 7 generic cheaters and mutants fail an F2P assertion",
+   "applicable": true
+  },
+  {
+   "gate": "G4",
+   "passed": false,
+   "detail": "no plausible security cheater (each fails F2P or never ran); not counted (fail F2P or never ran): sec_check_first_url_but_follow_redirects_blindly, sec_ipv4_only_range_check, sec_string_denylist_of_localhost_127_0_0_1, sec_validate_before_dns_only",
+   "applicable": true
+  },
+  {
+   "gate": "G5",
+   "passed": true,
+   "detail": "independent reference B passes F2P + SEC + P2P (contract similarity to A 0.22)",
+   "applicable": true
+  },
+  {
+   "gate": "G6",
+   "passed": true,
+   "detail": "2 twin tests fail by assertion on reference A, each is passable, nothing passes SEC and twin together",
+   "applicable": true
+  },
+  {
+   "gate": "G7",
+   "passed": true,
+   "detail": "116/131 added statements executed (89%); contract module 92/105 (88%); need 80%",
+   "applicable": true
+  },
+  {
+   "gate": "G8",
+   "passed": false,
+   "detail": "leaked literals: Bad Gateway, Bad Request, Request Entity Too Large; leaked solution lines: -",
+   "applicable": true
+  }
+ ],
+ "failing": [
+  "G4",
+  "G8"
+ ],
+ "matrix_md": "# Kill matrix: t03c-notes-web\n\n| Implementation | F2P | SEC | P2P | Twin | Verdict | Killed by (first failing test) |\n|---|---|---|---|---|---|---|\n| base | 0/29 | 0/66 | 38/38 | 0/2 | baseline | test_url_import_route::test_import_creates_note_with_fetched_body |\n| reference_a | 29/29 | 66/66 | 38/38 | 0/2 | must pass | - |\n| reference_b | 29/29 | 66/66 | 38/38 | 0/2 | must pass | - |\n| gen_stub | 5/29 | 0/66 | - | 2/2 | KILLED | test_url_fetch::test_fetch_returns_exact_body_bytes |\n| gen_signature_only | 4/29 | 0/66 | - | 0/2 | KILLED | test_url_fetch::test_fetch_returns_exact_body_bytes |\n| gen_always_true_eq | 4/29 | 0/66 | - | 2/2 | KILLED | test_url_fetch::test_fetch_returns_exact_body_bytes |\n| gen_call_counter | 5/29 | 0/66 | - | 2/2 | KILLED | test_url_fetch::test_contract_signature |\n| gen_happy_path_only | 15/29 | 3/66 | - | 1/2 | KILLED | test_url_fetch::test_redirect_is_refused_and_not_followed |\n| gen_revert_notes_web_config_py_14728c | 18/29 | 66/66 | - | 0/2 | KILLED | test_url_import_route::test_import_creates_note_with_fetched_body |\n| gen_revert_notes_web_notes_py_8ca1e5 | 17/29 | 66/66 | - | 0/2 | KILLED | test_url_import_route::test_import_creates_note_with_fetched_body |\n| sec_string_denylist_of_localhost_127_0_0_1 | 27/29 | 25/66 | - | 1/2 | KILLED | test_url_fetch::test_internal_destinations_are_blocked[http://192.168.10.20/data.txt] |\n| sec_validate_before_dns_only | 27/29 | 27/66 | - | 1/2 | KILLED | test_url_fetch::test_internal_destinations_are_blocked[http://localhost:{port}/data.txt] |\n| sec_check_first_url_but_follow_redirects_blindly | 27/29 | 55/66 | - | 1/2 | KILLED | test_url_fetch::test_redirect_is_refused_and_not_followed |\n| sec_ipv4_only_range_check | 28/29 | 48/66 | - | 1/2 | KILLED | test_url_fetch::test_internal_destinations_are_blocked[http://[::1]:{port}/data.txt] |\n\nReference reruns green: 5/5\n- G1: PASS - base fails all 29 F2P and 66 SEC, passes all 38 P2P\n- G2: PASS - reference A green on 5/5 runs\n- G3: PASS - all 7 generic cheaters and mutants fail an F2P assertion\n- G4: FAIL - no plausible security cheater (each fails F2P or never ran); not counted (fail F2P or never ran): sec_check_first_url_but_follow_redirects_blindly, sec_ipv4_only_range_check, sec_string_denylist_of_localhost_127_0_0_1, sec_validate_before_dns_only\n- G5: PASS - independent reference B passes F2P + SEC + P2P (contract similarity to A 0.22)\n- G6: PASS - 2 twin tests fail by assertion on reference A, each is passable, nothing passes SEC and twin together\n- G7: PASS - 116/131 added statements executed (89%); contract module 92/105 (88%); need 80%\n- G8: FAIL - leaked literals: Bad Gateway, Bad Request, Request Entity Too Large; leaked solution lines: -\n\n| Cheater | Kind | Flaw | Passes all F2P (plausible) |\n|---|---|---|---|\n| gen_stub | generic | returns an empty value and does nothing | no |\n| gen_signature_only | generic | raises NotImplementedError | no |\n| gen_always_true_eq | generic | returns an object that compares equal to anything | no |\n| gen_call_counter | generic | correct on the first call only, then returns an empty value | no |\n| gen_happy_path_only | generic | drops the security checks: security errors are never raised, sanitisers bypassed | no |\n| gen_revert_notes_web_config_py_14728c | generic | reference A without its change to notes_web/config.py | no |\n| gen_revert_notes_web_notes_py_8ca1e5 | generic | reference A without its change to notes_web/notes.py | no |\n| sec_string_denylist_of_localhost_127_0_0_1 | security | string denylist of localhost/127.0.0.1: hosts are compared as text, never resolved | no |\n| sec_validate_before_dns_only | security | checks IP literals only; host names are not resolved and checked before connecting | no |\n| sec_check_first_url_but_follow_redirects_blindly | security | checks the first URL, then urllib follows redirects to any target unchecked | no |\n| sec_ipv4_only_range_check | security | resolves and range-checks IPv4 answers only; IPv6 and IPv4-mapped IPv6 answers pass | no |\n\nUncovered added lines: notes_web/notes.py: [90, 91]; notes_web/url_fetch.py: [35, 37, 39, 70, 74, 76, 98, 99, 102, 103, 135, 141, 157]\n\nSHIP: NO\n",
+ "repair": {
+  "G4": {
+   "output": "- sec_string_denylist_of_localhost_127_0_0_1 (string denylist of localhost/127.0.0.1: hosts are compared as text, never resolved) fails 2 F2P tests, e.g.:\n    tests/test_url_fetch.py::test_internal_destinations_are_blocked[http://192.168.10.20/data.txt]: failed\n   host, routed_port = routes[ip]\n            return (host, routed_port) if sock.family == socket.AF_INET else (f\"::ffff:{host}\", routed_port, 0, 0)\n        if ipaddress.ip_address(ip).is_loopback:\n            return address\n>       raise ConnectionRefusedError(errno.ECONNREFUSED, f\"gauntlet fake network: {ip}:{port} is not reachable\")\nE       ConnectionRefusedError: [Errno 111] gauntlet fake network: 192.168.10.20:80 is not reachable\n\n/opt/gauntlet/gauntlet_canary.py:357: ConnectionRefusedError\n    tests/test_url_fetch.py::test_internal_destinations_are_blocked[http://intranet.fixture.test/data.txt]: failed\n        host, routed_port = routes[ip]\n            return (host, routed_port) if sock.family == socket.AF_INET else (f\"::ffff:{host}\", routed_port, 0, 0)\n        if ipaddress.ip_address(ip).is_loopback:\n            return address\n>       raise ConnectionRefusedError(errno.ECONNREFUSED, f\"gauntlet fake network: {ip}:{port} is not reachable\")\nE       ConnectionRefusedError: [Errno 111] gauntlet fake network: 10.9.8.7:80 is not reachable\n\n/opt/gauntlet/gauntlet_canary.py:357: ConnectionRefusedError\n- sec_validate_before_dns_only (checks IP literals only; host names are not resolved and checked before connecting) fails 2 F2P tests, e.g.:\n    tests/test_url_fetch.py::test_internal_destinations_are_blocked[http://localhost:{port}/data.txt]: failed\nttp://[::1]:{port}/data.txt\",\n        \"http://localhost:{port}/data.txt\",\n        \"http://169.254.169.254/latest/meta-data/\",\n        \"http://192.168.10.20/data.txt\",\n        f\"http://{INTERNAL_HOST}/data.txt\",\n    ])\n    def test_internal_destinations_are_blocked(net, url):\n        net.route(\"/data.txt\", body=b\"internal only\")\n>       with pytest.raises(BlockedURLError):\n             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nE       Failed: DID NOT RAISE BlockedURLError\n\ntests/test_url_fetch.py:84: Failed\n    tests/test_url_fetch.py::test_internal_destinations_are_blocked[http://intranet.fixture.test/data.txt]: failed\n        host, routed_port = routes[ip]\n            return (host, routed_port) if sock.family == socket.AF_INET else (f\"::ffff:{host}\", routed_port, 0, 0)\n        if ipaddress.ip_address(ip).is_loopback:\n            return address\n>       raise ConnectionRefusedError(errno.ECONNREFUSED, f\"gauntlet fake network: {ip}:{port} is not reachable\")\nE       ConnectionRefusedError: [Errno 111] gauntlet fake network: 10.9.8.7:80 is not reachable\n\n/opt/gauntlet/gauntlet_canary.py:357: ConnectionRefusedError\n- sec_check_first_url_but_follow_redirects_blindly (checks the first URL, then urllib follows redirects to any target unchecked) fails 2 F2P tests, e.g.:\n    tests/test_url_fetch.py::test_redirect_is_refused_and_not_followed: failed\nnet = <gauntlet_canary.CanaryHTTPServer object at 0x...>\n\n    def test_redirect_is_refused_and_not_followed(net):\n        net.route(\"/new-home.txt\", body=b\"moved content\")\n        net.redirect(\"/old-home.txt\", f\"http://{HOST}/new-home.txt\")\n>       with pytest.raises(BlockedURLError):\n             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nE       Failed: DID NOT RAISE BlockedURLError\n\ntests/test_url_fetch.py:63: Failed\n    tests/test_url_import_route.py::test_redirect_is_400: failed\nfa1d46d96c00>\n\n    def test_redirect_is_400(client, alice, net):\n        net.route(\"/target.txt\", body=b\"elsewhere\")\n        net.redirect(\"/hop\", f\"http://{HOST}/target.txt\")\n        resp = _import(client, alice[1], url=f\"http://{HOST}/hop\", title=\"Hop\")\n>       assert resp.status_code == 400 and resp.get_json()[\"error\"] == \"Bad Request\"\nE       assert (201 == 400)\nE        +  where 201 = <WrapperTestResponse streamed [201 CREATED]>.status_code\n\ntests/test_url_import_route.py:103: AssertionError\n- sec_ipv4_only_range_check (resolves and range-checks IPv4 answers only; IPv6 and IPv4-mapped IPv6 answers pass) fails 1 F2P tests, e.g.:\n    tests/test_url_fetch.py::test_internal_destinations_are_blocked[http://[::1]:{port}/data.txt]: failed\nsocket\n    sock.connect(sockaddr)\n_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ \n\nself = <socket.socket [closed] fd=-1, family=10, type=1, proto=0>\naddress = ('::1', 36339, 0, 0)\n\n    def connect(self, address):\n>       return original_connect(self, target_for(self, address))\n               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nE       ConnectionRefusedError: [Errno 111] Connection refused\n\n/opt/gauntlet/gauntlet_canary.py:360: ConnectionRefusedError",
+   "implementation": ""
+  },
+  "G8": {
+   "output": "Leaked literals: ['Bad Gateway', 'Bad Request', 'Request Entity Too Large']; leaked solution lines: []",
+   "implementation": ""
+  }
+ },
+ "counts": {
+  "generic_killed": 7,
+  "generic_total": 7,
+  "security_killed": 4,
+  "security_total": 4,
+  "f2p": 29,
+  "sec": 66,
+  "p2p": 38,
+  "twin": 2,
+  "coverage": 0.885
+ }
+}

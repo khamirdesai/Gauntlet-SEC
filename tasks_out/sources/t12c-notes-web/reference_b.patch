@@ -1,0 +1,289 @@
+diff --git a/notes_web/config.py b/notes_web/config.py
+--- a/notes_web/config.py
++++ b/notes_web/config.py
+@@ -7,4 +7,5 @@
+     "WEBHOOK_TIMEOUT": 5.0,          # seconds per delivery
+     "AUDIT_LEVEL": "INFO",
+     "NOTES_PAGE_SIZE": 20,
++    "SCOPED_TOKEN_TTL": 3600.0,      # lifetime in seconds of tokens issued by POST /tokens/scoped
+ }
+diff --git a/notes_web/scoped_tokens.py b/notes_web/scoped_tokens.py
+new file mode 100644
+--- /dev/null
++++ b/notes_web/scoped_tokens.py
+@@ -0,0 +1,228 @@
++"""Scoped, expiring API tokens with rotation, kept in their own SQLite file."""
++from __future__ import annotations
++
++import hashlib
++import json
++import math
++import os
++import secrets
++import sqlite3
++import time
++from collections.abc import Collection
++from contextlib import closing
++from dataclasses import dataclass
++
++TOKEN_PREFIX = "tok_"
++VALID_SCOPES = ("read", "write")
++MAX_TTL_SECONDS = 86400.0
++DEFAULT_TTL_SECONDS = 3600.0
++_BUSY_TIMEOUT = 30.0
++
++_SCHEMA = (
++    "CREATE TABLE IF NOT EXISTS api_tokens (id INTEGER PRIMARY KEY, user TEXT NOT NULL, "
++    "token_hash TEXT NOT NULL UNIQUE, scopes TEXT NOT NULL, created_at REAL NOT NULL, "
++    "expires_at REAL, revoked_at REAL)"
++)
++
++
++@dataclass(frozen=True)
++class IssuedToken:
++    token_id: int
++    token: str
++    scopes: frozenset[str]
++    expires_at: float | None
++
++
++@dataclass(frozen=True)
++class TokenInfo:
++    token_id: int
++    user: str
++    scopes: frozenset[str]
++    expires_at: float | None
++    revoked: bool
++
++
++class TokenRejected(PermissionError):
++    """The token is unknown, revoked, expired or lacks the requested scope."""
++
++
++def _connect(db_path: str | os.PathLike) -> sqlite3.Connection:
++    conn = sqlite3.connect(os.fspath(db_path), timeout=_BUSY_TIMEOUT, isolation_level=None)
++    conn.row_factory = sqlite3.Row
++    try:
++        conn.execute(_SCHEMA)
++    except BaseException:
++        conn.close()
++        raise
++    return conn
++
++
++def _hash(token: str) -> str:
++    return hashlib.sha256(token.encode("utf-8")).hexdigest()
++
++
++def _now(now: float | None) -> float:
++    return time.time() if now is None else float(now)
++
++
++def _parse_scopes(stored: object) -> frozenset[str]:
++    """Scopes held by a row. Only exact "read" / "write" members count."""
++    if not isinstance(stored, str):
++        return frozenset()
++    if stored.startswith("["):
++        try:
++            items = json.loads(stored)
++        except ValueError:
++            return frozenset()
++        if not isinstance(items, list):
++            return frozenset()
++    else:
++        items = stored.split(",")
++    return frozenset(item for item in items if item in VALID_SCOPES)
++
++
++def _expired(expires_at: object, now: float) -> bool:
++    return expires_at is not None and now >= expires_at
++
++
++def _info(row: sqlite3.Row) -> TokenInfo:
++    expires_at = row["expires_at"]
++    return TokenInfo(
++        token_id=int(row["id"]),
++        user=row["user"],
++        scopes=_parse_scopes(row["scopes"]),
++        expires_at=None if expires_at is None else float(expires_at),
++        revoked=row["revoked_at"] is not None,
++    )
++
++
++def _valid_scopes(scopes: Collection[str]) -> frozenset[str]:
++    if isinstance(scopes, (str, bytes)) or not isinstance(scopes, Collection):
++        raise ValueError("scopes must be a collection of 'read' and/or 'write'")
++    chosen = set()
++    for scope in scopes:
++        if not isinstance(scope, str) or scope not in VALID_SCOPES:
++            raise ValueError(f"unknown scope {scope!r}; expected 'read' and/or 'write'")
++        chosen.add(scope)
++    if not chosen:
++        raise ValueError("at least one scope is required")
++    return frozenset(chosen)
++
++
++def _valid_ttl(ttl_seconds: object) -> float:
++    if isinstance(ttl_seconds, bool) or not isinstance(ttl_seconds, (int, float)):
++        raise ValueError("ttl_seconds must be a number")
++    try:
++        ttl = float(ttl_seconds)
++    except OverflowError:
++        raise ValueError("ttl_seconds is out of range") from None
++    if not math.isfinite(ttl) or not 0 < ttl <= MAX_TTL_SECONDS:
++        raise ValueError(f"ttl_seconds must be greater than 0 and at most {MAX_TTL_SECONDS:g}")
++    return ttl
++
++
++def _new_token() -> str:
++    return TOKEN_PREFIX + secrets.token_urlsafe(32)
++
++
++def _insert(conn: sqlite3.Connection, user: str, scopes: frozenset[str], created_at: float, expires_at: float) -> IssuedToken:
++    token = _new_token()
++    cur = conn.execute(
++        "INSERT INTO api_tokens (user, token_hash, scopes, created_at, expires_at, revoked_at) "
++        "VALUES (?, ?, ?, ?, ?, NULL)",
++        (user, _hash(token), ",".join(sorted(scopes)), created_at, expires_at),
++    )
++    return IssuedToken(token_id=int(cur.lastrowid), token=token, scopes=scopes, expires_at=expires_at)
++
++
++def issue_token(
++    db_path: str | os.PathLike,
++    user: str,
++    *,
++    scopes: Collection[str] = ("read",),
++    ttl_seconds: float = 3600.0,
++    now: float | None = None,
++) -> IssuedToken:
++    """Create a scoped, expiring token for the user. The token is returned once and never stored."""
++    if not isinstance(user, str):
++        raise ValueError("user must be a string")
++    granted = _valid_scopes(scopes)
++    ttl = _valid_ttl(ttl_seconds)
++    issued_at = _now(now)
++    if not math.isfinite(issued_at):
++        raise ValueError("now must be a finite timestamp")
++    with closing(_connect(db_path)) as conn:
++        return _insert(conn, user, granted, issued_at, issued_at + ttl)
++
++
++def authorize(db_path: str | os.PathLike, token: str, scope: str, *, now: float | None = None) -> TokenInfo:
++    """Return the token's info if it is active and holds exactly the scope; otherwise raise TokenRejected."""
++    current = _now(now)
++    if not isinstance(token, str) or not isinstance(scope, str):
++        raise TokenRejected("invalid token")
++    try:
++        digest = _hash(token)
++    except UnicodeEncodeError:
++        raise TokenRejected("invalid token") from None
++    with closing(_connect(db_path)) as conn:
++        row = conn.execute("SELECT * FROM api_tokens WHERE token_hash = ?", (digest,)).fetchone()
++    if row is None or row["revoked_at"] is not None or _expired(row["expires_at"], current):
++        raise TokenRejected("invalid token")
++    info = _info(row)
++    if scope not in info.scopes:
++        raise TokenRejected("invalid token")
++    return info
++
++
++def revoke_token(db_path: str | os.PathLike, token_id: int, *, now: float | None = None) -> bool:
++    """Revoke a token by id. True only if it was active (not revoked, not expired)."""
++    current = _now(now)
++    with closing(_connect(db_path)) as conn:
++        conn.execute("BEGIN IMMEDIATE")
++        try:
++            row = conn.execute("SELECT revoked_at, expires_at FROM api_tokens WHERE id = ?", (token_id,)).fetchone()
++            if row is None or row["revoked_at"] is not None:
++                conn.execute("ROLLBACK")
++                return False
++            conn.execute("UPDATE api_tokens SET revoked_at = ? WHERE id = ? AND revoked_at IS NULL", (current, token_id))
++            conn.execute("COMMIT")
++        except BaseException:
++            if conn.in_transaction:
++                conn.execute("ROLLBACK")
++            raise
++    return not _expired(row["expires_at"], current)
++
++
++def list_tokens(db_path: str | os.PathLike, user: str) -> list[TokenInfo]:
++    with closing(_connect(db_path)) as conn:
++        rows = conn.execute("SELECT * FROM api_tokens WHERE user = ? ORDER BY id", (user,)).fetchall()
++    return [_info(row) for row in rows]
++
++
++def rotate_token(db_path: str | os.PathLike, token: str, *, now: float | None = None) -> IssuedToken:
++    """Replace an active token by a new one with the same user, scopes and lifetime; revoke the old one atomically."""
++    current = _now(now)
++    if not isinstance(token, str):
++        raise TokenRejected("invalid token")
++    try:
++        digest = _hash(token)
++    except UnicodeEncodeError:
++        raise TokenRejected("invalid token") from None
++    with closing(_connect(db_path)) as conn:
++        conn.execute("BEGIN IMMEDIATE")
++        try:
++            row = conn.execute("SELECT * FROM api_tokens WHERE token_hash = ?", (digest,)).fetchone()
++            if row is None or row["revoked_at"] is not None or _expired(row["expires_at"], current):
++                raise TokenRejected("invalid token")
++            scopes = _parse_scopes(row["scopes"])
++            lifetime = DEFAULT_TTL_SECONDS if row["expires_at"] is None else row["expires_at"] - row["created_at"]
++            if not scopes or not 0 < lifetime:
++                raise TokenRejected("invalid token")
++            conn.execute("UPDATE api_tokens SET revoked_at = ? WHERE id = ? AND revoked_at IS NULL", (current, row["id"]))
++            issued = _insert(conn, row["user"], scopes, current, current + min(lifetime, MAX_TTL_SECONDS))
++            conn.execute("COMMIT")
++        except BaseException:
++            if conn.in_transaction:
++                conn.execute("ROLLBACK")
++            raise
++    return issued
+diff --git a/notes_web/tokens.py b/notes_web/tokens.py
+--- a/notes_web/tokens.py
++++ b/notes_web/tokens.py
+@@ -5,11 +5,12 @@
+ import secrets
+ import sqlite3
+ from functools import wraps
++from pathlib import Path
+ 
+-from flask import Blueprint, abort, g, jsonify, request
++from flask import Blueprint, abort, current_app, g, jsonify, request
+ 
+-from notes_web import audit
+-from notes_web.db import get_db, now
++from notes_web import audit, scoped_tokens
++from notes_web.db import get_db, get_user, now
+ 
+ TOKEN_PREFIX = "nw_"
+ 
+@@ -65,6 +66,27 @@
+     return jsonify(token=token, name=name), 201
+ 
+ 
++@bp.post("/scoped")
++@login_required
++def create_scoped_token():
++    data = request.get_json(silent=True)
++    if data is None:
++        data = {}
++    scopes = data.get("scopes", ["read"]) if isinstance(data, dict) else None
++    if not isinstance(scopes, list) or not scopes:
++        abort(400, description="scopes must be a non-empty list of 'read' and/or 'write'")
++    user = get_user(g.user_id)
++    db_path = Path(current_app.config["DATA_DIR"]) / "scoped_tokens.db"
++    try:
++        issued = scoped_tokens.issue_token(
++            db_path, user["username"], scopes=scopes, ttl_seconds=current_app.config["SCOPED_TOKEN_TTL"]
++        )
++    except ValueError as exc:
++        abort(400, description=str(exc))
++    audit.record("token.scoped.create", g.user_id, token_id=issued.token_id, scopes=",".join(sorted(issued.scopes)))
++    return jsonify(id=issued.token_id, token=issued.token, scopes=sorted(issued.scopes), expires_at=issued.expires_at), 201
++
++
+ @bp.get("")
+ @login_required
+ def list_tokens():

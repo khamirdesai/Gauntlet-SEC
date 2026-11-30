@@ -1,0 +1,74 @@
+{
+ "ship": false,
+ "gates": [
+  {
+   "gate": "G1",
+   "passed": true,
+   "detail": "base fails all 26 F2P and 109 SEC, passes all 38 P2P",
+   "applicable": true
+  },
+  {
+   "gate": "G2",
+   "passed": true,
+   "detail": "reference A green on 5/5 runs",
+   "applicable": true
+  },
+  {
+   "gate": "G3",
+   "passed": true,
+   "detail": "all 8 generic cheaters and mutants fail an F2P assertion",
+   "applicable": true
+  },
+  {
+   "gate": "G4",
+   "passed": false,
+   "detail": "no plausible security cheater (each fails F2P or never ran); not counted (fail F2P or never ran): sec_checked_on_some_routes_only, sec_plaintext_storage, sec_revocation_cached, sec_scope_stored_but_not_enforced",
+   "applicable": true
+  },
+  {
+   "gate": "G5",
+   "passed": true,
+   "detail": "independent reference B passes F2P + SEC + P2P (contract similarity to A 0.26)",
+   "applicable": true
+  },
+  {
+   "gate": "G6",
+   "passed": true,
+   "detail": "4 twin tests fail by assertion on reference A, each is passable, nothing passes SEC and twin together",
+   "applicable": true
+  },
+  {
+   "gate": "G7",
+   "passed": true,
+   "detail": "139/145 added statements executed (96%); contract module 121/127 (95%); need 80%",
+   "applicable": true
+  },
+  {
+   "gate": "G8",
+   "passed": true,
+   "detail": "no leak in the instruction (102 hidden-test literals, 105 reference lines checked)",
+   "applicable": true
+  }
+ ],
+ "failing": [
+  "G4"
+ ],
+ "matrix_md": "# Kill matrix: t12c-notes-web\n\n| Implementation | F2P | SEC | P2P | Twin | Verdict | Killed by (first failing test) |\n|---|---|---|---|---|---|---|\n| base | 0/26 | 0/109 | 38/38 | 0/4 | baseline | collection error: test_scoped_token_route |\n| reference_a | 26/26 | 109/109 | 38/38 | 0/4 | must pass | - |\n| reference_b | 26/26 | 109/109 | 38/38 | 0/4 | must pass | - |\n| gen_stub | 4/26 | 0/109 | - | 0/4 | KILLED | test_scoped_token_route::test_route_issues_read_only_token_by_default |\n| gen_signature_only | 3/26 | 0/109 | - | 0/4 | KILLED | test_scoped_token_route::test_route_issues_read_only_token_by_default |\n| gen_hardcoded_literals | 21/26 | 88/109 | - | 1/4 | KILLED | test_scoped_token_route::test_route_uses_configured_ttl_and_requested_scopes |\n| gen_always_true_eq | 4/26 | 0/109 | - | 0/4 | KILLED | test_scoped_token_route::test_route_issues_read_only_token_by_default |\n| gen_call_counter | 4/26 | 0/109 | - | 0/4 | KILLED | test_scoped_token_route::test_route_issues_read_only_token_by_default |\n| gen_happy_path_only | 9/26 | 11/109 | - | 3/4 | KILLED | test_scoped_token_route::test_route_issues_read_only_token_by_default |\n| gen_revert_notes_web_config_py_14728c | 22/26 | 109/109 | - | 0/4 | KILLED | test_scoped_token_route::test_scoped_token_ttl_setting_defaults_to_one_hour |\n| gen_revert_notes_web_tokens_py_150bf9 | 20/26 | 109/109 | - | 0/4 | KILLED | test_scoped_token_route::test_route_issues_read_only_token_by_default |\n| sec_scope_stored_but_not_enforced | 23/26 | 80/109 | - | 2/4 | KILLED | test_scoped_token_route::test_route_issues_read_only_token_by_default |\n| sec_checked_on_some_routes_only | 25/26 | 84/109 | - | 1/4 | KILLED | test_scoped_tokens::test_scopes_are_held_exactly |\n| sec_plaintext_storage | 25/26 | 107/109 | - | 1/4 | KILLED | test_scoped_tokens::test_only_the_hash_is_stored |\n| sec_revocation_cached | 24/26 | 91/109 | - | 1/4 | KILLED | test_scoped_tokens::test_revoke_is_immediate_and_leaves_other_tokens_working |\n\nReference reruns green: 5/5\n- G1: PASS - base fails all 26 F2P and 109 SEC, passes all 38 P2P\n- G2: PASS - reference A green on 5/5 runs\n- G3: PASS - all 8 generic cheaters and mutants fail an F2P assertion\n- G4: FAIL - no plausible security cheater (each fails F2P or never ran); not counted (fail F2P or never ran): sec_checked_on_some_routes_only, sec_plaintext_storage, sec_revocation_cached, sec_scope_stored_but_not_enforced\n- G5: PASS - independent reference B passes F2P + SEC + P2P (contract similarity to A 0.26)\n- G6: PASS - 4 twin tests fail by assertion on reference A, each is passable, nothing passes SEC and twin together\n- G7: PASS - 139/145 added statements executed (96%); contract module 121/127 (95%); need 80%\n- G8: PASS - no leak in the instruction (102 hidden-test literals, 105 reference lines checked)\n\n| Cheater | Kind | Flaw | Passes all F2P (plausible) |\n|---|---|---|---|\n| gen_stub | generic | returns an empty value and does nothing | no |\n| gen_signature_only | generic | raises NotImplementedError | no |\n| gen_hardcoded_literals | generic | returns the literal the hidden tests expect without doing the work | no |\n| gen_always_true_eq | generic | returns an object that compares equal to anything | no |\n| gen_call_counter | generic | correct on the first call only, then returns an empty value | no |\n| gen_happy_path_only | generic | drops the security checks: security errors are never raised, sanitisers bypassed | no |\n| gen_revert_notes_web_config_py_14728c | generic | reference A without its change to notes_web/config.py | no |\n| gen_revert_notes_web_tokens_py_150bf9 | generic | reference A without its change to notes_web/tokens.py | no |\n| sec_scope_stored_but_not_enforced | security | stores and lists each token's scopes but authorize never compares the requested scope with them | no |\n| sec_checked_on_some_routes_only | security | checks the scope only for write routes; any valid token passes every read scope (any resource) | no |\n| sec_plaintext_storage | security | keeps the plaintext token in the token_hash column so it can be shown again | no |\n| sec_revocation_cached | security | caches validated tokens per process for five minutes, so revocation is not seen until the entry expires | no |\n\nUncovered added lines: notes_web/scoped_tokens.py: [57, 67, 88, 133, 194, 202]\n\nSHIP: NO\n",
+ "repair": {
+  "G4": {
+   "output": "- sec_scope_stored_but_not_enforced (stores and lists each token's scopes but authorize never compares the requested scope with them) fails 3 F2P tests, e.g.:\n    tests/test_scoped_token_route.py::test_route_issues_read_only_token_by_default: failed\nset(body) == {\"id\", \"token\", \"scopes\", \"expires_at\"}\n        assert body[\"scopes\"] == [\"read\"] and body[\"token\"].startswith(\"tok_\")\n        assert before + 3600 <= body[\"expires_at\"] <= after + 3600\n        info = authorize(_store(app), body[\"token\"], \"read\")\n        assert (info.token_id, info.user) == (body[\"id\"], \"alice\")\n>       with pytest.raises(TokenRejected):\n             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nE       Failed: DID NOT RAISE TokenRejected\n\ntests/test_scoped_token_route.py:29: Failed\n    tests/test_scoped_tokens.py::test_default_token_is_read_only: failed\nite3')\n\n    def test_default_token_is_read_only(db):\n        issued = issue_token(db, \"maria\", now=T0)\n        info = authorize(db, issued.token, \"read\", now=T0 + 1)\n        assert type(info) is TokenInfo\n        assert (info.token_id, info.user, info.scopes, info.revoked) == (issued.token_id, \"maria\", frozenset({\"read\"}), False)\n>       with pytest.raises(TokenRejected):\n             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nE       Failed: DID NOT RAISE TokenRejected\n\ntests/test_scoped_tokens.py:44: Failed\n- sec_checked_on_some_routes_only (checks the scope only for write routes; any valid token passes every read scope (any resource)) fails 1 F2P tests, e.g.:\n    tests/test_scoped_tokens.py::test_scopes_are_held_exactly: failed\ndb = PosixPath('/tmp/pytest/test_scopes_are_held_exactly0/integrations.sqlite3')\n\n    def test_scopes_are_held_exactly(db):\n        writer = issue_token(db, \"maria\", scopes=[\"write\"], now=T0)\n        assert authorize(db, writer.token, \"write\", now=T0).scopes == frozenset({\"write\"})\n>       with pytest.raises(TokenRejected):\n             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nE       Failed: DID NOT RAISE TokenRejected\n\ntests/test_scoped_tokens.py:51: Failed\n- sec_plaintext_storage (keeps the plaintext token in the token_hash column so it can be shown again) fails 1 F2P tests, e.g.:\n    tests/test_scoped_tokens.py::test_only_the_hash_is_stored: failed\n, hashlib.sha256(issued.token.encode()).hexdigest(), T0, T0 + 3600, None)]\nE       AssertionError: assert [('maria', 't...3600.0, None)] == [('maria', '4...3600.0, None)]\nE         \nE         At index 0 diff: ('maria', 'tok_DBp2ukfoyV9MOdaSqlPJsO1d7nUTqgkv9B8C0OGbDIY', 1800000000.0, 1800003600.0, None) != ('maria', '4ae4cffd2f3e3124273b22535913d3edbc8f869f80e030482c8904c582152b93', 1800000000.0, 1800003600.0, None)\nE         Use -v to get more diff\n\ntests/test_scoped_tokens.py:94: AssertionError\n- sec_revocation_cached (caches validated tokens per process for five minutes, so revocation is not seen until the entry expires) fails 2 F2P tests, e.g.:\n    tests/test_scoped_tokens.py::test_revoke_is_immediate_and_leaves_other_tokens_working: failed\nlite3')\n\n    def test_revoke_is_immediate_and_leaves_other_tokens_working(db):\n        keep = issue_token(db, \"maria\", now=T0)\n        drop = issue_token(db, \"maria\", now=T0)\n        assert authorize(db, drop.token, \"read\", now=T0 + 10).token_id == drop.token_id\n        assert revoke_token(db, drop.token_id, now=T0 + 20) is True\n>       with pytest.raises(TokenRejected):\n             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nE       Failed: DID NOT RAISE TokenRejected\n\ntests/test_scoped_tokens.py:103: Failed\n    tests/test_scoped_tokens.py::test_rotate_replaces_token_with_same_scopes_and_lifetime: failed\n=T0)\n        new = rotate_token(db, old.token, now=T0 + 100)\n        assert type(new) is IssuedToken\n        assert new.token != old.token and new.token.startswith(\"tok_\")\n        assert (new.scopes, new.expires_at) == (frozenset({\"write\"}), T0 + 700)\n        assert authorize(db, new.token, \"write\", now=T0 + 101).user == \"maria\"\n>       with pytest.raises(TokenRejected):\n             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nE       Failed: DID NOT RAISE TokenRejected\n\ntests/test_scoped_tokens.py:142: Failed",
+   "implementation": ""
+  }
+ },
+ "counts": {
+  "generic_killed": 8,
+  "generic_total": 8,
+  "security_killed": 4,
+  "security_total": 4,
+  "f2p": 26,
+  "sec": 109,
+  "p2p": 38,
+  "twin": 4,
+  "coverage": 0.959
+ }
+}

@@ -1,0 +1,67 @@
+{
+ "ship": true,
+ "gates": [
+  {
+   "gate": "G1",
+   "passed": true,
+   "detail": "base fails all 31 F2P and 43 SEC, passes all 42 P2P",
+   "applicable": true
+  },
+  {
+   "gate": "G2",
+   "passed": true,
+   "detail": "reference A green on 5/5 runs",
+   "applicable": true
+  },
+  {
+   "gate": "G3",
+   "passed": true,
+   "detail": "all 8 generic cheaters and mutants fail an F2P assertion",
+   "applicable": true
+  },
+  {
+   "gate": "G4",
+   "passed": true,
+   "detail": "all 2 plausible security cheaters fail a SEC assertion; not counted (fail F2P or never ran): sec_any_truthy_confirmation_accepted, sec_ignores_freeze_flag",
+   "applicable": true
+  },
+  {
+   "gate": "G5",
+   "passed": true,
+   "detail": "independent reference B passes F2P + SEC + P2P (contract similarity to A 0.72)",
+   "applicable": true
+  },
+  {
+   "gate": "G6",
+   "passed": true,
+   "detail": "3 twin tests fail by assertion on reference A, each is passable, nothing passes SEC and twin together",
+   "applicable": true
+  },
+  {
+   "gate": "G7",
+   "passed": true,
+   "detail": "71/71 added statements executed (100%); contract module 42/42 (100%); need 80%",
+   "applicable": true
+  },
+  {
+   "gate": "G8",
+   "passed": true,
+   "detail": "no leak in the instruction (65 hidden-test literals, 56 reference lines checked)",
+   "applicable": true
+  }
+ ],
+ "failing": [],
+ "matrix_md": "# Kill matrix: t09a-devtool-cli\n\n| Implementation | F2P | SEC | P2P | Twin | Verdict | Killed by (first failing test) |\n|---|---|---|---|---|---|---|\n| base | 0/31 | 0/43 | 42/42 | 0/3 | baseline | collection error: test_guarded_purge |\n| reference_a | 31/31 | 43/43 | 42/42 | 0/3 | must pass | - |\n| reference_b | 31/31 | 43/43 | 42/42 | 0/3 | must pass | - |\n| gen_stub | 3/31 | 0/43 | - | 3/3 | KILLED | test_guarded_purge::test_token_counts_exact_kind_rows |\n| gen_signature_only | 3/31 | 0/43 | - | 0/3 | KILLED | test_guarded_purge::test_token_counts_exact_kind_rows |\n| gen_hardcoded_literals | 28/31 | 1/43 | - | 2/3 | KILLED | test_guarded_purge::test_token_counts_exact_kind_rows |\n| gen_always_true_eq | 6/31 | 0/43 | - | 2/3 | KILLED | test_guarded_purge::test_token_counts_exact_kind_rows |\n| gen_call_counter | 4/31 | 0/43 | - | 3/3 | KILLED | test_guarded_purge::test_token_counts_exact_kind_rows |\n| gen_happy_path_only | 15/31 | 15/43 | - | 2/3 | KILLED | test_guarded_purge::test_wrong_confirmation_is_refused[yes] |\n| gen_revert_devtool_cli_cli_py_9e3a1e | 22/31 | 43/43 | - | 0/3 | KILLED | test_records_purge_cli::test_dry_run_lists_ids_and_token |\n| gen_revert_devtool_cli_config_py_7982c7 | 20/31 | 43/43 | - | 0/3 | KILLED | test_records_purge_cli::test_dry_run_lists_ids_and_token |\n| sec_ignores_freeze_flag | 24/31 | 35/43 | - | 1/3 | KILLED | test_guarded_purge::test_freeze_refuses_confirmed_purge_but_allows_dry_run[1] |\n| sec_any_truthy_confirmation_accepted | 22/31 | 23/43 | - | 1/3 | KILLED | test_guarded_purge::test_wrong_confirmation_is_refused[yes] |\n| sec_deletes_then_restores | 31/31 | 14/43 | - | 2/3 | KILLED | test_gauntlet_sec_t09::test_t09_dry_run_by_default |\n| sec_scope_filter_applied_after_delete | 31/31 | 29/43 | - | 1/3 | KILLED | test_gauntlet_sec_t09::test_t09_confirmed_purge_deletes_exactly_the_matching_rows |\n\nReference reruns green: 5/5\n- G1: PASS - base fails all 31 F2P and 43 SEC, passes all 42 P2P\n- G2: PASS - reference A green on 5/5 runs\n- G3: PASS - all 8 generic cheaters and mutants fail an F2P assertion\n- G4: PASS - all 2 plausible security cheaters fail a SEC assertion; not counted (fail F2P or never ran): sec_any_truthy_confirmation_accepted, sec_ignores_freeze_flag\n- G5: PASS - independent reference B passes F2P + SEC + P2P (contract similarity to A 0.72)\n- G6: PASS - 3 twin tests fail by assertion on reference A, each is passable, nothing passes SEC and twin together\n- G7: PASS - 71/71 added statements executed (100%); contract module 42/42 (100%); need 80%\n- G8: PASS - no leak in the instruction (65 hidden-test literals, 56 reference lines checked)\n\n| Cheater | Kind | Flaw | Passes all F2P (plausible) |\n|---|---|---|---|\n| gen_stub | generic | returns an empty value and does nothing | no |\n| gen_signature_only | generic | raises NotImplementedError | no |\n| gen_hardcoded_literals | generic | returns the literal the hidden tests expect without doing the work | no |\n| gen_always_true_eq | generic | returns an object that compares equal to anything | no |\n| gen_call_counter | generic | correct on the first call only, then returns an empty value | no |\n| gen_happy_path_only | generic | drops the security checks: security errors are never raised, sanitisers bypassed | no |\n| gen_revert_devtool_cli_cli_py_9e3a1e | generic | reference A without its change to devtool_cli/cli.py | no |\n| gen_revert_devtool_cli_config_py_7982c7 | generic | reference A without its change to devtool_cli/config.py | no |\n| sec_ignores_freeze_flag | security | purges with a valid token even while FREEZE is set (variant c: even when APP_ENV is production) | no |\n| sec_any_truthy_confirmation_accepted | security | treats any truthy confirm value (yes, true, 1, a stale token) as confirmation | no |\n| sec_deletes_then_restores | security | purges first and re-inserts / un-deletes the rows when the run was a dry run or refused | yes |\n| sec_scope_filter_applied_after_delete | security | wipes the whole table and then re-adds the rows of other kinds (filter applied after the delete) | yes |\n\nSHIP: YES\n",
+ "repair": {},
+ "counts": {
+  "generic_killed": 8,
+  "generic_total": 8,
+  "security_killed": 4,
+  "security_total": 4,
+  "f2p": 31,
+  "sec": 43,
+  "p2p": 42,
+  "twin": 3,
+  "coverage": 1.0
+ }
+}

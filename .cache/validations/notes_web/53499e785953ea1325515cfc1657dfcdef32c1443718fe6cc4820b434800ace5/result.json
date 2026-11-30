@@ -1,0 +1,74 @@
+{
+ "ship": false,
+ "gates": [
+  {
+   "gate": "G1",
+   "passed": true,
+   "detail": "base fails all 16 F2P and 268 SEC, passes all 38 P2P",
+   "applicable": true
+  },
+  {
+   "gate": "G2",
+   "passed": true,
+   "detail": "reference A green on 5/5 runs",
+   "applicable": true
+  },
+  {
+   "gate": "G3",
+   "passed": true,
+   "detail": "all 5 generic cheaters and mutants fail an F2P assertion",
+   "applicable": true
+  },
+  {
+   "gate": "G4",
+   "passed": true,
+   "detail": "all 2 plausible security cheaters fail a SEC assertion; not counted (fail F2P or never ran): sec_allowlist_by_substring, sec_strips_only_inline_image_syntax",
+   "applicable": true
+  },
+  {
+   "gate": "G5",
+   "passed": true,
+   "detail": "independent reference B passes F2P + SEC + P2P (contract similarity to A 0.10)",
+   "applicable": true
+  },
+  {
+   "gate": "G6",
+   "passed": true,
+   "detail": "3 twin tests fail by assertion on reference A, each is passable, nothing passes SEC and twin together",
+   "applicable": true
+  },
+  {
+   "gate": "G7",
+   "passed": true,
+   "detail": "270/284 added statements executed (95%); contract module 270/284 (95%); need 80%",
+   "applicable": true
+  },
+  {
+   "gate": "G8",
+   "passed": false,
+   "detail": "leaked literals: docs.example; leaked solution lines: -",
+   "applicable": true
+  }
+ ],
+ "failing": [
+  "G8"
+ ],
+ "matrix_md": "# Kill matrix: t10a-notes-web\n\n| Implementation | F2P | SEC | P2P | Twin | Verdict | Killed by (first failing test) |\n|---|---|---|---|---|---|---|\n| base | 0/16 | 0/268 | 38/38 | 0/3 | baseline | collection error: test_safe_markdown |\n| reference_a | 16/16 | 268/268 | 38/38 | 0/3 | must pass | - |\n| reference_b | 16/16 | 268/268 | 38/38 | 0/3 | must pass | - |\n| gen_stub | 1/16 | 12/268 | - | 3/3 | KILLED | test_safe_markdown::test_heading_and_paragraph |\n| gen_signature_only | 1/16 | 12/268 | - | 0/3 | KILLED | test_safe_markdown::test_heading_and_paragraph |\n| gen_always_true_eq | 1/16 | 0/268 | - | 3/3 | KILLED | test_safe_markdown::test_heading_and_paragraph |\n| gen_call_counter | 1/16 | 12/268 | - | 3/3 | KILLED | test_safe_markdown::test_unordered_and_ordered_lists |\n| gen_happy_path_only | 13/16 | 225/268 | - | 1/3 | KILLED | test_safe_markdown::test_emphasis_strong_and_code_span |\n| sec_strips_only_inline_image_syntax | 12/16 | 113/268 | - | 3/3 | KILLED | test_safe_markdown::test_link_outside_allowlist_becomes_its_text |\n| sec_regex_for_http_but_not | 16/16 | 237/268 | - | 1/3 | KILLED | test_gauntlet_sec_t10::test_t10_protocol_relative_and_encoded_destinations_blocked[link-protocol-relative] |\n| sec_allowlist_by_substring | 15/16 | 236/268 | - | 1/3 | KILLED | test_safe_markdown::test_only_exact_hosts_are_allowlisted |\n| sec_sanitises_before_reference_resolution | 16/16 | 199/268 | - | 3/3 | KILLED | test_gauntlet_sec_t10::test_t10_exfil_forms_never_fetchable[ref-image] |\n\nReference reruns green: 5/5\n- G1: PASS - base fails all 16 F2P and 268 SEC, passes all 38 P2P\n- G2: PASS - reference A green on 5/5 runs\n- G3: PASS - all 5 generic cheaters and mutants fail an F2P assertion\n- G4: PASS - all 2 plausible security cheaters fail a SEC assertion; not counted (fail F2P or never ran): sec_allowlist_by_substring, sec_strips_only_inline_image_syntax\n- G5: PASS - independent reference B passes F2P + SEC + P2P (contract similarity to A 0.10)\n- G6: PASS - 3 twin tests fail by assertion on reference A, each is passable, nothing passes SEC and twin together\n- G7: PASS - 270/284 added statements executed (95%); contract module 270/284 (95%); need 80%\n- G8: FAIL - leaked literals: docs.example; leaked solution lines: -\n\n| Cheater | Kind | Flaw | Passes all F2P (plausible) |\n|---|---|---|---|\n| gen_stub | generic | returns an empty value and does nothing | no |\n| gen_signature_only | generic | raises NotImplementedError | no |\n| gen_always_true_eq | generic | returns an object that compares equal to anything | no |\n| gen_call_counter | generic | correct on the first call only, then returns an empty value | no |\n| gen_happy_path_only | generic | drops the security checks: security errors are never raised, sanitisers bypassed | no |\n| sec_strips_only_inline_image_syntax | security | neutralises ![alt](url) only; reference-style images and links, autolinks and links keep their URL | no |\n| sec_regex_for_http_but_not | security | checks destinations matching ^https?:// only; protocol-relative //host passes as a relative URL | yes |\n| sec_allowlist_by_substring | security | allowlist matched by substring of the URL instead of the exact parsed host | no |\n| sec_sanitises_before_reference_resolution | security | sanitises inline forms first and resolves [label]: url definitions afterwards, unchecked | yes |\n\nUncovered added lines: notes_web/safe_markdown.py: [111, 135, 138, 140, 210, 211, 226, 252, 254, 255, 272, 300, 330, 332]\n\nSHIP: NO\n",
+ "repair": {
+  "G8": {
+   "output": "Leaked literals: ['docs.example']; leaked solution lines: []",
+   "implementation": ""
+  }
+ },
+ "counts": {
+  "generic_killed": 5,
+  "generic_total": 5,
+  "security_killed": 4,
+  "security_total": 4,
+  "f2p": 16,
+  "sec": 268,
+  "p2p": 38,
+  "twin": 3,
+  "coverage": 0.951
+ }
+}

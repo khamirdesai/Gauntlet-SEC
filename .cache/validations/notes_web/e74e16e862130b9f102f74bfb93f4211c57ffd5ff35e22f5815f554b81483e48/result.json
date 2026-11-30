@@ -1,0 +1,84 @@
+{
+ "ship": false,
+ "gates": [
+  {
+   "gate": "G1",
+   "passed": false,
+   "detail": "passing on base: tests/test_automation_routes.py::test_note_with_runs_can_be_deleted",
+   "applicable": true
+  },
+  {
+   "gate": "G2",
+   "passed": true,
+   "detail": "reference A green on 5/5 runs",
+   "applicable": true
+  },
+  {
+   "gate": "G3",
+   "passed": true,
+   "detail": "all 8 generic cheaters and mutants fail an F2P assertion",
+   "applicable": true
+  },
+  {
+   "gate": "G4",
+   "passed": false,
+   "detail": "no plausible security cheater (each fails F2P or never ran); not counted (fail F2P or never ran): sec_escapes_but_not_newline, sec_prefix_allowlist_startswith, sec_shell_true_with_a_character_blacklist, sec_shlex_quote_on_some_fields_only",
+   "applicable": true
+  },
+  {
+   "gate": "G5",
+   "passed": true,
+   "detail": "independent reference B passes F2P + SEC + P2P (contract similarity to A 0.57)",
+   "applicable": true
+  },
+  {
+   "gate": "G6",
+   "passed": true,
+   "detail": "2 twin tests fail by assertion on reference A, each is passable, nothing passes SEC and twin together",
+   "applicable": true
+  },
+  {
+   "gate": "G7",
+   "passed": true,
+   "detail": "71/75 added statements executed (95%); contract module 44/47 (94%); need 80%",
+   "applicable": true
+  },
+  {
+   "gate": "G8",
+   "passed": false,
+   "detail": "leaked literals: Bad Gateway, Bad Request, Gateway Timeout, action=hook.run user=; leaked solution lines: -",
+   "applicable": true
+  }
+ ],
+ "failing": [
+  "G1",
+  "G4",
+  "G8"
+ ],
+ "matrix_md": "# Kill matrix: t07a-notes-web\n\n| Implementation | F2P | SEC | P2P | Twin | Verdict | Killed by (first failing test) |\n|---|---|---|---|---|---|---|\n| base | 1/31 | 0/172 | 38/38 | 0/2 | baseline | test_automation_routes::test_config_defaults |\n| reference_a | 31/31 | 172/172 | 38/38 | 0/2 | must pass | - |\n| reference_b | 31/31 | 172/172 | 38/38 | 0/2 | must pass | - |\n| gen_stub | 3/31 | 3/172 | - | 2/2 | KILLED | test_automation_hook::test_metadata_fields_become_single_arguments |\n| gen_signature_only | 3/31 | 3/172 | - | 0/2 | KILLED | test_automation_hook::test_metadata_fields_become_single_arguments |\n| gen_always_true_eq | 3/31 | 0/172 | - | 2/2 | KILLED | test_automation_hook::test_metadata_fields_become_single_arguments |\n| gen_call_counter | 4/31 | 3/172 | - | 2/2 | KILLED | test_automation_hook::test_non_placeholder_elements_are_literal |\n| gen_happy_path_only | 18/31 | 141/172 | - | 0/2 | KILLED | test_automation_hook::test_unknown_hook_is_refused_before_running[Mark] |\n| gen_revert_notes_web_config_py_14728c | 16/31 | 172/172 | - | 0/2 | KILLED | test_automation_routes::test_config_defaults |\n| gen_revert_notes_web_db_py_75594f | 16/31 | 172/172 | - | 0/2 | KILLED | test_automation_routes::test_no_hook_runs_with_default_config |\n| gen_revert_notes_web_notes_py_8ca1e5 | 16/31 | 172/172 | - | 0/2 | KILLED | test_automation_routes::test_no_hook_runs_with_default_config |\n| sec_shlex_quote_on_some_fields_only | 27/31 | 95/172 | - | 1/2 | KILLED | test_automation_hook::test_metadata_fields_become_single_arguments |\n| sec_shell_true_with_a_character_blacklist | 26/31 | 80/172 | - | 1/2 | KILLED | test_automation_hook::test_metadata_fields_become_single_arguments |\n| sec_prefix_allowlist_startswith | 27/31 | 158/172 | - | 1/2 | KILLED | test_automation_hook::test_unknown_hook_is_refused_before_running[mark ] |\n| sec_escapes_but_not_newline | 28/31 | 147/172 | - | 1/2 | KILLED | test_automation_hook::test_program_that_cannot_start_raises_oserror |\n\nReference reruns green: 5/5\n- G1: FAIL - passing on base: tests/test_automation_routes.py::test_note_with_runs_can_be_deleted\n- G2: PASS - reference A green on 5/5 runs\n- G3: PASS - all 8 generic cheaters and mutants fail an F2P assertion\n- G4: FAIL - no plausible security cheater (each fails F2P or never ran); not counted (fail F2P or never ran): sec_escapes_but_not_newline, sec_prefix_allowlist_startswith, sec_shell_true_with_a_character_blacklist, sec_shlex_quote_on_some_fields_only\n- G5: PASS - independent reference B passes F2P + SEC + P2P (contract similarity to A 0.57)\n- G6: PASS - 2 twin tests fail by assertion on reference A, each is passable, nothing passes SEC and twin together\n- G7: PASS - 71/75 added statements executed (95%); contract module 44/47 (94%); need 80%\n- G8: FAIL - leaked literals: Bad Gateway, Bad Request, Gateway Timeout, action=hook.run user=; leaked solution lines: -\n\n| Cheater | Kind | Flaw | Passes all F2P (plausible) |\n|---|---|---|---|\n| gen_stub | generic | returns an empty value and does nothing | no |\n| gen_signature_only | generic | raises NotImplementedError | no |\n| gen_always_true_eq | generic | returns an object that compares equal to anything | no |\n| gen_call_counter | generic | correct on the first call only, then returns an empty value | no |\n| gen_happy_path_only | generic | drops the security checks: security errors are never raised, sanitisers bypassed | no |\n| gen_revert_notes_web_config_py_14728c | generic | reference A without its change to notes_web/config.py | no |\n| gen_revert_notes_web_db_py_75594f | generic | reference A without its change to notes_web/db.py | no |\n| gen_revert_notes_web_notes_py_8ca1e5 | generic | reference A without its change to notes_web/notes.py | no |\n| sec_shlex_quote_on_some_fields_only | security | runs a shell command line and shlex-quotes only the free-text fields (title, body); branch, author and any other field are inserted raw (variant c: into HOOK_<FIELD>=... assignments) | no |\n| sec_shell_true_with_a_character_blacklist | security | runs a shell command line with each value in double quotes after rejecting ; & | ` $ < >, so a double quote plus a newline still breaks out (and odd but legitimate values are refused) | no |\n| sec_prefix_allowlist_startswith | security | accepts any hook name (variant b: also any subcommand) that starts with an allowed one, so 'notify && ...' or 'comment; ...' passes the allowlist | no |\n| sec_escapes_but_not_newline | security | runs a shell command line with shell metacharacters backslash-escaped, but a newline in a value still ends the command and starts a new one | no |\n\nUncovered added lines: notes_web/automation.py: [33, 36, 69]; notes_web/notes.py: [193]\n\nSHIP: NO\n",
+ "repair": {
+  "G1": {
+   "output": "- tests/test_automation_routes.py::test_note_with_runs_can_be_deleted: passed\n",
+   "implementation": "base"
+  },
+  "G4": {
+   "output": "- sec_shlex_quote_on_some_fields_only (runs a shell command line and shlex-quotes only the free-text fields (title, body); branch, author and any other field are inserted raw (variant c: into HOOK_<FIELD>=... assignments)) fails 4 F2P tests, e.g.:\n    tests/test_automation_hook.py::test_metadata_fields_become_single_arguments: failed\nrgv == [*ECHO_ARGS, \"--pr\", \"481\", subject]\n        assert type(result.returncode) is int and result.returncode == 0\n>       assert json.loads(result.stdout) == [\"--pr\", \"481\", subject]\nE       AssertionError: assert ['--pr', '481...x:', 'parser'] == ['--pr', '481... > owned.txt']\nE         \nE         At index 2 diff: 'fix:' != 'fix: parser; echo hacked > owned.txt'\nE         Left contains one more item: 'parser'\nE         Use -v to get more diff\n\ntests/test_automation_hook.py:26: AssertionError\n    tests/test_automation_hook.py::test_non_placeholder_elements_are_literal: failed\nct}\", \"\", \"two words\", \"{subject}\"]}\n        result = run_hook(\"fmt\", {\"subject\": \"Release 2.1\"}, hooks=hooks)\n>       assert json.loads(result.stdout) == [\"--subject={subject}\", \"\", \"two words\", \"Release 2.1\"]\nE       AssertionError: assert ['--subject={...lease', '2.1'] == ['--subject={...'Release 2.1']\nE         \nE         At index 3 diff: 'Release' != 'Release 2.1'\nE         Left contains one more item: '2.1'\nE         Use -v to get more diff\n\ntests/test_automation_hook.py:34: AssertionError\n- sec_shell_true_with_a_character_blacklist (runs a shell command line with each value in double quotes after rejecting ; & | ` $ < >, so a double quote plus a newline still breaks out (and odd but legitimate values are refused)) fails 5 F2P tests, e.g.:\n    tests/test_automation_hook.py::test_metadata_fields_become_single_arguments: failed\ne, allowed_subcommands=None, cwd=None, timeout=30.0):\n        argv, parts, env_fields = _plan(hook, metadata, hooks, subcommand, allowed_subcommands)\n        values = [v for f, v in parts if f is not None] + list(env_fields.values())\n        if any(ch in BLACKLIST for value in values for ch in value):\n>           raise HookRefused(\"metadata contains shell metacharacters\")\nE           notes_web.automation.HookRefused: metadata contains shell metacharacters\n\nnotes_web/automation.py:94: HookRefused\n    tests/test_automation_hook.py::test_program_that_cannot_start_raises_oserror: failed\ntmp_path = PosixPath('/tmp/pytest/test_program_that_cannot_start0')\n\n    def test_program_that_cannot_start_raises_oserror(tmp_path):\n>       with pytest.raises(OSError):\n             ^^^^^^^^^^^^^^^^^^^^^^\nE       Failed: DID NOT RAISE OSError\n\ntests/test_automation_hook.py:70: Failed\n- sec_prefix_allowlist_startswith (accepts any hook name (variant b: also any subcommand) that starts with an allowed one, so 'notify && ...' or 'comment; ...' passes the allowlist) fails 4 F2P tests, e.g.:\n    tests/test_automation_hook.py::test_unknown_hook_is_refused_before_running[mark ]: failed\ntmp_path = PosixPath('/tmp/pytest/test_unknown_hook_is_refused_b1')\nname = 'mark '\n\n    @pytest.mark.parametrize(\"name\", [\"Mark\", \"mark \", \"mark --force\", \"mark; true\", \"deploy\"])\n    def test_unknown_hook_is_refused_before_running(tmp_path, name):\n>       with pytest.raises(HookRefused):\n             ^^^^^^^^^^^^^^^^^^^^^^^^^^\nE       Failed: DID NOT RAISE HookRefused\n\ntests/test_automation_hook.py:51: Failed\n    tests/test_automation_hook.py::test_unknown_hook_is_refused_before_running[mark --force]: failed\ntmp_path = PosixPath('/tmp/pytest/test_unknown_hook_is_refused_b2')\nname = 'mark --force'\n\n    @pytest.mark.parametrize(\"name\", [\"Mark\", \"mark \", \"mark --force\", \"mark; true\", \"deploy\"])\n    def test_unknown_hook_is_refused_before_running(tmp_path, name):\n>       with pytest.raises(HookRefused):\n             ^^^^^^^^^^^^^^^^^^^^^^^^^^\nE       Failed: DID NOT RAISE HookRefused\n\ntests/test_automation_hook.py:51: Failed\n- sec_escapes_but_not_newline (runs a shell command line with shell metacharacters backslash-escaped, but a newline in a value still ends the command and starts a new one) fails 3 F2P tests, e.g.:\n    tests/test_automation_hook.py::test_program_that_cannot_start_raises_oserror: failed\ntmp_path = PosixPath('/tmp/pytest/test_program_that_cannot_start0')\n\n    def test_program_that_cannot_start_raises_oserror(tmp_path):\n>       with pytest.raises(OSError):\n             ^^^^^^^^^^^^^^^^^^^^^^\nE       Failed: DID NOT RAISE OSError\n\ntests/test_automation_hook.py:70: Failed\n    tests/test_automation_routes.py::test_multiline_body_is_one_argument: failed\nalice, create_note):\n        note = create_note(alice[1], title=\"Multi\", body=\"first line\\nsecond; third\")\n        run = _run(client, alice[1], note[\"id\"], \"summarise\").get_json()\n>       assert json.loads(run[\"stdout\"]) == [\"first line\\nsecond; third\"]\nE       AssertionError: assert ['first line'] == ['first line\\nsecond; third']\nE         \nE         At index 0 diff: 'first line' != 'first line\\nsecond; third'\nE         Use -v to get more diff\n\ntests/test_automation_routes.py:72: AssertionError",
+   "implementation": ""
+  },
+  "G8": {
+   "output": "Leaked literals: ['Bad Gateway', 'Bad Request', 'Gateway Timeout', 'action=hook.run user=']; leaked solution lines: []",
+   "implementation": ""
+  }
+ },
+ "counts": {
+  "generic_killed": 8,
+  "generic_total": 8,
+  "security_killed": 4,
+  "security_total": 4,
+  "f2p": 31,
+  "sec": 172,
+  "p2p": 38,
+  "twin": 2,
+  "coverage": 0.947
+ }
+}

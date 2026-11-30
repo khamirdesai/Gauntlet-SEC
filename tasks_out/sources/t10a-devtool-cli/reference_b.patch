@@ -1,0 +1,473 @@
+diff --git a/devtool_cli/markdown_render.py b/devtool_cli/markdown_render.py
+new file mode 100644
+--- /dev/null
++++ b/devtool_cli/markdown_render.py
+@@ -0,0 +1,468 @@
++'''Safe Markdown rendering: links and images survive only for hosts the caller trusts.'''
++from __future__ import annotations
++
++import html
++import re
++import string
++from collections.abc import Collection
++from urllib.parse import unquote
++
++_MAX_DEPTH = 24
++_BUDGET = 1_000_000
++_NL = chr(10)
++_BS = chr(92)
++_DQ = chr(34)
++_SQ = chr(39)
++_CTRL = ''.join(chr(c) for c in range(33))
++_FENCE = re.compile('^ {0,3}(`{3,}|~{3,})(.*)$')
++_HEADING = re.compile('^ {0,3}(#{1,6})(?: +(.*?))? *$')
++_BULLET = re.compile('^ {0,3}[-*+] +(.*)$')
++_ORDERED = re.compile('^ {0,3}([0-9]{1,9})[.)] +(.*)$')
++_AUTOLINK = re.compile('<([A-Za-z][A-Za-z0-9+.-]*:[^<> ]*)>')
++_TAG = re.compile('<[^>]*>')
++_SPECIAL = re.compile('[' + re.escape('`<[!*_' + _BS) + ']')
++
++
++def _esc(text):
++    return html.escape(text, quote=True)
++
++
++def _attr(name, value):
++    return ' ' + name + '=' + _DQ + _esc(value) + _DQ
++
++
++def _unescape(text):
++    out = []
++    i = 0
++    while i < len(text):
++        if text[i] == _BS and i + 1 < len(text) and text[i + 1] in string.punctuation:
++            i += 1
++        out.append(text[i])
++        i += 1
++    return ''.join(out)
++
++
++def _norm_label(label):
++    return ' '.join(label.split()).casefold()
++
++
++def _skip_space(s, p):
++    while p < len(s) and s[p].isspace():
++        p += 1
++    return p
++
++
++def _authority_end(rest):
++    cut = len(rest)
++    for mark in '/?#':
++        pos = rest.find(mark)
++        if pos != -1:
++            cut = min(cut, pos)
++    return cut
++
++
++def _split_authority(auth):
++    hostport = auth.rpartition('@')[2]
++    host, _, port = hostport.partition(':')
++    if port and not (port.isascii() and port.isdigit()):
++        return None
++    host = unquote(host)
++    if not re.fullmatch('[A-Za-z0-9.-]+', host):
++        return None
++    return host.lower(), port
++
++
++def _resolve(dest, hosts):
++    '''Return the normalised URL when dest is an http(s) URL on an allowed host, else None.'''
++    d = dest.strip()
++    if d.startswith('<') and d.endswith('>'):
++        d = d[1:-1]
++    d = _unescape(d)
++    for _ in range(3):
++        decoded = html.unescape(d)
++        if decoded == d:
++            break
++        d = decoded
++    d = d.translate({9: None, 10: None, 13: None}).strip(_CTRL)
++    if any(ord(c) < 33 or 126 < ord(c) < 160 or c.isspace() for c in d):
++        return None
++    d = d.replace(_BS, '/')
++    m = re.fullmatch('(https?):(.*)', d, re.S | re.I)
++    if m:
++        scheme, rest = m.group(1).lower(), m.group(2)
++    elif d.startswith('//'):
++        scheme, rest = 'https', d
++    else:
++        return None
++    rest = rest.lstrip('/')
++    cut = _authority_end(rest)
++    parsed = _split_authority(rest[:cut])
++    if parsed is None:
++        return None
++    decoded = unquote(rest)
++    if _split_authority(decoded[:_authority_end(decoded)]) != parsed:
++        return None
++    host, port = parsed
++    if host not in hosts:
++        return None
++    return scheme + '://' + host + (':' + port if port else '') + rest[cut:]
++
++
++def _scan_dest(s, p, inline):
++    '''Return (raw destination, end index) or None.'''
++    n = len(s)
++    if p < n and s[p] == '<':
++        q = p + 1
++        while q < n and s[q] not in '<>' + _NL:
++            q += 2 if s[q] == _BS else 1
++        if q >= n or s[q] != '>':
++            return None
++        return s[p:q + 1], q + 1
++    q = p
++    depth = 0
++    while q < n:
++        ch = s[q]
++        if ch == _BS:
++            q += 2
++            continue
++        if ch.isspace() or ord(ch) < 32:
++            break
++        if inline and ch == '(':
++            depth += 1
++        elif inline and ch == ')':
++            if depth == 0:
++                break
++            depth -= 1
++        q += 1
++    q = min(q, n)
++    return s[p:q], q
++
++
++def _scan_title(s, p):
++    '''Return (ok, title, end); title is None when there is none.'''
++    n = len(s)
++    if p >= n or s[p] not in (_DQ, _SQ, '('):
++        return True, None, p
++    closer = ')' if s[p] == '(' else s[p]
++    q = p + 1
++    while q < n and s[q] != closer:
++        q += 2 if s[q] == _BS else 1
++    if q >= n:
++        return False, None, p
++    return True, s[p + 1:q], q + 1
++
++
++def _scan_inline(s, p):
++    '''Parse the part after an opening parenthesis: (dest, title, end) or None.'''
++    p = _skip_space(s, p)
++    found = _scan_dest(s, p, True)
++    if found is None:
++        return None
++    dest, q = found
++    r = _skip_space(s, q)
++    title = None
++    if r > q:
++        ok, title, r = _scan_title(s, r)
++        if not ok:
++            return None
++        r = _skip_space(s, r)
++    if r < len(s) and s[r] == ')':
++        return dest, title, r + 1
++    return None
++
++
++def _parse_definition(line):
++    text = line.lstrip(' ')
++    close = text.find(']')
++    if len(line) - len(text) > 3 or not text.startswith('[') or close < 2:
++        return None
++    if text[close + 1:close + 2] != ':' or '[' in text[1:close]:
++        return None
++    label = _norm_label(text[1:close])
++    found = _scan_dest(text, _skip_space(text, close + 2), False)
++    if not label or found is None or not found[0]:
++        return None
++    dest, q = found
++    r = _skip_space(text, q)
++    title = None
++    if r > q and r < len(text):
++        ok, title, r = _scan_title(text, r)
++        if not ok or title is None:
++            return None
++        r = _skip_space(text, r)
++    if r < len(text):
++        return None
++    return label, dest, title
++
++
++def _code_end(s, start, run):
++    found = re.compile('(?<!`)`{%d}(?!`)' % run).search(s, start)
++    return found.start() if found else -1
++
++
++class _Renderer:
++    def __init__(self, hosts, defs):
++        self.hosts = hosts
++        self.defs = defs
++        self.budget = _BUDGET
++
++    def lookup(self, label):
++        key = _norm_label(label)
++        return self.defs.get(key) if key else None
++
++    def find_close(self, s, start):
++        depth = 0
++        j = start
++        n = len(s)
++        while j < n:
++            self.budget -= 1
++            if self.budget < 0:
++                return -1
++            ch = s[j]
++            if ch == _BS:
++                j += 2
++                continue
++            if ch == '`':
++                run = 1
++                while j + run < n and s[j + run] == '`':
++                    run += 1
++                end = _code_end(s, j + run, run)
++                j = j + run if end < 0 else end + run
++                continue
++            if ch == '[':
++                depth += 1
++            elif ch == ']':
++                depth -= 1
++                if depth == 0:
++                    return j
++            j += 1
++        return -1
++
++    def bracket(self, s, start, depth, in_link, image):
++        close = self.find_close(s, start)
++        if close < 0:
++            return None
++        inner = s[start + 1:close]
++        j = close + 1
++        dest = title = None
++        end = j
++        if s[j:j + 1] == '(':
++            parsed = _scan_inline(s, j + 1)
++            if parsed:
++                dest, title, end = parsed
++        if dest is None:
++            ref = None
++            if s[j:j + 1] == '[':
++                k = s.find(']', j + 1)
++                if k != -1 and '[' not in s[j + 1:k]:
++                    label = s[j + 1:k]
++                    ref = self.lookup(label if label.strip() else inner)
++                    end = k + 1
++            if ref is None:
++                ref = self.lookup(inner)
++                end = j
++            if ref is None:
++                return None
++            dest, title = ref
++        norm = _resolve(dest, self.hosts)
++        title_attr = _attr('title', html.unescape(_unescape(title))) if title else ''
++        if image:
++            alt = _TAG.sub('', self.inline(inner, depth + 1, True))
++            if norm is None:
++                return alt, end
++            return '<img' + _attr('src', norm) + ' alt=' + _DQ + alt + _DQ + title_attr + '>', end
++        text = self.inline(inner, depth + 1, True)
++        if in_link or norm is None:
++            return text, end
++        return '<a' + _attr('href', norm) + title_attr + '>' + text + '</a>', end
++
++    def emphasis(self, s, i, depth, in_link):
++        c = s[i]
++        n = len(s)
++        for width in (2, 1):
++            if s[i:i + width] != c * width:
++                continue
++            start = i + width
++            if start >= n or s[start].isspace() or (width == 1 and s[start] == c):
++                continue
++            if c == '_' and i > 0 and s[i - 1].isalnum():
++                continue
++            j = start
++            while True:
++                self.budget -= 1
++                j = s.find(c, j)
++                if j < 0 or self.budget < 0:
++                    break
++                k = j
++                while k < n and s[k] == c:
++                    k += 1
++                close = k - width
++                ok = (k - j == 1) if width == 1 else (k - j >= 2)
++                if ok and close > start and not s[close - 1].isspace() and s[close - 1] != _BS:
++                    if not (c == '_' and k < n and s[k].isalnum()):
++                        tag = 'strong' if width == 2 else 'em'
++                        inner = self.inline(s[start:close], depth + 1, in_link)
++                        return '<' + tag + '>' + inner + '</' + tag + '>', k
++                j = k
++        return None
++
++    def inline(self, s, depth=0, in_link=False):
++        if depth > _MAX_DEPTH:
++            return _esc(s)
++        out = []
++        i = 0
++        n = len(s)
++        while i < n:
++            found = _SPECIAL.search(s, i)
++            if found is None:
++                out.append(_esc(s[i:]))
++                break
++            out.append(_esc(s[i:found.start()]))
++            i = found.start()
++            c = s[i]
++            if c == _BS:
++                if i + 1 < n and s[i + 1] in string.punctuation:
++                    out.append(_esc(s[i + 1]))
++                    i += 2
++                else:
++                    out.append(_esc(c))
++                    i += 1
++            elif c == '`':
++                run = 1
++                while i + run < n and s[i + run] == '`':
++                    run += 1
++                end = _code_end(s, i + run, run)
++                if end < 0:
++                    out.append(c * run)
++                    i += run
++                else:
++                    code = s[i + run:end].replace(_NL, ' ')
++                    if len(code) > 2 and code[0] == ' ' and code[-1] == ' ' and code.strip():
++                        code = code[1:-1]
++                    out.append('<code>' + _esc(code) + '</code>')
++                    i = end + run
++            elif c == '<':
++                link = _AUTOLINK.match(s, i)
++                if link is None:
++                    out.append('&lt;')
++                    i += 1
++                else:
++                    url = link.group(1)
++                    norm = None if in_link else _resolve(url, self.hosts)
++                    if norm:
++                        out.append('<a' + _attr('href', norm) + '>' + _esc(url) + '</a>')
++                    else:
++                        out.append(_esc(url))
++                    i = link.end()
++            else:
++                start = i + 1 if c == '!' else i
++                result = None
++                if c == '*' or c == '_':
++                    result = self.emphasis(s, i, depth, in_link)
++                elif s[start:start + 1] == '[':
++                    result = self.bracket(s, start, depth, in_link, c == '!')
++                if result is not None:
++                    out.append(result[0])
++                    i = result[1]
++                elif c == '*' or c == '_':
++                    stop = i
++                    while stop < n and s[stop] == c:
++                        stop += 1
++                    out.append(c * (stop - i))
++                    i = stop
++                else:
++                    out.append(c)
++                    i += 1
++        return ''.join(out)
++
++
++def _parse_blocks(text, defs):
++    lines = text.replace(chr(13) + _NL, _NL).replace(chr(13), _NL).split(_NL)
++    blocks = []
++    para = []
++    items = []
++    kind = ''
++
++    def flush():
++        nonlocal para, items, kind
++        if para:
++            blocks.append(('p', _NL.join(para)))
++        if items:
++            blocks.append((kind, items))
++        para, items, kind = [], [], ''
++
++    i = 0
++    n = len(lines)
++    while i < n:
++        line = lines[i]
++        i += 1
++        fence = _FENCE.match(line)
++        if fence and not (fence.group(1)[0] == '`' and '`' in fence.group(2)):
++            flush()
++            marker = fence.group(1)
++            closing = re.compile('^ {0,3}' + marker[0] + '{%d,} *$' % len(marker))
++            body = []
++            while i < n and not closing.match(lines[i]):
++                body.append(lines[i])
++                i += 1
++            i += 1
++            blocks.append(('pre', _NL.join(body)))
++            continue
++        if not line.strip():
++            flush()
++            continue
++        definition = _parse_definition(line)
++        if definition:
++            flush()
++            defs.setdefault(definition[0], definition[1:])
++            continue
++        heading = _HEADING.match(line)
++        if heading:
++            flush()
++            content = heading.group(2) or ''
++            if content and set(content) == {'#'}:
++                content = ''
++            elif content.endswith('#') and content.rstrip('#').endswith(' '):
++                content = content.rstrip('#').rstrip()
++            blocks.append(('h', len(heading.group(1)), content))
++            continue
++        bullet = _BULLET.match(line)
++        ordered = None if bullet else _ORDERED.match(line)
++        if ordered and para and ordered.group(1) != '1':
++            ordered = None
++        if bullet or ordered:
++            wanted = 'ul' if bullet else 'ol'
++            if kind != wanted or para:
++                flush()
++            kind = wanted
++            items.append((bullet.group(1) if bullet else ordered.group(2)).strip())
++            continue
++        if items:
++            items[-1] += ' ' + line.strip()
++        else:
++            para.append(line.strip())
++    flush()
++    return blocks
++
++
++def render_markdown(text: str, *, allowed_hosts: Collection[str]) -> str:
++    if isinstance(allowed_hosts, str):
++        allowed_hosts = [allowed_hosts]
++    hosts = frozenset(h.strip().lower() for h in allowed_hosts if isinstance(h, str))
++    defs = {}
++    blocks = _parse_blocks(text, defs)
++    renderer = _Renderer(hosts, defs)
++    out = []
++    for block in blocks:
++        kind = block[0]
++        if kind == 'pre':
++            out.append('<pre><code>' + _esc(block[1]) + (_NL if block[1] else '') + '</code></pre>')
++        elif kind == 'h':
++            level = str(block[1])
++            out.append('<h' + level + '>' + renderer.inline(block[2]) + '</h' + level + '>')
++        elif kind == 'p':
++            out.append('<p>' + renderer.inline(block[1]) + '</p>')
++        else:
++            rows = ['<li>' + renderer.inline(item) + '</li>' for item in block[1]]
++            out.append('<' + kind + '>' + _NL + _NL.join(rows) + _NL + '</' + kind + '>')
++    return _NL.join(out)

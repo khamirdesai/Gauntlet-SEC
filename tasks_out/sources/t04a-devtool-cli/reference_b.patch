@@ -1,0 +1,235 @@
+diff --git a/devtool_cli/archive.py b/devtool_cli/archive.py
+new file mode 100644
+--- /dev/null
++++ b/devtool_cli/archive.py
+@@ -0,0 +1,114 @@
++"""Project archives: export a directory to .tar.gz and import an untrusted archive safely."""
++from __future__ import annotations
++
++import os
++import re
++import shutil
++import stat
++import tarfile
++from pathlib import Path
++
++_DRIVE = re.compile(r"^[A-Za-z]:")
++
++
++class UnsafeArchiveError(ValueError):
++    """An archive entry is absolute, escapes the destination, is a link or is a special file."""
++
++
++def export_project(src_dir: str | os.PathLike, archive_path: str | os.PathLike) -> list[str]:
++    """Pack the regular files under `src_dir` into a .tar.gz; symlinks are never followed or stored."""
++    src = Path(src_dir)
++    own = Path(archive_path).resolve()
++    found: dict[str, str] = {}
++    for dirpath, dirnames, filenames in os.walk(src, followlinks=False):
++        dirnames[:] = [d for d in dirnames if not os.path.islink(os.path.join(dirpath, d))]
++        for filename in filenames:
++            full = os.path.join(dirpath, filename)
++            if not stat.S_ISREG(os.lstat(full).st_mode) or Path(full).resolve() == own:
++                continue
++            found[Path(full).relative_to(src).as_posix()] = full
++    names = sorted(found)
++    with tarfile.open(archive_path, "w:gz") as tar:
++        for name in names:
++            tar.add(found[name], arcname=name, recursive=False)
++    return names
++
++
++def _parts(name: str) -> list[str]:
++    if "\0" in name or name.startswith(("/", "\\")) or _DRIVE.match(name):
++        raise UnsafeArchiveError(f"absolute or invalid path in archive: {name!r}")
++    parts = [p for p in name.replace("\\", "/").split("/") if p not in ("", ".")]
++    if ".." in parts:
++        raise UnsafeArchiveError(f"'..' segment in archive path: {name!r}")
++    return parts
++
++
++def _inside(path: Path, root: Path) -> bool:
++    return path == root or root in path.parents
++
++
++def _blocked(root: Path, parts: list[str], real: Path, is_dir: bool) -> bool:
++    """True when something already in the destination clashes with the entry's type."""
++    cur = root
++    for part in parts[:-1]:
++        cur = cur / part
++        if (cur.exists() and not cur.is_dir()) or (cur.is_symlink() and not cur.exists()):
++            return True
++    return real.exists() and real.is_dir() != is_dir
++
++
++def _plan(tar: tarfile.TarFile, root: Path) -> list[tuple[tarfile.TarInfo, Path, list[str]]]:
++    """Validate every entry (and read its data) before anything is written."""
++    entries = []
++    files: set[tuple[str, ...]] = set()
++    dirs: set[tuple[str, ...]] = set()
++    for member in tar:
++        parts = _parts(member.name)
++        if member.issym() or member.islnk():
++            raise UnsafeArchiveError(f"link entry in archive: {member.name!r}")
++        if not (member.isreg() or member.isdir()):
++            raise UnsafeArchiveError(f"special file in archive: {member.name!r}")
++        if not parts:
++            if member.isreg():
++                raise UnsafeArchiveError(f"file without a name in archive: {member.name!r}")
++            continue
++        key = tuple(parts)
++        dirs.update(key[:i] for i in range(1, len(key)))
++        (files if member.isreg() else dirs).add(key)
++        try:
++            real = root.joinpath(*parts).resolve()
++        except (OSError, RuntimeError) as exc:
++            raise UnsafeArchiveError(f"cannot resolve {member.name!r}: {exc}") from exc
++        if not _inside(real, root):
++            raise UnsafeArchiveError(f"entry resolves outside the destination: {member.name!r}")
++        if _blocked(root, parts, real, member.isdir()):
++            raise UnsafeArchiveError(f"file/directory conflict at {member.name!r}")
++        if member.isreg():
++            handle = tar.extractfile(member)
++            while handle.read(1 << 20):
++                pass
++        entries.append((member, real, parts))
++    clash = files & dirs
++    if clash:
++        raise UnsafeArchiveError("file/directory conflict at " + repr("/".join(min(clash))))
++    return entries
++
++
++def import_project(archive_path: str | os.PathLike, dest_dir: str | os.PathLike) -> list[str]:
++    """Extract a .tar.gz into `dest_dir`; only regular files and directories, all validated first."""
++    root = Path(dest_dir).resolve()
++    written: set[str] = set()
++    with tarfile.open(archive_path, "r:gz") as tar:
++        entries = _plan(tar, root)
++        if root.exists() and not root.is_dir():
++            raise NotADirectoryError(f"destination {root} is not a directory")
++        root.mkdir(parents=True, exist_ok=True)
++        for member, real, parts in entries:
++            if member.isdir():
++                real.mkdir(parents=True, exist_ok=True)
++                continue
++            real.parent.mkdir(parents=True, exist_ok=True)
++            with open(real, "wb") as out:
++                shutil.copyfileobj(tar.extractfile(member), out)
++            written.add("/".join(parts))
++    return sorted(written)
+diff --git a/devtool_cli/cli.py b/devtool_cli/cli.py
+--- a/devtool_cli/cli.py
++++ b/devtool_cli/cli.py
+@@ -5,9 +5,12 @@
+ import json
+ import os
+ import sys
++import tarfile
++import zlib
+ from pathlib import Path
+ 
+ from devtool_cli import __version__
++from devtool_cli.archive import UnsafeArchiveError, export_project, import_project
+ from devtool_cli.config import DEFAULT_STORE, Config, ConfigError, find_config, load_config
+ from devtool_cli.fixtures import FixtureError, load_fixture
+ from devtool_cli.hooks import HookError, run_hook
+@@ -47,6 +50,15 @@
+     rec_del = records.add_parser("delete")
+     rec_del.add_argument("id", type=int)
+ 
++    archive = sub.add_parser("archive", help="export or import project archives").add_subparsers(
++        dest="action", required=True)
++    arc_export = archive.add_parser("export", help="pack a directory into a .tar.gz archive")
++    arc_export.add_argument("archive", type=Path)
++    arc_export.add_argument("--src", type=Path, help="directory to pack (default: project root)")
++    arc_import = archive.add_parser("import", help="safely extract a .tar.gz archive")
++    arc_import.add_argument("archive", type=Path)
++    arc_import.add_argument("dest", type=Path)
++
+     purge = sub.add_parser("purge", help="delete old records of one kind")
+     purge.add_argument("--kind", required=True)
+     purge.add_argument("--older-than", type=int, required=True, metavar="DAYS")
+@@ -70,6 +82,49 @@
+             raise HookError(f"--meta expects KEY=VALUE, got {pair!r}")
+         meta[key] = value
+     return meta
++
++
++def _archive_command(args: argparse.Namespace, config: Config | None) -> int:
++    """Run `archive export|import`; map archive failures to exit codes 4 and 1."""
++    try:
++        return _run_archive(args, config)
++    except UnsafeArchiveError as exc:
++        print(f"devtool: unsafe archive: {_one_line(exc)}", file=sys.stderr)
++        return 4
++    except (OSError, EOFError, tarfile.TarError, zlib.error) as exc:
++        print(f"devtool: error: {_one_line(exc)}", file=sys.stderr)
++        return 1
++
++
++def _one_line(exc: Exception) -> str:
++    return " ".join(str(exc).split())
++
++
++def _run_archive(args: argparse.Namespace, config: Config | None) -> int:
++    archive = args.archive.resolve()
++    if args.action == "export":
++        src = (args.src or (config.root if config else Path.cwd())).resolve()
++        if not src.is_dir():
++            raise OSError(f"source {src} is not a directory")
++        if archive == src or src in archive.parents:
++            raise OSError(f"archive {archive} is inside the source directory {src}")
++        files = export_project(src, archive)
++        payload = {"action": "export", "archive": str(archive), "source": str(src), "files": files}
++        verb = "exported"
++    else:
++        dest = args.dest.resolve()
++        merge = config.archive_merge if config else False
++        if not merge and dest.exists() and (not dest.is_dir() or any(dest.iterdir())):
++            raise OSError(f"destination {dest} already exists and is not empty (set merge = true in [archive] to allow)")
++        files = import_project(archive, dest)
++        payload = {"action": "import", "archive": str(archive), "destination": str(dest), "files": files}
++        verb = "imported"
++    with _store(config) as store:
++        record_id = store.add("archive", args.archive.name, payload)
++    for name in files:
++        print(name)
++    print(f"{verb} {len(files)} files (record {record_id})")
++    return 0
+ 
+ 
+ def main(argv: list[str] | None = None) -> int:
+@@ -110,6 +165,9 @@
+                 print(json.dumps(rows, indent=2, sort_keys=True))
+             return 0
+ 
++        if args.command == "archive":
++            return _archive_command(args, config)
++
+         with _store(config) as store:
+             if args.command == "records":
+                 if args.action == "list":
+diff --git a/devtool_cli/config.py b/devtool_cli/config.py
+--- a/devtool_cli/config.py
++++ b/devtool_cli/config.py
+@@ -28,6 +28,7 @@
+     store_path: Path
+     plugins: dict[str, PluginSpec] = field(default_factory=dict)
+     hooks: dict[str, list[str]] = field(default_factory=dict)
++    archive_merge: bool = False
+ 
+ 
+ def find_config(start: Path) -> Path | None:
+@@ -72,4 +73,11 @@
+             raise ConfigError(f"{path}: hook {event!r} must be a non-empty list of strings")
+         hooks[event] = list(argv)
+ 
+-    return Config(project=project, root=root, store_path=store_path, plugins=plugins, hooks=hooks)
++    archive = data.get("archive", {})
++    if not isinstance(archive, dict):
++        raise ConfigError(f"{path}: [archive] must be a table")
++    merge = archive.get("merge", False)
++    if not isinstance(merge, bool):
++        raise ConfigError(f"{path}: [archive] merge must be true or false")
++
++    return Config(project=project, root=root, store_path=store_path, plugins=plugins, hooks=hooks, archive_merge=merge)

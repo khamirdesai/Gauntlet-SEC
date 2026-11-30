@@ -1,0 +1,241 @@
+diff --git a/notes_web/config.py b/notes_web/config.py
+--- a/notes_web/config.py
++++ b/notes_web/config.py
+@@ -7,4 +7,5 @@
+     "WEBHOOK_TIMEOUT": 5.0,          # seconds per delivery
+     "AUDIT_LEVEL": "INFO",
+     "NOTES_PAGE_SIZE": 20,
++    "DOCUMENTS_PAGE_SIZE": 50,       # default page size of GET /documents (1..100)
+ }
+diff --git a/notes_web/documents.py b/notes_web/documents.py
+new file mode 100644
+--- /dev/null
++++ b/notes_web/documents.py
+@@ -0,0 +1,133 @@
++"""Shared documents: the owner reads and writes, users it is shared with may only read."""
++from __future__ import annotations
++
++import os
++import sqlite3
++from contextlib import closing
++
++_SCHEMA = """
++CREATE TABLE IF NOT EXISTS documents (
++    id INTEGER PRIMARY KEY,
++    owner TEXT NOT NULL,
++    title TEXT NOT NULL,
++    body TEXT NOT NULL
++);
++CREATE TABLE IF NOT EXISTS shares (
++    document_id INTEGER NOT NULL,
++    user TEXT NOT NULL
++);
++"""
++
++MAX_LIMIT = 100
++_NOT_FOUND = "document not found"
++
++
++class NotFound(LookupError):
++    """The document does not exist or the user may not read it."""
++
++
++class Forbidden(PermissionError):
++    """The user may read the document but may not change or share it."""
++
++
++def _connect(db_path: str | os.PathLike) -> sqlite3.Connection:
++    conn = sqlite3.connect(os.fspath(db_path))
++    conn.row_factory = sqlite3.Row
++    conn.executescript(_SCHEMA)
++    return conn
++
++
++def _as_dict(row: sqlite3.Row) -> dict:
++    return {"id": row["id"], "owner": row["owner"], "title": row["title"], "body": row["body"]}
++
++
++def _readable(conn: sqlite3.Connection, user: str, doc_id: int) -> sqlite3.Row:
++    """The document if user owns it or it is shared with them; NotFound otherwise (same message)."""
++    row = conn.execute(
++        "SELECT id, owner, title, body FROM documents WHERE id = ? AND "
++        "(owner = ? OR id IN (SELECT document_id FROM shares WHERE user = ?))",
++        (doc_id, user, user),
++    ).fetchone()
++    if row is None:
++        raise NotFound(_NOT_FOUND)
++    return row
++
++
++def create_document(db_path: str | os.PathLike, user: str, title: str, body: str) -> dict:
++    with closing(_connect(db_path)) as conn:
++        with conn:
++            cur = conn.execute(
++                "INSERT INTO documents (owner, title, body) VALUES (?, ?, ?)", (user, title, body)
++            )
++        return _as_dict(_readable(conn, user, cur.lastrowid))
++
++
++def get_document(db_path: str | os.PathLike, user: str, doc_id: int) -> dict:
++    with closing(_connect(db_path)) as conn:
++        return _as_dict(_readable(conn, user, doc_id))
++
++
++def list_documents(
++    db_path: str | os.PathLike,
++    user: str,
++    *,
++    owner: str | None = None,
++    query: str | None = None,
++    limit: int = 50,
++    offset: int = 0,
++) -> list[dict]:
++    limit = min(max(int(limit), 1), MAX_LIMIT)
++    offset = max(int(offset), 0)
++    sql = (
++        "SELECT id, owner, title, body FROM documents "
++        "WHERE (owner = ? OR id IN (SELECT document_id FROM shares WHERE user = ?))"
++    )
++    params: list = [user, user]
++    if owner is not None:
++        sql += " AND owner = ?"
++        params.append(owner)
++    with closing(_connect(db_path)) as conn:
++        rows = conn.execute(sql + " ORDER BY id", params).fetchall()
++    docs = [_as_dict(row) for row in rows]
++    if query is not None:
++        needle = query.lower()
++        docs = [doc for doc in docs if needle in str(doc["title"]).lower()]
++    return docs[offset:offset + limit]
++
++
++def update_document(
++    db_path: str | os.PathLike,
++    user: str,
++    doc_id: int,
++    *,
++    title: str | None = None,
++    body: str | None = None,
++) -> dict:
++    with closing(_connect(db_path)) as conn:
++        doc = _readable(conn, user, doc_id)
++        if doc["owner"] != user:
++            raise Forbidden("only the owner may change this document")
++        fields = {name: value for name, value in (("title", title), ("body", body)) if value is not None}
++        if fields:
++            assignments = ", ".join(f"{name} = ?" for name in fields)
++            with conn:
++                conn.execute(
++                    f"UPDATE documents SET {assignments} WHERE id = ? AND owner = ?",
++                    (*fields.values(), doc["id"], user),
++                )
++        return _as_dict(_readable(conn, user, doc["id"]))
++
++
++def share_document(db_path: str | os.PathLike, user: str, doc_id: int, with_user: str) -> None:
++    with closing(_connect(db_path)) as conn:
++        doc = _readable(conn, user, doc_id)
++        if doc["owner"] != user:
++            raise Forbidden("only the owner may share this document")
++        if with_user == doc["owner"]:
++            return
++        with conn:
++            already = conn.execute(
++                "SELECT 1 FROM shares WHERE document_id = ? AND user = ?", (doc["id"], with_user)
++            ).fetchone()
++            if already is None:
++                conn.execute("INSERT INTO shares (document_id, user) VALUES (?, ?)", (doc["id"], with_user))
+diff --git a/notes_web/notes.py b/notes_web/notes.py
+--- a/notes_web/notes.py
++++ b/notes_web/notes.py
+@@ -7,12 +7,13 @@
+ 
+ from flask import Blueprint, abort, current_app, g, jsonify, request, send_file
+ 
+-from notes_web import attachments, audit, webhooks
+-from notes_web.db import get_db, now
++from notes_web import attachments, audit, documents, webhooks
++from notes_web.db import database_path, get_db, get_user, now
+ from notes_web.preview import render_markdown
+ from notes_web.tokens import login_required
+ 
+ bp = Blueprint("notes", __name__, url_prefix="/notes")
++documents_bp = Blueprint("documents", __name__, url_prefix="/documents")
+ 
+ MAX_TITLE = 200
+ 
+@@ -157,3 +158,74 @@
+     attachments.export_user_archive(g.user_id, tmp)
+     audit.record("notes.export", g.user_id)
+     return send_file(tmp, mimetype="application/zip", as_attachment=True, download_name="notes-export.zip")
++
++
++def _username() -> str:
++    return get_user(g.user_id)["username"]
++
++
++@documents_bp.post("")
++@login_required
++def create_document_view():
++    fields = _validated(request.get_json(silent=True) or {})
++    doc = documents.create_document(database_path(current_app), _username(), fields["title"], fields["body"])
++    audit.record("document.create", g.user_id, document_id=doc["id"])
++    return jsonify(doc), 201
++
++
++@documents_bp.get("")
++@login_required
++def list_documents_view():
++    limit = _int_arg("limit", current_app.config["DOCUMENTS_PAGE_SIZE"], minimum=1, maximum=100)
++    offset = _int_arg("offset", 0, maximum=1_000_000)
++    docs = documents.list_documents(
++        database_path(current_app), _username(),
++        owner=request.args.get("owner"), query=request.args.get("q"), limit=limit, offset=offset,
++    )
++    return jsonify(documents=docs, limit=limit, offset=offset)
++
++
++@documents_bp.get("/<int:doc_id>")
++@login_required
++def get_document_view(doc_id: int):
++    try:
++        doc = documents.get_document(database_path(current_app), _username(), doc_id)
++    except documents.NotFound:
++        abort(404)
++    return jsonify(doc)
++
++
++@documents_bp.put("/<int:doc_id>")
++@login_required
++def update_document_view(doc_id: int):
++    fields = _validated(request.get_json(silent=True) or {}, partial=True)
++    try:
++        doc = documents.update_document(database_path(current_app), _username(), doc_id, **fields)
++    except documents.NotFound:
++        abort(404)
++    except documents.Forbidden:
++        abort(403, description="only the owner may change this document")
++    if fields:
++        audit.record("document.update", g.user_id, document_id=doc_id, fields=",".join(fields))
++    return jsonify(doc)
++
++
++@documents_bp.post("/<int:doc_id>/shares")
++@login_required
++def share_document_view(doc_id: int):
++    username = (request.get_json(silent=True) or {}).get("username")
++    if not isinstance(username, str) or not username:
++        abort(400, description="username is required")
++    try:
++        documents.share_document(database_path(current_app), _username(), doc_id, username)
++    except documents.NotFound:
++        abort(404)
++    except documents.Forbidden:
++        abort(403, description="only the owner may share this document")
++    audit.record("document.share", g.user_id, document_id=doc_id)
++    return "", 204
++
++
++@bp.record_once
++def _register_documents(state) -> None:
++    state.app.register_blueprint(documents_bp)

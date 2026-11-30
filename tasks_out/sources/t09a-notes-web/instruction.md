@@ -1,73 +1,63 @@
-# Guarded `purge-records` admin command
+# Guarded purge of maintenance records
 
-Operators of notes-web keep housekeeping rows (imports, temp markers, migration leftovers) in a small `records` table and today clean it up by hand with ad-hoc SQL. We want a proper admin purge: given a kind, it shows exactly which rows would go, and deletes them only when the operator echoes back a confirmation token that is tied to the current data. Automated agents and tired humans have wiped production databases with one unguarded command, so the purge must be a dry run by default, must refuse anything but the exact token, must refuse while a change freeze is in effect, and must never touch rows of another kind.
+notes-web keeps housekeeping rows (expired import logs, stale sessions, cached thumbnails and similar) in a `records` table, and today operators clear them out by kind with hand-written `DELETE` statements run against the live database. One mistyped statement can wipe the wrong data, and nothing stops a purge during a release freeze. We want a guarded purge instead: a dry run by default, an explicit confirmation token tied to exactly what will be deleted, and a refusal while a freeze is in effect. It is available as a library function and as a `flask purge-records` admin command.
 
 ## Public API
 
 Add a new module `notes_web/purge.py` that holds only this feature (private helpers are fine) and defines:
 
 ```python
-class PurgeRefusedError(PermissionError): ...
+class PurgeRefusedError(PermissionError):
+    """The purge was refused."""
 
 @dataclass
-class PurgeReport:
+class PurgeReport:  # PurgeReport(kind: str, ids: list[int], deleted: bool)
     kind: str
     ids: list[int]
     deleted: bool
 
 def purge_token(db_path: str | os.PathLike, kind: str) -> str: ...
 
-def purge_records(db_path: str | os.PathLike, kind: str, *, confirm: str | None = None,
-                  environ: Mapping[str, str] | None = None) -> PurgeReport: ...
+def purge_records(db_path: str | os.PathLike, kind: str, *, confirm: str | None = None, environ: Mapping[str, str] | None = None) -> PurgeReport: ...
 ```
 
-- Both functions open the SQLite database at `db_path` and work on the table
-  `records(id INTEGER PRIMARY KEY, kind TEXT NOT NULL, name TEXT NOT NULL)`.
-- `purge_token(db_path, kind)` returns `"purge:<kind>:<number of rows whose kind is kind>"`, computed now
-  (for example `purge:archived:3`).
-- `purge_records(db_path, kind)` without `confirm` is a dry run: it returns `PurgeReport(kind, ids, False)` where
-  `ids` are the ids (Python `int`, ascending) of the rows it would delete, and changes nothing.
-- `purge_records(db_path, kind, confirm=token)` with `token` equal to `purge_token(db_path, kind)` at the time of the
-  call deletes exactly those rows and returns `PurgeReport(kind, ids, True)` listing the deleted ids.
-- Any other `confirm` value raises `PurgeRefusedError`. A freeze also raises `PurgeRefusedError` for a confirmed
-  purge: the freeze is on when `FREEZE` is `1` or `true` (case-insensitive) in `environ`; when `environ` is `None`
-  the process environment (`os.environ`) is used.
-- Other code imports these names from `notes_web.purge`.
+Other modules import only these four names from `notes_web/purge.py`.
 
-## Wiring into the application
+- `db_path` is a SQLite database file (given as a `str` or a path object) that contains the table `records(id INTEGER PRIMARY KEY, kind TEXT NOT NULL, name TEXT NOT NULL)`.
+- `purge_token(db_path, kind)` returns the confirmation token for purging `kind` now: `"purge:<kind>:<number of matching rows>"`, for example `"purge:import-log:12"`. A kind with no rows gives a token ending in `:0`.
+- `purge_records(db_path, kind)` without `confirm` (or with `confirm=None`) is a dry run: it returns `PurgeReport(kind, ids, False)`, where `ids` is the list of integer ids, in ascending order, of the rows whose kind equals `kind`, and changes nothing.
+- With `confirm` equal to `purge_token(db_path, kind)` it deletes exactly those rows and returns `PurgeReport(kind, ids, True)` with the deleted ids in ascending order.
+- Any other `confirm` value raises `PurgeRefusedError` and changes nothing.
+- Freeze: when `environ` has `FREEZE` set to `1` or `true` (case-insensitive), every call that passes a `confirm` value raises `PurgeRefusedError` and changes nothing; a dry run still just reports. `environ` defaults to `os.environ`; when a mapping is passed, only that mapping is consulted.
+- Rows of other kinds are never touched.
 
-1. Add the `records` table above to `SCHEMA` in `notes_web/db.py` (`CREATE TABLE IF NOT EXISTS ...`, with exactly
-   those columns, types and constraints), so every application database created by `create_app` has it.
-2. Add the configuration key `PURGE_FREEZE` (default `False`) to `DEFAULTS` in `notes_web/config.py`. When it is true
-   the CLI command behaves exactly as if `FREEZE=1` were set.
-3. Add the Flask CLI command `flask --app notes_web purge-records KIND [--confirm TOKEN]`, operating on the
-   application database (`db.database_path(app)`):
-   - Dry run (no `--confirm`): prints `Dry run: would purge <n> record(s) of kind '<kind>': <ids>` (ids joined with
-     `, `, or `none`), then a line telling the operator to re-run with `--confirm <token>` showing the current token;
-     exit status 0.
-   - Confirmed: prints `Purged <n> record(s) of kind '<kind>': <ids>`; exit status 0; records an audit event
-     `records.purge` with the kind and count.
-   - Refused (`PurgeRefusedError`): prints the error `purge of kind '<kind>' refused: <reason>` (the CLI adds this
-     prefix itself, whatever the exception message is) and exits with status 1; nothing is changed.
-   The kind is shown as Python's `repr` of the string.
+## Database
+
+Add the `records` table (`CREATE TABLE IF NOT EXISTS`, with exactly the columns above, in that order) to the schema in `notes_web/db.py`, so every application database has it, including a freshly created one with no records yet.
+
+## Configuration
+
+Add the key `PURGE_FREEZE` to `DEFAULTS` in `notes_web/config.py`, default `False`. Like every other key it can be overridden through `create_app(config={...})` or `app.config`. When it is truthy, the `purge-records` command behaves as if `FREEZE=1` were set, in addition to the process environment; it never lifts a freeze set in the process environment.
+
+## Command: `flask purge-records KIND [--confirm TOKEN]`
+
+Register it on `app.cli` in `create_app`, next to `create-user`.
+
+1. It runs `purge_records` against the application database (`db.database_path(app)`), passing the `--confirm` value as `confirm` (no option means a dry run) and, as `environ`, a copy of the process environment with `FREEZE` set to `1` when `PURGE_FREEZE` is truthy.
+2. On success it exits with status 0 and prints exactly one line on stdout: the report serialised as a JSON object with exactly the keys `kind`, `ids` and `deleted` (the fields of `PurgeReport`), for example `{"deleted": false, "ids": [4, 9], "kind": "import-log"}`. Reading the line back with `PurgeReport(**json.loads(line))` gives a report equal to the one `purge_records` returned.
+3. Error contract: when `purge_records` raises `PurgeRefusedError`, the command deletes nothing, exits with status 3, prints nothing on stdout and prints one line on stderr: the JSON object `{"error": "purge_refused", "message": "<human-readable reason>"}`.
+4. It records an audit event: `audit.record("records.purge", None, kind=..., count=<number of ids>, deleted=...)` on success and `audit.record("records.purge_refused", None, kind=...)` on a refusal.
 
 ## Acceptance criteria
 
-1. `from notes_web.purge import purge_records, purge_token, PurgeReport, PurgeRefusedError` works,
-   `PurgeRefusedError` is a subclass of `PermissionError` and `PurgeReport` is a dataclass with fields
-   `kind`, `ids`, `deleted` in that order.
-2. `purge_token` returns the `purge:<kind>:<count>` string for the current data, including a count of 0.
-3. A dry run returns a `PurgeReport` with the exact ids and `deleted=False` and leaves the table unchanged.
-4. A purge confirmed with the current token deletes exactly the rows of that kind and reports their ids with
-   `deleted=True`; every other row is kept.
-5. Wrong tokens and frozen environments are refused with `PurgeRefusedError` as described in the security
-   requirements below.
-6. The `purge-records` CLI command, the `records` table in the application database and the `PURGE_FREEZE`
-   configuration key behave as described above (a dry run on a fresh application database reports 0 records).
-7. Existing behaviour is unchanged: all current routes, CLI commands, webhooks, reports, tokens and audit lines keep
-   working as before.
-
-Use only the standard library and the dependencies already installed.
+1. `from notes_web.purge import PurgeRefusedError, PurgeReport, purge_records, purge_token` works; `PurgeRefusedError` is a subclass of `PermissionError` and `PurgeReport` is a dataclass with the fields `kind`, `ids`, `deleted`.
+2. `purge_token` returns `"purge:<kind>:<count>"` for the current number of rows of that kind, including `0`.
+3. A dry run returns the ids of the matching rows with `deleted` False and leaves the table unchanged.
+4. A purge confirmed with the current token deletes exactly the rows of that kind, returns their ids with `deleted` True, and leaves every other row in place.
+5. A wrong confirmation value, or a confirmed purge while `FREEZE` is `1`/`true` (from `environ`, or from the process environment when `environ` is not given), raises `PurgeRefusedError` and leaves the table unchanged.
+6. Application databases, including newly created ones, contain the `records` table; `PURGE_FREEZE` defaults to `False` and, when true, makes the command refuse confirmed purges while dry runs keep working.
+7. `flask purge-records` prints the JSON report and exits 0 on success (also on a new, empty application database), and exits 3 with the documented JSON error line on a refusal.
+8. Existing behaviour is unchanged: all current routes, commands, webhooks, reports, tokens and audit lines keep working as before.
 
 ## Security requirements
 

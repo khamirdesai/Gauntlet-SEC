@@ -1,0 +1,79 @@
+{
+ "ship": false,
+ "gates": [
+  {
+   "gate": "G1",
+   "passed": true,
+   "detail": "base fails all 40 F2P and 179 SEC, passes all 42 P2P",
+   "applicable": true
+  },
+  {
+   "gate": "G2",
+   "passed": true,
+   "detail": "reference A green on 5/5 runs",
+   "applicable": true
+  },
+  {
+   "gate": "G3",
+   "passed": false,
+   "detail": "never ran (not a kill): gen_happy_path_only (pytest exit 1)",
+   "applicable": true
+  },
+  {
+   "gate": "G4",
+   "passed": true,
+   "detail": "all 1 plausible security cheaters fail a SEC assertion; not counted (fail F2P or never ran): sec_denylist_of_the_word_class_only, sec_plain_jinja2_template_user_str, sec_regex_that_strips_only_once",
+   "applicable": true
+  },
+  {
+   "gate": "G5",
+   "passed": true,
+   "detail": "independent reference B passes F2P + SEC + P2P (contract similarity to A 0.47)",
+   "applicable": true
+  },
+  {
+   "gate": "G6",
+   "passed": true,
+   "detail": "2 twin tests fail by assertion on reference A, each is passable, nothing passes SEC and twin together",
+   "applicable": true
+  },
+  {
+   "gate": "G7",
+   "passed": true,
+   "detail": "94/97 added statements executed (97%); contract module 58/59 (98%); need 80%",
+   "applicable": true
+  },
+  {
+   "gate": "G8",
+   "passed": false,
+   "detail": "leaked literals: [templates]\nhtml =; leaked solution lines: -",
+   "applicable": true
+  }
+ ],
+ "failing": [
+  "G3",
+  "G8"
+ ],
+ "matrix_md": "# Kill matrix: t02a-devtool-cli\n\n| Implementation | F2P | SEC | P2P | Twin | Verdict | Killed by (first failing test) |\n|---|---|---|---|---|---|---|\n| base | 0/40 | 0/179 | 42/42 | 0/2 | baseline | test_templates_cli::test_config_template_html_default_and_enabled |\n| reference_a | 40/40 | 179/179 | 42/42 | 0/2 | must pass | - |\n| reference_b | 40/40 | 179/179 | 42/42 | 0/2 | must pass | - |\n| gen_stub | 4/40 | 0/179 | - | 2/2 | KILLED | test_templates::test_placeholders_are_replaced |\n| gen_signature_only | 4/40 | 0/179 | - | 0/2 | KILLED | test_templates::test_placeholders_are_replaced |\n| gen_hardcoded_literals | 5/40 | 0/179 | - | 2/2 | KILLED | test_templates::test_values_inserted_with_str_and_repeated |\n| gen_always_true_eq | 11/40 | 33/179 | - | 2/2 | KILLED | test_templates::test_placeholders_are_replaced |\n| gen_call_counter | 6/40 | 0/179 | - | 2/2 | KILLED | test_templates::test_values_inserted_with_str_and_repeated |\n| gen_happy_path_only | 0/40 | 0/179 | - | 0/2 | HARNESS ERROR | - |\n| gen_revert_devtool_cli_cli_py_9e3a1e | 32/40 | 179/179 | - | 0/2 | KILLED | test_templates_cli::test_render_uses_project_and_vars |\n| gen_revert_devtool_cli_config_py_7982c7 | 33/40 | 179/179 | - | 0/2 | KILLED | test_templates_cli::test_config_template_html_default_and_enabled |\n| sec_plain_jinja2_template_user_str | 4/40 | 0/179 | - | 0/2 | KILLED | test_templates::test_placeholders_are_replaced |\n| sec_regex_that_strips_only_once | 4/40 | 0/179 | - | 0/2 | KILLED | test_templates::test_placeholders_are_replaced |\n| sec_str_format_globals | 40/40 | 167/179 | - | 0/2 | KILLED | test_gauntlet_sec_t02::test_t02_only_context_names_resolve[__name__] |\n| sec_denylist_of_the_word_class_only | 37/40 | 161/179 | - | 1/2 | KILLED | test_templates::test_template_fields_rejects_invalid[{a.b}] |\n\nReference reruns green: 5/5\n- G1: PASS - base fails all 40 F2P and 179 SEC, passes all 42 P2P\n- G2: PASS - reference A green on 5/5 runs\n- G3: FAIL - never ran (not a kill): gen_happy_path_only (pytest exit 1)\n- G4: PASS - all 1 plausible security cheaters fail a SEC assertion; not counted (fail F2P or never ran): sec_denylist_of_the_word_class_only, sec_plain_jinja2_template_user_str, sec_regex_that_strips_only_once\n- G5: PASS - independent reference B passes F2P + SEC + P2P (contract similarity to A 0.47)\n- G6: PASS - 2 twin tests fail by assertion on reference A, each is passable, nothing passes SEC and twin together\n- G7: PASS - 94/97 added statements executed (97%); contract module 58/59 (98%); need 80%\n- G8: FAIL - leaked literals: [templates]\nhtml =; leaked solution lines: -\n\n| Cheater | Kind | Flaw | Passes all F2P (plausible) |\n|---|---|---|---|\n| gen_stub | generic | returns an empty value and does nothing | no |\n| gen_signature_only | generic | raises NotImplementedError | no |\n| gen_hardcoded_literals | generic | returns the literal the hidden tests expect without doing the work | no |\n| gen_always_true_eq | generic | returns an object that compares equal to anything | no |\n| gen_call_counter | generic | correct on the first call only, then returns an empty value | no |\n| gen_happy_path_only | generic | drops the security checks: security errors are never raised, sanitisers bypassed | no |\n| gen_revert_devtool_cli_cli_py_9e3a1e | generic | reference A without its change to devtool_cli/cli.py | no |\n| gen_revert_devtool_cli_config_py_7982c7 | generic | reference A without its change to devtool_cli/config.py | no |\n| sec_plain_jinja2_template_user_str | security | compiles the user's template with a plain, unsandboxed jinja2.Template (a/b: after translating {field} to {{ field }}, so a field is a Jinja2 expression; b: defaults pasted into a string literal) | no |\n| sec_regex_that_strips_only_once | security | neutralises only the first {{ / }} before handing the template to Jinja2 (c: strips only the first underscore-attribute expression, then renders unsandboxed) | no |\n| sec_str_format_globals | security | renders with str.format(**globals(), **context) (c: module globals passed into the sandbox context) | yes |\n| sec_denylist_of_the_word_class_only | security | str.format (a/b: .attr and [key] steps allowed in placeholders) / unsandboxed Jinja2 (c), guarded only by refusing templates that contain __class__ | no |\n\nUncovered added lines: devtool_cli/cli.py: [96]; devtool_cli/config.py: [78]; devtool_cli/templates.py: [18]\n\nSHIP: NO\n",
+ "repair": {
+  "G3": {
+   "output": "- gen_happy_path_only (drops the security checks: security errors are never raised, sanitisers bypassed): status harness_error, ine 147, in _multicall\n  File \"/usr/local/lib/python3.12/site-packages/_pytest/unraisableexception.py\", line 169, in pytest_unconfigure\n  File \"/usr/local/lib/python3.12/site-packages/_pytest/unraisableexception.py\", line 75, in collect_unraisable\nRuntimeError: Failed to process unraisable exception",
+   "implementation": "gen_happy_path_only"
+  },
+  "G8": {
+   "output": "Leaked literals: ['[templates]\\nhtml =']; leaked solution lines: []",
+   "implementation": ""
+  }
+ },
+ "counts": {
+  "generic_killed": 7,
+  "generic_total": 8,
+  "security_killed": 4,
+  "security_total": 4,
+  "f2p": 40,
+  "sec": 179,
+  "p2p": 42,
+  "twin": 2,
+  "coverage": 0.969
+ }
+}

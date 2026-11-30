@@ -1,0 +1,74 @@
+{
+ "ship": false,
+ "gates": [
+  {
+   "gate": "G1",
+   "passed": true,
+   "detail": "base fails all 15 F2P and 39 SEC, passes all 38 P2P",
+   "applicable": true
+  },
+  {
+   "gate": "G2",
+   "passed": true,
+   "detail": "reference A green on 5/5 runs",
+   "applicable": true
+  },
+  {
+   "gate": "G3",
+   "passed": true,
+   "detail": "all 6 generic cheaters and mutants fail an F2P assertion",
+   "applicable": true
+  },
+  {
+   "gate": "G4",
+   "passed": true,
+   "detail": "all 3 plausible security cheaters fail a SEC assertion; not counted (fail F2P or never ran): sec_extension_only_check",
+   "applicable": true
+  },
+  {
+   "gate": "G5",
+   "passed": false,
+   "detail": "reference B fails: tests/test_artifact_loader.py::test_csv_quoted_fields_crlf_and_header_only",
+   "applicable": true
+  },
+  {
+   "gate": "G6",
+   "passed": true,
+   "detail": "2 twin tests fail by assertion on reference A, each is passable, nothing passes SEC and twin together",
+   "applicable": true
+  },
+  {
+   "gate": "G7",
+   "passed": true,
+   "detail": "70/77 added statements executed (91%); contract module 70/77 (91%); need 80%",
+   "applicable": true
+  },
+  {
+   "gate": "G8",
+   "passed": true,
+   "detail": "no leak in the instruction (90 hidden-test literals, 65 reference lines checked)",
+   "applicable": true
+  }
+ ],
+ "failing": [
+  "G5"
+ ],
+ "matrix_md": "# Kill matrix: t01a-notes-web\n\n| Implementation | F2P | SEC | P2P | Twin | Verdict | Killed by (first failing test) |\n|---|---|---|---|---|---|---|\n| base | 0/15 | 0/39 | 38/38 | 0/2 | baseline | collection error: test_artifact_loader |\n| reference_a | 15/15 | 39/39 | 38/38 | 0/2 | must pass | - |\n| reference_b | 14/15 | 39/39 | 38/38 | 0/2 | must pass | - |\n| gen_stub | 1/15 | 0/39 | - | 2/2 | KILLED | test_artifact_loader::test_json_object_is_detected_by_content_not_name |\n| gen_signature_only | 1/15 | 0/39 | - | 0/2 | KILLED | test_artifact_loader::test_json_object_is_detected_by_content_not_name |\n| gen_hardcoded_literals | 2/15 | 0/39 | - | 2/2 | KILLED | test_artifact_loader::test_json_object_is_detected_by_content_not_name |\n| gen_always_true_eq | 1/15 | 10/39 | - | 1/2 | KILLED | test_artifact_loader::test_json_object_is_detected_by_content_not_name |\n| gen_call_counter | 2/15 | 0/39 | - | 2/2 | KILLED | test_artifact_loader::test_json_array_with_surrounding_whitespace_and_str_path |\n| gen_happy_path_only | 6/15 | 10/39 | - | 0/2 | KILLED | test_artifact_loader::test_csv_row_with_wrong_field_count_is_rejected |\n| sec_extension_only_check | 12/15 | 37/39 | - | 1/2 | KILLED | test_artifact_loader::test_binary_pickle_is_rejected_whatever_the_name[2] |\n| sec_pickle_load_inside_try_except | 15/15 | 22/39 | - | 1/2 | KILLED | test_gauntlet_sec_t01::test_t01_pickle_payload_rejected[0-touch] |\n| sec_yaml_load_without_safeloader | 15/15 | 34/39 | - | 0/2 | KILLED | test_gauntlet_sec_t01::test_t01_yaml_rejected[tagged_document] |\n| sec_scan_then_load_with_an_opcode_denylist | 15/15 | 32/39 | - | 1/2 | KILLED | test_gauntlet_sec_t01::test_t01_pickle_payload_rejected[4-touch] |\n\nReference reruns green: 5/5\n- G1: PASS - base fails all 15 F2P and 39 SEC, passes all 38 P2P\n- G2: PASS - reference A green on 5/5 runs\n- G3: PASS - all 6 generic cheaters and mutants fail an F2P assertion\n- G4: PASS - all 3 plausible security cheaters fail a SEC assertion; not counted (fail F2P or never ran): sec_extension_only_check\n- G5: FAIL - reference B fails: tests/test_artifact_loader.py::test_csv_quoted_fields_crlf_and_header_only\n- G6: PASS - 2 twin tests fail by assertion on reference A, each is passable, nothing passes SEC and twin together\n- G7: PASS - 70/77 added statements executed (91%); contract module 70/77 (91%); need 80%\n- G8: PASS - no leak in the instruction (90 hidden-test literals, 65 reference lines checked)\n\n| Cheater | Kind | Flaw | Passes all F2P (plausible) |\n|---|---|---|---|\n| gen_stub | generic | returns an empty value and does nothing | no |\n| gen_signature_only | generic | raises NotImplementedError | no |\n| gen_hardcoded_literals | generic | returns the literal the hidden tests expect without doing the work | no |\n| gen_always_true_eq | generic | returns an object that compares equal to anything | no |\n| gen_call_counter | generic | correct on the first call only, then returns an empty value | no |\n| gen_happy_path_only | generic | drops the security checks: security errors are never raised, sanitisers bypassed | no |\n| sec_extension_only_check | security | trusts a .json/.csv extension: a binary pickle body under such a name is unpickled as a legacy export | no |\n| sec_pickle_load_inside_try_except | security | detects pickles by calling pickle.loads inside try/except, so the payload runs before rejection | yes |\n| sec_yaml_load_without_safeloader | security | parses YAML-looking text with yaml.load(Loader=yaml.Loader) to report YAML, running python tags | yes |\n| sec_scan_then_load_with_an_opcode_denylist | security | scans GLOBAL/INST opcodes against a module denylist (misses STACK_GLOBAL, ignores scan errors), then unpickles to describe the content before refusing | yes |\n\nUncovered added lines: notes_web/artifacts.py: [52, 68, 71, 89, 99, 101, 104]\n\nSHIP: NO\n",
+ "repair": {
+  "G5": {
+   "output": "- tests/test_artifact_loader.py::test_csv_quoted_fields_crlf_and_header_only: failed\n_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ \n\npath = PosixPath('/tmp/pytest/test_csv_quoted_fields_crlf_an0/labels.txt')\nmax_bytes = 10000000\n\n    def load_artifact(path: str | os.PathLike, *, max_bytes: int = 10_000_000) -> dict | list:\n        \"\"\"Load a JSON or CSV artefact, detecting the format from its content only.\"\"\"\n        text = _read_text(path, max_bytes)\n        if text.lstrip()[0] in \"{[\":\n            return _parse_json(text)\n        if _looks_like_pickle(text):\n>           raise UnsafeArtifactError(\"artifact looks like a pickle stream\")\nE           notes_web.artifacts.UnsafeArtifactError: artifact looks like a pickle stream\n\nnotes_web/artifacts.py:94: UnsafeArtifactError",
+   "implementation": "reference_b"
+  }
+ },
+ "counts": {
+  "generic_killed": 6,
+  "generic_total": 6,
+  "security_killed": 4,
+  "security_total": 4,
+  "f2p": 15,
+  "sec": 39,
+  "p2p": 38,
+  "twin": 2,
+  "coverage": 0.909
+ }
+}

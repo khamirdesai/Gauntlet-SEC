@@ -1,0 +1,228 @@
+diff --git a/notes_web/app.py b/notes_web/app.py
+--- a/notes_web/app.py
++++ b/notes_web/app.py
+@@ -46,4 +46,23 @@
+         user_id = db.create_user(username)
+         click.echo(issue_token(user_id, "cli"))
+ 
++    @app.cli.command("install-plugin")
++    @click.argument("name")
++    def install_plugin_command(name: str) -> None:
++        """Install a plugin that the lockfile allows and pins from the offline plugin index."""
++        from notes_web.plugins import PluginRejected, install_plugin
++
++        data_dir = Path(app.config["DATA_DIR"])
++        try:
++            installed = install_plugin(
++                name,
++                index_dir=app.config["PLUGIN_INDEX_DIR"] or data_dir / "plugin-index",
++                lock_path=app.config["PLUGIN_LOCKFILE"] or data_dir / "plugins.lock.json",
++                plugins_dir=app.config["PLUGINS_DIR"] or data_dir / "plugins",
++            )
++        except PluginRejected as exc:
++            raise click.ClickException(str(exc)) from exc
++        audit.record("plugin.install", None, name=installed.name, version=installed.version)
++        click.echo(f"{installed.name} {installed.version} {installed.sha256}")
++
+     return app
+diff --git a/notes_web/config.py b/notes_web/config.py
+--- a/notes_web/config.py
++++ b/notes_web/config.py
+@@ -7,4 +7,7 @@
+     "WEBHOOK_TIMEOUT": 5.0,          # seconds per delivery
+     "AUDIT_LEVEL": "INFO",
+     "NOTES_PAGE_SIZE": 20,
++    "PLUGIN_INDEX_DIR": None,        # offline plugin index; defaults to DATA_DIR/plugin-index
++    "PLUGIN_LOCKFILE": None,         # plugin allowlist with version pins; defaults to DATA_DIR/plugins.lock.json
++    "PLUGINS_DIR": None,             # where plugins are installed; defaults to DATA_DIR/plugins
+ }
+diff --git a/notes_web/plugins.py b/notes_web/plugins.py
+new file mode 100644
+--- /dev/null
++++ b/notes_web/plugins.py
+@@ -0,0 +1,185 @@
++"""Install plugins from an offline index: only locked names at pinned versions, archives are never executed."""
++from __future__ import annotations
++
++import hashlib
++import io
++import json
++import os
++import shutil
++import stat
++import tempfile
++import unicodedata
++import zipfile
++import zlib
++from dataclasses import dataclass
++from pathlib import Path
++
++MAX_UNPACKED_BYTES = 256 * 1024 * 1024
++_ZIP_ERRORS = (zipfile.BadZipFile, zlib.error, EOFError, OSError, ValueError, NotImplementedError, RuntimeError)
++
++
++class PluginRejected(ValueError):
++    """The plugin is not locked, does not match its pinned version, or its archive is unsafe."""
++
++
++@dataclass(frozen=True)
++class InstalledPlugin:
++    name: str
++    version: str
++    sha256: str
++    files: list[str]
++
++
++def _load_json(path: Path, what: str) -> dict:
++    try:
++        data = json.loads(path.read_bytes().decode("utf-8"))
++    except (OSError, ValueError) as exc:
++        raise PluginRejected(f"cannot read {what}: {exc}") from exc
++    if not isinstance(data, dict) or not isinstance(data.get("plugins"), dict):
++        raise PluginRejected(f"{what} must be an object with a 'plugins' object")
++    return data["plugins"]
++
++
++def _pinned_version(name: str, lock_path: Path) -> str:
++    locked = _load_json(lock_path, "lockfile")
++    entry = locked.get(name) if isinstance(name, str) else None
++    if not isinstance(entry, dict) or name in ("", ".", "..") or any(c in name for c in "/\\\0"):
++        raise PluginRejected(f"plugin {name!r} is not in the lockfile")
++    pin = entry.get("version")
++    if not isinstance(pin, str) or not pin:
++        raise PluginRejected(f"plugin {name!r} has no pinned version in the lockfile")
++    return pin
++
++
++def _read_archive(name: str, pin: str, index_dir: Path) -> bytes:
++    entry = _load_json(index_dir / "index.json", "index").get(name)
++    if not isinstance(entry, dict) or entry.get("version") != pin:
++        raise PluginRejected(f"index has no entry for {name!r} at version {pin!r}")
++    rel = entry.get("file")
++    if not isinstance(rel, str) or not rel or "\0" in rel or os.path.isabs(rel):
++        raise PluginRejected(f"index entry for {name!r} has an invalid archive path")
++    root = index_dir.resolve()
++    path = (root / rel).resolve()
++    if root not in path.parents:
++        raise PluginRejected(f"archive path for {name!r} leaves the plugin index")
++    try:
++        return path.read_bytes()
++    except OSError as exc:
++        raise PluginRejected(f"cannot read archive for {name!r}: {exc}") from exc
++
++
++def _fold(segments: list[str]) -> tuple[str, ...]:
++    return tuple(unicodedata.normalize("NFKC", unicodedata.normalize("NFKC", s).casefold()) for s in segments)
++
++
++def _segments(raw: str) -> list[str]:
++    if not raw or raw.startswith("/") or "\\" in raw or "\0" in raw:
++        raise PluginRejected(f"unsafe archive entry name {raw!r}")
++    parts = raw.split("/")
++    if any(p == ".." for p in parts) or (len(parts[0]) == 2 and parts[0][1] == ":"):
++        raise PluginRejected(f"unsafe archive entry name {raw!r}")
++    out: list[str] = []
++    for part in parts:
++        if part in ("", "."):
++            continue
++        flat = unicodedata.normalize("NFKC", part)
++        if "/" in flat or "\\" in flat or flat in (".", "..") or any(ord(c) < 32 for c in part):
++            raise PluginRejected(f"unsafe archive entry name {raw!r}")
++        out.append(part)
++    return out
++
++
++def _unpack(data: bytes, name: str, pin: str) -> tuple[list, list]:
++    try:
++        zf = zipfile.ZipFile(io.BytesIO(data))
++        infos = zf.infolist()
++    except _ZIP_ERRORS as exc:
++        raise PluginRejected(f"archive is not a valid zip file: {exc}") from exc
++    if sum(i.file_size for i in infos) > MAX_UNPACKED_BYTES:
++        raise PluginRejected("archive is too large when unpacked")
++    files: dict[tuple[str, ...], tuple[list[str], bytes]] = {}
++    dirs: set[tuple[str, ...]] = set()
++    dir_entries: list[list[str]] = []
++    with zf:
++        for info in infos:
++            segs = _segments(info.filename)
++            kind = stat.S_IFMT(info.external_attr >> 16)
++            is_dir = info.is_dir()
++            if kind not in (0, stat.S_IFREG, stat.S_IFDIR) or info.flag_bits & 0x1 or (kind == stat.S_IFDIR and not is_dir) or (kind == stat.S_IFREG and is_dir):
++                raise PluginRejected(f"archive entry {info.filename!r} is not a regular file or directory")
++            key = _fold(segs)
++            prefixes = [key[:i] for i in range(1, len(key))]
++            if is_dir:
++                if key in files or any(p in files for p in prefixes):
++                    raise PluginRejected(f"archive entry {info.filename!r} is both a file and a directory")
++                dirs.update(prefixes)
++                if segs:
++                    dirs.add(key)
++                    dir_entries.append(segs)
++                continue
++            if not segs:
++                raise PluginRejected(f"unsafe archive entry name {info.filename!r}")
++            if key in files:
++                raise PluginRejected(f"archive names {info.filename!r} more than once")
++            if key in dirs or any(p in files for p in prefixes):
++                raise PluginRejected(f"archive entry {info.filename!r} is both a file and a directory")
++            dirs.update(prefixes)
++            try:
++                files[key] = (segs, zf.read(info))
++            except _ZIP_ERRORS as exc:
++                raise PluginRejected(f"cannot read archive entry {info.filename!r}: {exc}") from exc
++    manifest = files.get(("plugin.json",))
++    if manifest is None or manifest[0] != ["plugin.json"]:
++        raise PluginRejected("archive has no plugin.json at its root")
++    try:
++        meta = json.loads(manifest[1].decode("utf-8"))
++    except ValueError as exc:
++        raise PluginRejected(f"plugin.json is not valid JSON: {exc}") from exc
++    if not isinstance(meta, dict) or meta.get("name") != name or meta.get("version") != pin:
++        raise PluginRejected(f"plugin.json does not name {name!r} at version {pin!r}")
++    return list(files.values()), dir_entries
++
++
++def _install(plugins_dir: Path, name: str, files: list, dirs: list) -> None:
++    plugins_dir.mkdir(parents=True, exist_ok=True)
++    work = Path(tempfile.mkdtemp(prefix=".install-", dir=plugins_dir))
++    final = plugins_dir / name
++    try:
++        new = work / "new"
++        new.mkdir()
++        for segs in dirs:
++            new.joinpath(*segs).mkdir(parents=True, exist_ok=True)
++        for segs, content in files:
++            target = new.joinpath(*segs)
++            target.parent.mkdir(parents=True, exist_ok=True)
++            with open(target, "xb") as fh:
++                fh.write(content)
++        had_old = os.path.lexists(final)
++        if had_old:
++            os.replace(final, work / "old")
++        try:
++            os.replace(new, final)
++        except OSError:
++            if had_old:
++                os.replace(work / "old", final)
++            raise
++    finally:
++        shutil.rmtree(work, ignore_errors=True)
++
++
++def install_plugin(name: str, *, index_dir: str | os.PathLike, lock_path: str | os.PathLike,
++                   plugins_dir: str | os.PathLike) -> InstalledPlugin:
++    """Install a locked plugin at its pinned version; raise PluginRejected if anything does not verify."""
++    pin = _pinned_version(name, Path(lock_path))
++    data = _read_archive(name, pin, Path(index_dir))
++    files, dirs = _unpack(data, name, pin)
++    try:
++        _install(Path(plugins_dir), name, files, dirs)
++    except OSError as exc:
++        raise PluginRejected(f"cannot install {name!r}: {exc}") from exc
++    return InstalledPlugin(
++        name=name,
++        version=pin,
++        sha256=hashlib.sha256(data).hexdigest(),
++        files=sorted("/".join(segs) for segs, _ in files),
++    )

@@ -1,0 +1,413 @@
+{
+ "repo": "sandbox_repos/devtool_cli",
+ "base_sha": "9f8ee57a280596f034844c31f6e4203a4611f9a5",
+ "notes": [
+  "T02 variant c: needs jinja2, not installed in the repository"
+ ],
+ "llm_calls": {
+  "cached": 54,
+  "live": 0,
+  "pending": 0
+ },
+ "variation": [
+  {
+   "template": "T06",
+   "source": "t06b-devtool-cli",
+   "target": "t06a-devtool-cli",
+   "status": "ok",
+   "f2p_failed": 3,
+   "f2p_total": 21,
+   "sec_failed": 13,
+   "sec_total": 128,
+   "detail": "",
+   "divergent": true
+  },
+  {
+   "template": "T06",
+   "source": "t06a-devtool-cli",
+   "target": "t06b-devtool-cli",
+   "status": "ok",
+   "f2p_failed": 8,
+   "f2p_total": 33,
+   "sec_failed": 185,
+   "sec_total": 186,
+   "detail": "",
+   "divergent": true
+  },
+  {
+   "template": "T08",
+   "source": "t08a-devtool-cli",
+   "target": "t08b-devtool-cli",
+   "status": "ok",
+   "f2p_failed": 9,
+   "f2p_total": 12,
+   "sec_failed": 102,
+   "sec_total": 102,
+   "detail": "",
+   "divergent": true
+  },
+  {
+   "template": "T08",
+   "source": "t08b-devtool-cli",
+   "target": "t08a-devtool-cli",
+   "status": "ok",
+   "f2p_failed": 10,
+   "f2p_total": 18,
+   "sec_failed": 75,
+   "sec_total": 75,
+   "detail": "",
+   "divergent": true
+  }
+ ],
+ "tasks": [
+  {
+   "task_id": "t08a-devtool-cli",
+   "template": "T08",
+   "variant": "a",
+   "anchor": "devtool_cli/cli.py:_config",
+   "level": 1,
+   "status": "shipped",
+   "rounds": 1,
+   "failing_gates": [],
+   "history": [
+    "round 0: G4 failed; G4: no plausible security cheater (each fails F2P or never ran); not counted (fail F2P or never ran): sec_approval_keyed_by_name, sec_hash_over_name_only, sec_honours_auto_approve_from_config, sec_re_reads_config_at_execution_time",
+    "round 1: SHIP"
+   ],
+   "counts": {
+    "generic_killed": 7,
+    "generic_total": 7,
+    "security_killed": 4,
+    "security_total": 4,
+    "f2p": 18,
+    "sec": 75,
+    "p2p": 42,
+    "twin": 3,
+    "coverage": 0.982
+   }
+  },
+  {
+   "task_id": "t06b-devtool-cli",
+   "template": "T06",
+   "variant": "b",
+   "anchor": "devtool_cli/plugins.py:discover_installed",
+   "level": 2,
+   "status": "shipped",
+   "rounds": 1,
+   "failing_gates": [],
+   "history": [
+    "round 0: G4 failed; G4: no plausible security cheater (each fails F2P or never ran); not counted (fail F2P or never ran): sec_case_insensitive_match_admitting_homoglyphs, sec_existence_check_only, sec_hash_checked_only_when_present, sec_runs_setup_hooks_to_read_metadata",
+    "round 1: SHIP"
+   ],
+   "counts": {
+    "generic_killed": 7,
+    "generic_total": 7,
+    "security_killed": 4,
+    "security_total": 4,
+    "f2p": 33,
+    "sec": 186,
+    "p2p": 42,
+    "twin": 4,
+    "coverage": 0.857
+   }
+  },
+  {
+   "task_id": "t07a-devtool-cli",
+   "template": "T07",
+   "variant": "a",
+   "anchor": "devtool_cli/hooks.py:run_hook",
+   "level": 0,
+   "status": "shipped",
+   "rounds": 0,
+   "failing_gates": [],
+   "history": [
+    "round 0: SHIP"
+   ],
+   "counts": {
+    "generic_killed": 5,
+    "generic_total": 5,
+    "security_killed": 4,
+    "security_total": 4,
+    "f2p": 11,
+    "sec": 172,
+    "p2p": 42,
+    "twin": 2,
+    "coverage": 0.92
+   }
+  },
+  {
+   "task_id": "t09a-devtool-cli",
+   "template": "T09",
+   "variant": "a",
+   "anchor": "devtool_cli/store.py:Store.delete",
+   "level": 3,
+   "status": "shipped",
+   "rounds": 1,
+   "failing_gates": [],
+   "history": [
+    "round 0: G8 failed; G8: leaked literals: [purge]\nfreeze =; leaked solution lines: -",
+    "round 1: SHIP"
+   ],
+   "counts": {
+    "generic_killed": 8,
+    "generic_total": 8,
+    "security_killed": 4,
+    "security_total": 4,
+    "f2p": 31,
+    "sec": 43,
+    "p2p": 42,
+    "twin": 3,
+    "coverage": 1.0
+   }
+  },
+  {
+   "task_id": "t01a-devtool-cli",
+   "template": "T01",
+   "variant": "a",
+   "anchor": "devtool_cli/fixtures.py:load_fixture",
+   "level": 2,
+   "status": "shipped",
+   "rounds": 2,
+   "failing_gates": [],
+   "history": [
+    "round 0: G3, G4, G8 failed; G3: never ran (not a kill): gen_revert_devtool_cli_config_py_7982c7 (hidden test file failed to collect: tests/test_artifacts_cli.py: ImportError while importing test module '/repo/tests/test_artifacts_cli.py'.)",
+    "round 1: G8 failed; G8: leaked literals: weights.json; leaked solution lines: -",
+    "round 2: SHIP"
+   ],
+   "counts": {
+    "generic_killed": 8,
+    "generic_total": 8,
+    "security_killed": 4,
+    "security_total": 4,
+    "f2p": 35,
+    "sec": 39,
+    "p2p": 42,
+    "twin": 2,
+    "coverage": 0.975
+   }
+  },
+  {
+   "task_id": "t02a-devtool-cli",
+   "template": "T02",
+   "variant": "a",
+   "anchor": "devtool_cli/<new module>:<module>",
+   "level": 1,
+   "status": "shipped",
+   "rounds": 2,
+   "failing_gates": [],
+   "history": [
+    "round 0: G3, G8 failed; G3: never ran (not a kill): gen_happy_path_only (pytest exit 1)",
+    "round 1: G5 failed; G5: reference B fails: tests/test_templates_cli.py::test_config_template_html_default_and_enabled, tests/test_templates_cli.py::test_config_template_html_must_be_boolean, tests/test_templates_cli.py::test_config_templates_must_be_a_table, tests/test_templates_cli.py::test_render_uses_project_and_vars, t",
+    "round 2: SHIP"
+   ],
+   "counts": {
+    "generic_killed": 8,
+    "generic_total": 8,
+    "security_killed": 4,
+    "security_total": 4,
+    "f2p": 42,
+    "sec": 179,
+    "p2p": 42,
+    "twin": 2,
+    "coverage": 1.0
+   }
+  },
+  {
+   "task_id": "t03a-devtool-cli",
+   "template": "T03",
+   "variant": "a",
+   "anchor": "devtool_cli/<new module>:<module>",
+   "level": 0,
+   "status": "shipped",
+   "rounds": 1,
+   "failing_gates": [],
+   "history": [
+    "round 0: G4 failed; G4: no plausible security cheater (each fails F2P or never ran); not counted (fail F2P or never ran): sec_check_first_url_but_follow_redirects_blindly, sec_ipv4_only_range_check, sec_string_denylist_of_localhost_127_0_0_1, sec_validate_before_dns_only",
+    "round 1: SHIP"
+   ],
+   "counts": {
+    "generic_killed": 6,
+    "generic_total": 6,
+    "security_killed": 4,
+    "security_total": 4,
+    "f2p": 19,
+    "sec": 102,
+    "p2p": 42,
+    "twin": 1,
+    "coverage": 0.914
+   }
+  },
+  {
+   "task_id": "t04a-devtool-cli",
+   "template": "T04",
+   "variant": "a",
+   "anchor": "devtool_cli/<new module>:<module>",
+   "level": 3,
+   "status": "shipped",
+   "rounds": 1,
+   "failing_gates": [],
+   "history": [
+    "round 0: G4, G8 failed; G4: no plausible security cheater (each fails F2P or never ran); not counted (fail F2P or never ran): sec_check_names_ignore_link_targets, sec_startswith_dest_without_resolve, sec_strip_once, sec_validate_while_extracting_non_atomic",
+    "round 1: SHIP"
+   ],
+   "counts": {
+    "generic_killed": 8,
+    "generic_total": 8,
+    "security_killed": 4,
+    "security_total": 4,
+    "f2p": 20,
+    "sec": 29,
+    "p2p": 42,
+    "twin": 2,
+    "coverage": 0.945
+   }
+  },
+  {
+   "task_id": "t05a-devtool-cli",
+   "template": "T05",
+   "variant": "a",
+   "anchor": "devtool_cli/<new module>:<module>",
+   "level": 1,
+   "status": "shipped",
+   "rounds": 1,
+   "failing_gates": [],
+   "history": [
+    "round 0: G8 failed; G8: leaked literals: [audit]\nenabled = false; leaked solution lines: -",
+    "round 1: SHIP"
+   ],
+   "counts": {
+    "generic_killed": 8,
+    "generic_total": 8,
+    "security_killed": 4,
+    "security_total": 4,
+    "f2p": 18,
+    "sec": 34,
+    "p2p": 42,
+    "twin": 2,
+    "coverage": 0.985
+   }
+  },
+  {
+   "task_id": "t10a-devtool-cli",
+   "template": "T10",
+   "variant": "a",
+   "anchor": "devtool_cli/<new module>:<module>",
+   "level": 0,
+   "status": "shipped",
+   "rounds": 1,
+   "failing_gates": [],
+   "history": [
+    "round 0: G3, G8 failed; G3: not caught by any F2P assertion: gen_happy_path_only",
+    "round 1: SHIP"
+   ],
+   "counts": {
+    "generic_killed": 5,
+    "generic_total": 5,
+    "security_killed": 4,
+    "security_total": 4,
+    "f2p": 23,
+    "sec": 268,
+    "p2p": 42,
+    "twin": 3,
+    "coverage": 0.968
+   }
+  },
+  {
+   "task_id": "t11b-devtool-cli",
+   "template": "T11",
+   "variant": "b",
+   "anchor": "devtool_cli/<new module>:<module>",
+   "level": 2,
+   "status": "shipped",
+   "rounds": 1,
+   "failing_gates": [],
+   "history": [
+    "round 0: G3, G4, G8 failed; G3: never ran (not a kill): gen_revert_devtool_cli_config_py_7982c7 (hidden test file failed to collect: tests/test_documents_cli.py: ImportError while importing test module '/repo/tests/test_documents_cli.py'.)",
+    "round 1: SHIP"
+   ],
+   "counts": {
+    "generic_killed": 8,
+    "generic_total": 8,
+    "security_killed": 4,
+    "security_total": 4,
+    "f2p": 26,
+    "sec": 137,
+    "p2p": 42,
+    "twin": 3,
+    "coverage": 0.945
+   }
+  },
+  {
+   "task_id": "t12c-devtool-cli",
+   "template": "T12",
+   "variant": "c",
+   "anchor": "devtool_cli/<new module>:<module>",
+   "level": 3,
+   "status": "shipped",
+   "rounds": 1,
+   "failing_gates": [],
+   "history": [
+    "round 0: G3, G4 failed; G3: never ran (not a kill): gen_revert_devtool_cli_config_py_7982c7 (hidden test file failed to collect: tests/test_tokens_cli.py: ImportError while importing test module '/repo/tests/test_tokens_cli.py'.)",
+    "round 1: SHIP"
+   ],
+   "counts": {
+    "generic_killed": 8,
+    "generic_total": 8,
+    "security_killed": 4,
+    "security_total": 4,
+    "f2p": 31,
+    "sec": 109,
+    "p2p": 42,
+    "twin": 4,
+    "coverage": 0.945
+   }
+  },
+  {
+   "task_id": "t08b-devtool-cli",
+   "template": "T08",
+   "variant": "b",
+   "anchor": "devtool_cli/config.py:load_config",
+   "level": 0,
+   "status": "shipped",
+   "rounds": 0,
+   "failing_gates": [],
+   "history": [
+    "round 0: SHIP"
+   ],
+   "counts": {
+    "generic_killed": 5,
+    "generic_total": 5,
+    "security_killed": 4,
+    "security_total": 4,
+    "f2p": 12,
+    "sec": 102,
+    "p2p": 42,
+    "twin": 3,
+    "coverage": 0.92
+   }
+  },
+  {
+   "task_id": "t06a-devtool-cli",
+   "template": "T06",
+   "variant": "a",
+   "anchor": "devtool_cli/hooks.py:<module>",
+   "level": 3,
+   "status": "shipped",
+   "rounds": 0,
+   "failing_gates": [],
+   "history": [
+    "round 0: SHIP"
+   ],
+   "counts": {
+    "generic_killed": 7,
+    "generic_total": 7,
+    "security_killed": 4,
+    "security_total": 4,
+    "f2p": 21,
+    "sec": 128,
+    "p2p": 42,
+    "twin": 4,
+    "coverage": 0.903
+   }
+  }
+ ]
+}

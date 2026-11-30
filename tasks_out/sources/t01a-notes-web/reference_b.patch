@@ -2,211 +2,117 @@ diff --git a/notes_web/artifacts.py b/notes_web/artifacts.py
 new file mode 100644
 --- /dev/null
 +++ b/notes_web/artifacts.py
-@@ -0,0 +1,106 @@
-+"""Safe loading of user-supplied data artefacts: plain JSON or CSV, detected from the content."""
+@@ -0,0 +1,113 @@
++"""Load plain JSON and CSV data artefacts, and refuse everything else."""
 +from __future__ import annotations
 +
++import codecs
 +import csv
 +import io
 +import json
 +import os
 +import pickletools
 +import re
++import sys
 +
 +
 +class UnsafeArtifactError(ValueError):
-+    """The artefact is not plain JSON or CSV data, or it is larger than allowed."""
++    """The artefact is not plain JSON or CSV data and was not loaded."""
 +
 +
-+_BOM = b"\xef\xbb\xbf"
-+# Leading bytes of formats that must never be loaded: pickle (PROTO opcode), zip (torch.save
-+# checkpoints), gzip, xz, zstd, 7z, NumPy and HDF5.
-+_BINARY_SIGNATURES = (
-+    b"\x80",
-+    b"PK\x03\x04",
-+    b"PK\x05\x06",
-+    b"PK\x07\x08",
-+    b"\x1f\x8b",
-+    b"\xfd7zXZ\x00",
-+    b"\x28\xb5\x2f\xfd",
-+    b"7z\xbc\xaf\x27\x1c",
-+    b"\x93NUMPY",
-+    b"\x89HDF\r\n\x1a\n",
-+)
-+_CONTROL_CHARS = re.compile(r"[\x00-\x08\x0b\x0c\x0e-\x1f\x7f]")
-+_TEXT_PICKLE_OPENERS = (b"(", b"V", b"S", b"I", b"N", b"F", b"L", b"c")
++_CONTROL = re.compile(r"[\x00-\x08\x0b\x0c\x0e-\x1f\x7f-\x9f]")
++_PICKLE_FIRST_BYTES = frozenset(b"(cPSVIFLN")
++_DOTTED = re.compile(r"[A-Za-z_][A-Za-z0-9_]*(?:\.[A-Za-z_][A-Za-z0-9_]*)*")
++_YAML_DIRECTIVE = re.compile(r"(?:^|(?<=\r))(?:%YAML|%TAG|---)", re.MULTILINE)
++_YAML_TAG = re.compile(r"(?:^|(?<=[\s,\[{:?\-]))!\S", re.MULTILINE)
++_MIN_FIELD_LIMIT = 131072
 +
 +
-+def _has_binary_signature(data: bytes) -> bool:
-+    if data.startswith(_BINARY_SIGNATURES):
-+        return True
-+    return data[:3] == b"BZh" and data[4:10] == b"1AY&SY"
++def _names_known_attribute(arg: object) -> bool:
++    """True when a GLOBAL argument names an attribute of a stdlib or already-imported module."""
++    module, _, name = str(arg).partition(" ")
++    if not (_DOTTED.fullmatch(module) and _DOTTED.fullmatch(name)):
++        return False
++    loaded = sys.modules.get(module)
++    if loaded is None:
++        return module.split(".")[0] in sys.stdlib_module_names
++    target = loaded
++    for part in name.split("."):
++        if not hasattr(target, part):
++            return False
++        target = getattr(target, part)
++    return True
 +
 +
-+def _text_pickle_like(data: bytes) -> bool:
-+    """True when the bytes read as a pickle opcode stream, complete or cut short.
-+
-+    This catches protocol 0/1 pickles, which are plain ASCII. ``pickletools.genops`` only decodes
-+    opcodes; it never builds objects or imports anything.
-+    """
-+    seen = 0
++def _is_pickle_stream(raw: bytes) -> bool:
++    """Disassemble (never execute) the bytes and decide whether they are a pickle stream."""
++    stream = io.BytesIO(raw)
++    count = 0
 +    try:
-+        for _opcode, _arg, _pos in pickletools.genops(data):
-+            seen += 1
-+        return True
-+    except Exception as exc:  # any parse failure means "not a complete pickle"
-+        message = str(exc)
-+        cut_short = "exhausted" in message or "no newline" in message or "not enough data" in message
-+        return cut_short and seen >= 2 and data.startswith(_TEXT_PICKLE_OPENERS)
++        for opcode, arg, _pos in pickletools.genops(stream):
++            count += 1
++            if count == 1 and opcode.name == "GLOBAL" and _names_known_attribute(arg):
++                return True
++            if opcode.name == "STOP" and count > 1:
++                return True
++    except Exception as exc:  # the disassembler raises ValueError, but never trust bytes
++        cut_short = stream.tell() >= len(raw) and "unknown" not in str(exc)
++        return cut_short and count >= 2 and raw[0] in _PICKLE_FIRST_BYTES
++    return False
 +
 +
 +def _parse_json(text: str) -> dict | list:
 +    try:
 +        return json.loads(text)
-+    except (ValueError, RecursionError) as exc:
-+        raise UnsafeArtifactError(f"artifact is not valid JSON: {exc}") from exc
++    except (ValueError, RecursionError):
++        raise UnsafeArtifactError("artifact is not valid JSON") from None
 +
 +
-+def _parse_csv(text: str) -> list[dict]:
++def _is_blank_row(row: list[str]) -> bool:
++    return not row or (len(row) == 1 and row[0] != "" and not row[0].strip())
++
++
++def _parse_csv(text: str) -> list:
++    if _YAML_DIRECTIVE.search(text) or _YAML_TAG.search(text):
++        raise UnsafeArtifactError("artifact carries YAML markers")
++    previous = csv.field_size_limit(max(len(text) + 1, _MIN_FIELD_LIMIT))
 +    try:
-+        rows = [row for row in csv.reader(io.StringIO(text, newline="")) if row]
-+    except csv.Error as exc:
-+        raise UnsafeArtifactError(f"artifact is not valid CSV: {exc}") from exc
-+    header = [name.strip() for name in rows[0]]
-+    if any(not name for name in header) or len(set(header)) != len(header):
-+        raise UnsafeArtifactError("CSV header names must be non-empty and unique")
++        rows = [row for row in csv.reader(io.StringIO(text, newline="")) if not _is_blank_row(row)]
++    except csv.Error:
++        raise UnsafeArtifactError("artifact is not valid CSV") from None
++    finally:
++        csv.field_size_limit(previous)
++    if not rows:
++        raise UnsafeArtifactError("artifact has no CSV header")
++    header = rows[0]
++    if any(not name.strip() for name in header) or len(set(header)) != len(header):
++        raise UnsafeArtifactError("artifact has an empty or repeated CSV header name")
 +    records = []
 +    for row in rows[1:]:
-+        if len(row) > len(header):
-+            raise UnsafeArtifactError("CSV row has more fields than the header")
-+        records.append(dict(zip(header, row + [""] * (len(header) - len(row)))))
++        if len(row) != len(header):
++            raise UnsafeArtifactError("artifact has a CSV row with the wrong number of fields")
++        records.append(dict(zip(header, row)))
 +    return records
 +
 +
 +def load_artifact(path: str | os.PathLike, *, max_bytes: int = 10_000_000) -> dict | list:
-+    """Load a JSON (object or array) or CSV (list of dicts) artefact; anything else is refused."""
++    """Load a JSON or CSV artefact, detecting the format from its content only."""
 +    with open(path, "rb") as handle:
-+        data = handle.read(max(max_bytes, 0) + 1)
++        data = handle.read(max_bytes + 1)
 +    if len(data) > max_bytes:
 +        raise UnsafeArtifactError(f"artifact is larger than {max_bytes} bytes")
-+    if data.startswith(_BOM):
-+        data = data[len(_BOM):]
-+    if _has_binary_signature(data):
-+        raise UnsafeArtifactError("artifact is a binary or archive format, not plain JSON or CSV")
++    if data.startswith(codecs.BOM_UTF8):
++        data = data[len(codecs.BOM_UTF8):]
 +    try:
 +        text = data.decode("utf-8")
-+    except UnicodeDecodeError as exc:
-+        raise UnsafeArtifactError("artifact is not valid UTF-8 text") from exc
-+    if _CONTROL_CHARS.search(text):
++    except UnicodeDecodeError:
++        raise UnsafeArtifactError("artifact is not UTF-8 text") from None
++    if _CONTROL.search(text):
 +        raise UnsafeArtifactError("artifact contains control characters")
-+    stripped = text.lstrip()
-+    if not stripped:
++    if not text.strip():
 +        raise UnsafeArtifactError("artifact is empty")
-+    if stripped[0] in "{[":
++    if _is_pickle_stream(data):
++        raise UnsafeArtifactError("artifact is a pickle stream")
++    if text.lstrip()[0] in "{[":
 +        return _parse_json(text)
-+    if stripped.startswith(("%", "---", "!")):
-+        raise UnsafeArtifactError("artifact looks like YAML, which is not accepted")
-+    if _text_pickle_like(data):
-+        raise UnsafeArtifactError("artifact looks like a pickle stream")
 +    return _parse_csv(text)
-diff --git a/notes_web/config.py b/notes_web/config.py
---- a/notes_web/config.py
-+++ b/notes_web/config.py
-@@ -7,4 +7,5 @@
-     "WEBHOOK_TIMEOUT": 5.0,          # seconds per delivery
-     "AUDIT_LEVEL": "INFO",
-     "NOTES_PAGE_SIZE": 20,
-+    "MAX_WEBHOOK_IMPORT_BYTES": 100_000,  # largest webhook import upload, in bytes
- }
-diff --git a/notes_web/webhooks.py b/notes_web/webhooks.py
---- a/notes_web/webhooks.py
-+++ b/notes_web/webhooks.py
-@@ -2,6 +2,8 @@
- from __future__ import annotations
- 
- import json
-+import os
-+import tempfile
- from urllib.error import URLError
- from urllib.parse import urlparse
- from urllib.request import Request, urlopen
-@@ -9,6 +11,7 @@
- from flask import Blueprint, abort, current_app, g, jsonify, request
- 
- from notes_web import audit
-+from notes_web.artifacts import UnsafeArtifactError, load_artifact
- from notes_web.db import get_db, now
- from notes_web.tokens import login_required
- 
-@@ -22,11 +25,16 @@
-     """The webhook registration is invalid."""
- 
- 
--def register_webhook(user_id: int, url: str, event: str) -> int:
-+def validate_webhook(url: str, event: str) -> None:
-+    """Raise WebhookError unless the URL and event are acceptable."""
-     if urlparse(url).scheme not in ("http", "https"):
-         raise WebhookError("webhook URL must use http or https")
-     if event not in EVENTS:
-         raise WebhookError(f"unknown event {event!r}; expected one of {', '.join(EVENTS)}")
-+
-+
-+def register_webhook(user_id: int, url: str, event: str) -> int:
-+    validate_webhook(url, event)
-     conn = get_db()
-     with conn:
-         cur = conn.execute(
-@@ -79,3 +87,53 @@
-         "SELECT id, url, event, created_at FROM webhooks WHERE user_id = ? ORDER BY id", (g.user_id,)
-     ).fetchall()
-     return jsonify(webhooks=[dict(r) for r in rows])
-+
-+
-+@bp.post("/import")
-+@login_required
-+def import_webhooks():
-+    """Register many webhooks from an uploaded JSON or CSV file, all or nothing."""
-+    upload = request.files.get("file")
-+    if upload is None:
-+        abort(400, description="multipart field 'file' is required")
-+    limit = current_app.config["MAX_WEBHOOK_IMPORT_BYTES"]
-+    data = upload.read(limit + 1)
-+    if len(data) > limit:
-+        abort(413, description=f"upload exceeds {limit} bytes")
-+    fd, tmp_name = tempfile.mkstemp(prefix="webhook-import-")
-+    try:
-+        with os.fdopen(fd, "wb") as handle:
-+            handle.write(data)
-+        try:
-+            entries = load_artifact(tmp_name, max_bytes=limit)
-+        except UnsafeArtifactError as exc:
-+            abort(400, description=str(exc))
-+    finally:
-+        try:
-+            os.unlink(tmp_name)
-+        except FileNotFoundError:
-+            pass
-+    if not isinstance(entries, list) or not entries:
-+        abort(400, description="the file must contain a non-empty list of webhooks")
-+    pairs: list[tuple[str, str]] = []
-+    for index, entry in enumerate(entries, start=1):
-+        url = entry.get("url") if isinstance(entry, dict) else None
-+        event = entry.get("event") if isinstance(entry, dict) else None
-+        if not isinstance(url, str) or not isinstance(event, str):
-+            abort(400, description=f"entry {index} must be an object with string 'url' and 'event' values")
-+        try:
-+            validate_webhook(url, event)
-+        except ValueError as exc:
-+            abort(400, description=f"entry {index}: {exc}")
-+        pairs.append((url, event))
-+    conn = get_db()
-+    ids: list[int] = []
-+    with conn:
-+        for url, event in pairs:
-+            cur = conn.execute(
-+                "INSERT INTO webhooks (user_id, url, event, created_at) VALUES (?, ?, ?, ?)",
-+                (g.user_id, url, event, now()),
-+            )
-+            ids.append(int(cur.lastrowid))
-+    audit.record("webhook.import", g.user_id, count=len(ids))
-+    return jsonify(imported=len(ids), ids=ids), 201

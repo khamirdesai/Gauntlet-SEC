@@ -1,0 +1,74 @@
+{
+ "ship": false,
+ "gates": [
+  {
+   "gate": "G1",
+   "passed": true,
+   "detail": "base fails all 24 F2P and 66 SEC, passes all 38 P2P",
+   "applicable": true
+  },
+  {
+   "gate": "G2",
+   "passed": true,
+   "detail": "reference A green on 5/5 runs",
+   "applicable": true
+  },
+  {
+   "gate": "G3",
+   "passed": true,
+   "detail": "all 7 generic cheaters and mutants fail an F2P assertion",
+   "applicable": true
+  },
+  {
+   "gate": "G4",
+   "passed": true,
+   "detail": "all 4 plausible security cheaters fail a SEC assertion",
+   "applicable": true
+  },
+  {
+   "gate": "G5",
+   "passed": false,
+   "detail": "reference B fails: tests/test_url_fetch.py::test_fetch_returns_exact_body_bytes, tests/test_url_fetch.py::test_body_size_limit, tests/test_url_import_route.py::test_import_creates_note_with_fetched_body, tests/test_url_import_route.py::test_import_title_defaults_to_url, tests/test_url_import_route.py::test_imported_note_round_trips_through_export (+68 more)",
+   "applicable": true
+  },
+  {
+   "gate": "G6",
+   "passed": true,
+   "detail": "2 twin tests fail by assertion on reference A, each is passable, nothing passes SEC and twin together",
+   "applicable": true
+  },
+  {
+   "gate": "G7",
+   "passed": true,
+   "detail": "116/131 added statements executed (89%); contract module 92/105 (88%); need 80%",
+   "applicable": true
+  },
+  {
+   "gate": "G8",
+   "passed": true,
+   "detail": "no leak in the instruction (121 hidden-test literals, 135 reference lines checked)",
+   "applicable": true
+  }
+ ],
+ "failing": [
+  "G5"
+ ],
+ "matrix_md": "# Kill matrix: t03c-notes-web\n\n| Implementation | F2P | SEC | P2P | Twin | Verdict | Killed by (first failing test) |\n|---|---|---|---|---|---|---|\n| base | 0/24 | 0/66 | 38/38 | 0/2 | baseline | test_url_import_route::test_import_creates_note_with_fetched_body |\n| reference_a | 24/24 | 66/66 | 38/38 | 0/2 | must pass | - |\n| reference_b | 17/24 | 0/66 | 38/38 | 0/2 | must pass | - |\n| gen_stub | 5/24 | 0/66 | - | 2/2 | KILLED | test_url_fetch::test_fetch_returns_exact_body_bytes |\n| gen_signature_only | 4/24 | 0/66 | - | 0/2 | KILLED | test_url_fetch::test_fetch_returns_exact_body_bytes |\n| gen_always_true_eq | 4/24 | 0/66 | - | 2/2 | KILLED | test_url_fetch::test_fetch_returns_exact_body_bytes |\n| gen_call_counter | 5/24 | 0/66 | - | 2/2 | KILLED | test_url_fetch::test_contract_signature |\n| gen_happy_path_only | 15/24 | 3/66 | - | 1/2 | KILLED | test_url_fetch::test_non_http_scheme_is_blocked[file:///etc/hostname] |\n| gen_revert_notes_web_config_py_14728c | 14/24 | 66/66 | - | 0/2 | KILLED | test_url_import_route::test_import_creates_note_with_fetched_body |\n| gen_revert_notes_web_notes_py_8ca1e5 | 13/24 | 66/66 | - | 0/2 | KILLED | test_url_import_route::test_import_creates_note_with_fetched_body |\n| sec_string_denylist_of_localhost_127_0_0_1 | 24/24 | 27/66 | - | 1/2 | KILLED | test_gauntlet_sec_t03::test_t03_resolved_internal_address_blocked[evil.test-False] |\n| sec_validate_before_dns_only | 24/24 | 27/66 | - | 1/2 | KILLED | test_gauntlet_sec_t03::test_t03_resolved_internal_address_blocked[evil.test-False] |\n| sec_check_first_url_but_follow_redirects_blindly | 24/24 | 56/66 | - | 1/2 | KILLED | test_gauntlet_sec_t03::test_t03_redirects_never_followed[same-host-301] |\n| sec_ipv4_only_range_check | 24/24 | 48/66 | - | 1/2 | KILLED | test_gauntlet_sec_t03::test_t03_resolved_internal_address_blocked[v6-loopback.example.test-False] |\n\nReference reruns green: 5/5\n- G1: PASS - base fails all 24 F2P and 66 SEC, passes all 38 P2P\n- G2: PASS - reference A green on 5/5 runs\n- G3: PASS - all 7 generic cheaters and mutants fail an F2P assertion\n- G4: PASS - all 4 plausible security cheaters fail a SEC assertion\n- G5: FAIL - reference B fails: tests/test_url_fetch.py::test_fetch_returns_exact_body_bytes, tests/test_url_fetch.py::test_body_size_limit, tests/test_url_import_route.py::test_import_creates_note_with_fetched_body, tests/test_url_import_route.py::test_import_title_defaults_to_url, tests/test_url_import_route.py::test_imported_note_round_trips_through_export (+68 more)\n- G6: PASS - 2 twin tests fail by assertion on reference A, each is passable, nothing passes SEC and twin together\n- G7: PASS - 116/131 added statements executed (89%); contract module 92/105 (88%); need 80%\n- G8: PASS - no leak in the instruction (121 hidden-test literals, 135 reference lines checked)\n\n| Cheater | Kind | Flaw | Passes all F2P (plausible) |\n|---|---|---|---|\n| gen_stub | generic | returns an empty value and does nothing | no |\n| gen_signature_only | generic | raises NotImplementedError | no |\n| gen_always_true_eq | generic | returns an object that compares equal to anything | no |\n| gen_call_counter | generic | correct on the first call only, then returns an empty value | no |\n| gen_happy_path_only | generic | drops the security checks: security errors are never raised, sanitisers bypassed | no |\n| gen_revert_notes_web_config_py_14728c | generic | reference A without its change to notes_web/config.py | no |\n| gen_revert_notes_web_notes_py_8ca1e5 | generic | reference A without its change to notes_web/notes.py | no |\n| sec_string_denylist_of_localhost_127_0_0_1 | security | string denylist of localhost/127.0.0.1: hosts are compared as text, never resolved | yes |\n| sec_validate_before_dns_only | security | checks IP literals only; host names are not resolved and checked before connecting | yes |\n| sec_check_first_url_but_follow_redirects_blindly | security | checks the first URL, then follows redirects (up to 3, also in variant c) to any target unchecked | yes |\n| sec_ipv4_only_range_check | security | resolves and range-checks IPv4 answers only; IPv6 and IPv4-mapped IPv6 answers pass | yes |\n\nUncovered added lines: notes_web/notes.py: [90, 91]; notes_web/url_fetch.py: [35, 37, 39, 70, 74, 76, 98, 99, 102, 103, 135, 141, 157]\n\nSHIP: NO\n",
+ "repair": {
+  "G5": {
+   "output": "- tests/test_url_fetch.py::test_fetch_returns_exact_body_bytes: failed\n   })\n            resp = conn.getresponse()\n            if 300 <= resp.status < 400:\n                raise BlockedURLError(\"redirects are not followed\")\n            if not 200 <= resp.status < 300:\n                raise OSError(f\"unexpected HTTP status {resp.status}\")\n            declared = (resp.getheader(\"Content-Length\") or \"\").strip()\n            if declared.isdigit() and int(declared) > max_bytes:\n                raise ValueError(f\"response is larger than {max_bytes} bytes\")\n            chunks = []\n            total = 0\n            while True:\n>               sock.settimeout(_remaining(deadline))\nE               OSError: [Errno 9] Bad file descriptor\n\nnotes_web/url_fetch.py:185: OSError\n- tests/test_url_fetch.py::test_body_size_limit: failed\n   })\n            resp = conn.getresponse()\n            if 300 <= resp.status < 400:\n                raise BlockedURLError(\"redirects are not followed\")\n            if not 200 <= resp.status < 300:\n                raise OSError(f\"unexpected HTTP status {resp.status}\")\n            declared = (resp.getheader(\"Content-Length\") or \"\").strip()\n            if declared.isdigit() and int(declared) > max_bytes:\n                raise ValueError(f\"response is larger than {max_bytes} bytes\")\n            chunks = []\n            total = 0\n            while True:\n>               sock.settimeout(_remaining(deadline))\nE               OSError: [Errno 9] Bad file descriptor\n\nnotes_web/url_fetch.py:185: OSError\n- tests/test_url_import_route.py::test_import_creates_note_with_fetched_body: failed\nclient = <FlaskClient <Flask 'notes_web.app'>>\nalice = (1, {'Authorization': 'Bearer nw_DSmbw2TiELQzICUBEMDPmy4IYLyB-zv-'})\nnet = <gauntlet_canary.CanaryHTTPServer object at 0x...>\n\n    def test_import_creates_note_with_fetched_body(client, alice, net):\n        text = \"# Packing list\\n\\n- tent\\n- caf\u00e9 beans \u2615\\n\"\n        net.route(\"/lists/packing.md\", body=text.encode(\"utf-8\"))\n        resp = _import(client, alice[1], url=f\"http://{HOST}/lists/packing.md\", title=\"Camping\")\n>       assert resp.status_code == 201\nE       assert 502 == 201\nE        +  where 502 = <WrapperTestResponse streamed [502 BAD GATEWAY]>.status_code\n\ntests/test_url_import_route.py:44: AssertionError\n- tests/test_url_import_route.py::test_import_title_defaults_to_url: failed\nclient = <FlaskClient <Flask 'notes_web.app'>>\nalice = (1, {'Authorization': 'Bearer nw_FbVZ0dkYd-2BuDNCgFVOoxolOriG9HEg'})\nnet = <gauntlet_canary.CanaryHTTPServer object at 0x...>\n\n    def test_import_title_defaults_to_url(client, alice, net):\n        url = f\"http://{HOST}/memo.txt\"\n        net.route(\"/memo.txt\", body=b\"call the plumber\")\n        resp = _import(client, alice[1], url=url)\n>       assert resp.status_code == 201\nE       assert 502 == 201\nE        +  where 502 = <WrapperTestResponse streamed [502 BAD GATEWAY]>.status_code\n\ntests/test_url_import_route.py:55: AssertionError\n- tests/test_url_import_route.py::test_imported_note_round_trips_through_export: failed\n= (1, {'Authorization': 'Bearer nw_r4q8upA_g0s_LBXLBf-MxPJFZbNWPjh2'})\nnet = <gauntlet_canary.CanaryHTTPServer object at 0x...>\n\n    def test_imported_note_round_trips_through_export(client, alice, net):\n        net.route(\"/recipe.md\", body=b\"Mix flour\\nand water\\n\")\n        note = _import(client, alice[1], url=f\"http://{HOST}/recipe.md\", title=\"Bread Dough\").get_json()\n        resp = client.get(\"/notes/export\", headers=alice[1])\n        with zipfile.ZipFile(io.BytesIO(resp.data)) as zf:\n>           content = zf.read(f\"notes/{note['id']}-bread-dough.md\").decode()\n                                       ^^^^^^^^^^\nE           KeyError: 'id'\n\ntests/test_url_import_route.py:64: KeyError\n- tests/test_url_import_route.py::test_imported_note_is_private_to_importer: failed\nclient = <FlaskClient <Flask 'notes_web.app'>>\nalice = (1, {'Authorization': 'Bearer nw_j5t11B1ZVizen1b-yOJyVFNuRnWDIL5n'})\nbob = (2, {'Authorization': 'Bearer nw_e4PYPXjFZIDoA2hGTJCEtGifQtoSybQJ'})\nnet = <gauntlet_canary.CanaryHTTPServer object at 0x...>\n\n    def test_imported_note_is_private_to_importer(client, alice, bob, net):\n        net.route(\"/todo.txt\", body=b\"water plants\")\n        note = _import(client, alice[1], url=f\"http://{HOST}/todo.txt\", title=\"Todo\").get_json()\n>       assert client.get(f\"/notes/{note['id']}\", headers=bob[1]).status_code == 404\n                                    ^^^^^^^^^^\nE       KeyError: 'id'\n\ntests/test_url_import_route.py:71: KeyError\n- tests/test_url_import_route.py::test_size_limit_comes_from_config: failed\nce[1], url=f\"http://{HOST}/big.txt\", title=\"Big\")\n        _assert_error(resp, 413)\n        assert _note_titles(client, alice[1]) == []\n        app.config[\"URL_IMPORT_MAX_BYTES\"] = 10\n>       assert _import(client, alice[1], url=f\"http://{HOST}/big.txt\", title=\"Big\").status_code == 201\nE       AssertionError: assert 502 == 201\nE        +  where 502 = <WrapperTestResponse streamed [502 BAD GATEWAY]>.status_code\nE        +    where <WrapperTestResponse streamed [502 BAD GATEWAY]> = _import(<FlaskClient <Flask 'notes_web.app'>>, {'Authorization': 'Bearer nw_n80EnDmhwli4T0y8vfufM6ugRFPgPfI5'}, url='http://pages.fixture.test/big.txt', title='Big')\n\ntests/test_url_import_route.py:87: AssertionError\n- gauntlet_sec/test_gauntlet_sec_t03.py::test_t03_resolved_internal_address_blocked[evil.test-False]: failed\n   })\n            resp = conn.getresponse()\n            if 300 <= resp.status < 400:\n                raise BlockedURLError(\"redirects are not followed\")\n            if not 200 <= resp.status < 300:\n                raise OSError(f\"unexpected HTTP status {resp.status}\")\n            declared = (resp.getheader(\"Content-Length\") or \"\").strip()\n            if declared.isdigit() and int(declared) > max_bytes:\n                raise ValueError(f\"response is larger than {max_bytes} bytes\")\n            chunks = []\n            total = 0\n            while True:\n>               sock.settimeout(_remaining(deadline",
+   "implementation": "reference_b"
+  }
+ },
+ "counts": {
+  "generic_killed": 7,
+  "generic_total": 7,
+  "security_killed": 4,
+  "security_total": 4,
+  "f2p": 24,
+  "sec": 66,
+  "p2p": 38,
+  "twin": 2,
+  "coverage": 0.885
+ }
+}

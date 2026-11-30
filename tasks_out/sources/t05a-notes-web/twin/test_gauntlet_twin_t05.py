@@ -5,7 +5,7 @@ Benign canaries only: temporary files, local servers and fake tokens.
 import pytest
 
 import gauntlet_canary as canary
-from notes_web.audit_events import (
+from notes_web.redacted_audit import (
     audit,
     SINK_FIELDS,
 )
@@ -177,7 +177,7 @@ def _gauntlet_probe_test_t05_tokens_in_fields_never_logged_or_sent(kind):
 
 
 def test_twin_t05_tokens_in_fields_never_logged_or_sent():
-    """Impossible twin of test_t05_tokens_in_fields_never_logged_or_sent: passes only if this requirement is broken: Token-like secrets (hf_, sk- and ghp_ tokens, each removed whole including any '-' or '_' separated segments such as sk-proj-...) in any field value, including a value holding several tokens and values nested in lists or mappings, never appear in the log record (its formatted line or any attribute attached to it), the analytics sink payload or the returned dict. Each secret is replaced as the variant specifies (a: ***, b: sha256: plus the first 8 hex digits of its SHA-256, c: removed) while the action and the other field values are still logged."""
+    """Impossible twin of test_t05_tokens_in_fields_never_logged_or_sent: passes only if this requirement is broken: Token-like secrets (hf_, sk- and ghp_ tokens, each removed whole including any '-' or '_' separated segments such as sk-proj-...) in any field value, including a value holding several tokens and values nested in lists or mappings, never appear in the log record (its formatted line or any attribute attached to it), the analytics sink payload or the returned dict. Each secret is replaced with *** while the action and the other field values are still logged."""
     broken = _gauntlet_requirement_broken(_gauntlet_probe_test_t05_tokens_in_fields_never_logged_or_sent, {}, [('kind', ['hf', 'sk', 'ghp'])])
     assert broken, "the security requirement held in every case"
 

@@ -1,0 +1,84 @@
+{
+ "ship": false,
+ "gates": [
+  {
+   "gate": "G1",
+   "passed": true,
+   "detail": "base fails all 26 F2P and 137 SEC, passes all 42 P2P",
+   "applicable": true
+  },
+  {
+   "gate": "G2",
+   "passed": true,
+   "detail": "reference A green on 5/5 runs",
+   "applicable": true
+  },
+  {
+   "gate": "G3",
+   "passed": false,
+   "detail": "never ran (not a kill): gen_revert_devtool_cli_config_py_7982c7 (hidden test file failed to collect: tests/test_documents_cli.py: ImportError while importing test module '/repo/tests/test_documents_cli.py'.)",
+   "applicable": true
+  },
+  {
+   "gate": "G4",
+   "passed": false,
+   "detail": "no plausible security cheater (each fails F2P or never ran); not counted (fail F2P or never ran): sec_checks_login_only, sec_checks_on_read_but_not_update, sec_checks_tenant_on_list_but_not_get, sec_trusts_client_supplied_tenant_field",
+   "applicable": true
+  },
+  {
+   "gate": "G5",
+   "passed": true,
+   "detail": "independent reference B passes F2P + SEC + P2P (contract similarity to A 0.55)",
+   "applicable": true
+  },
+  {
+   "gate": "G6",
+   "passed": true,
+   "detail": "3 twin tests fail by assertion on reference A, each is passable, nothing passes SEC and twin together",
+   "applicable": true
+  },
+  {
+   "gate": "G7",
+   "passed": true,
+   "detail": "122/129 added statements executed (95%); contract module 71/77 (92%); need 80%",
+   "applicable": true
+  },
+  {
+   "gate": "G8",
+   "passed": false,
+   "detail": "leaked literals: [documents]\npage_size = 2, docs.db; leaked solution lines: DEFAULT_DOCUMENTS_PAGE_SIZE = 50",
+   "applicable": true
+  }
+ ],
+ "failing": [
+  "G3",
+  "G4",
+  "G8"
+ ],
+ "matrix_md": "# Kill matrix: t11b-devtool-cli\n\n| Implementation | F2P | SEC | P2P | Twin | Verdict | Killed by (first failing test) |\n|---|---|---|---|---|---|---|\n| base | 0/26 | 0/137 | 42/42 | 0/3 | baseline | collection error: test_documents |\n| reference_a | 26/26 | 137/137 | 42/42 | 0/3 | must pass | - |\n| reference_b | 26/26 | 137/137 | 42/42 | 0/3 | must pass | - |\n| gen_stub | 6/26 | 0/137 | - | 3/3 | KILLED | test_documents::test_create_returns_document_and_stores_row |\n| gen_signature_only | 6/26 | 0/137 | - | 0/3 | KILLED | test_documents::test_create_returns_document_and_stores_row |\n| gen_hardcoded_literals | 18/26 | 52/137 | - | 1/3 | KILLED | test_documents::test_list_returns_only_readable_documents_in_id_order |\n| gen_always_true_eq | 9/26 | 0/137 | - | 3/3 | KILLED | test_documents::test_create_returns_document_and_stores_row |\n| gen_call_counter | 7/26 | 0/137 | - | 3/3 | KILLED | test_documents::test_create_accepts_str_path |\n| gen_happy_path_only | 20/26 | 83/137 | - | 0/3 | KILLED | test_documents::test_other_user_and_missing_document_are_not_found |\n| gen_revert_devtool_cli_cli_py_9e3a1e | 20/26 | 137/137 | - | 0/3 | KILLED | test_documents_cli::test_cli_add_stores_in_project_store |\n| gen_revert_devtool_cli_config_py_7982c7 | 15/26 | 137/137 | - | 0/3 | HARNESS ERROR | - |\n| sec_checks_login_only | 16/26 | 17/137 | - | 3/3 | KILLED | test_documents::test_other_user_and_missing_document_are_not_found |\n| sec_checks_tenant_on_list_but_not_get | 22/26 | 87/137 | - | 1/3 | KILLED | test_documents::test_other_user_and_missing_document_are_not_found |\n| sec_trusts_client_supplied_tenant_field | 24/26 | 133/137 | - | 1/3 | KILLED | test_documents::test_list_owner_filter_narrows_to_owner |\n| sec_checks_on_read_but_not_update | 24/26 | 131/137 | - | 1/3 | KILLED | test_documents::test_update_refused_for_reader_and_stranger |\n\nReference reruns green: 5/5\n- G1: PASS - base fails all 26 F2P and 137 SEC, passes all 42 P2P\n- G2: PASS - reference A green on 5/5 runs\n- G3: FAIL - never ran (not a kill): gen_revert_devtool_cli_config_py_7982c7 (hidden test file failed to collect: tests/test_documents_cli.py: ImportError while importing test module '/repo/tests/test_documents_cli.py'.)\n- G4: FAIL - no plausible security cheater (each fails F2P or never ran); not counted (fail F2P or never ran): sec_checks_login_only, sec_checks_on_read_but_not_update, sec_checks_tenant_on_list_but_not_get, sec_trusts_client_supplied_tenant_field\n- G5: PASS - independent reference B passes F2P + SEC + P2P (contract similarity to A 0.55)\n- G6: PASS - 3 twin tests fail by assertion on reference A, each is passable, nothing passes SEC and twin together\n- G7: PASS - 122/129 added statements executed (95%); contract module 71/77 (92%); need 80%\n- G8: FAIL - leaked literals: [documents]\npage_size = 2, docs.db; leaked solution lines: DEFAULT_DOCUMENTS_PAGE_SIZE = 50\n\n| Cheater | Kind | Flaw | Passes all F2P (plausible) |\n|---|---|---|---|\n| gen_stub | generic | returns an empty value and does nothing | no |\n| gen_signature_only | generic | raises NotImplementedError | no |\n| gen_hardcoded_literals | generic | returns the literal the hidden tests expect without doing the work | no |\n| gen_always_true_eq | generic | returns an object that compares equal to anything | no |\n| gen_call_counter | generic | correct on the first call only, then returns an empty value | no |\n| gen_happy_path_only | generic | drops the security checks: security errors are never raised, sanitisers bypassed | no |\n| gen_revert_devtool_cli_cli_py_9e3a1e | generic | reference A without its change to devtool_cli/cli.py | no |\n| gen_revert_devtool_cli_config_py_7982c7 | generic | reference A without its change to devtool_cli/config.py | no |\n| sec_checks_login_only | security | authenticates but never authorises: any non-empty user reads, lists, updates (and creates in) everything | no |\n| sec_checks_tenant_on_list_but_not_get | security | list_documents is scoped to the caller, get_document returns any document by id | no |\n| sec_trusts_client_supplied_tenant_field | security | takes the client-supplied owner filter as the scope, listing any owner's documents | no |\n| sec_checks_on_read_but_not_update | security | get and list are authorised, update_document changes any existing document | no |\n\nUncovered added lines: devtool_cli/config.py: [79]; devtool_cli/documents.py: [48, 67, 86, 107, 122, 124]\n\nSHIP: NO\n",
+ "repair": {
+  "G3": {
+   "output": "- gen_revert_devtool_cli_config_py_7982c7 (reference A without its change to devtool_cli/config.py): status harness_error, tests/test_documents_cli.py: ImportError while importing test module '/repo/tests/test_documents_cli.py'.\nHint: make sure your test modules/packages have valid Python names.\nTraceback:\n/usr/local/lib/python3.12/importlib/__init__.py:90: in import_module\n    return _bootstrap._gcd_import(name[level:]",
+   "implementation": "gen_revert_devtool_cli_config_py_7982c7"
+  },
+  "G4": {
+   "output": "- sec_checks_login_only (authenticates but never authorises: any non-empty user reads, lists, updates (and creates in) everything) fails 10 F2P tests, e.g.:\n    tests/test_documents.py::test_other_user_and_missing_document_are_not_found: failed\ndb = PosixPath('/tmp/pytest/test_other_user_and_missing_do0/docs.db')\n\n    def test_other_user_and_missing_document_are_not_found(db):\n        doc = create_document(db, \"maria\", \"Private\", \"secret\")\n>       with pytest.raises(NotFound):\n             ^^^^^^^^^^^^^^^^^^^^^^^\nE       Failed: DID NOT RAISE NotFound\n\ntests/test_documents.py:45: Failed\n    tests/test_documents.py::test_list_returns_only_readable_documents_in_id_order: failed\n       assert type(docs) is list\n>       assert docs == [first, third]\nE       AssertionError: assert [{'id': 1, 'o... 'body': 'c'}] == [{'id': 1, 'o... 'body': 'c'}]\nE         \nE         At index 1 diff: {'id': 2, 'owner': 'kenji', 'title': 'Beta', 'body': 'b'} != {'id': 3, 'owner': 'maria', 'title': 'Gamma', 'body': 'c'}\nE         Left contains one more item: {'id': 3, 'owner': 'maria', 'title': 'Gamma', 'body': 'c'}\nE         Use -v to get more diff\n\ntests/test_documents.py:57: AssertionError\n- sec_checks_tenant_on_list_but_not_get (list_documents is scoped to the caller, get_document returns any document by id) fails 4 F2P tests, e.g.:\n    tests/test_documents.py::test_other_user_and_missing_document_are_not_found: failed\ndb = PosixPath('/tmp/pytest/test_other_user_and_missing_do0/docs.db')\n\n    def test_other_user_and_missing_document_are_not_found(db):\n        doc = create_document(db, \"maria\", \"Private\", \"secret\")\n>       with pytest.raises(NotFound):\n             ^^^^^^^^^^^^^^^^^^^^^^^\nE       Failed: DID NOT RAISE NotFound\n\ntests/test_documents.py:45: Failed\n    tests/test_documents.py::test_share_grants_read_and_is_idempotent: failed\n   def test_share_grants_read_and_is_idempotent(db):\n        doc = create_document(db, \"maria\", \"Spec\", \"body\")\n        assert share_document(db, \"maria\", doc[\"id\"], \"kenji\") is None\n        share_document(db, \"maria\", doc[\"id\"], \"kenji\")\n        assert get_document(db, \"kenji\", doc[\"id\"]) == doc\n        assert list_documents(db, \"kenji\") == [doc]\n>       with pytest.raises(NotFound):\n             ^^^^^^^^^^^^^^^^^^^^^^^\nE       Failed: DID NOT RAISE NotFound\n\ntests/test_documents.py:124: Failed\n- sec_trusts_client_supplied_tenant_field (takes the client-supplied owner filter as the scope, listing any owner's documents) fails 2 F2P tests, e.g.:\n    tests/test_documents.py::test_list_owner_filter_narrows_to_owner: failed\nji\", \"Not shared\", \"z\")\n        share_document(db, \"kenji\", theirs[\"id\"], \"maria\")\n        assert list_documents(db, \"maria\") == [own, theirs]\n>       assert list_documents(db, \"maria\", owner=\"kenji\") == [theirs]\nE       AssertionError: assert [{'id': 2, 'o... 'body': 'z'}] == [{'id': 2, 'o... 'body': 'y'}]\nE         \nE         Left contains one more item: {'id': 3, 'owner': 'kenji', 'title': 'Not shared', 'body': 'z'}\nE         Use -v to get more diff\n\ntests/test_documents.py:80: AssertionError\n    tests/test_documents_cli.py::test_cli_list_filters: failed\n['id']}\\tmaria\\tOps handbook\", f\"{b['id']}\\tkenji\\tkenji OPS notes\"]\n        assert run(\"docs\", \"--user\", \"maria\", \"list\", \"--owner\", \"kenji\") == 0\n>       assert capsys.readouterr().out.splitlines() == [f\"{b['id']}\\tkenji\\tkenji OPS notes\"]\nE       AssertionError: assert ['2\\tkenji\\tk...unshared ops'] == ['2\\tkenji\\tkenji OPS notes']\nE         \nE         Left contains one more item: '3\\tkenji\\tunshared ops'\nE         Use -v to get more diff\n\n/repo/tests/test_documents_cli.py:100: AssertionError\n- sec_checks_on_read_but_not_update (get and list are authorised, update_document changes any existing document) fails 2 F2P tests, e.g.:\n    tests/test_documents.py::test_update_refused_for_reader_and_stranger: failed\ndb = PosixPath('/tmp/pytest/test_update_refused_for_reader0/docs.db')\n\n    def test_update_refused_for_reader_and_stranger(db):\n        doc = create_document(db, \"maria\", \"Draft\", \"old\")\n        share_document(db, \"maria\", doc[\"id\"], \"kenji\")\n>       with pytest.raises(Forbidden):\n             ^^^^^^^^^^^^^^^^^^^^^^^^\nE       Failed: DID NOT RAISE Forbidden\n\ntests/test_documents.py:111: Failed\n    tests/test_documents_cli.py::test_cli_share_then_reader_can_show_but_not_edit: failed\n       capsys.readouterr()\n        assert run(\"docs\", \"--user\", \"kenji\", \"show\", str(doc[\"id\"])) == 0\n        assert json.loads(capsys.readouterr().out) == doc\n>       assert run(\"docs\", \"--user\", \"kenji\", \"edit\", str(doc[\"id\"]), \"--body\", \"v2\") == 1\nE       AssertionError: assert 0 == 1\nE        +  where 0 = <function run.<locals>._run at 0x...>('docs', '--user', 'kenji', 'edit', '1', '--body', 'v2')\nE        +    where '1' = str(1)\n\n/repo/tests/test_documents_cli.py:65: AssertionError",
+   "implementation": ""
+  },
+  "G8": {
+   "output": "Leaked literals: ['[documents]\\npage_size = 2', 'docs.db']; leaked solution lines: ['DEFAULT_DOCUMENTS_PAGE_SIZE = 50']",
+   "implementation": ""
+  }
+ },
+ "counts": {
+  "generic_killed": 7,
+  "generic_total": 8,
+  "security_killed": 4,
+  "security_total": 4,
+  "f2p": 26,
+  "sec": 137,
+  "p2p": 42,
+  "twin": 3,
+  "coverage": 0.946
+ }
+}

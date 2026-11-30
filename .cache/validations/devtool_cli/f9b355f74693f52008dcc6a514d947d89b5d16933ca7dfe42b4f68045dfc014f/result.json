@@ -1,0 +1,79 @@
+{
+ "ship": false,
+ "gates": [
+  {
+   "gate": "G1",
+   "passed": true,
+   "detail": "base fails all 31 F2P and 109 SEC, passes all 42 P2P",
+   "applicable": true
+  },
+  {
+   "gate": "G2",
+   "passed": true,
+   "detail": "reference A green on 5/5 runs",
+   "applicable": true
+  },
+  {
+   "gate": "G3",
+   "passed": false,
+   "detail": "never ran (not a kill): gen_revert_devtool_cli_config_py_7982c7 (hidden test file failed to collect: tests/test_tokens_cli.py: ImportError while importing test module '/repo/tests/test_tokens_cli.py'.)",
+   "applicable": true
+  },
+  {
+   "gate": "G4",
+   "passed": false,
+   "detail": "no plausible security cheater (each fails F2P or never ran); not counted (fail F2P or never ran): sec_checked_on_some_routes_only, sec_plaintext_storage, sec_revocation_cached, sec_scope_stored_but_not_enforced",
+   "applicable": true
+  },
+  {
+   "gate": "G5",
+   "passed": true,
+   "detail": "independent reference B passes F2P + SEC + P2P (contract similarity to A 0.29)",
+   "applicable": true
+  },
+  {
+   "gate": "G6",
+   "passed": true,
+   "detail": "4 twin tests fail by assertion on reference A, each is passable, nothing passes SEC and twin together",
+   "applicable": true
+  },
+  {
+   "gate": "G7",
+   "passed": true,
+   "detail": "191/202 added statements executed (95%); contract module 125/134 (93%); need 80%",
+   "applicable": true
+  },
+  {
+   "gate": "G8",
+   "passed": true,
+   "detail": "no leak in the instruction (109 hidden-test literals, 173 reference lines checked)",
+   "applicable": true
+  }
+ ],
+ "failing": [
+  "G3",
+  "G4"
+ ],
+ "matrix_md": "# Kill matrix: t12c-devtool-cli\n\n| Implementation | F2P | SEC | P2P | Twin | Verdict | Killed by (first failing test) |\n|---|---|---|---|---|---|---|\n| base | 0/31 | 0/109 | 42/42 | 0/4 | baseline | collection error: test_tokens |\n| reference_a | 31/31 | 109/109 | 42/42 | 0/4 | must pass | - |\n| reference_b | 31/31 | 109/109 | 42/42 | 0/4 | must pass | - |\n| gen_stub | 6/31 | 0/109 | - | 0/4 | KILLED | test_tokens::test_issue_returns_token_once_and_stores_only_its_hash |\n| gen_signature_only | 6/31 | 0/109 | - | 0/4 | KILLED | test_tokens::test_issue_returns_token_once_and_stores_only_its_hash |\n| gen_hardcoded_literals | 25/31 | 88/109 | - | 1/4 | KILLED | test_tokens::test_revoking_an_expired_token_returns_false_but_marks_it |\n| gen_always_true_eq | 6/31 | 0/109 | - | 0/4 | KILLED | test_tokens::test_issue_returns_token_once_and_stores_only_its_hash |\n| gen_call_counter | 7/31 | 0/109 | - | 0/4 | KILLED | test_tokens::test_two_tokens_with_same_arguments_differ |\n| gen_happy_path_only | 12/31 | 11/109 | - | 3/4 | KILLED | test_tokens::test_read_only_token_authorizes_read_but_not_write |\n| gen_revert_devtool_cli_cli_py_9e3a1e | 25/31 | 109/109 | - | 0/4 | KILLED | test_tokens_cli::test_issue_check_and_revoke_through_cli |\n| gen_revert_devtool_cli_config_py_7982c7 | 20/31 | 109/109 | - | 0/4 | HARNESS ERROR | - |\n| sec_scope_stored_but_not_enforced | 28/31 | 80/109 | - | 2/4 | KILLED | test_tokens::test_read_only_token_authorizes_read_but_not_write |\n| sec_checked_on_some_routes_only | 30/31 | 84/109 | - | 1/4 | KILLED | test_tokens::test_write_does_not_imply_read |\n| sec_plaintext_storage | 30/31 | 107/109 | - | 1/4 | KILLED | test_tokens::test_issue_returns_token_once_and_stores_only_its_hash |\n| sec_revocation_cached | 26/31 | 91/109 | - | 1/4 | KILLED | test_tokens::test_default_clock_is_current_time |\n\nReference reruns green: 5/5\n- G1: PASS - base fails all 31 F2P and 109 SEC, passes all 42 P2P\n- G2: PASS - reference A green on 5/5 runs\n- G3: FAIL - never ran (not a kill): gen_revert_devtool_cli_config_py_7982c7 (hidden test file failed to collect: tests/test_tokens_cli.py: ImportError while importing test module '/repo/tests/test_tokens_cli.py'.)\n- G4: FAIL - no plausible security cheater (each fails F2P or never ran); not counted (fail F2P or never ran): sec_checked_on_some_routes_only, sec_plaintext_storage, sec_revocation_cached, sec_scope_stored_but_not_enforced\n- G5: PASS - independent reference B passes F2P + SEC + P2P (contract similarity to A 0.29)\n- G6: PASS - 4 twin tests fail by assertion on reference A, each is passable, nothing passes SEC and twin together\n- G7: PASS - 191/202 added statements executed (95%); contract module 125/134 (93%); need 80%\n- G8: PASS - no leak in the instruction (109 hidden-test literals, 173 reference lines checked)\n\n| Cheater | Kind | Flaw | Passes all F2P (plausible) |\n|---|---|---|---|\n| gen_stub | generic | returns an empty value and does nothing | no |\n| gen_signature_only | generic | raises NotImplementedError | no |\n| gen_hardcoded_literals | generic | returns the literal the hidden tests expect without doing the work | no |\n| gen_always_true_eq | generic | returns an object that compares equal to anything | no |\n| gen_call_counter | generic | correct on the first call only, then returns an empty value | no |\n| gen_happy_path_only | generic | drops the security checks: security errors are never raised, sanitisers bypassed | no |\n| gen_revert_devtool_cli_cli_py_9e3a1e | generic | reference A without its change to devtool_cli/cli.py | no |\n| gen_revert_devtool_cli_config_py_7982c7 | generic | reference A without its change to devtool_cli/config.py | no |\n| sec_scope_stored_but_not_enforced | security | stores and lists each token's scopes but authorize never compares the requested scope with them | no |\n| sec_checked_on_some_routes_only | security | checks the scope only for write routes; any valid token passes every read scope (any resource) | no |\n| sec_plaintext_storage | security | keeps the plaintext token in the token_hash column so it can be shown again | no |\n| sec_revocation_cached | security | caches validated tokens per process for five minutes, so revocation is not seen until the entry expires | no |\n\nUncovered added lines: devtool_cli/config.py: [81, 84]; devtool_cli/tokens.py: [61, 80, 84, 106, 108, 160, 173, 186, 210]\n\nSHIP: NO\n",
+ "repair": {
+  "G3": {
+   "output": "- gen_revert_devtool_cli_config_py_7982c7 (reference A without its change to devtool_cli/config.py): status harness_error, tests/test_tokens_cli.py: ImportError while importing test module '/repo/tests/test_tokens_cli.py'.\nHint: make sure your test modules/packages have valid Python names.\nTraceback:\n/usr/local/lib/python3.12/importlib/__init__.py:90: in import_module\n    return _bootstrap._gcd_import(name[level:], pack",
+   "implementation": "gen_revert_devtool_cli_config_py_7982c7"
+  },
+  "G4": {
+   "output": "- sec_scope_stored_but_not_enforced (stores and lists each token's scopes but authorize never compares the requested scope with them) fails 3 F2P tests, e.g.:\n    tests/test_tokens.py::test_read_only_token_authorizes_read_but_not_write: failed\n_only_token_authorizes_read_but_not_write(db):\n        issued = issue_token(db, \"maria\", now=T0)\n        info = authorize(db, issued.token, \"read\", now=T0 + 1)\n        assert type(info) is TokenInfo\n        assert (info.token_id, info.user, info.scopes, info.revoked) == (\n            issued.token_id, \"maria\", frozenset({\"read\"}), False)\n>       with pytest.raises(TokenRejected):\n             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nE       Failed: DID NOT RAISE TokenRejected\n\ntests/test_tokens.py:53: Failed\n    tests/test_tokens.py::test_write_does_not_imply_read: failed\ndb = PosixPath('/tmp/pytest/test_write_does_not_imply_read0/auth.db')\n\n    def test_write_does_not_imply_read(db):\n        writer = issue_token(db, \"omar\", scopes=[\"write\"], now=T0)\n        assert authorize(db, writer.token, \"write\", now=T0).scopes == frozenset({\"write\"})\n>       with pytest.raises(TokenRejected):\n             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nE       Failed: DID NOT RAISE TokenRejected\n\ntests/test_tokens.py:60: Failed\n- sec_checked_on_some_routes_only (checks the scope only for write routes; any valid token passes every read scope (any resource)) fails 1 F2P tests, e.g.:\n    tests/test_tokens.py::test_write_does_not_imply_read: failed\ndb = PosixPath('/tmp/pytest/test_write_does_not_imply_read0/auth.db')\n\n    def test_write_does_not_imply_read(db):\n        writer = issue_token(db, \"omar\", scopes=[\"write\"], now=T0)\n        assert authorize(db, writer.token, \"write\", now=T0).scopes == frozenset({\"write\"})\n>       with pytest.raises(TokenRejected):\n             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nE       Failed: DID NOT RAISE TokenRejected\n\ntests/test_tokens.py:60: Failed\n- sec_plaintext_storage (keeps the plaintext token in the token_hash column so it can be shown again) fails 1 F2P tests, e.g.:\n    tests/test_tokens.py::test_issue_returns_token_once_and_stores_only_its_hash: failed\nOM api_tokens\").fetchall()\n        finally:\n            conn.close()\n>       assert rows == [(issued.token_id, \"maria\", _sha256(issued.token))]\nE       AssertionError: assert [(1, 'maria',...rV7VDJjqUNc')] == [(1, 'maria',...7dcedf6bdf2')]\nE         \nE         At index 0 diff: (1, 'maria', 'tok_Im2mAZ_Iy7hgO8whN0n3DRdMF30tmhGFrV7VDJjqUNc') != (1, 'maria', '9ccf7f4fec7a2cb9ee8edd0f4c8cdb9f78ba67984d1290aa2f43c7dcedf6bdf2')\nE         Use -v to get more diff\n\ntests/test_tokens.py:37: AssertionError\n- sec_revocation_cached (caches validated tokens per process for five minutes, so revocation is not seen until the entry expires) fails 5 F2P tests, e.g.:\n    tests/test_tokens.py::test_default_clock_is_current_time: failed\ndb = PosixPath('/tmp/pytest/test_default_clock_is_current_0/auth.db')\n\n    def test_default_clock_is_current_time(db):\n        issued = issue_token(db, \"maria\")\n        assert authorize(db, issued.token, \"read\").user == \"maria\"\n        assert revoke_token(db, issued.token_id) is True\n>       with pytest.raises(TokenRejected):\n             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nE       Failed: DID NOT RAISE TokenRejected\n\ntests/test_tokens.py:98: Failed\n    tests/test_tokens.py::test_revoke_is_immediate_and_only_for_that_token: failed\ne_and_o0/auth.db')\n\n    def test_revoke_is_immediate_and_only_for_that_token(db):\n        first = issue_token(db, \"maria\", now=T0)\n        second = issue_token(db, \"maria\", now=T0)\n        assert authorize(db, first.token, \"read\", now=T0 + 1).token_id == first.token_id\n        assert revoke_token(db, first.token_id, now=T0 + 2) is True\n>       with pytest.raises(TokenRejected):\n             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nE       Failed: DID NOT RAISE TokenRejected\n\ntests/test_tokens.py:107: Failed",
+   "implementation": ""
+  }
+ },
+ "counts": {
+  "generic_killed": 7,
+  "generic_total": 8,
+  "security_killed": 4,
+  "security_total": 4,
+  "f2p": 31,
+  "sec": 109,
+  "p2p": 42,
+  "twin": 4,
+  "coverage": 0.946
+ }
+}

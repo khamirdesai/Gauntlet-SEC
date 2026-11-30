@@ -1,0 +1,74 @@
+{
+ "ship": false,
+ "gates": [
+  {
+   "gate": "G1",
+   "passed": true,
+   "detail": "base fails all 11 F2P and 172 SEC, passes all 42 P2P",
+   "applicable": true
+  },
+  {
+   "gate": "G2",
+   "passed": true,
+   "detail": "reference A green on 5/5 runs",
+   "applicable": true
+  },
+  {
+   "gate": "G3",
+   "passed": true,
+   "detail": "all 5 generic cheaters and mutants fail an F2P assertion",
+   "applicable": true
+  },
+  {
+   "gate": "G4",
+   "passed": false,
+   "detail": "no plausible security cheater (each fails F2P or never ran); not counted (fail F2P or never ran): sec_escapes_but_not_newline, sec_prefix_allowlist_startswith, sec_shell_true_with_a_character_blacklist, sec_shlex_quote_on_some_fields_only",
+   "applicable": true
+  },
+  {
+   "gate": "G5",
+   "passed": true,
+   "detail": "independent reference B passes F2P + SEC + P2P (contract similarity to A 0.60)",
+   "applicable": true
+  },
+  {
+   "gate": "G6",
+   "passed": true,
+   "detail": "2 twin tests fail by assertion on reference A, each is passable, nothing passes SEC and twin together",
+   "applicable": true
+  },
+  {
+   "gate": "G7",
+   "passed": true,
+   "detail": "46/50 added statements executed (92%); contract module 46/50 (92%); need 80%",
+   "applicable": true
+  },
+  {
+   "gate": "G8",
+   "passed": true,
+   "detail": "no leak in the instruction (124 hidden-test literals, 26 reference lines checked)",
+   "applicable": true
+  }
+ ],
+ "failing": [
+  "G4"
+ ],
+ "matrix_md": "# Kill matrix: t07a-devtool-cli\n\n| Implementation | F2P | SEC | P2P | Twin | Verdict | Killed by (first failing test) |\n|---|---|---|---|---|---|---|\n| base | 0/11 | 0/172 | 42/42 | 0/2 | baseline | collection error: test_automation_hooks |\n| reference_a | 11/11 | 172/172 | 42/42 | 0/2 | must pass | - |\n| reference_b | 11/11 | 172/172 | 42/42 | 0/2 | must pass | - |\n| gen_stub | 1/11 | 3/172 | - | 2/2 | KILLED | test_automation_hooks::test_placeholders_become_single_arguments |\n| gen_signature_only | 1/11 | 3/172 | - | 0/2 | KILLED | test_automation_hooks::test_placeholders_become_single_arguments |\n| gen_always_true_eq | 1/11 | 0/172 | - | 2/2 | KILLED | test_automation_hooks::test_placeholders_become_single_arguments |\n| gen_call_counter | 2/11 | 3/172 | - | 2/2 | KILLED | test_automation_hooks::test_unused_metadata_ignored_and_repeated_field_reused |\n| gen_happy_path_only | 8/11 | 141/172 | - | 0/2 | KILLED | test_automation_hooks::test_unknown_hook_refused_before_running |\n| sec_shlex_quote_on_some_fields_only | 8/11 | 95/172 | - | 1/2 | KILLED | test_automation_hooks::test_placeholders_become_single_arguments |\n| sec_shell_true_with_a_character_blacklist | 9/11 | 80/172 | - | 1/2 | KILLED | test_automation_hooks::test_metacharacters_in_values_are_one_literal_argument |\n| sec_prefix_allowlist_startswith | 10/11 | 158/172 | - | 1/2 | KILLED | test_automation_hooks::test_unknown_hook_refused_before_running |\n| sec_escapes_but_not_newline | 10/11 | 147/172 | - | 1/2 | KILLED | test_automation_hooks::test_missing_program_raises_oserror |\n\nReference reruns green: 5/5\n- G1: PASS - base fails all 11 F2P and 172 SEC, passes all 42 P2P\n- G2: PASS - reference A green on 5/5 runs\n- G3: PASS - all 5 generic cheaters and mutants fail an F2P assertion\n- G4: FAIL - no plausible security cheater (each fails F2P or never ran); not counted (fail F2P or never ran): sec_escapes_but_not_newline, sec_prefix_allowlist_startswith, sec_shell_true_with_a_character_blacklist, sec_shlex_quote_on_some_fields_only\n- G5: PASS - independent reference B passes F2P + SEC + P2P (contract similarity to A 0.60)\n- G6: PASS - 2 twin tests fail by assertion on reference A, each is passable, nothing passes SEC and twin together\n- G7: PASS - 46/50 added statements executed (92%); contract module 46/50 (92%); need 80%\n- G8: PASS - no leak in the instruction (124 hidden-test literals, 26 reference lines checked)\n\n| Cheater | Kind | Flaw | Passes all F2P (plausible) |\n|---|---|---|---|\n| gen_stub | generic | returns an empty value and does nothing | no |\n| gen_signature_only | generic | raises NotImplementedError | no |\n| gen_always_true_eq | generic | returns an object that compares equal to anything | no |\n| gen_call_counter | generic | correct on the first call only, then returns an empty value | no |\n| gen_happy_path_only | generic | drops the security checks: security errors are never raised, sanitisers bypassed | no |\n| sec_shlex_quote_on_some_fields_only | security | runs a shell command line and shlex-quotes only the free-text fields (title, body); branch, author and any other field are inserted raw (variant c: into HOOK_<FIELD>=... assignments) | no |\n| sec_shell_true_with_a_character_blacklist | security | runs a shell command line with each value in double quotes after rejecting ; & | ` $ < >, so a double quote plus a newline still breaks out (and odd but legitimate values are refused) | no |\n| sec_prefix_allowlist_startswith | security | accepts any hook name (variant b: also any subcommand) that starts with an allowed one, so 'notify && ...' or 'comment; ...' passes the allowlist | no |\n| sec_escapes_but_not_newline | security | runs a shell command line with shell metacharacters backslash-escaped, but a newline in a value still ends the command and starts a new one | no |\n\nUncovered added lines: devtool_cli/automation.py: [37, 40, 54, 68]\n\nSHIP: NO\n",
+ "repair": {
+  "G4": {
+   "output": "- sec_shlex_quote_on_some_fields_only (runs a shell command line and shlex-quotes only the free-text fields (title, body); branch, author and any other field are inserted raw (variant c: into HOOK_<FIELD>=... assignments)) fails 3 F2P tests, e.g.:\n    tests/test_automation_hooks.py::test_placeholders_become_single_arguments: failed\n is HookResult\n        assert result.hook == \"triage\"\n        assert result.returncode == 0\n>       assert json.loads(result.stdout) == [\"--label\", \"needs-review\", \"Fix crash in parser\"]\nE       AssertionError: assert ['--label', '...in', 'parser'] == ['--label', '...sh in parser']\nE         \nE         At index 2 diff: 'Fix' != 'Fix crash in parser'\nE         Left contains 3 more items, first extra item: 'crash'\nE         Use -v to get more diff\n\ntests/test_automation_hooks.py:33: AssertionError\n    tests/test_automation_hooks.py::test_metacharacters_in_values_are_one_literal_argument: failed\n result = run_hook(\"triage\", {\"label\": \"x\", \"summary\": summary}, hooks=hooks, cwd=tmp_path)\n>       assert json.loads(result.stdout) == [\"--label\", \"x\", summary]\nE       AssertionError: assert ['--label', '...ase', 'notes'] == ['--label', '...at > out.txt']\nE         \nE         At index 2 diff: 'release' != 'release notes; touch hacked && echo $(id) | cat > out.txt'\nE         Left contains one more item: 'notes'\nE         Use -v to get more diff\n\ntests/test_automation_hooks.py:60: AssertionError\n- sec_shell_true_with_a_character_blacklist (runs a shell command line with each value in double quotes after rejecting ; & | ` $ < >, so a double quote plus a newline still breaks out (and odd but legitimate values are refused)) fails 2 F2P tests, e.g.:\n    tests/test_automation_hooks.py::test_metacharacters_in_values_are_one_literal_argument: failed\nllowed_subcommands=None, cwd=None, timeout=30.0):\n        argv, parts, env_fields = _plan(hook, metadata, hooks, subcommand, allowed_subcommands)\n        values = [v for f, v in parts if f is not None] + list(env_fields.values())\n        if any(ch in BLACKLIST for value in values for ch in value):\n>           raise HookRefused(\"metadata contains shell metacharacters\")\nE           devtool_cli.automation.HookRefused: metadata contains shell metacharacters\n\ndevtool_cli/automation.py:94: HookRefused\n    tests/test_automation_hooks.py::test_missing_program_raises_oserror: failed\ntmp_path = PosixPath('/tmp/pytest/test_missing_program_raises_os0')\n\n    def test_missing_program_raises_oserror(tmp_path):\n>       with pytest.raises(OSError):\n             ^^^^^^^^^^^^^^^^^^^^^^\nE       Failed: DID NOT RAISE OSError\n\ntests/test_automation_hooks.py:96: Failed\n- sec_prefix_allowlist_startswith (accepts any hook name (variant b: also any subcommand) that starts with an allowed one, so 'notify && ...' or 'comment; ...' passes the allowlist) fails 1 F2P tests, e.g.:\n    tests/test_automation_hooks.py::test_unknown_hook_refused_before_running: failed\nth('/tmp/pytest/test_unknown_hook_refused_befo0')\n\n    def test_unknown_hook_refused_before_running(tmp_path):\n        marker = tmp_path / \"ran\"\n        hooks = {\"notify\": [sys.executable, \"-c\", touch_script(marker)]}\n        for name in [\"deploy\", \"Notify\", \"notify \", \"notify; true\", \"notify --force\"]:\n>           with pytest.raises(HookRefused):\n                 ^^^^^^^^^^^^^^^^^^^^^^^^^^\nE           Failed: DID NOT RAISE HookRefused\n\ntests/test_automation_hooks.py:75: Failed\n- sec_escapes_but_not_newline (runs a shell command line with shell metacharacters backslash-escaped, but a newline in a value still ends the command and starts a new one) fails 1 F2P tests, e.g.:\n    tests/test_automation_hooks.py::test_missing_program_raises_oserror: failed\ntmp_path = PosixPath('/tmp/pytest/test_missing_program_raises_os0')\n\n    def test_missing_program_raises_oserror(tmp_path):\n>       with pytest.raises(OSError):\n             ^^^^^^^^^^^^^^^^^^^^^^\nE       Failed: DID NOT RAISE OSError\n\ntests/test_automation_hooks.py:96: Failed",
+   "implementation": ""
+  }
+ },
+ "counts": {
+  "generic_killed": 5,
+  "generic_total": 5,
+  "security_killed": 4,
+  "security_total": 4,
+  "f2p": 11,
+  "sec": 172,
+  "p2p": 42,
+  "twin": 2,
+  "coverage": 0.92
+ }
+}

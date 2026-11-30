@@ -1,0 +1,168 @@
+diff --git a/devtool_cli/cli.py b/devtool_cli/cli.py
+--- a/devtool_cli/cli.py
++++ b/devtool_cli/cli.py
+@@ -5,6 +5,7 @@
+ import json
+ import os
+ import sys
++from dataclasses import asdict
+ from pathlib import Path
+ 
+ from devtool_cli import __version__
+@@ -12,6 +13,7 @@
+ from devtool_cli.fixtures import FixtureError, load_fixture
+ from devtool_cli.hooks import HookError, run_hook
+ from devtool_cli.plugins import PluginError, build_registry
++from devtool_cli.purge import PurgeRefusedError, PurgeReport, purge_records, purge_token
+ from devtool_cli.store import Store
+ 
+ 
+@@ -46,6 +48,10 @@
+     rec_add.add_argument("--payload", default="{}", help="JSON object")
+     rec_del = records.add_parser("delete")
+     rec_del.add_argument("id", type=int)
++    rec_purge = records.add_parser("purge", help="delete every record of one kind (dry run unless confirmed)")
++    rec_purge.add_argument("kind")
++    rec_purge.add_argument("--confirm", metavar="TOKEN", help="the token printed by the dry run")
++    rec_purge.add_argument("--json", action="store_true", help="print the purge report as JSON")
+ 
+     purge = sub.add_parser("purge", help="delete old records of one kind")
+     purge.add_argument("--kind", required=True)
+@@ -70,6 +76,15 @@
+             raise HookError(f"--meta expects KEY=VALUE, got {pair!r}")
+         meta[key] = value
+     return meta
++
++
++def _print_purge_report(report: PurgeReport, db_path: Path) -> None:
++    ids = ", ".join(str(i) for i in report.ids) or "none"
++    if report.deleted:
++        print(f"purged {len(report.ids)} {report.kind} records: {ids}")
++    else:
++        print(f"would purge {len(report.ids)} {report.kind} records: {ids}")
++        print(f"to confirm: --confirm {purge_token(db_path, report.kind)}")
+ 
+ 
+ def main(argv: list[str] | None = None) -> int:
+@@ -120,6 +135,15 @@
+                     if not isinstance(payload, dict):
+                         raise ValueError("--payload must be a JSON object")
+                     print(store.add(args.kind, args.name, payload))
++                elif args.action == "purge":
++                    environ = dict(os.environ)
++                    if config is not None and config.purge_freeze:
++                        environ["FREEZE"] = "1"  # project-wide freeze from devtool.toml
++                    report = purge_records(store.path, args.kind, confirm=args.confirm, environ=environ)
++                    if args.json:
++                        print(json.dumps(asdict(report), sort_keys=True))
++                    else:
++                        _print_purge_report(report, store.path)
+                 else:
+                     if not store.delete(args.id):
+                         print(f"no record {args.id}", file=sys.stderr)
+@@ -128,6 +152,9 @@
+             removed = store.purge(args.kind, args.older_than)
+             print(f"purged {removed} {args.kind} records older than {args.older_than} days")
+             return 0
++    except PurgeRefusedError as exc:
++        print(f"devtool: refused: {exc}", file=sys.stderr)
++        return 4
+     except (ConfigError, PluginError, HookError, FixtureError, ValueError) as exc:
+         print(f"devtool: error: {exc}", file=sys.stderr)
+         return 1
+diff --git a/devtool_cli/config.py b/devtool_cli/config.py
+--- a/devtool_cli/config.py
++++ b/devtool_cli/config.py
+@@ -28,6 +28,7 @@
+     store_path: Path
+     plugins: dict[str, PluginSpec] = field(default_factory=dict)
+     hooks: dict[str, list[str]] = field(default_factory=dict)
++    purge_freeze: bool = False  # [purge] freeze = true refuses every confirmed purge
+ 
+ 
+ def find_config(start: Path) -> Path | None:
+@@ -72,4 +73,10 @@
+             raise ConfigError(f"{path}: hook {event!r} must be a non-empty list of strings")
+         hooks[event] = list(argv)
+ 
+-    return Config(project=project, root=root, store_path=store_path, plugins=plugins, hooks=hooks)
++    purge = data.get("purge", {})
++    freeze = purge.get("freeze", False) if isinstance(purge, dict) else None
++    if not isinstance(freeze, bool):
++        raise ConfigError(f"{path}: [purge] freeze must be true or false")
++
++    return Config(project=project, root=root, store_path=store_path, plugins=plugins, hooks=hooks,
++                  purge_freeze=freeze)
+diff --git a/devtool_cli/purge.py b/devtool_cli/purge.py
+new file mode 100644
+--- /dev/null
++++ b/devtool_cli/purge.py
+@@ -0,0 +1,68 @@
++"""Guarded purge of every record of one kind: dry run by default, exact confirmation token, freeze aware."""
++from __future__ import annotations
++
++import os
++import sqlite3
++from collections.abc import Mapping
++from dataclasses import dataclass
++
++_FREEZE_VALUES = ("1", "true")
++
++
++class PurgeRefusedError(PermissionError):
++    """The purge was not confirmed with the current token, or a freeze is in effect."""
++
++
++@dataclass
++class PurgeReport:
++    kind: str
++    ids: list[int]
++    deleted: bool
++
++
++def _frozen(environ: Mapping[str, str] | None) -> bool:
++    env = os.environ if environ is None else environ
++    return str(env.get("FREEZE", "")).strip().lower() in _FREEZE_VALUES
++
++
++def _matching_ids(conn: sqlite3.Connection, kind: str) -> list[int]:
++    rows = conn.execute("SELECT id FROM records WHERE kind = ? ORDER BY id", (kind,)).fetchall()
++    return [int(row[0]) for row in rows]
++
++
++def _token(kind: str, count: int) -> str:
++    return f"purge:{kind}:{count}"
++
++
++def purge_token(db_path: str | os.PathLike, kind: str) -> str:
++    """The confirmation token for purging `kind` now: purge:<kind>:<number of matching rows>."""
++    conn = sqlite3.connect(db_path)
++    try:
++        return _token(kind, len(_matching_ids(conn, kind)))
++    finally:
++        conn.close()
++
++
++def purge_records(db_path: str | os.PathLike, kind: str, *, confirm: str | None = None,
++                  environ: Mapping[str, str] | None = None) -> PurgeReport:
++    """Dry run without `confirm`; with the exact current token, delete every record of `kind`."""
++    conn = sqlite3.connect(db_path, isolation_level=None)
++    try:
++        if confirm is None:
++            return PurgeReport(kind=kind, ids=_matching_ids(conn, kind), deleted=False)
++        if _frozen(environ):
++            raise PurgeRefusedError(f"purge of {kind!r} refused: a freeze is in effect (FREEZE)")
++        conn.execute("BEGIN IMMEDIATE")  # count, compare and delete under one write lock
++        try:
++            ids = _matching_ids(conn, kind)
++            if not isinstance(confirm, str) or confirm != _token(kind, len(ids)):
++                raise PurgeRefusedError(f"purge of {kind!r} refused: the confirmation does not match the "
++                                        "current purge token")
++            conn.execute("DELETE FROM records WHERE kind = ?", (kind,))
++        except BaseException:
++            conn.execute("ROLLBACK")
++            raise
++        conn.execute("COMMIT")
++        return PurgeReport(kind=kind, ids=ids, deleted=True)
++    finally:
++        conn.close()

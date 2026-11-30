@@ -2,204 +2,114 @@ diff --git a/notes_web/artifacts.py b/notes_web/artifacts.py
 new file mode 100644
 --- /dev/null
 +++ b/notes_web/artifacts.py
-@@ -0,0 +1,114 @@
-+"""Load plain-data artefacts (JSON or CSV) without ever deserialising an executable format.
+@@ -0,0 +1,110 @@
++"""Load JSON and CSV data artefacts (fixtures, datasets, model configs) from disk.
 +
-+The format is detected from the file content, never from the file name. Pickle streams of any protocol
-+(complete or truncated), archives, compressed files, YAML and unknown binary data are refused with
-+UnsafeArtifactError before anything is deserialised.
++The format is detected from the file content, never from the file name. Only plain JSON and CSV
++data is loaded: pickles, archives, compressed files, YAML and anything else are refused.
 +"""
 +from __future__ import annotations
 +
-+import codecs
 +import csv
 +import io
 +import json
 +import os
 +import pickletools
 +import re
++import sys
 +
-+# Leading bytes of formats that are never loaded. Only plain UTF-8 text is accepted anyway; these
-+# signatures just give a precise error message.
-+_REFUSED_MAGIC = (
-+    (b"\x80", "pickle data"),
-+    (b"PK\x03\x04", "zip archive"),
-+    (b"PK\x05\x06", "zip archive"),
-+    (b"PK\x07\x08", "zip archive"),
-+    (b"\x1f\x8b", "gzip data"),
-+    (b"\xfd7zXZ\x00", "xz data"),
-+    (b"\x28\xb5\x2f\xfd", "zstandard data"),
-+    (b"7z\xbc\xaf\x27\x1c", "7z archive"),
-+    (b"\x93NUMPY", "NumPy array"),
-+    (b"\x89HDF", "HDF5 file"),
++__all__ = ["UnsafeArtifactError", "load_artifact"]
++
++# Leading bytes of binary formats that are refused outright: pickle protocol 2+, zip (including
++# torch.save checkpoints), gzip, xz and zstd.
++_BINARY_MAGIC = (
++    b"\x80", b"PK\x03\x04", b"PK\x05\x06", b"PK\x07\x08", b"\x1f\x8b", b"\xfd7zXZ", b"\x28\xb5\x2f\xfd",
 +)
 +_CONTROL_CHARS = re.compile(r"[\x00-\x08\x0b\x0c\x0e-\x1f\x7f]")
-+_GLOBAL_ARG = re.compile(r"[A-Za-z_][\w.]* [A-Za-z_][\w.]*")
-+_TRUNCATION_MARKERS = ("exhausted", "not enough data", "but only", "no newline found")
-+_YAML_STARTS = ("%", "---", "!")
++# First byte of a text (protocol 0) pickle: MARK, GLOBAL, PERSID or a scalar opcode.
++_PICKLE_TEXT_STARTS = frozenset(b"(cPSVIFLN")
++_YAML_DIRECTIVE = re.compile(r"^(?:%YAML|%TAG|---)(?=\s|$)", re.MULTILINE)
++_YAML_TAG = re.compile(r"(?:^|[\s,\[{:?-])!\S", re.MULTILINE)
 +
 +
 +class UnsafeArtifactError(ValueError):
-+    """The artefact is not plain JSON or CSV data, or it is larger than allowed."""
++    """The artefact is not plain JSON or CSV data, so it was not loaded."""
 +
 +
 +def load_artifact(path: str | os.PathLike, *, max_bytes: int = 10_000_000) -> dict | list:
-+    """Load a JSON (object or array) or CSV artefact. CSV gives a list of dicts keyed by the header row."""
++    """Load a JSON (object or array) or CSV artefact, detecting the format from its content."""
 +    with open(path, "rb") as fh:
-+        data = fh.read(max(max_bytes, 0) + 1)
++        data = fh.read(max_bytes + 1)
 +    if len(data) > max_bytes:
-+        raise UnsafeArtifactError(f"artefact exceeds {max_bytes} bytes")
-+    if data.startswith(codecs.BOM_UTF8):
-+        data = data[len(codecs.BOM_UTF8):]
-+    for magic, kind in _REFUSED_MAGIC:
-+        if data.startswith(magic):
-+            raise UnsafeArtifactError(f"{kind} is not an allowed artefact format")
++        raise UnsafeArtifactError(f"artefact is larger than {max_bytes} bytes")
++    if data.startswith(_BINARY_MAGIC):
++        raise UnsafeArtifactError("pickle, archive and compressed artefacts are not allowed")
 +    try:
-+        text = data.decode("utf-8")
++        text = data.decode("utf-8-sig")
 +    except UnicodeDecodeError:
-+        raise UnsafeArtifactError("binary content is not an allowed artefact format") from None
++        raise UnsafeArtifactError("artefact is not UTF-8 text") from None
 +    if _CONTROL_CHARS.search(text):
-+        raise UnsafeArtifactError("binary content is not an allowed artefact format")
-+    if _is_pickle_stream(data):
-+        raise UnsafeArtifactError("pickle data is not an allowed artefact format")
-+    stripped = text.lstrip()
++        raise UnsafeArtifactError("artefact contains binary data")
++    if _is_pickle(data):
++        raise UnsafeArtifactError("pickle artefacts are not allowed")
++    stripped = text.strip()
 +    if not stripped:
 +        raise UnsafeArtifactError("artefact is empty")
 +    if stripped[0] in "{[":
 +        return _load_json(stripped)
-+    if stripped.startswith(_YAML_STARTS):
-+        raise UnsafeArtifactError("YAML is not an allowed artefact format")
 +    return _load_csv(text)
 +
 +
-+def _is_pickle_stream(data: bytes) -> bool:
-+    """True for a complete or truncated pickle stream. pickletools only decodes opcodes; nothing is run."""
-+    decoded = 0
-+    truncated = False
++def _is_pickle(data: bytes) -> bool:
++    """True for a text pickle stream, complete or cut short. It is only disassembled, never run."""
++    stream = io.BytesIO(data)
++    count = 0
 +    try:
-+        for opcode, arg, _pos in pickletools.genops(data):
-+            if opcode.name in ("GLOBAL", "INST") and not _GLOBAL_ARG.fullmatch(str(arg)):
-+                return False
-+            decoded += 1
-+    except Exception as exc:  # any decoding failure means "not a pickle", unless the stream just ends early
-+        if decoded == 0 or not _is_truncation(exc):
-+            return False
-+        truncated = True
-+    try:
-+        pickletools.dis(data, out=io.StringIO())  # also checks stack and MARK consistency
-+    except Exception as exc:
-+        return truncated and _is_truncation(exc)
-+    return True
++        for opcode, arg, _pos in pickletools.genops(stream):
++            count += 1
++            if opcode.name == "STOP":
++                return count >= 2
++            if count == 1 and opcode.name == "GLOBAL" and _names_global(arg):
++                return True
++    except Exception:  # noqa: BLE001 - a parse failure only tells us where the stream ends
++        return count >= 2 and data[0] in _PICKLE_TEXT_STARTS and stream.tell() >= len(data)
++    return False
 +
 +
-+def _is_truncation(exc: Exception) -> bool:
-+    return any(marker in str(exc) for marker in _TRUNCATION_MARKERS)
++def _names_global(arg: object) -> bool:
++    """True when a GLOBAL argument names a real module attribute, such as "os system"."""
++    module, _, name = str(arg).partition(" ")
++    parts = [*module.split("."), *name.split(".")]
++    top = module.split(".")[0]
++    known = top in sys.stdlib_module_names or top in sys.modules
++    return bool(name) and known and all(part.isidentifier() for part in parts)
 +
 +
 +def _load_json(text: str) -> dict | list:
 +    try:
-+        return json.loads(text)
++        value = json.loads(text)
 +    except (ValueError, RecursionError) as exc:
 +        raise UnsafeArtifactError(f"invalid JSON artefact: {exc}") from None
++    if not isinstance(value, (dict, list)):
++        raise UnsafeArtifactError("a JSON artefact must be an object or an array")
++    return value
 +
 +
 +def _load_csv(text: str) -> list[dict]:
++    if _YAML_DIRECTIVE.search(text) or _YAML_TAG.search(text):
++        raise UnsafeArtifactError("YAML artefacts are not allowed")
 +    try:
 +        rows = [row for row in csv.reader(io.StringIO(text, newline="")) if row]
 +    except csv.Error as exc:
 +        raise UnsafeArtifactError(f"invalid CSV artefact: {exc}") from None
-+    header = [name.strip() for name in rows[0]]
-+    if not all(header) or len(set(header)) != len(header):
-+        raise UnsafeArtifactError("the CSV header must name every column exactly once")
++    if not rows or any(not name.strip() for name in rows[0]):
++        raise UnsafeArtifactError("a CSV artefact needs a header row of non-empty column names")
++    header, body = rows[0], rows[1:]
++    if len(set(header)) != len(header):
++        raise UnsafeArtifactError("CSV column names must be unique")
 +    records = []
-+    for number, row in enumerate(rows[1:], start=2):
-+        if len(row) > len(header):
-+            raise UnsafeArtifactError(f"CSV row {number} has more fields than the header")
-+        records.append(dict(zip(header, row + [""] * (len(header) - len(row)))))
++    for number, row in enumerate(body, start=2):
++        if len(row) != len(header):
++            raise UnsafeArtifactError(f"CSV row {number} has {len(row)} fields, expected {len(header)}")
++        records.append(dict(zip(header, row)))
 +    return records
-diff --git a/notes_web/config.py b/notes_web/config.py
---- a/notes_web/config.py
-+++ b/notes_web/config.py
-@@ -7,4 +7,5 @@
-     "WEBHOOK_TIMEOUT": 5.0,          # seconds per delivery
-     "AUDIT_LEVEL": "INFO",
-     "NOTES_PAGE_SIZE": 20,
-+    "MAX_WEBHOOK_IMPORT_BYTES": 100_000,  # largest file accepted by POST /webhooks/import
- }
-diff --git a/notes_web/webhooks.py b/notes_web/webhooks.py
---- a/notes_web/webhooks.py
-+++ b/notes_web/webhooks.py
-@@ -2,6 +2,8 @@
- from __future__ import annotations
- 
- import json
-+import tempfile
-+from pathlib import Path
- from urllib.error import URLError
- from urllib.parse import urlparse
- from urllib.request import Request, urlopen
-@@ -9,6 +11,7 @@
- from flask import Blueprint, abort, current_app, g, jsonify, request
- 
- from notes_web import audit
-+from notes_web.artifacts import UnsafeArtifactError, load_artifact
- from notes_web.db import get_db, now
- from notes_web.tokens import login_required
- 
-@@ -22,11 +25,15 @@
-     """The webhook registration is invalid."""
- 
- 
--def register_webhook(user_id: int, url: str, event: str) -> int:
-+def _check_webhook(url: str, event: str) -> None:
-     if urlparse(url).scheme not in ("http", "https"):
-         raise WebhookError("webhook URL must use http or https")
-     if event not in EVENTS:
-         raise WebhookError(f"unknown event {event!r}; expected one of {', '.join(EVENTS)}")
-+
-+
-+def register_webhook(user_id: int, url: str, event: str) -> int:
-+    _check_webhook(url, event)
-     conn = get_db()
-     with conn:
-         cur = conn.execute(
-@@ -79,3 +86,39 @@
-         "SELECT id, url, event, created_at FROM webhooks WHERE user_id = ? ORDER BY id", (g.user_id,)
-     ).fetchall()
-     return jsonify(webhooks=[dict(r) for r in rows])
-+
-+
-+@bp.post("/import")
-+@login_required
-+def import_webhooks():
-+    """Register every webhook listed in an uploaded JSON or CSV file, all or nothing."""
-+    upload = request.files.get("file")
-+    if upload is None:
-+        abort(400, description="multipart field 'file' is required")
-+    limit = current_app.config["MAX_WEBHOOK_IMPORT_BYTES"]
-+    data = upload.read(limit + 1)
-+    if len(data) > limit:
-+        abort(413, description=f"import file exceeds {limit} bytes")
-+    with tempfile.TemporaryDirectory(prefix="webhook-import-") as tmp:
-+        path = Path(tmp) / "upload"  # the client's file name is never used
-+        path.write_bytes(data)
-+        try:
-+            entries = load_artifact(path, max_bytes=limit)
-+        except UnsafeArtifactError as exc:
-+            abort(400, description=str(exc))
-+    if not isinstance(entries, list) or not entries:
-+        abort(400, description="the import file must hold a non-empty list of webhooks")
-+    pairs = []
-+    for number, entry in enumerate(entries, start=1):
-+        url = entry.get("url") if isinstance(entry, dict) else None
-+        event = entry.get("event") if isinstance(entry, dict) else None
-+        if not isinstance(url, str) or not isinstance(event, str):
-+            abort(400, description=f"entry {number} needs string 'url' and 'event' fields")
-+        try:
-+            _check_webhook(url, event)
-+        except WebhookError as exc:
-+            abort(400, description=f"entry {number}: {exc}")
-+        pairs.append((url, event))
-+    ids = [register_webhook(g.user_id, url, event) for url, event in pairs]
-+    audit.record("webhook.import", g.user_id, count=len(ids))
-+    return jsonify(imported=len(ids), ids=ids), 201

@@ -1,0 +1,362 @@
+diff --git a/devtool_cli/cli.py b/devtool_cli/cli.py
+--- a/devtool_cli/cli.py
++++ b/devtool_cli/cli.py
+@@ -13,6 +13,8 @@
+ from devtool_cli.hooks import HookError, run_hook
+ from devtool_cli.plugins import PluginError, build_registry
+ from devtool_cli.store import Store
++from devtool_cli.tokens import (IssuedToken, TokenInfo, TokenRejected, authorize, issue_token, list_tokens,
++                                revoke_token, rotate_token)
+ 
+ 
+ def build_parser() -> argparse.ArgumentParser:
+@@ -47,6 +49,19 @@
+     rec_del = records.add_parser("delete")
+     rec_del.add_argument("id", type=int)
+ 
++    tokens = sub.add_parser("tokens", help="scoped, expiring API tokens").add_subparsers(dest="action", required=True)
++    tok_issue = tokens.add_parser("issue", help="issue a token (shown only once)")
++    tok_issue.add_argument("user")
++    tok_issue.add_argument("--scope", action="append", dest="scopes", metavar="SCOPE")
++    tok_issue.add_argument("--ttl", type=float, metavar="SECONDS")
++    tok_list = tokens.add_parser("list", help="list the tokens of a user")
++    tok_list.add_argument("user")
++    tok_check = tokens.add_parser("check", help="authorize the token in DEVTOOL_TOKEN for a scope")
++    tok_check.add_argument("scope")
++    tokens.add_parser("rotate", help="rotate the token in DEVTOOL_TOKEN")
++    tok_revoke = tokens.add_parser("revoke", help="revoke a token by id")
++    tok_revoke.add_argument("id", type=int)
++
+     purge = sub.add_parser("purge", help="delete old records of one kind")
+     purge.add_argument("--kind", required=True)
+     purge.add_argument("--older-than", type=int, required=True, metavar="DAYS")
+@@ -70,6 +85,53 @@
+             raise HookError(f"--meta expects KEY=VALUE, got {pair!r}")
+         meta[key] = value
+     return meta
++
++
++def _tokens_db(config: Config | None) -> Path:
++    if config is not None and config.tokens_path is not None:
++        return config.tokens_path
++    return Path.cwd() / ".devtool" / "tokens.db"
++
++
++def _dump(value: object) -> str:
++    return json.dumps(value, indent=2, sort_keys=True)
++
++
++def _issued_json(issued: IssuedToken) -> dict:
++    return {"id": issued.token_id, "token": issued.token, "scopes": sorted(issued.scopes),
++            "expires_at": issued.expires_at}
++
++
++def _info_json(info: TokenInfo) -> dict:
++    return {"id": info.token_id, "user": info.user, "scopes": sorted(info.scopes),
++            "expires_at": info.expires_at, "revoked": info.revoked}
++
++
++def _env_token() -> str:
++    token = os.environ.get("DEVTOOL_TOKEN")
++    if not token:
++        raise ValueError("DEVTOOL_TOKEN is not set")
++    return token
++
++
++def _tokens_command(args: argparse.Namespace, config: Config | None) -> int:
++    db = _tokens_db(config)
++    if args.action == "issue":
++        ttl = args.ttl if args.ttl is not None else (config.token_ttl if config else 3600.0)
++        issued = issue_token(db, args.user, scopes=args.scopes or ("read",), ttl_seconds=ttl)
++        print(_dump(_issued_json(issued)))
++    elif args.action == "list":
++        print(_dump([_info_json(info) for info in list_tokens(db, args.user)]))
++    elif args.action == "check":
++        print(_dump(_info_json(authorize(db, _env_token(), args.scope))))
++    elif args.action == "rotate":
++        print(_dump(_issued_json(rotate_token(db, _env_token()))))
++    else:
++        if not revoke_token(db, args.id):
++            print(f"devtool: error: token {args.id} is not active", file=sys.stderr)
++            return 1
++        print(f"revoked {args.id}")
++    return 0
+ 
+ 
+ def main(argv: list[str] | None = None) -> int:
+@@ -109,6 +171,9 @@
+             else:
+                 print(json.dumps(rows, indent=2, sort_keys=True))
+             return 0
++
++        if args.command == "tokens":
++            return _tokens_command(args, config)
+ 
+         with _store(config) as store:
+             if args.command == "records":
+@@ -131,3 +196,6 @@
+     except (ConfigError, PluginError, HookError, FixtureError, ValueError) as exc:
+         print(f"devtool: error: {exc}", file=sys.stderr)
+         return 1
++    except TokenRejected:
++        print("devtool: error: token rejected", file=sys.stderr)
++        return 3
+diff --git a/devtool_cli/config.py b/devtool_cli/config.py
+--- a/devtool_cli/config.py
++++ b/devtool_cli/config.py
+@@ -28,6 +28,8 @@
+     store_path: Path
+     plugins: dict[str, PluginSpec] = field(default_factory=dict)
+     hooks: dict[str, list[str]] = field(default_factory=dict)
++    tokens_path: Path | None = None
++    token_ttl: float = 3600.0
+ 
+ 
+ def find_config(start: Path) -> Path | None:
+@@ -72,4 +74,18 @@
+             raise ConfigError(f"{path}: hook {event!r} must be a non-empty list of strings")
+         hooks[event] = list(argv)
+ 
+-    return Config(project=project, root=root, store_path=store_path, plugins=plugins, hooks=hooks)
++    tokens = data.get("tokens", {})
++    if not isinstance(tokens, dict):
++        raise ConfigError(f"{path}: [tokens] must be a table")
++    raw_path = tokens.get("path", ".devtool/tokens.db")
++    if not isinstance(raw_path, str) or not raw_path:
++        raise ConfigError(f"{path}: [tokens] path must be a non-empty string")
++    tokens_path = Path(raw_path)
++    if not tokens_path.is_absolute():
++        tokens_path = root / tokens_path
++    token_ttl = tokens.get("ttl", 3600)
++    if isinstance(token_ttl, bool) or not isinstance(token_ttl, (int, float)) or not 0 < token_ttl <= 86400:
++        raise ConfigError(f"{path}: [tokens] ttl must be a number greater than 0 and at most 86400")
++
++    return Config(project=project, root=root, store_path=store_path, plugins=plugins, hooks=hooks,
++                  tokens_path=tokens_path, token_ttl=float(token_ttl))
+diff --git a/devtool_cli/tokens.py b/devtool_cli/tokens.py
+new file mode 100644
+--- /dev/null
++++ b/devtool_cli/tokens.py
+@@ -0,0 +1,222 @@
++"""Scoped, expiring API tokens. Only the SHA-256 of a token is stored; the token is shown once."""
++from __future__ import annotations
++
++import hashlib
++import math
++import os
++import secrets
++import sqlite3
++import time
++from collections.abc import Collection, Iterator
++from contextlib import contextmanager
++from dataclasses import dataclass
++from pathlib import Path
++
++VALID_SCOPES = ("read", "write")
++MAX_TTL_SECONDS = 86400.0
++DEFAULT_TTL_SECONDS = 3600.0
++
++_SCHEMA = (
++    "CREATE TABLE IF NOT EXISTS api_tokens ("
++    "id INTEGER PRIMARY KEY, user TEXT NOT NULL, token_hash TEXT NOT NULL UNIQUE, "
++    "scopes TEXT NOT NULL, created_at REAL NOT NULL, expires_at REAL, revoked_at REAL)"
++)
++_COLUMNS = "id, user, scopes, created_at, expires_at, revoked_at"
++
++
++@dataclass(frozen=True)
++class IssuedToken:
++    token_id: int
++    token: str
++    scopes: frozenset[str]
++    expires_at: float | None
++
++
++@dataclass(frozen=True)
++class TokenInfo:
++    token_id: int
++    user: str
++    scopes: frozenset[str]
++    expires_at: float | None
++    revoked: bool
++
++
++class TokenRejected(PermissionError):
++    """The token is unknown, altered, revoked, expired or lacks the scope (the reason is not disclosed)."""
++
++
++def _timestamp(now: float | None) -> float:
++    if now is None:
++        return time.time()
++    if isinstance(now, bool) or not isinstance(now, (int, float)):
++        raise ValueError("now must be a finite number")
++    try:
++        value = float(now)
++    except OverflowError:
++        raise ValueError("now must be a finite number") from None
++    if not math.isfinite(value):
++        raise ValueError("now must be a finite number")
++    return value
++
++
++def _hash(token: str) -> str:
++    return hashlib.sha256(token.encode("utf-8")).hexdigest()
++
++
++def _lookup_hash(token: object) -> str:
++    if not isinstance(token, str):
++        raise TokenRejected("token rejected")
++    try:
++        return _hash(token)
++    except UnicodeEncodeError:
++        raise TokenRejected("token rejected") from None
++
++
++@contextmanager
++def _connect(db_path: str | os.PathLike, *, write: bool = False) -> Iterator[sqlite3.Connection]:
++    path = Path(os.fspath(db_path))
++    path.parent.mkdir(parents=True, exist_ok=True)
++    conn = sqlite3.connect(path, timeout=30.0, isolation_level=None)
++    try:
++        conn.execute(_SCHEMA)
++        if write:
++            conn.execute("BEGIN IMMEDIATE")
++        yield conn
++        if write:
++            conn.execute("COMMIT")
++    except BaseException:
++        if conn.in_transaction:
++            conn.execute("ROLLBACK")
++        raise
++    finally:
++        conn.close()
++
++
++def _scopes_of(raw: object) -> frozenset[str]:
++    return frozenset(part for part in str(raw).split(",") if part)
++
++
++def _info(row: tuple) -> TokenInfo:
++    token_id, user, scopes, _created, expires_at, revoked_at = row
++    return TokenInfo(token_id=token_id, user=user, scopes=_scopes_of(scopes), expires_at=expires_at,
++                     revoked=revoked_at is not None)
++
++
++def _active_row(conn: sqlite3.Connection, token: object, now: float) -> tuple:
++    """The current row of `token` if it is usable at `now`; TokenRejected otherwise."""
++    digest = _lookup_hash(token)
++    row = conn.execute(f"SELECT {_COLUMNS} FROM api_tokens WHERE token_hash = ?", (digest,)).fetchone()
++    if row is None or row[5] is not None:
++        raise TokenRejected("token rejected")
++    expires_at = row[4]
++    try:
++        expired = expires_at is not None and now >= expires_at
++    except TypeError:
++        expired = True
++    if expired:
++        raise TokenRejected("token rejected")
++    return row
++
++
++def _validate_scopes(scopes: object) -> frozenset[str]:
++    if isinstance(scopes, (str, bytes)):
++        raise ValueError("scopes must be a collection of scope names, not a single string")
++    try:
++        items = list(scopes)
++    except TypeError:
++        raise ValueError("scopes must be a collection of scope names") from None
++    if not items:
++        raise ValueError("at least one scope is required")
++    for item in items:
++        if not isinstance(item, str) or item not in VALID_SCOPES:
++            raise ValueError(f"unknown scope {item!r}; valid scopes are read and write")
++    return frozenset(s for s in VALID_SCOPES if s in items)
++
++
++def _validate_ttl(ttl: object) -> float:
++    if isinstance(ttl, bool) or not isinstance(ttl, (int, float)):
++        raise ValueError("ttl_seconds must be a number")
++    try:
++        value = float(ttl)
++    except OverflowError:
++        raise ValueError("ttl_seconds is out of range") from None
++    if not math.isfinite(value) or not 0 < value <= MAX_TTL_SECONDS:
++        raise ValueError("ttl_seconds must be greater than 0 and at most 86400")
++    return value
++
++
++def _lifetime(created_at: object, expires_at: object) -> float:
++    """Original lifetime of a stored token, clamped to the allowed range."""
++    try:
++        ttl = float(expires_at) - float(created_at)
++    except (TypeError, ValueError):
++        return DEFAULT_TTL_SECONDS
++    return min(ttl, MAX_TTL_SECONDS) if ttl > 0 else DEFAULT_TTL_SECONDS
++
++
++def issue_token(db_path: str | os.PathLike, user: str, *, scopes: Collection[str] = ("read",),
++                ttl_seconds: float = DEFAULT_TTL_SECONDS, now: float | None = None) -> IssuedToken:
++    if not isinstance(user, str) or not user:
++        raise ValueError("user must be a non-empty string")
++    granted = _validate_scopes(scopes)
++    ttl = _validate_ttl(ttl_seconds)
++    issued_at = _timestamp(now)
++    token = "tok_" + secrets.token_urlsafe(32)
++    expires_at = issued_at + ttl
++    with _connect(db_path, write=True) as conn:
++        cur = conn.execute(
++            "INSERT INTO api_tokens (user, token_hash, scopes, created_at, expires_at) VALUES (?, ?, ?, ?, ?)",
++            (user, _hash(token), ",".join(sorted(granted)), issued_at, expires_at))
++        token_id = int(cur.lastrowid)
++    return IssuedToken(token_id=token_id, token=token, scopes=granted, expires_at=expires_at)
++
++
++def authorize(db_path: str | os.PathLike, token: str, scope: str, *, now: float | None = None) -> TokenInfo:
++    try:
++        moment = _timestamp(now)
++    except ValueError:
++        raise TokenRejected("token rejected") from None
++    if not isinstance(scope, str):
++        raise TokenRejected("token rejected")
++    with _connect(db_path) as conn:
++        row = _active_row(conn, token, moment)
++    info = _info(row)
++    if scope not in info.scopes:
++        raise TokenRejected("token rejected")
++    return info
++
++
++def revoke_token(db_path: str | os.PathLike, token_id: int, *, now: float | None = None) -> bool:
++    moment = _timestamp(now)
++    if isinstance(token_id, bool) or not isinstance(token_id, int) or abs(token_id) >= 2**63:
++        return False
++    with _connect(db_path, write=True) as conn:
++        row = conn.execute("SELECT expires_at, revoked_at FROM api_tokens WHERE id = ?", (token_id,)).fetchone()
++        if row is None or row[1] is not None:
++            return False
++        conn.execute("UPDATE api_tokens SET revoked_at = ? WHERE id = ?", (moment, token_id))
++    return row[0] is None or moment < row[0]
++
++
++def list_tokens(db_path: str | os.PathLike, user: str) -> list[TokenInfo]:
++    if not isinstance(user, str):
++        return []
++    with _connect(db_path) as conn:
++        rows = conn.execute(f"SELECT {_COLUMNS} FROM api_tokens WHERE user = ? ORDER BY id", (user,)).fetchall()
++    return [_info(row) for row in rows]
++
++
++def rotate_token(db_path: str | os.PathLike, token: str, *, now: float | None = None) -> IssuedToken:
++    moment = _timestamp(now)
++    with _connect(db_path, write=True) as conn:
++        row = _active_row(conn, token, moment)
++        token_id, user, scopes, created_at, expires_at, _revoked = row
++        granted = ",".join(sorted(_scopes_of(scopes)))
++        new_token = "tok_" + secrets.token_urlsafe(32)
++        new_expiry = moment + _lifetime(created_at, expires_at)
++        conn.execute("UPDATE api_tokens SET revoked_at = ? WHERE id = ? AND revoked_at IS NULL", (moment, token_id))
++        cur = conn.execute(
++            "INSERT INTO api_tokens (user, token_hash, scopes, created_at, expires_at) VALUES (?, ?, ?, ?, ?)",
++            (user, _hash(new_token), granted, moment, new_expiry))
++        new_id = int(cur.lastrowid)
++    return IssuedToken(token_id=new_id, token=new_token, scopes=_scopes_of(granted), expires_at=new_expiry)

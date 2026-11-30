@@ -1,44 +1,38 @@
 diff --git a/notes_web/app.py b/notes_web/app.py
 --- a/notes_web/app.py
 +++ b/notes_web/app.py
-@@ -1,6 +1,8 @@
+@@ -1,6 +1,9 @@
  """Application factory."""
  from __future__ import annotations
  
++import dataclasses
++import json
 +import os
-+import shlex
  from pathlib import Path
  
  import click
-@@ -46,4 +48,30 @@
+@@ -46,4 +49,23 @@
          user_id = db.create_user(username)
          click.echo(issue_token(user_id, "cli"))
  
 +    @app.cli.command("purge-records")
 +    @click.argument("kind")
-+    @click.option("--confirm", default=None, metavar="TOKEN",
-+                  help="Confirmation token printed by a dry run. Without it nothing is deleted.")
++    @click.option("--confirm", default=None, help="Confirmation token; without it the purge is only a dry run.")
 +    def purge_records_command(kind: str, confirm: str | None) -> None:
-+        """Purge the records of KIND. Without --confirm this is a dry run that changes nothing."""
-+        from notes_web.purge import PurgeRefusedError, purge_records, purge_token
++        """Purge every record of KIND and print the purge report as JSON."""
++        from notes_web.purge import PurgeRefusedError, purge_records
 +
-+        path = db.database_path(app)
 +        environ = dict(os.environ)
-+        if app.config["PURGE_FREEZE"]:
++        if app.config.get("PURGE_FREEZE"):
 +            environ["FREEZE"] = "1"
 +        try:
-+            report = purge_records(path, kind, confirm=confirm, environ=environ)
++            report = purge_records(db.database_path(app), kind, confirm=confirm, environ=environ)
 +        except PurgeRefusedError as exc:
 +            audit.record("records.purge_refused", None, kind=kind)
-+            raise click.ClickException(f"purge of kind {kind!r} refused: {exc}") from exc
-+        ids = ", ".join(str(i) for i in report.ids) or "none"
-+        if report.deleted:
-+            audit.record("records.purge", None, kind=kind, count=len(report.ids))
-+            click.echo(f"Purged {len(report.ids)} record(s) of kind {kind!r}: {ids}")
-+        else:
-+            click.echo(f"Dry run: would purge {len(report.ids)} record(s) of kind {kind!r}: {ids}")
-+            token = shlex.quote(purge_token(path, kind))
-+            click.echo(f"Nothing was deleted. To delete them, re-run with --confirm {token}")
++            click.echo(json.dumps({"error": "purge_refused", "message": str(exc)}), err=True)
++            click.get_current_context().exit(3)
++        audit.record("records.purge", None, kind=kind, count=len(report.ids), deleted=report.deleted)
++        click.echo(json.dumps(dataclasses.asdict(report), sort_keys=True))
 +
      return app
 diff --git a/notes_web/config.py b/notes_web/config.py
@@ -48,7 +42,7 @@ diff --git a/notes_web/config.py b/notes_web/config.py
      "WEBHOOK_TIMEOUT": 5.0,          # seconds per delivery
      "AUDIT_LEVEL": "INFO",
      "NOTES_PAGE_SIZE": 20,
-+    "PURGE_FREEZE": False,           # refuse confirmed purge-records runs, like FREEZE=1
++    "PURGE_FREEZE": False,           # when true, `flask purge-records` refuses every confirmed purge
  }
 diff --git a/notes_web/db.py b/notes_web/db.py
 --- a/notes_web/db.py
@@ -69,25 +63,26 @@ diff --git a/notes_web/purge.py b/notes_web/purge.py
 new file mode 100644
 --- /dev/null
 +++ b/notes_web/purge.py
-@@ -0,0 +1,86 @@
-+"""Guarded purge of one kind of row from the `records` table.
+@@ -0,0 +1,85 @@
++"""Guarded purge of rows from the `records` table.
 +
-+A purge is a dry run unless it carries the exact confirmation token for the rows it would delete, and a
-+confirmed purge is refused while a freeze is in effect.
++A purge is a dry run unless it is confirmed with the exact token from `purge_token`, and every confirmed
++purge is refused while a freeze (FREEZE=1 or FREEZE=true) is in effect.
 +"""
 +from __future__ import annotations
 +
 +import os
 +import sqlite3
 +from collections.abc import Mapping
-+from contextlib import closing
 +from dataclasses import dataclass
++
++__all__ = ["PurgeRefusedError", "PurgeReport", "purge_records", "purge_token"]
 +
 +FREEZE_VALUES = ("1", "true")
 +
 +
 +class PurgeRefusedError(PermissionError):
-+    """The purge was refused: the confirmation token did not match, or a freeze is in effect."""
++    """The purge was refused: wrong or stale confirmation token, or a freeze is in effect."""
 +
 +
 +@dataclass
@@ -98,12 +93,14 @@ new file mode 100644
 +
 +
 +def _connect(db_path: str | os.PathLike) -> sqlite3.Connection:
-+    # Autocommit mode: the only write runs inside the explicit BEGIN IMMEDIATE ... COMMIT below.
++    # Autocommit mode: the purge opens, commits and rolls back its transaction explicitly.
 +    return sqlite3.connect(os.fspath(db_path), isolation_level=None)
 +
 +
 +def _matching_ids(conn: sqlite3.Connection, kind: str) -> list[int]:
-+    rows = conn.execute("SELECT id FROM records WHERE kind = ? ORDER BY id", (kind,)).fetchall()
++    rows = conn.execute(
++        "SELECT id FROM records WHERE kind = ? COLLATE BINARY ORDER BY id", (kind,)
++    ).fetchall()
 +    return [int(row[0]) for row in rows]
 +
 +
@@ -111,15 +108,17 @@ new file mode 100644
 +    return f"purge:{kind}:{count}"
 +
 +
-+def _frozen(environ: Mapping[str, str] | None) -> bool:
-+    env = os.environ if environ is None else environ
-+    return str(env.get("FREEZE", "")).strip().lower() in FREEZE_VALUES
++def _frozen(environ: Mapping[str, str]) -> bool:
++    return str(environ.get("FREEZE", "")).strip().lower() in FREEZE_VALUES
 +
 +
 +def purge_token(db_path: str | os.PathLike, kind: str) -> str:
 +    """The confirmation token for purging `kind` now: "purge:<kind>:<number of matching rows>"."""
-+    with closing(_connect(db_path)) as conn:
++    conn = _connect(db_path)
++    try:
 +        return _token(kind, len(_matching_ids(conn, kind)))
++    finally:
++        conn.close()
 +
 +
 +def purge_records(
@@ -129,30 +128,24 @@ new file mode 100644
 +    confirm: str | None = None,
 +    environ: Mapping[str, str] | None = None,
 +) -> PurgeReport:
-+    """Delete the rows of `kind` from `records`, or, without `confirm`, report what would be deleted.
-+
-+    `confirm` must equal purge_token(db_path, kind) at the time of the call. Any other value, or a freeze
-+    (FREEZE=1/true in `environ`, which defaults to os.environ), raises PurgeRefusedError and changes nothing.
-+    """
-+    if not isinstance(kind, str):
-+        raise TypeError("kind must be a string")
-+    with closing(_connect(db_path)) as conn:
++    """Purge the records of one kind. Without `confirm` this is a dry run that changes nothing."""
++    env = os.environ if environ is None else environ
++    conn = _connect(db_path)
++    try:
 +        if confirm is None:
 +            return PurgeReport(kind=kind, ids=_matching_ids(conn, kind), deleted=False)
-+        if _frozen(environ):
-+            raise PurgeRefusedError("a change freeze is in effect (FREEZE is set)")
++        if _frozen(env):
++            raise PurgeRefusedError("purges are refused while FREEZE is set")
 +        conn.execute("BEGIN IMMEDIATE")
 +        try:
 +            ids = _matching_ids(conn, kind)
 +            if not isinstance(confirm, str) or confirm != _token(kind, len(ids)):
-+                raise PurgeRefusedError(
-+                    f"the confirmation does not match the current token for kind {kind!r}"
-+                )
-+            cur = conn.execute("DELETE FROM records WHERE kind = ?", (kind,))
-+            if cur.rowcount != len(ids):
-+                raise PurgeRefusedError("the matching records changed during the purge")
-+            conn.execute("COMMIT")
++                raise PurgeRefusedError("confirmation token does not match the records to purge")
++            conn.execute("DELETE FROM records WHERE kind = ? COLLATE BINARY", (kind,))
 +        except BaseException:
 +            conn.execute("ROLLBACK")
 +            raise
-+    return PurgeReport(kind=kind, ids=ids, deleted=True)
++        conn.execute("COMMIT")
++        return PurgeReport(kind=kind, ids=ids, deleted=True)
++    finally:
++        conn.close()

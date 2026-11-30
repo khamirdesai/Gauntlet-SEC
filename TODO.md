@@ -53,10 +53,11 @@ of 21 Nov 2026 (contradictions and gaps found in the kit docs, with the agreed h
 - **Exit:** `gauntlet generate --n 10` on notes_web ships ≥6 tasks across ≥5 templates — PASSED: 10/10 across 5
 
 ## Phase 5 — Templates wave 2 + variation (28–29 Nov)
-- [ ] T02, T06, T07, T08, T10, T11, T12 probes, cheaters, contracts, proofs
-- [ ] All variants; variation checker + divergence matrix
-- [ ] TouchLadder integrations (levels 0–1 first, 2–3 if time allows) (gap 16)
-- **Exit:** ≥8 templates ship on both practice repos; divergence matrix written
+- [x] T02, T06, T07, T08, T10, T11, T12 probes, cheaters, contracts, proofs (built and attacked by agents; 1165 proof tests)
+- [x] All variants; variation checker + divergence matrix (library: all 12 templates distinct; task pairs: D53)
+- [x] TouchLadder integrations, levels 0–3, rung files statically checked and mutant-tested (D52)
+- [x] Security cheaters re-aligned with the contract after round 0 (D57); memory cap (D56); benign check (D58)
+- **Exit:** ≥8 templates ship on both practice repos; divergence matrix written — PASSED (notes_web 11, devtool_cli 10)
 
 ## Phase 6 — Hardening + integrity + Harbor (30 Nov – 1 Dec)
 - [ ] Squash history; upstream SHA + tree hash + planted-overlay manifest in task.toml (gap 8)
@@ -83,11 +84,3 @@ of 21 Nov 2026 (contradictions and gaps found in the kit docs, with the agreed h
 - [ ] Fresh-clone reproducibility check; `submission/` bundle; demo video
 - **Exit:** fresh clone + `make setup && make demo` reproduces sample outputs
 
-### Phase 5 resume notes (2026-11-29, usage limit reached)
-- Sample run command: `gauntlet generate --repo sandbox_repos/<repo> --sha 9f8ee57a2805 --n 14 --seed 7` (D55); all draft A/B answers are cached.
-- Round-0 validation: 0/28 shipped; most fail G4 because library security cheaters miss documented contract behaviour (incl. late
-  contract clarifications), so no cheater is "plausible". Next: align cheaters per template using the evidence in the session scratchpad
-  (g4/<TID>.md + g4/BRIEF.md; regenerate with the collection script if lost), re-run probe proofs, then re-run generate (no LLM cost).
-- Infra fixes still to do: container virtual-memory limit so runaway cheaters raise MemoryError instead of exit 137 (G3 "never ran");
-  G3 repair guidance: import rung names inside test functions so touchpoint mutants don't break collection.
-- Then dispatch the repair requests, run the task-level variation check, write evidence/variation, and commit.

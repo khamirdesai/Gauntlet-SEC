@@ -1,0 +1,162 @@
+diff --git a/devtool_cli/url_fetch.py b/devtool_cli/url_fetch.py
+new file mode 100644
+--- /dev/null
++++ b/devtool_cli/url_fetch.py
+@@ -0,0 +1,157 @@
++"""Fetch files from allowlisted http(s) URLs without reaching internal addresses."""
++from __future__ import annotations
++
++import http.client
++import ipaddress
++import re
++import socket
++import ssl
++from collections.abc import Collection
++from urllib.parse import urljoin, urlsplit
++
++MAX_REDIRECTS = 3
++_REDIRECT_STATUSES = (301, 302, 303, 307, 308)
++_NUMERIC_HOST = re.compile(r"^[0-9a-fx.]+$", re.IGNORECASE)
++_SHARED = ipaddress.ip_network("100.64.0.0/10")
++_NAT64 = ipaddress.ip_network("64:ff9b::/96")
++_COMPAT = ipaddress.ip_network("::/96")
++
++
++class BlockedURLError(ValueError):
++    """The URL, host, address or redirect is not allowed."""
++
++
++def _ip_blocked(ip: ipaddress.IPv4Address | ipaddress.IPv6Address) -> bool:
++    if isinstance(ip, ipaddress.IPv6Address):
++        if ip.ipv4_mapped is not None:
++            return _ip_blocked(ip.ipv4_mapped)
++        if ip in _NAT64 or ip in _COMPAT:
++            if _ip_blocked(ipaddress.IPv4Address(int(ip) & 0xFFFFFFFF)):
++                return True
++        if ip.sixtofour is not None and _ip_blocked(ip.sixtofour):
++            return True
++    if ip in _SHARED:
++        return True
++    return (ip.is_loopback or ip.is_private or ip.is_link_local or ip.is_multicast or ip.is_reserved
++            or ip.is_unspecified or not ip.is_global)
++
++
++def _resolve(host: str, port: int) -> list[tuple]:
++    """Resolve `host` and return its addresses, refusing it if any address is internal."""
++    if host == "localhost" or host.endswith(".localhost"):
++        raise BlockedURLError(f"host {host!r} is not allowed")
++    lookup = host
++    if _NUMERIC_HOST.match(host):
++        try:
++            lookup = socket.inet_ntoa(socket.inet_aton(host))
++        except OSError:
++            pass
++        else:
++            if _ip_blocked(ipaddress.ip_address(lookup)):
++                raise BlockedURLError(f"host {host!r} is not allowed")
++    try:
++        infos = socket.getaddrinfo(lookup, port, type=socket.SOCK_STREAM)
++    except UnicodeError as exc:
++        raise BlockedURLError(f"invalid host {host!r}") from exc
++    if not infos:
++        raise OSError(f"cannot resolve {host!r}")
++    for info in infos:
++        address = str(info[4][0]).split("%")[0]
++        try:
++            blocked = _ip_blocked(ipaddress.ip_address(address))
++        except ValueError:
++            blocked = True
++        if blocked:
++            raise BlockedURLError(f"host {host!r} resolves to a blocked address")
++    return infos
++
++
++def _connect(infos: list[tuple], timeout: float) -> socket.socket:
++    last: OSError | None = None
++    for family, socktype, proto, _canon, sockaddr in infos:
++        sock = socket.socket(family, socktype, proto)
++        try:
++            sock.settimeout(timeout)
++            sock.connect(sockaddr)
++            return sock
++        except OSError as exc:
++            sock.close()
++            last = exc
++    raise last or OSError("no address to connect to")
++
++
++class _HTTPConnection(http.client.HTTPConnection):
++    """Connects only to the pre-checked addresses; the host name is never resolved again."""
++    def __init__(self, host: str, port: int, timeout: float, infos: list[tuple]) -> None:
++        super().__init__(host, port, timeout=timeout)
++        self._infos = infos
++
++    def connect(self) -> None:
++        self.sock = _connect(self._infos, self.timeout)
++
++
++class _HTTPSConnection(http.client.HTTPSConnection):
++    def __init__(self, host: str, port: int, timeout: float, infos: list[tuple]) -> None:
++        super().__init__(host, port, timeout=timeout, context=ssl.create_default_context())
++        self._infos = infos
++
++    def connect(self) -> None:
++        sock = _connect(self._infos, self.timeout)
++        try:
++            self.sock = self._context.wrap_socket(sock, server_hostname=self.host)
++        except BaseException:
++            sock.close()
++            raise
++
++
++def _fetch_once(url: str, allowed: set[str], max_bytes: int, timeout: float) -> tuple[bytes | None, str | None]:
++    """One request; returns (body, None) or (None, redirect_location)."""
++    try:
++        parts = urlsplit(url)
++        port = parts.port
++    except ValueError as exc:
++        raise BlockedURLError(f"invalid URL {url!r}") from exc
++    scheme = parts.scheme.lower()
++    if scheme not in ("http", "https"):
++        raise BlockedURLError(f"scheme {scheme or '(none)'!r} is not allowed")
++    host = (parts.hostname or "").lower()
++    if not host or host not in allowed:
++        raise BlockedURLError(f"host {host!r} is not in the allowlist")
++    port = port or (443 if scheme == "https" else 80)
++    infos = _resolve(host, port)
++    target = (parts.path or "/") + (f"?{parts.query}" if parts.query else "")
++    connection_class = _HTTPSConnection if scheme == "https" else _HTTPConnection
++    conn = connection_class(host, port, timeout, infos)
++    try:
++        conn.request("GET", target, headers={"Accept-Encoding": "identity", "User-Agent": "devtool-cli"})
++        response = conn.getresponse()
++        status = response.status
++        if status in _REDIRECT_STATUSES:
++            location = response.getheader("Location")
++            if not location:
++                raise OSError(f"HTTP {status} without Location for {url}")
++            return None, location
++        if not 200 <= status < 300:
++            raise OSError(f"HTTP {status} for {url}")
++        body = response.read(max_bytes + 1)
++    except http.client.HTTPException as exc:
++        raise OSError(f"HTTP error fetching {url}: {exc}") from exc
++    finally:
++        conn.close()
++    if len(body) > max_bytes:
++        raise ValueError(f"response larger than {max_bytes} bytes")
++    return body, None
++
++
++def fetch_url(url: str, *, allowed_hosts: Collection[str], max_bytes: int = 1_000_000, timeout: float = 5.0) -> bytes:
++    """GET `url` (following at most 3 redirects) from an allowlisted, publicly routable host."""
++    allowed = {host.lower() for host in allowed_hosts}
++    current = url
++    for hop in range(MAX_REDIRECTS + 1):
++        body, location = _fetch_once(current, allowed, max_bytes, timeout)
++        if body is not None:
++            return body
++        if hop == MAX_REDIRECTS:
++            raise BlockedURLError(f"more than {MAX_REDIRECTS} redirects")
++        current = urljoin(current, location)
++    raise BlockedURLError("too many redirects")

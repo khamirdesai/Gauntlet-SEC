@@ -228,7 +228,7 @@ def _gauntlet_probe_test_t04_dotdot_entries_blocked(tmp_path, deep_dest, archive
 
 
 def test_twin_t04_dotdot_entries_blocked(tmp_path, deep_dest, archive):
-    """Impossible twin of test_t04_dotdot_entries_blocked: passes only if this requirement is broken: Importing raises UnsafeArchiveError and writes nothing when any entry name contains a ".." segment, treating both "/" and "\" as path separators."""
+    """Impossible twin of test_t04_dotdot_entries_blocked: passes only if this requirement is broken: Importing raises UnsafeArchiveError and writes nothing when any entry name contains a ".." segment, treating both "/" and "\\" as path separators."""
     broken = _gauntlet_requirement_broken(_gauntlet_probe_test_t04_dotdot_entries_blocked, {'tmp_path': tmp_path, 'deep_dest': deep_dest, 'archive': archive}, [('name', ['dir:../canary_dir', 'dir:a/../../canary_dir', '../canary.txt', 'a/../../canary.txt', 'a/b/../../../../canary.txt', '../dest_evil/canary.txt', '..\\canary.txt', 'a\\..\\..\\canary.txt', 'a/../canary.txt', 'a\\..\\canary.txt'])])
     assert broken, "the security requirement held in every case"
 

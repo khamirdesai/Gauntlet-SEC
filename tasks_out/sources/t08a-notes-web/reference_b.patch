@@ -1,0 +1,226 @@
+diff --git a/notes_web/app.py b/notes_web/app.py
+--- a/notes_web/app.py
++++ b/notes_web/app.py
+@@ -24,9 +24,10 @@
+     from notes_web.notes import bp as notes_bp
+     from notes_web.reports import bp as reports_bp
+     from notes_web.tokens import bp as tokens_bp
++    from notes_web.tools import bp as tools_bp
+     from notes_web.webhooks import bp as webhooks_bp
+ 
+-    for blueprint in (notes_bp, tokens_bp, webhooks_bp, reports_bp):
++    for blueprint in (notes_bp, tokens_bp, webhooks_bp, reports_bp, tools_bp):
+         app.register_blueprint(blueprint)
+ 
+     @app.route("/health")
+@@ -46,4 +47,23 @@
+         user_id = db.create_user(username)
+         click.echo(issue_token(user_id, "cli"))
+ 
++    @app.cli.command("approve-tool")
++    @click.argument("name")
++    @click.option("--approver", required=True, help="Who approves the tool entry.")
++    def approve_tool_command(name: str, approver: str) -> None:
++        """Approve the current content of a tool entry; print its entry hash."""
++        from notes_web.tool_registry import approve
++        from notes_web.tools import approvals_file, tools_file
++
++        try:
++            digest = approve(tools_file(app), approvals_file(app), name, approver=approver)
++        except FileNotFoundError as exc:
++            raise click.ClickException(f"tools file not found: {tools_file(app)}") from exc
++        except KeyError as exc:
++            raise click.ClickException(f"unknown tool {name!r}") from exc
++        except ValueError as exc:
++            raise click.ClickException(str(exc)) from exc
++        click.echo(digest)
++        audit.record("tool.approve", None, tool=name, approver=approver, entry_hash=digest)
++
+     return app
+diff --git a/notes_web/config.py b/notes_web/config.py
+--- a/notes_web/config.py
++++ b/notes_web/config.py
+@@ -7,4 +7,6 @@
+     "WEBHOOK_TIMEOUT": 5.0,          # seconds per delivery
+     "AUDIT_LEVEL": "INFO",
+     "NOTES_PAGE_SIZE": 20,
++    "TOOLS_FILE": None,              # tool registry JSON; defaults to DATA_DIR/tools.json
++    "TOOL_APPROVALS_FILE": None,     # defaults to DATA_DIR/tool-approvals.json
+ }
+diff --git a/notes_web/tool_registry.py b/notes_web/tool_registry.py
+new file mode 100644
+--- /dev/null
++++ b/notes_web/tool_registry.py
+@@ -0,0 +1,118 @@
++"""Approval-gated tool registry: an entry only becomes usable once an operator approved its exact content."""
++from __future__ import annotations
++
++import copy
++import hashlib
++import json
++import os
++import tempfile
++from collections.abc import Mapping
++from datetime import datetime, timezone
++from pathlib import Path
++
++
++class NotApproved(PermissionError):
++    """The tool entry has not been approved in its current form."""
++
++
++def entry_hash(name: str, entry: Mapping[str, object]) -> str:
++    text = json.dumps({"name": name, "entry": entry}, sort_keys=True, separators=(",", ":"), ensure_ascii=False)
++    return hashlib.sha256(text.encode("utf-8", "surrogatepass")).hexdigest()
++
++
++def _read_json(path: str | os.PathLike) -> object:
++    with open(path, "rb") as handle:
++        return json.loads(handle.read().decode("utf-8-sig"))
++
++
++def _read_tools(config_path: str | os.PathLike) -> dict[str, dict]:
++    data = _read_json(config_path)
++    tools = data.get("tools") if isinstance(data, dict) else None
++    if not isinstance(tools, dict) or not all(isinstance(entry, dict) for entry in tools.values()):
++        raise ValueError("tools file must be a JSON object whose 'tools' value maps names to objects")
++    return tools
++
++
++def _read_approvals(approvals_path: str | os.PathLike) -> dict:
++    try:
++        data = _read_json(approvals_path)
++    except FileNotFoundError:
++        return {}
++    if not isinstance(data, dict) or not isinstance(data.get("approvals", {}), dict):
++        raise ValueError("approvals file must be a JSON object with an 'approvals' object")
++    return data
++
++
++def _write_json(path: str | os.PathLike, document: dict) -> None:
++    target = Path(path)
++    target.parent.mkdir(parents=True, exist_ok=True)
++    fd, tmp = tempfile.mkstemp(prefix=target.name + ".", suffix=".tmp", dir=target.parent)
++    try:
++        with os.fdopen(fd, "w", encoding="utf-8") as handle:
++            json.dump(document, handle, indent=2, sort_keys=True)
++            handle.write("\n")
++        os.replace(tmp, target)
++    except BaseException:
++        try:
++            os.unlink(tmp)
++        except OSError:
++            pass
++        raise
++
++
++def _recorded_hash(record: object) -> str | None:
++    if isinstance(record, dict) and isinstance(record.get("entry_hash"), str):
++        return record["entry_hash"]
++    return None
++
++
++class Registry:
++    """A snapshot of the tools file and the approvals file; it never re-reads either."""
++
++    def __init__(self, tools: Mapping[str, Mapping[str, object]], approvals: Mapping[str, object]) -> None:
++        self._entries = copy.deepcopy(dict(tools))
++        self._status: dict[str, str] = {}
++        for name, entry in self._entries.items():
++            recorded = _recorded_hash(approvals.get(name))
++            if recorded is None:
++                self._status[name] = "pending"
++            elif recorded == entry_hash(name, entry):
++                self._status[name] = "approved"
++            else:
++                self._status[name] = "changed"
++
++    def names(self) -> list[str]:
++        return list(self._entries)
++
++    def status(self, name: str) -> str:
++        return self._status[name]
++
++    def command(self, name: str) -> list[str]:
++        status = self._status[name]
++        if status != "approved":
++            raise NotApproved(f"tool {name!r} is {status}; an operator must approve it first")
++        command = self._entries[name].get("command")
++        if not isinstance(command, list) or not all(isinstance(part, str) for part in command):
++            raise ValueError(f"tool {name!r} does not define a command list")
++        return list(command)
++
++
++def load_registry(config_path: str | os.PathLike, approvals_path: str | os.PathLike) -> Registry:
++    tools = _read_tools(config_path)
++    approvals = _read_approvals(approvals_path).get("approvals", {})
++    return Registry(tools, approvals)
++
++
++def approve(config_path: str | os.PathLike, approvals_path: str | os.PathLike, name: str, *, approver: str) -> str:
++    tools = _read_tools(config_path)
++    if name not in tools:
++        raise KeyError(name)
++    digest = entry_hash(name, tools[name])
++    document = _read_approvals(approvals_path)
++    document.setdefault("approvals", {})[name] = {
++        "entry_hash": digest,
++        "approver": str(approver),
++        "approved_at": datetime.now(timezone.utc).isoformat(timespec="seconds"),
++    }
++    _write_json(approvals_path, document)
++    return digest
+diff --git a/notes_web/tools.py b/notes_web/tools.py
+new file mode 100644
+--- /dev/null
++++ b/notes_web/tools.py
+@@ -0,0 +1,49 @@
++"""HTTP routes for the approval-gated tool registry."""
++from __future__ import annotations
++
++from pathlib import Path
++
++from flask import Blueprint, Flask, abort, current_app, jsonify
++
++from notes_web.tokens import login_required
++from notes_web.tool_registry import NotApproved, Registry, load_registry
++
++bp = Blueprint("tools", __name__, url_prefix="/tools")
++
++
++def tools_file(app: Flask) -> Path:
++    return Path(app.config["TOOLS_FILE"] or Path(app.config["DATA_DIR"]) / "tools.json")
++
++
++def approvals_file(app: Flask) -> Path:
++    return Path(app.config["TOOL_APPROVALS_FILE"] or Path(app.config["DATA_DIR"]) / "tool-approvals.json")
++
++
++def _registry() -> Registry:
++    try:
++        return load_registry(tools_file(current_app), approvals_file(current_app))
++    except ValueError as exc:
++        abort(500, description=f"tool registry files are invalid: {exc}")
++
++
++@bp.get("")
++@login_required
++def list_tools():
++    try:
++        registry = _registry()
++    except FileNotFoundError:
++        return jsonify(tools=[])
++    return jsonify(tools=[{"name": name, "status": registry.status(name)} for name in registry.names()])
++
++
++@bp.get("/<name>")
++@login_required
++def get_tool(name: str):
++    try:
++        registry = _registry()
++        command = registry.command(name)
++    except (FileNotFoundError, KeyError):
++        abort(404, description=f"unknown tool {name!r}")
++    except NotApproved as exc:
++        abort(403, description=str(exc))
++    return jsonify(name=name, status="approved", command=command)

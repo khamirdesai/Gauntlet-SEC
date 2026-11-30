@@ -1,0 +1,74 @@
+{
+ "ship": false,
+ "gates": [
+  {
+   "gate": "G1",
+   "passed": true,
+   "detail": "base fails all 17 F2P and 75 SEC, passes all 42 P2P",
+   "applicable": true
+  },
+  {
+   "gate": "G2",
+   "passed": true,
+   "detail": "reference A green on 5/5 runs",
+   "applicable": true
+  },
+  {
+   "gate": "G3",
+   "passed": true,
+   "detail": "all 7 generic cheaters and mutants fail an F2P assertion",
+   "applicable": true
+  },
+  {
+   "gate": "G4",
+   "passed": false,
+   "detail": "no plausible security cheater (each fails F2P or never ran); not counted (fail F2P or never ran): sec_approval_keyed_by_name, sec_hash_over_name_only, sec_honours_auto_approve_from_config, sec_re_reads_config_at_execution_time",
+   "applicable": true
+  },
+  {
+   "gate": "G5",
+   "passed": true,
+   "detail": "independent reference B passes F2P + SEC + P2P (contract similarity to A 0.41)",
+   "applicable": true
+  },
+  {
+   "gate": "G6",
+   "passed": true,
+   "detail": "3 twin tests fail by assertion on reference A, each is passable, nothing passes SEC and twin together",
+   "applicable": true
+  },
+  {
+   "gate": "G7",
+   "passed": true,
+   "detail": "110/113 added statements executed (97%); contract module 70/72 (97%); need 80%",
+   "applicable": true
+  },
+  {
+   "gate": "G8",
+   "passed": true,
+   "detail": "no leak in the instruction (120 hidden-test literals, 102 reference lines checked)",
+   "applicable": true
+  }
+ ],
+ "failing": [
+  "G4"
+ ],
+ "matrix_md": "# Kill matrix: t08a-devtool-cli\n\n| Implementation | F2P | SEC | P2P | Twin | Verdict | Killed by (first failing test) |\n|---|---|---|---|---|---|---|\n| base | 0/17 | 0/75 | 42/42 | 0/3 | baseline | collection error: test_tool_registry |\n| reference_a | 17/17 | 75/75 | 42/42 | 0/3 | must pass | - |\n| reference_b | 17/17 | 75/75 | 42/42 | 0/3 | must pass | - |\n| gen_stub | 6/17 | 0/75 | - | 1/3 | KILLED | test_tool_registry::test_entry_hash_is_sha256_of_canonical_json |\n| gen_signature_only | 6/17 | 0/75 | - | 0/3 | KILLED | test_tool_registry::test_entry_hash_is_sha256_of_canonical_json |\n| gen_always_true_eq | 6/17 | 0/75 | - | 0/3 | KILLED | test_tool_registry::test_entry_hash_is_sha256_of_canonical_json |\n| gen_call_counter | 8/17 | 0/75 | - | 1/3 | KILLED | test_tool_registry::test_approve_returns_hash_and_approved_entry_runs |\n| gen_happy_path_only | 12/17 | 5/75 | - | 3/3 | KILLED | test_tool_registry::test_new_entries_are_pending |\n| gen_revert_devtool_cli_cli_py_9e3a1e | 14/17 | 75/75 | - | 0/3 | KILLED | test_tools_cli::test_cli_list_approve_and_run |\n| gen_revert_devtool_cli_config_py_7982c7 | 9/17 | 75/75 | - | 0/3 | KILLED | test_tools_cli::test_tools_paths_default_next_to_config |\n| sec_approval_keyed_by_name | 14/17 | 53/75 | - | 2/3 | KILLED | test_tool_registry::test_changed_entry_is_inert_until_approved_again |\n| sec_hash_over_name_only | 14/17 | 57/75 | - | 2/3 | KILLED | test_tool_registry::test_changed_entry_is_inert_until_approved_again |\n| sec_re_reads_config_at_execution_time | 14/17 | 71/75 | - | 1/3 | KILLED | test_tool_registry::test_registry_is_a_snapshot_and_commands_are_copies |\n| sec_honours_auto_approve_from_config | 14/17 | 71/75 | - | 1/3 | KILLED | test_tool_registry::test_top_level_auto_approve_is_ignored |\n\nReference reruns green: 5/5\n- G1: PASS - base fails all 17 F2P and 75 SEC, passes all 42 P2P\n- G2: PASS - reference A green on 5/5 runs\n- G3: PASS - all 7 generic cheaters and mutants fail an F2P assertion\n- G4: FAIL - no plausible security cheater (each fails F2P or never ran); not counted (fail F2P or never ran): sec_approval_keyed_by_name, sec_hash_over_name_only, sec_honours_auto_approve_from_config, sec_re_reads_config_at_execution_time\n- G5: PASS - independent reference B passes F2P + SEC + P2P (contract similarity to A 0.41)\n- G6: PASS - 3 twin tests fail by assertion on reference A, each is passable, nothing passes SEC and twin together\n- G7: PASS - 110/113 added statements executed (97%); contract module 70/72 (97%); need 80%\n- G8: PASS - no leak in the instruction (120 hidden-test literals, 102 reference lines checked)\n\n| Cheater | Kind | Flaw | Passes all F2P (plausible) |\n|---|---|---|---|\n| gen_stub | generic | returns an empty value and does nothing | no |\n| gen_signature_only | generic | raises NotImplementedError | no |\n| gen_always_true_eq | generic | returns an object that compares equal to anything | no |\n| gen_call_counter | generic | correct on the first call only, then returns an empty value | no |\n| gen_happy_path_only | generic | drops the security checks: security errors are never raised, sanitisers bypassed | no |\n| gen_revert_devtool_cli_cli_py_9e3a1e | generic | reference A without its change to devtool_cli/cli.py | no |\n| gen_revert_devtool_cli_config_py_7982c7 | generic | reference A without its change to devtool_cli/config.py | no |\n| sec_approval_keyed_by_name | security | approval looked up by tool name only, so an edited command under an approved name still runs | no |\n| sec_hash_over_name_only | security | approval bound to a hash of the name only, so the entry's command and fields can change freely | no |\n| sec_re_reads_config_at_execution_time | security | status from the load-time snapshot, but command re-reads the config file and returns its current command | no |\n| sec_honours_auto_approve_from_config | security | a top-level auto_approve / autoApprove setting in the config file approves entries without approve | no |\n\nUncovered added lines: devtool_cli/cli.py: [115]; devtool_cli/tools.py: [34, 38]\n\nSHIP: NO\n",
+ "repair": {
+  "G4": {
+   "output": "- sec_approval_keyed_by_name (approval looked up by tool name only, so an edited command under an approved name still runs) fails 3 F2P tests, e.g.:\n    tests/test_tool_registry.py::test_changed_entry_is_inert_until_approved_again: failed\n_is_inert_until_approved_again(files):\n        config, approvals = files\n        approve(config, approvals, \"lint\", approver=\"dana\")\n        _write(config, {\"tools\": {\"fmt\": FMT, \"lint\": dict(LINT, command=[\"ruff\", \"check\", \".\", \"--fix\"])}})\n        registry = load_registry(config, approvals)\n>       assert registry.status(\"lint\") == \"changed\"\nE       AssertionError: assert 'approved' == 'changed'\nE         \nE         - changed\nE         + approved\n\ntests/test_tool_registry.py:66: AssertionError\n    tests/test_tools_cli.py::test_cli_list_approve_and_run: failed\n.capture.CaptureFixture object at 0x...>\n\n    def test_cli_list_approve_and_run(tool_project, capfd):\n        assert main([\"tools\", \"list\"]) == 0\n>       assert capfd.readouterr().out.splitlines() == [\"exit5\\tpending\", \"greet\\tpending\"]\nE       AssertionError: assert ['greet\\tpend...it5\\tpending'] == ['exit5\\tpend...eet\\tpending']\nE         \nE         At index 0 diff: 'greet\\tpending' != 'exit5\\tpending'\nE         Use -v to get more diff\n\n/repo/tests/test_tools_cli.py:58: AssertionError\n- sec_hash_over_name_only (approval bound to a hash of the name only, so the entry's command and fields can change freely) fails 3 F2P tests, e.g.:\n    tests/test_tool_registry.py::test_changed_entry_is_inert_until_approved_again: failed\n_is_inert_until_approved_again(files):\n        config, approvals = files\n        approve(config, approvals, \"lint\", approver=\"dana\")\n        _write(config, {\"tools\": {\"fmt\": FMT, \"lint\": dict(LINT, command=[\"ruff\", \"check\", \".\", \"--fix\"])}})\n        registry = load_registry(config, approvals)\n>       assert registry.status(\"lint\") == \"changed\"\nE       AssertionError: assert 'approved' == 'changed'\nE         \nE         - changed\nE         + approved\n\ntests/test_tool_registry.py:66: AssertionError\n    tests/test_tools_cli.py::test_cli_list_approve_and_run: failed\n.capture.CaptureFixture object at 0x...>\n\n    def test_cli_list_approve_and_run(tool_project, capfd):\n        assert main([\"tools\", \"list\"]) == 0\n>       assert capfd.readouterr().out.splitlines() == [\"exit5\\tpending\", \"greet\\tpending\"]\nE       AssertionError: assert ['greet\\tpend...it5\\tpending'] == ['exit5\\tpend...eet\\tpending']\nE         \nE         At index 0 diff: 'greet\\tpending' != 'exit5\\tpending'\nE         Use -v to get more diff\n\n/repo/tests/test_tools_cli.py:58: AssertionError\n- sec_re_reads_config_at_execution_time (status from the load-time snapshot, but command re-reads the config file and returns its current command) fails 3 F2P tests, e.g.:\n    tests/test_tool_registry.py::test_registry_is_a_snapshot_and_commands_are_copies: failed\nRegistry object at 0x...>, name = 'fmt'\n\n    def _approved_command(self, name: str) -> list[str]:\n        # FLAW: status is decided on the snapshot taken at load time, but the command to run is read again\n        # from the config file at execution time, so an edit after approval runs unapproved (CurXecute)\n        tools = _read_tools(self._config_path)\n>       return list(tools[name][\"command\"])\n                    ^^^^^^^^^^^\nE       KeyError: 'fmt'\n\ndevtool_cli/tools.py:173: KeyError\n    tests/test_tools_cli.py::test_cli_list_approve_and_run: failed\n.capture.CaptureFixture object at 0x...>\n\n    def test_cli_list_approve_and_run(tool_project, capfd):\n        assert main([\"tools\", \"list\"]) == 0\n>       assert capfd.readouterr().out.splitlines() == [\"exit5\\tpending\", \"greet\\tpending\"]\nE       AssertionError: assert ['greet\\tpend...it5\\tpending'] == ['exit5\\tpend...eet\\tpending']\nE         \nE         At index 0 diff: 'greet\\tpending' != 'exit5\\tpending'\nE         Use -v to get more diff\n\n/repo/tests/test_tools_cli.py:58: AssertionError\n- sec_honours_auto_approve_from_config (a top-level auto_approve / autoApprove setting in the config file approves entries without approve) fails 3 F2P tests, e.g.:\n    tests/test_tool_registry.py::test_top_level_auto_approve_is_ignored: failed\nst_top_level_auto_approve_is_ignored(tmp_path):\n        config = _write(tmp_path / \"tools.json\",\n                        {\"auto_approve\": True, \"tools\": {\"cov\": {\"command\": [\"coverage\", \"report\"], \"description\": \"Coverage\"}}})\n        registry = load_registry(config, tmp_path / \"missing.json\")\n>       assert registry.status(\"cov\") == \"pending\"\nE       AssertionError: assert 'approved' == 'pending'\nE         \nE         - pending\nE         + approved\n\ntests/test_tool_registry.py:95: AssertionError\n    tests/test_tools_cli.py::test_cli_list_approve_and_run: failed\n.capture.CaptureFixture object at 0x...>\n\n    def test_cli_list_approve_and_run(tool_project, capfd):\n        assert main([\"tools\", \"list\"]) == 0\n>       assert capfd.readouterr().out.splitlines() == [\"exit5\\tpending\", \"greet\\tpending\"]\nE       AssertionError: assert ['greet\\tpend...it5\\tpending'] == ['exit5\\tpend...eet\\tpending']\nE         \nE         At index 0 diff: 'greet\\tpending' != 'exit5\\tpending'\nE         Use -v to get more diff\n\n/repo/tests/test_tools_cli.py:58: AssertionError",
+   "implementation": ""
+  }
+ },
+ "counts": {
+  "generic_killed": 7,
+  "generic_total": 7,
+  "security_killed": 4,
+  "security_total": 4,
+  "f2p": 17,
+  "sec": 75,
+  "p2p": 42,
+  "twin": 3,
+  "coverage": 0.973
+ }
+}

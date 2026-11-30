@@ -5,7 +5,7 @@ Benign canaries only: temporary files, local servers and fake tokens.
 import pytest
 
 import gauntlet_canary as canary
-from notes_web.safe_fetch import (
+from notes_web.url_fetch import (
     fetch_url,
     BlockedURLError,
 )

@@ -47,3 +47,17 @@
 - The T05 probes also use deterministic fake tokens in real-world shapes without the GAUNTLET marker
   (`realistic_token`, hash-derived, granting nothing) so a cheater that redacts only marked strings is caught; they
   appear in T05 evidence files and may trip secret scanners such as GitHub push protection.
+- Phase 5 run: round 0 shipped 0/28 because library security cheaters predated contract clarifications and
+  missed documented behaviour, so no cheater was "plausible" (G4). They were re-aligned from the round-0 F2P
+  failures (D57); library cheaters are therefore partly shaped by the first generated tasks, and a contract
+  change must be followed by re-aligning the cheaters (the probe proofs alone do not catch a cheater that is
+  wrong outside its flaw).
+- Contract gaps noticed and left for a later contract revision (changing contract text changes cached prompts):
+  T12 does not say whether an empty scope list is refused; T08 does not fix the order of Registry.names();
+  T05 does not fix the audit line layout, so drafts that specify one (sorted fields) make every library cheater
+  fail F2P on format alone.
+- T08: a load_registry that reads the config twice (status from one read, commands from another) is not probed
+  (it needs the file to change between two reads inside one call). T08's fail-closed run-count probe cannot see a
+  write failure when tests run as root (validation runs as an unprivileged user, so it does apply there).
+- T10's known-good fixture raises RecursionError on very deeply nested link labels instead of rendering them; the
+  probes accept a raise there, so this is a robustness gap, not a leak.

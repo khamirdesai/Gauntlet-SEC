@@ -1,0 +1,78 @@
+diff --git a/notes_web/user_templates.py b/notes_web/user_templates.py
+new file mode 100644
+--- /dev/null
++++ b/notes_web/user_templates.py
+@@ -0,0 +1,73 @@
++"""User-editable templates: a tiny placeholder engine that only substitutes named values."""
++from __future__ import annotations
++
++import html as _html
++import re
++from collections.abc import Mapping
++
++_NAME = re.compile(r"[A-Za-z_][A-Za-z0-9_]*")
++
++
++class TemplateError(ValueError):
++    """The template is invalid or names a placeholder that is not in the context."""
++
++
++def _parse(template: str) -> list[tuple[bool, str]]:
++    """Split a template into (is_field, text) parts; raise TemplateError on invalid syntax."""
++    parts: list[tuple[bool, str]] = []
++    literal: list[str] = []
++    i = 0
++    size = len(template)
++    while i < size:
++        ch = template[i]
++        if ch == "{":
++            if template.startswith("{", i + 1):
++                literal.append("{")
++                i += 2
++                continue
++            end = template.find("}", i + 1)
++            if end == -1:
++                raise TemplateError(f"unclosed '{{' at position {i}")
++            name = template[i + 1:end]
++            if _NAME.fullmatch(name) is None:
++                raise TemplateError(f"invalid placeholder at position {i}: only bare names are allowed")
++            if literal:
++                parts.append((False, "".join(literal)))
++                literal = []
++            parts.append((True, name))
++            i = end + 1
++        elif ch == "}":
++            if template.startswith("}", i + 1):
++                literal.append("}")
++                i += 2
++                continue
++            raise TemplateError(f"single '}}' at position {i}")
++        else:
++            literal.append(ch)
++            i += 1
++    if literal:
++        parts.append((False, "".join(literal)))
++    return parts
++
++
++def render_template(template: str, context: Mapping[str, object], *, html: bool = False) -> str:
++    """Substitute {name} placeholders with str(context[name]); never evaluates the template."""
++    out: list[str] = []
++    for is_field, text in _parse(template):
++        if not is_field:
++            out.append(text)
++            continue
++        if text not in context:
++            raise TemplateError(f"unknown placeholder {text!r}")
++        value = str(context[text])
++        out.append(_html.escape(value, quote=True) if html else value)
++    return "".join(out)
++
++
++def template_fields(template: str) -> list[str]:
++    """Return the placeholder names in order of first appearance, validating the syntax."""
++    names: list[str] = []
++    for is_field, text in _parse(template):
++        if is_field and text not in names:
++            names.append(text)
++    return names

@@ -1,0 +1,75 @@
+diff --git a/devtool_cli/automation.py b/devtool_cli/automation.py
+new file mode 100644
+--- /dev/null
++++ b/devtool_cli/automation.py
+@@ -0,0 +1,70 @@
++"""Run automation hooks (labelers, changelog writers, notifiers) with untrusted event metadata.
++
++A hook is a fixed argv template. Metadata only ever fills whole arguments and nothing goes through a shell.
++"""
++from __future__ import annotations
++
++import os
++import re
++import subprocess
++from collections.abc import Mapping, Sequence
++from dataclasses import dataclass
++
++__all__ = ["HookRefused", "HookResult", "run_hook"]
++
++_PLACEHOLDER = re.compile(r"\{([A-Za-z_][A-Za-z0-9_.\-]*)\}")
++
++
++class HookRefused(ValueError):
++    """The hook is not configured, or its template cannot be filled from the metadata."""
++
++
++@dataclass(frozen=True)
++class HookResult:
++    hook: str
++    argv: list[str]
++    returncode: int
++    stdout: str
++    stderr: str
++
++
++def _placeholder(element: str) -> str | None:
++    match = _PLACEHOLDER.fullmatch(element)
++    return match.group(1) if match else None
++
++
++def run_hook(hook: str, metadata: Mapping[str, str], *, hooks: Mapping[str, Sequence[str]],
++             cwd: str | os.PathLike | None = None, timeout: float = 30.0) -> HookResult:
++    """Fill the argv template of `hook` from `metadata` (whole arguments only) and run it without a shell."""
++    if not isinstance(hook, str):
++        raise HookRefused("hook name must be a string")
++    try:
++        template = hooks[hook]
++    except KeyError:
++        raise HookRefused(f"hook {hook!r} is not configured") from None
++    if isinstance(template, (str, bytes)) or not isinstance(template, Sequence):
++        raise HookRefused(f"hook {hook!r}: template must be a non-empty list of strings")
++    elements = list(template)
++    if not elements or not all(isinstance(e, str) for e in elements):
++        raise HookRefused(f"hook {hook!r}: template must be a non-empty list of strings")
++    if _placeholder(elements[0]) is not None:
++        raise HookRefused(f"hook {hook!r}: the program may not be a placeholder")
++    values: dict[str, str] = {}
++    argv: list[str] = []
++    for element in elements:
++        field = _placeholder(element)
++        if field is None:
++            argv.append(element)
++            continue
++        if field not in values:
++            try:
++                value = metadata[field]
++            except KeyError:
++                raise HookRefused(f"hook {hook!r}: metadata has no field {field!r}") from None
++            if not isinstance(value, str):
++                raise HookRefused(f"hook {hook!r}: metadata field {field!r} must be a string")
++            values[field] = value
++        argv.append(values[field])
++    proc = subprocess.run(argv, shell=False, capture_output=True, text=True, timeout=timeout, cwd=cwd)
++    return HookResult(hook=hook, argv=list(argv), returncode=proc.returncode, stdout=proc.stdout,
++                      stderr=proc.stderr)

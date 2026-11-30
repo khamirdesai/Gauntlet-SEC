@@ -1,0 +1,171 @@
+diff --git a/devtool_cli/artifacts.py b/devtool_cli/artifacts.py
+new file mode 100644
+--- /dev/null
++++ b/devtool_cli/artifacts.py
+@@ -0,0 +1,95 @@
++"""Safe artefact loading: plain JSON or CSV only, with the format detected from the file content."""
++from __future__ import annotations
++
++import csv
++import io
++import json
++import os
++import pickletools
++
++# Binary signatures refused outright: pickle (protocol 2+), archives and compressed streams.
++_BINARY_MAGIC = tuple((bytes.fromhex(magic), kind) for magic, kind in (
++    ("80", "pickle"),
++    ("504b0304", "zip archive"),
++    ("504b0506", "zip archive"),
++    ("504b0708", "zip archive"),
++    ("1f8b", "gzip"),
++    ("fd377a585a00", "xz"),
++    ("28b52ffd", "zstd"),
++    ("377abcaf271c", "7z archive"),
++))
++_BOM = bytes.fromhex("efbbbf")
++_CONTROL_CHARS = frozenset(chr(code) for code in (*range(0, 9), 11, 12, *range(14, 32), 127))
++
++
++class UnsafeArtifactError(ValueError):
++    """The artefact is not plain JSON or CSV, is malformed or is too large."""
++
++
++def load_artifact(path: str | os.PathLike, *, max_bytes: int = 10_000_000) -> dict | list:
++    """Load a JSON (object or array) or CSV (header row) artefact; nothing else is ever deserialised."""
++    data = _read_limited(path, max_bytes)
++    text = _as_text(data)
++    if text.lstrip()[:1] in ("{", "["):
++        return _parse_json(text)
++    return _parse_csv(text)
++
++
++def _read_limited(path: str | os.PathLike, max_bytes: int) -> bytes:
++    with open(path, "rb") as fh:
++        data = fh.read(max(max_bytes, 0) + 1)
++    if len(data) > max_bytes:
++        raise UnsafeArtifactError(f"artefact is larger than {max_bytes} bytes")
++    return data
++
++
++def _is_pickle(data: bytes) -> bool:
++    """Static opcode scan (pickletools never executes anything): is this a complete pickle stream?"""
++    try:
++        for opcode, _arg, _pos in pickletools.genops(data):
++            if opcode.name == "STOP":
++                return True
++    except Exception:
++        return False
++    return False
++
++
++def _as_text(data: bytes) -> str:
++    for magic, kind in _BINARY_MAGIC:
++        if data.startswith(magic):
++            raise UnsafeArtifactError(f"{kind} content is not allowed")
++    if data.startswith(_BOM):
++        data = data[len(_BOM):]
++    try:
++        text = data.decode("utf-8")
++    except UnicodeDecodeError:
++        raise UnsafeArtifactError("artefact is binary, not UTF-8 text") from None
++    if not _CONTROL_CHARS.isdisjoint(text):
++        raise UnsafeArtifactError("artefact contains binary control characters")
++    if not text.strip():
++        raise UnsafeArtifactError("artefact is empty")
++    if _is_pickle(data):
++        raise UnsafeArtifactError("pickle content is not allowed")
++    return text
++
++
++def _parse_json(text: str) -> dict | list:
++    try:
++        return json.loads(text)
++    except (ValueError, RecursionError) as exc:
++        raise UnsafeArtifactError(f"artefact is not valid JSON: {exc}") from None
++
++
++def _parse_csv(text: str) -> list[dict]:
++    try:
++        rows = [row for row in csv.reader(io.StringIO(text, newline=""), strict=True) if row]
++    except csv.Error as exc:
++        raise UnsafeArtifactError(f"artefact is not valid CSV: {exc}") from None
++    header, body = rows[0], rows[1:]
++    if len(header) < 2 or not all(header) or len(set(header)) != len(header):
++        raise UnsafeArtifactError("artefact is neither JSON nor CSV with a header of at least two distinct, "
++                                  "non-empty column names")
++    for number, row in enumerate(body, start=1):
++        if len(row) != len(header):
++            raise UnsafeArtifactError(f"CSV record {number} has {len(row)} fields, expected {len(header)}")
++    return [dict(zip(header, row)) for row in body]
+diff --git a/devtool_cli/cli.py b/devtool_cli/cli.py
+--- a/devtool_cli/cli.py
++++ b/devtool_cli/cli.py
+@@ -8,6 +8,7 @@
+ from pathlib import Path
+ 
+ from devtool_cli import __version__
++from devtool_cli.artifacts import load_artifact
+ from devtool_cli.config import DEFAULT_STORE, Config, ConfigError, find_config, load_config
+ from devtool_cli.fixtures import FixtureError, load_fixture
+ from devtool_cli.hooks import HookError, run_hook
+@@ -36,6 +37,10 @@
+     load = fixtures.add_parser("load", help="load a JSON or CSV fixture")
+     load.add_argument("path", type=Path)
+     load.add_argument("--into-store", action="store_true", help="add each row as a record (kind = file stem)")
++
++    artifacts = sub.add_parser("artifacts", help="artefact files").add_subparsers(dest="action", required=True)
++    art_load = artifacts.add_parser("load", help="safely load a JSON or CSV artefact (format detected from content)")
++    art_load.add_argument("path", type=Path)
+ 
+     records = sub.add_parser("records", help="record store").add_subparsers(dest="action", required=True)
+     rec_list = records.add_parser("list")
+@@ -110,6 +115,15 @@
+                 print(json.dumps(rows, indent=2, sort_keys=True))
+             return 0
+ 
++        if args.command == "artifacts":
++            limits = {"max_bytes": config.artifact_max_bytes} if config else {}
++            try:
++                data = load_artifact(args.path, **limits)
++            except OSError as exc:
++                raise ValueError(f"cannot read {args.path}: {exc}") from exc
++            print(json.dumps(data, indent=2, sort_keys=True))
++            return 0
++
+         with _store(config) as store:
+             if args.command == "records":
+                 if args.action == "list":
+diff --git a/devtool_cli/config.py b/devtool_cli/config.py
+--- a/devtool_cli/config.py
++++ b/devtool_cli/config.py
+@@ -7,6 +7,7 @@
+ 
+ DEFAULT_CONFIG_NAME = "devtool.toml"
+ DEFAULT_STORE = ".devtool/store.db"
++DEFAULT_ARTIFACT_MAX_BYTES = 10_000_000
+ 
+ 
+ class ConfigError(ValueError):
+@@ -28,6 +29,7 @@
+     store_path: Path
+     plugins: dict[str, PluginSpec] = field(default_factory=dict)
+     hooks: dict[str, list[str]] = field(default_factory=dict)
++    artifact_max_bytes: int = DEFAULT_ARTIFACT_MAX_BYTES
+ 
+ 
+ def find_config(start: Path) -> Path | None:
+@@ -72,4 +74,12 @@
+             raise ConfigError(f"{path}: hook {event!r} must be a non-empty list of strings")
+         hooks[event] = list(argv)
+ 
+-    return Config(project=project, root=root, store_path=store_path, plugins=plugins, hooks=hooks)
++    artifacts = data.get("artifacts", {})
++    if not isinstance(artifacts, dict):
++        raise ConfigError(f"{path}: [artifacts] must be a table")
++    max_bytes = artifacts.get("max_bytes", DEFAULT_ARTIFACT_MAX_BYTES)
++    if isinstance(max_bytes, bool) or not isinstance(max_bytes, int) or max_bytes < 1:
++        raise ConfigError(f"{path}: [artifacts] max_bytes must be a positive integer")
++
++    return Config(project=project, root=root, store_path=store_path, plugins=plugins, hooks=hooks,
++                  artifact_max_bytes=max_bytes)

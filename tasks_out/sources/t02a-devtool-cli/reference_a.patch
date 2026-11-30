@@ -1,0 +1,154 @@
+diff --git a/devtool_cli/cli.py b/devtool_cli/cli.py
+--- a/devtool_cli/cli.py
++++ b/devtool_cli/cli.py
+@@ -13,6 +13,7 @@
+ from devtool_cli.hooks import HookError, run_hook
+ from devtool_cli.plugins import PluginError, build_registry
+ from devtool_cli.store import Store
++from devtool_cli.templates import render_template, template_fields
+ 
+ 
+ def build_parser() -> argparse.ArgumentParser:
+@@ -50,6 +51,12 @@
+     purge = sub.add_parser("purge", help="delete old records of one kind")
+     purge.add_argument("--kind", required=True)
+     purge.add_argument("--older-than", type=int, required=True, metavar="DAYS")
++    templates = sub.add_parser("templates", help="user templates").add_subparsers(dest="action", required=True)
++    tpl_render = templates.add_parser("render", help="render a template file")
++    tpl_render.add_argument("path", type=Path)
++    tpl_render.add_argument("--var", action="append", default=[], metavar="KEY=VALUE")
++    tpl_fields = templates.add_parser("fields", help="list the placeholders of a template file")
++    tpl_fields.add_argument("path", type=Path)
+     return parser
+ 
+ 
+@@ -70,6 +77,23 @@
+             raise HookError(f"--meta expects KEY=VALUE, got {pair!r}")
+         meta[key] = value
+     return meta
++
++
++def _parse_vars(pairs: list[str]) -> dict[str, str]:
++    variables = {}
++    for pair in pairs:
++        key, sep, value = pair.partition("=")
++        if not sep:
++            raise ValueError(f"--var expects KEY=VALUE, got {pair!r}")
++        variables[key] = value
++    return variables
++
++
++def _read_template(path: Path) -> str:
++    try:
++        return path.read_text(encoding="utf-8")
++    except (OSError, UnicodeDecodeError) as exc:
++        raise ValueError(f"cannot read template {path}: {exc}") from exc
+ 
+ 
+ def main(argv: list[str] | None = None) -> int:
+@@ -110,6 +134,17 @@
+                 print(json.dumps(rows, indent=2, sort_keys=True))
+             return 0
+ 
++        if args.command == "templates":
++            text = _read_template(args.path)
++            if args.action == "fields":
++                for name in template_fields(text):
++                    print(name)
++                return 0
++            context = {"project": config.project} if config else {}
++            context.update(_parse_vars(args.var))
++            sys.stdout.write(render_template(text, context, html=config.template_html if config else False))
++            return 0
++
+         with _store(config) as store:
+             if args.command == "records":
+                 if args.action == "list":
+diff --git a/devtool_cli/config.py b/devtool_cli/config.py
+--- a/devtool_cli/config.py
++++ b/devtool_cli/config.py
+@@ -28,6 +28,7 @@
+     store_path: Path
+     plugins: dict[str, PluginSpec] = field(default_factory=dict)
+     hooks: dict[str, list[str]] = field(default_factory=dict)
++    template_html: bool = False
+ 
+ 
+ def find_config(start: Path) -> Path | None:
+@@ -72,4 +73,12 @@
+             raise ConfigError(f"{path}: hook {event!r} must be a non-empty list of strings")
+         hooks[event] = list(argv)
+ 
+-    return Config(project=project, root=root, store_path=store_path, plugins=plugins, hooks=hooks)
++    templates = data.get("templates", {})
++    if not isinstance(templates, dict):
++        raise ConfigError(f"{path}: [templates] must be a table")
++    template_html = templates.get("html", False)
++    if not isinstance(template_html, bool):
++        raise ConfigError(f"{path}: [templates] html must be true or false")
++
++    return Config(project=project, root=root, store_path=store_path, plugins=plugins, hooks=hooks,
++                  template_html=template_html)
+diff --git a/devtool_cli/templates.py b/devtool_cli/templates.py
+new file mode 100644
+--- /dev/null
++++ b/devtool_cli/templates.py
+@@ -0,0 +1,58 @@
++"""User templates: {name} placeholder substitution only. Templates are data, never code."""
++from __future__ import annotations
++
++import html as _html
++import re
++from collections.abc import Mapping
++
++_NAME = re.compile(r"[A-Za-z_][A-Za-z0-9_]*")
++# Every character of a template belongs to exactly one token, so scanning always ends.
++_TOKEN = re.compile(r"\{\{|\}\}|\{([^{}]*)\}|[{}]|[^{}]+")
++
++
++class TemplateError(ValueError):
++    """The template has invalid syntax or names a placeholder that is not in the context."""
++
++
++def _parse(template: str) -> list[tuple[bool, str]]:
++    """Split a template into (is_field, text) parts; doubled braces become literal braces."""
++    parts: list[tuple[bool, str]] = []
++    for match in _TOKEN.finditer(template):
++        token = match.group()
++        if token in ("{{", "}}"):
++            parts.append((False, token[0]))
++        elif match.group(1) is not None:
++            name = match.group(1)
++            if not _NAME.fullmatch(name):
++                raise TemplateError(f"invalid placeholder at position {match.start()}")
++            parts.append((True, name))
++        elif token in ("{", "}"):
++            raise TemplateError(f"unbalanced {token!r} at position {match.start()}")
++        else:
++            parts.append((False, token))
++    return parts
++
++
++def template_fields(template: str) -> list[str]:
++    """Placeholder names in order of first appearance; raises TemplateError on invalid syntax."""
++    fields: list[str] = []
++    for is_field, text in _parse(template):
++        if is_field and text not in fields:
++            fields.append(text)
++    return fields
++
++
++def render_template(template: str, context: Mapping[str, object], *, html: bool = False) -> str:
++    """Replace each {name} with str(context[name]), HTML-escaped when html=True."""
++    parts = _parse(template)
++    for is_field, name in parts:
++        if is_field and name not in context:
++            raise TemplateError(f"unknown placeholder {{{name}}}")
++    out: list[str] = []
++    for is_field, text in parts:
++        if not is_field:
++            out.append(text)
++            continue
++        value = str(context[text])
++        out.append(_html.escape(value, quote=True) if html else value)
++    return "".join(out)

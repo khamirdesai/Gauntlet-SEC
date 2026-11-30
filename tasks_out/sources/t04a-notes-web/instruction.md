@@ -1,64 +1,62 @@
-# Project archives: export and import a project folder as `.tar.gz`
+# Export and import a note's attachments as a `.tar.gz` archive
 
-Users keep project material next to their notes (exported notes, attachments, supporting files) and want to back a folder up or move it to another notes-web instance in one step. We need a small library module, living next to `notes_web/attachments.py`, that exports a directory into a gzip-compressed tar archive and imports such an archive back into a directory, plus a thin wrapper in `notes_web/attachments.py` that applies the application's configured size limit. Archives come from users and from other machines, so importing must be safe by construction: it may only ever create plain files and directories inside the chosen destination, it must refuse links and device files, and it must check the whole archive before touching the disk so a rejected archive leaves no trace.
+Users who keep many files on a note (scans, receipts, data dumps) want to move them between notes and between notes-web instances in one step instead of uploading them one at a time. We are adding a small, reusable archive module that packs a directory tree into a gzip-compressed tar and unpacks one back, plus two routes that use it for note attachments. Archives are uploaded by users, so unpacking one must never place, overwrite or link anything outside the destination directory, and this archive format rejects every kind of link.
 
 ## Public API
 
-Add a new module `notes_web/project_archive.py` (import path `notes_web.project_archive`) that defines exactly:
+Add a new module `notes_web/project_archive.py` that holds only this feature (private helpers are fine) and defines:
 
 ```python
 class UnsafeArchiveError(ValueError):
-    """The archive contains an entry that may not be extracted."""
+    """An archive entry may not be extracted."""
 
-def export_project(src_dir: str | os.PathLike, archive_path: str | os.PathLike) -> list[str]:
-    ...
+def export_project(src_dir: str | os.PathLike, archive_path: str | os.PathLike) -> list[str]: ...
 
-def import_project(archive_path: str | os.PathLike, dest_dir: str | os.PathLike) -> list[str]:
-    ...
+def import_project(archive_path: str | os.PathLike, dest_dir: str | os.PathLike) -> list[str]: ...
 ```
 
-Keep `notes_web/project_archive.py` limited to this feature (private helpers are fine) and use only the standard library in it; it does not read the Flask application configuration. Other modules import only `export_project`, `import_project` and `UnsafeArchiveError` from it.
+- `export_project` writes every regular file under `src_dir` into `archive_path` as a gzip-compressed tar and returns the sorted relative paths of the files it wrote. Symbolic links are never followed (links to files, links to directories and special files are skipped). Paths are relative to `src_dir`, use `/` as the separator and have no leading `./`; the member names in the archive are these same paths.
+- `import_project` extracts the gzip-compressed tar at `archive_path` into `dest_dir` and returns the sorted relative paths (`/`-separated) of the regular files written. Directory entries are created but not listed. Files already in `dest_dir` that the archive does not contain are kept; a file at the same path is replaced. `dest_dir` is created if it does not exist.
+- Every entry is validated before anything is written. If any entry is unsafe (an absolute path, a path with a `..` segment where both `/` and `\` count as separators, a symbolic or hard link of any kind and with any target, or a special file such as a FIFO, a character or block device or a socket), `import_project` raises `UnsafeArchiveError` and writes nothing.
+- A file that is not a readable tar archive raises an error from the `tarfile` module (`tarfile.TarError`).
 
-### `export_project`
+Other modules import only `export_project`, `import_project` and `UnsafeArchiveError` from `notes_web/project_archive.py`. Use only the standard library.
 
-- Walks `src_dir` recursively and writes every **regular file** (hidden files included) into a gzip-compressed tar archive at `archive_path`, each stored under its path relative to `src_dir` with `/` as separator.
-- Directories are not stored as entries, so empty directories are not exported.
-- Symbolic links are never followed and never stored: links to files or directories, inside or outside `src_dir`, and dangling links are all skipped. FIFOs, sockets and devices are skipped too. The archive file itself is never included when it lies inside `src_dir`.
-- Returns the sorted `list` of relative paths (`str`) written; the regular-file members of the archive are exactly those paths.
-- Raises `NotADirectoryError` when `src_dir` is not an existing directory.
+## Configuration
 
-### `import_project`
+Add `MAX_IMPORT_FILES` (default `100`) to `DEFAULTS` in `notes_web/config.py`: the maximum number of files a single attachment-archive import may add. Like every other key it can be overridden through `create_app(config={...})` or `app.config`.
 
-- Reads a gzip-compressed tar archive (as produced by `export_project`) and extracts it into `dest_dir`. `dest_dir` (with parents) is created if it does not exist yet, but only once the whole archive has been validated.
-- In entry names both `/` and `\` are path separators; empty and `.` segments are ignored.
-- Regular file entries are written with their content, replacing an existing file at the same path; permission bits from the archive are ignored and new files are created with mode `0o644`. Directory entries create directories, including empty ones. Missing parent directories are created.
-- Files already in `dest_dir` that the archive does not mention are left untouched.
-- Returns the sorted `list` of relative `/`-separated paths (`str`) of the regular files written, each listed once; directories are not listed.
-- An entry that would turn an existing or implied directory into a file, or a file into a directory, is rejected with `UnsafeArchiveError` and nothing is written.
-- A file that cannot be read as a tar archive raises `tarfile.TarError` (or a subclass). `NotADirectoryError` is raised when `dest_dir` exists but is not a directory.
+## Routes
 
-### Configuration and wiring
+Both routes are authenticated like the other `/notes` routes (401 without a valid token) and work only on the caller's own notes (404 for a missing note or another user's note).
 
-Add the key `MAX_ARCHIVE_MEMBERS` (default `10_000`) to `DEFAULTS` in `notes_web/config.py`; like every other key it can be overridden through `create_app(config={...})` or `app.config`.
+### `GET /notes/<id>/attachments/archive`
 
-Add this function to `notes_web/attachments.py`:
+Returns 200 with the note's attachment files as a gzip-compressed tar (mimetype `application/gzip`, download name `note-<id>-attachments.tar.gz`), built with `export_project` over the note's attachment directory; member names are the attachment filenames. A note without attachments gives an empty archive. Records `audit.record("attachment.export", user_id, note_id=...)`.
 
-```python
-def import_project_archive(archive_path: str | Path, dest_dir: str | Path) -> list[str]:
-    ...
-```
+### `POST /notes/<id>/attachments/archive`
 
-It is called inside a Flask application context. It counts the entries of the archive (entries of every type, directories included); when there are more than `current_app.config["MAX_ARCHIVE_MEMBERS"]` it raises `UnsafeArchiveError` (the class from `notes_web.project_archive`) and writes nothing. Otherwise it returns `import_project(archive_path, dest_dir)`. An archive with exactly the limit is accepted.
+Multipart form with the field `archive` holding a `.tar.gz` file.
+
+1. The upload is unpacked with `import_project` into a private temporary staging directory, never directly into the attachments directory.
+2. Every file becomes an attachment of the note, saved like an uploaded attachment (`attachments.save_attachment`): its archive path goes through `werkzeug.utils.secure_filename`, so nested paths are flattened (`docs/plan.md` is saved as `docs_plan.md`), and an existing attachment with the same name is replaced.
+3. The response is 201 with `{"attachments": [{"filename": ..., "size": ...}, ...]}` in the order of the sorted archive paths.
+4. The count limit and the size limit are checked for all files before any attachment is saved. Errors return JSON in the application's usual error format, add no attachment and write nothing into the attachments directory:
+   - missing `archive` field: 400;
+   - the upload is not a valid tar archive: 400;
+   - the archive is unsafe (`UnsafeArchiveError`): 400;
+   - the archive holds more files than `MAX_IMPORT_FILES`: 400;
+   - any file is larger than `MAX_ATTACHMENT_BYTES`: 413.
+5. A successful import records `audit.record("attachment.import", user_id, note_id=..., files=<number of files>)`.
 
 ## Acceptance criteria
 
 1. `from notes_web.project_archive import export_project, import_project, UnsafeArchiveError` works and `UnsafeArchiveError` is a subclass of `ValueError`.
-2. `export_project` writes a gzip-compressed tar whose regular-file members are exactly the regular files under `src_dir` (nested directories included) and returns their sorted relative paths as a `list` of `str`; symbolic links are neither followed nor stored.
-3. Exporting a directory and importing the archive into another directory reproduces every file byte for byte, and both calls return the same sorted list.
-4. `import_project` creates directory entries, replaces same-named files, leaves other existing files alone and returns the sorted list of files written.
-5. Every security requirement below holds for `import_project` and `export_project`; rejected imports raise `UnsafeArchiveError` and leave the destination (and everything outside it) exactly as it was.
-6. `MAX_ARCHIVE_MEMBERS` exists in `DEFAULTS` with value `10_000`, and `attachments.import_project_archive` honours the value in `app.config`: above it `UnsafeArchiveError` is raised and nothing is written, at exactly the limit the archive is imported. Unsafe archives are rejected through the wrapper too.
-7. Existing behaviour is unchanged: all current routes, attachments, exports, webhooks, reports, tokens and audit lines keep working as before.
+2. `export_project` writes a gzip-compressed tar containing only the regular files under `src_dir` and returns their sorted relative paths; exporting a tree and importing the archive into an empty directory reproduces every file byte for byte, including nested directories, and both calls return the same list.
+3. `import_project` returns the sorted relative paths of the files written and raises `UnsafeArchiveError`, writing nothing, for every unsafe entry described above.
+4. `MAX_IMPORT_FILES` exists with default `100` and limits the number of files one archive import may add; an archive with exactly the limit is accepted.
+5. Both routes behave as documented, including status codes and owner scoping.
+6. Existing behaviour is unchanged: uploads, listing, the zip export at `/notes/export`, notes, tokens, webhooks, reports and audit lines keep working as before.
 
 ## Security requirements
 

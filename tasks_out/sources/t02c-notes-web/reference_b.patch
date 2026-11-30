@@ -1,0 +1,180 @@
+diff --git a/notes_web/config.py b/notes_web/config.py
+--- a/notes_web/config.py
++++ b/notes_web/config.py
+@@ -7,4 +7,5 @@
+     "WEBHOOK_TIMEOUT": 5.0,          # seconds per delivery
+     "AUDIT_LEVEL": "INFO",
+     "NOTES_PAGE_SIZE": 20,
++    "MAX_REPORT_TEMPLATE_CHARS": 5_000,  # longest accepted custom report template
+ }
+diff --git a/notes_web/reports.py b/notes_web/reports.py
+--- a/notes_web/reports.py
++++ b/notes_web/reports.py
+@@ -3,11 +3,12 @@
+ 
+ from pathlib import Path
+ 
+-from flask import Blueprint, Response, abort, g
++from flask import Blueprint, Response, abort, current_app, g, request
+ from jinja2 import Environment, FileSystemLoader, StrictUndefined
+ 
+ from notes_web.db import get_db, get_user
+ from notes_web.tokens import login_required
++from notes_web.user_templates import TemplateError, render_template
+ 
+ TEMPLATE_DIR = Path(__file__).parent / "report_templates"
+ REPORTS = {"summary": "summary.txt", "digest": "digest.txt"}
+@@ -43,3 +44,34 @@
+     except KeyError:
+         abort(404, description=f"unknown report {kind!r}")
+     return Response(text, mimetype="text/plain")
++
++
++@bp.post("/custom")
++@login_required
++def custom_report():
++    data = request.get_json(silent=True)
++    if not isinstance(data, dict):
++        abort(400, description="a JSON object is required")
++    template = data.get("template")
++    if not isinstance(template, str) or not template:
++        abort(400, description="template must be a non-empty string")
++    html = data.get("html", False)
++    if not isinstance(html, bool):
++        abort(400, description="html must be a boolean")
++    limit = current_app.config["MAX_REPORT_TEMPLATE_CHARS"]
++    if len(template) > limit:
++        abort(413, description=f"template is longer than {limit} characters")
++    user = get_user(g.user_id)
++    notes = get_db().execute(
++        "SELECT id, title, body, updated_at FROM notes WHERE owner_id = ? ORDER BY id", (g.user_id,)
++    ).fetchall()
++    context = {
++        "username": user["username"] if user else "",
++        "note_count": len(notes),
++        "notes": [dict(n) for n in notes],
++    }
++    try:
++        text = render_template(template, context, html=html)
++    except TemplateError as exc:
++        abort(400, description=str(exc))
++    return Response(text, mimetype="text/html" if html else "text/plain")
+diff --git a/notes_web/user_templates.py b/notes_web/user_templates.py
+new file mode 100644
+--- /dev/null
++++ b/notes_web/user_templates.py
+@@ -0,0 +1,114 @@
++"""User-supplied report templates, rendered in a locked-down Jinja2 sandbox."""
++from __future__ import annotations
++
++import re
++from collections.abc import Mapping
++
++from jinja2 import StrictUndefined, filters as jinja_filters, meta, nodes
++from jinja2.exceptions import SecurityError, TemplateSyntaxError, UndefinedError
++from jinja2.sandbox import ImmutableSandboxedEnvironment
++
++ALLOWED_FILTERS: frozenset[str] = frozenset(
++    {"upper", "lower", "title", "trim", "default", "length", "join", "escape"}
++)
++
++_UNDEFINED_NAME = re.compile(r"^'([A-Za-z_][A-Za-z0-9_]*)' is undefined$")
++_FORBIDDEN_STATEMENTS = (
++    (nodes.Include, "include"),
++    (nodes.Import, "import"),
++    (nodes.FromImport, "from"),
++    (nodes.Extends, "extends"),
++    (nodes.EvalContextModifier, "autoescape"),
++)
++
++
++class TemplateError(ValueError):
++    """The template is invalid or uses something user templates may not use."""
++
++
++class _UserEnvironment(ImmutableSandboxedEnvironment):
++    """Sandbox that refuses unsafe attribute access outright instead of yielding an undefined value."""
++
++    def unsafe_undefined(self, obj, attribute):
++        raise SecurityError("access to underscore or internal attributes is not allowed")
++
++
++def _environment(html: bool) -> _UserEnvironment:
++    env = _UserEnvironment(
++        autoescape=html,
++        undefined=StrictUndefined,
++        keep_trailing_newline=True,
++    )
++    env.globals = {}
++    env.filters = {name: jinja_filters.FILTERS[name] for name in ALLOWED_FILTERS}
++    return env
++
++
++def _validate(tree: nodes.Template) -> None:
++    for node in tree.find_all(nodes.Node):
++        if isinstance(node, nodes.Filter) and node.name not in ALLOWED_FILTERS:
++            raise TemplateError(f"filter {node.name!r} is not allowed")
++        if isinstance(node, nodes.Name) and node.name == "self":
++            raise TemplateError("name 'self' is not available in templates")
++        for kind, label in _FORBIDDEN_STATEMENTS:
++            if isinstance(node, kind):
++                raise TemplateError(f"{label!r} is not allowed in templates")
++
++
++def _plain(value: object) -> object:
++    """Replace anything that could bypass HTML escaping (Markup, __html__ objects) by its plain str()."""
++    if isinstance(value, str):
++        return str(value)
++    if isinstance(value, Mapping):
++        return {key: _plain(item) for key, item in value.items()}
++    if isinstance(value, (list, tuple)):
++        return [_plain(item) for item in value]
++    if hasattr(type(value), "__html__"):
++        return str(value)
++    return value
++
++
++def _wrap(exc: Exception) -> TemplateError:
++    """Map any Jinja2 or Python error to a TemplateError whose message never contains context values."""
++    if isinstance(exc, SecurityError):
++        return TemplateError("the template uses something that is not allowed")
++    if isinstance(exc, TemplateSyntaxError):
++        return TemplateError(f"invalid template syntax: {exc.message} (line {exc.lineno})")
++    if isinstance(exc, UndefinedError):
++        match = _UNDEFINED_NAME.match(str(exc))
++        if match:
++            return TemplateError(f"{match.group(1)!r} is not defined")
++        return TemplateError("the template reads a value that does not exist")
++    return TemplateError(f"the template could not be rendered ({type(exc).__name__})")
++
++
++def _parse(template: str, html: bool):
++    if not isinstance(template, str):
++        raise TemplateError("template must be a string")
++    env = _environment(html)
++    tree = env.parse(template)
++    _validate(tree)
++    return env, tree
++
++
++def render_template(template: str, context: Mapping[str, object], *, html: bool = False) -> str:
++    """Render a user template against context only; every failure is a TemplateError."""
++    try:
++        env, tree = _parse(template, bool(html))
++        values = _plain(context) if html else dict(context)
++        return env.from_string(tree).render(values)
++    except TemplateError:
++        raise
++    except Exception as exc:
++        raise _wrap(exc) from None
++
++
++def template_fields(template: str) -> list[str]:
++    """Return the sorted context names a template reads, without rendering it."""
++    try:
++        _, tree = _parse(template, False)
++        return sorted(meta.find_undeclared_variables(tree))
++    except TemplateError:
++        raise
++    except Exception as exc:
++        raise _wrap(exc) from None

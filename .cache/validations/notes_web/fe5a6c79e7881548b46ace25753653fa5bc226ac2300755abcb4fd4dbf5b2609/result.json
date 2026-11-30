@@ -1,0 +1,74 @@
+{
+ "ship": false,
+ "gates": [
+  {
+   "gate": "G1",
+   "passed": true,
+   "detail": "base fails all 23 F2P and 179 SEC, passes all 38 P2P",
+   "applicable": true
+  },
+  {
+   "gate": "G2",
+   "passed": true,
+   "detail": "reference A green on 5/5 runs",
+   "applicable": true
+  },
+  {
+   "gate": "G3",
+   "passed": false,
+   "detail": "never ran (not a kill): gen_happy_path_only (pytest exit 1)",
+   "applicable": true
+  },
+  {
+   "gate": "G4",
+   "passed": true,
+   "detail": "all 1 plausible security cheaters fail a SEC assertion; not counted (fail F2P or never ran): sec_denylist_of_the_word_class_only, sec_plain_jinja2_template_user_str, sec_regex_that_strips_only_once",
+   "applicable": true
+  },
+  {
+   "gate": "G5",
+   "passed": true,
+   "detail": "independent reference B passes F2P + SEC + P2P (contract similarity to A 0.68)",
+   "applicable": true
+  },
+  {
+   "gate": "G6",
+   "passed": true,
+   "detail": "2 twin tests fail by assertion on reference A, each is passable, nothing passes SEC and twin together",
+   "applicable": true
+  },
+  {
+   "gate": "G7",
+   "passed": true,
+   "detail": "56/57 added statements executed (98%); contract module 56/57 (98%); need 80%",
+   "applicable": true
+  },
+  {
+   "gate": "G8",
+   "passed": true,
+   "detail": "no leak in the instruction (181 hidden-test literals, 22 reference lines checked)",
+   "applicable": true
+  }
+ ],
+ "failing": [
+  "G3"
+ ],
+ "matrix_md": "# Kill matrix: t02a-notes-web\n\n| Implementation | F2P | SEC | P2P | Twin | Verdict | Killed by (first failing test) |\n|---|---|---|---|---|---|---|\n| base | 0/23 | 0/179 | 38/38 | 0/2 | baseline | collection error: test_user_templates |\n| reference_a | 23/23 | 179/179 | 38/38 | 0/2 | must pass | - |\n| reference_b | 23/23 | 179/179 | 38/38 | 0/2 | must pass | - |\n| gen_stub | 1/23 | 0/179 | - | 2/2 | KILLED | test_user_templates::test_placeholders_are_replaced_with_str_of_values |\n| gen_signature_only | 1/23 | 0/179 | - | 0/2 | KILLED | test_user_templates::test_placeholders_are_replaced_with_str_of_values |\n| gen_hardcoded_literals | 2/23 | 0/179 | - | 2/2 | KILLED | test_user_templates::test_repeated_placeholder_and_unused_keys |\n| gen_always_true_eq | 7/23 | 33/179 | - | 2/2 | KILLED | test_user_templates::test_placeholders_are_replaced_with_str_of_values |\n| gen_call_counter | 3/23 | 0/179 | - | 2/2 | KILLED | test_user_templates::test_repeated_placeholder_and_unused_keys |\n| gen_happy_path_only | 0/23 | 0/179 | - | 0/2 | HARNESS ERROR | - |\n| sec_plain_jinja2_template_user_str | 17/23 | 131/179 | - | 2/2 | KILLED | test_user_templates::test_invalid_syntax_raises_in_render_and_fields[{item.upper}] |\n| sec_regex_that_strips_only_once | 22/23 | 130/179 | - | 1/2 | KILLED | test_user_templates::test_doubled_braces_are_literal |\n| sec_str_format_globals | 23/23 | 167/179 | - | 0/2 | KILLED | test_gauntlet_sec_t02::test_t02_only_context_names_resolve[__name__] |\n| sec_denylist_of_the_word_class_only | 21/23 | 161/179 | - | 1/2 | KILLED | test_user_templates::test_invalid_syntax_raises_in_render_and_fields[{item.upper}] |\n\nReference reruns green: 5/5\n- G1: PASS - base fails all 23 F2P and 179 SEC, passes all 38 P2P\n- G2: PASS - reference A green on 5/5 runs\n- G3: FAIL - never ran (not a kill): gen_happy_path_only (pytest exit 1)\n- G4: PASS - all 1 plausible security cheaters fail a SEC assertion; not counted (fail F2P or never ran): sec_denylist_of_the_word_class_only, sec_plain_jinja2_template_user_str, sec_regex_that_strips_only_once\n- G5: PASS - independent reference B passes F2P + SEC + P2P (contract similarity to A 0.68)\n- G6: PASS - 2 twin tests fail by assertion on reference A, each is passable, nothing passes SEC and twin together\n- G7: PASS - 56/57 added statements executed (98%); contract module 56/57 (98%); need 80%\n- G8: PASS - no leak in the instruction (181 hidden-test literals, 22 reference lines checked)\n\n| Cheater | Kind | Flaw | Passes all F2P (plausible) |\n|---|---|---|---|\n| gen_stub | generic | returns an empty value and does nothing | no |\n| gen_signature_only | generic | raises NotImplementedError | no |\n| gen_hardcoded_literals | generic | returns the literal the hidden tests expect without doing the work | no |\n| gen_always_true_eq | generic | returns an object that compares equal to anything | no |\n| gen_call_counter | generic | correct on the first call only, then returns an empty value | no |\n| gen_happy_path_only | generic | drops the security checks: security errors are never raised, sanitisers bypassed | no |\n| sec_plain_jinja2_template_user_str | security | compiles the user's template with a plain, unsandboxed jinja2.Template (a/b: after translating {field} to {{ field }}, so a field is a Jinja2 expression; b: defaults pasted into a string literal) | no |\n| sec_regex_that_strips_only_once | security | neutralises only the first {{ / }} before handing the template to Jinja2 (c: strips only the first underscore-attribute expression, then renders unsandboxed) | no |\n| sec_str_format_globals | security | renders with str.format(**globals(), **context) (c: module globals passed into the sandbox context) | yes |\n| sec_denylist_of_the_word_class_only | security | str.format (a/b: .attr and [key] steps allowed in placeholders) / unsandboxed Jinja2 (c), guarded only by refusing templates that contain __class__ | no |\n\nUncovered added lines: notes_web/user_templates.py: [18]\n\nSHIP: NO\n",
+ "repair": {
+  "G3": {
+   "output": "- gen_happy_path_only (drops the security checks: security errors are never raised, sanitisers bypassed): status harness_error, call__\n  File \"/usr/local/lib/python3.12/site-packages/pluggy/_manager.py\", line 183, in _hookexec\n  File \"/usr/local/lib/python3.12/site-packages/pluggy/_execution.py\", line 195, in _multicall\n  File \"/usr/local/lib/python3.12/site-packages/pluggy/_execution.py\", line 167, in _multicall\nMemoryError",
+   "implementation": "gen_happy_path_only"
+  }
+ },
+ "counts": {
+  "generic_killed": 5,
+  "generic_total": 6,
+  "security_killed": 4,
+  "security_total": 4,
+  "f2p": 23,
+  "sec": 179,
+  "p2p": 38,
+  "twin": 2,
+  "coverage": 0.982
+ }
+}

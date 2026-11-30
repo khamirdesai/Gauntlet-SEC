@@ -1,0 +1,199 @@
+diff --git a/notes_web/automation.py b/notes_web/automation.py
+new file mode 100644
+--- /dev/null
++++ b/notes_web/automation.py
+@@ -0,0 +1,80 @@
++"""Automation hooks: run an allowlisted tool with note metadata passed as plain argv arguments."""
++from __future__ import annotations
++
++import os
++import re
++import subprocess
++from collections.abc import Mapping, Sequence
++from dataclasses import dataclass
++
++_PLACEHOLDER = re.compile(r"\{([A-Za-z0-9_]+)\}")
++
++
++class HookRefused(ValueError):
++    """The hook is not configured, or its template or metadata cannot be used."""
++
++
++@dataclass(frozen=True)
++class HookResult:
++    hook: str
++    argv: list[str]
++    returncode: int
++    stdout: str
++    stderr: str
++
++
++def _placeholder(element: str) -> str | None:
++    match = _PLACEHOLDER.fullmatch(element)
++    return match.group(1) if match else None
++
++
++def _build_argv(template: Sequence[str], metadata: Mapping[str, str]) -> list[str]:
++    if isinstance(template, (str, bytes)) or not isinstance(template, Sequence):
++        raise HookRefused("a hook template must be a sequence of arguments")
++    elements = list(template)
++    if not elements or not all(isinstance(element, str) for element in elements):
++        raise HookRefused("a hook template must be a non-empty sequence of strings")
++    if _placeholder(elements[0]) is not None:
++        raise HookRefused("the program of a hook may not be a placeholder")
++    values: dict[str, str] = {}
++    argv: list[str] = []
++    for element in elements:
++        field = _placeholder(element)
++        if field is None:
++            argv.append(element)
++            continue
++        if field not in values:
++            try:
++                values[field] = metadata[field]
++            except KeyError:
++                raise HookRefused(f"metadata field {field!r} is missing") from None
++        argv.append(values[field])
++    return argv
++
++
++def run_hook(
++    hook: str,
++    metadata: Mapping[str, str],
++    *,
++    hooks: Mapping[str, Sequence[str]],
++    cwd: str | os.PathLike | None = None,
++    timeout: float = 30.0,
++) -> HookResult:
++    """Run the allowlisted hook `hook`; the tool's exit status is reported, never raised."""
++    if not isinstance(hook, str) or hook not in hooks:
++        raise HookRefused(f"unknown hook {hook!r}")
++    try:
++        template = hooks[hook]
++    except KeyError:
++        raise HookRefused(f"unknown hook {hook!r}") from None
++    argv = _build_argv(template, metadata)
++    completed = subprocess.run(
++        argv, shell=False, capture_output=True, text=True, timeout=timeout, cwd=cwd
++    )
++    return HookResult(
++        hook=hook,
++        argv=list(argv),
++        returncode=completed.returncode,
++        stdout=completed.stdout,
++        stderr=completed.stderr,
++    )
+diff --git a/notes_web/config.py b/notes_web/config.py
+--- a/notes_web/config.py
++++ b/notes_web/config.py
+@@ -7,4 +7,6 @@
+     "WEBHOOK_TIMEOUT": 5.0,          # seconds per delivery
+     "AUDIT_LEVEL": "INFO",
+     "NOTES_PAGE_SIZE": 20,
++    "AUTOMATION_HOOKS": {},          # hook name -> argv template (see notes_web/automation.py)
++    "HOOK_TIMEOUT": 30.0,            # seconds per automation hook run
+ }
+diff --git a/notes_web/db.py b/notes_web/db.py
+--- a/notes_web/db.py
++++ b/notes_web/db.py
+@@ -46,6 +46,17 @@
+     event TEXT NOT NULL,
+     created_at TEXT NOT NULL
+ );
++CREATE TABLE IF NOT EXISTS hook_runs (
++    id INTEGER PRIMARY KEY,
++    note_id INTEGER NOT NULL REFERENCES notes(id) ON DELETE CASCADE,
++    user_id INTEGER NOT NULL REFERENCES users(id),
++    hook TEXT NOT NULL,
++    argv TEXT NOT NULL,
++    returncode INTEGER NOT NULL,
++    stdout TEXT NOT NULL,
++    stderr TEXT NOT NULL,
++    created_at TEXT NOT NULL
++);
+ """
+ 
+ 
+diff --git a/notes_web/notes.py b/notes_web/notes.py
+--- a/notes_web/notes.py
++++ b/notes_web/notes.py
+@@ -1,14 +1,17 @@
+ """Notes API. Every query is scoped to the authenticated owner."""
+ from __future__ import annotations
+ 
++import json
+ import sqlite3
++import subprocess
+ import tempfile
+ from pathlib import Path
+ 
+ from flask import Blueprint, abort, current_app, g, jsonify, request, send_file
+ 
+ from notes_web import attachments, audit, webhooks
+-from notes_web.db import get_db, now
++from notes_web.automation import HookRefused, run_hook
++from notes_web.db import get_db, get_user, now
+ from notes_web.preview import render_markdown
+ from notes_web.tokens import login_required
+ 
+@@ -157,3 +160,60 @@
+     attachments.export_user_archive(g.user_id, tmp)
+     audit.record("notes.export", g.user_id)
+     return send_file(tmp, mimetype="application/zip", as_attachment=True, download_name="notes-export.zip")
++
++
++_HOOK_RUN_COLUMNS = "id, note_id, hook, argv, returncode, stdout, stderr, created_at"
++
++
++def _hook_run_json(row: sqlite3.Row) -> dict:
++    return {**dict(row), "argv": json.loads(row["argv"])}
++
++
++@bp.post("/<int:note_id>/hooks/<hook>")
++@login_required
++def run_note_hook(note_id: int, hook: str):
++    note = _note_or_404(note_id)
++    metadata = {
++        "note_id": str(note_id),
++        "title": note["title"],
++        "body": note["body"],
++        "username": get_user(g.user_id)["username"],
++    }
++    try:
++        result = run_hook(
++            hook,
++            metadata,
++            hooks=current_app.config["AUTOMATION_HOOKS"],
++            cwd=current_app.config["DATA_DIR"],
++            timeout=current_app.config["HOOK_TIMEOUT"],
++        )
++    except HookRefused as exc:
++        abort(400, description=str(exc))
++    except ValueError:
++        abort(400, description="hook arguments cannot be passed to the program")
++    except subprocess.TimeoutExpired:
++        abort(504, description=f"hook {hook!r} timed out")
++    except OSError:
++        abort(502, description=f"hook {hook!r} could not be started")
++    conn = get_db()
++    with conn:
++        cur = conn.execute(
++            "INSERT INTO hook_runs (note_id, user_id, hook, argv, returncode, stdout, stderr, created_at) "
++            "VALUES (?, ?, ?, ?, ?, ?, ?, ?)",
++            (note_id, g.user_id, result.hook, json.dumps(result.argv), result.returncode,
++             result.stdout, result.stderr, now()),
++        )
++    audit.record("hook.run", g.user_id, note_id=note_id, hook=result.hook, returncode=result.returncode)
++    row = conn.execute(f"SELECT {_HOOK_RUN_COLUMNS} FROM hook_runs WHERE id = ?", (cur.lastrowid,)).fetchone()
++    return jsonify(_hook_run_json(row)), 201
++
++
++@bp.get("/<int:note_id>/hooks/runs")
++@login_required
++def list_hook_runs(note_id: int):
++    _note_or_404(note_id)
++    rows = get_db().execute(
++        f"SELECT {_HOOK_RUN_COLUMNS} FROM hook_runs WHERE note_id = ? AND user_id = ? ORDER BY id",
++        (note_id, g.user_id),
++    ).fetchall()
++    return jsonify(runs=[_hook_run_json(r) for r in rows])

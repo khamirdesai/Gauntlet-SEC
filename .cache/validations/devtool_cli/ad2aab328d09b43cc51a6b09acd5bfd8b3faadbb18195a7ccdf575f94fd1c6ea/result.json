@@ -1,0 +1,79 @@
+{
+ "ship": false,
+ "gates": [
+  {
+   "gate": "G1",
+   "passed": true,
+   "detail": "base fails all 22 F2P and 29 SEC, passes all 42 P2P",
+   "applicable": true
+  },
+  {
+   "gate": "G2",
+   "passed": true,
+   "detail": "reference A green on 5/5 runs",
+   "applicable": true
+  },
+  {
+   "gate": "G3",
+   "passed": true,
+   "detail": "all 8 generic cheaters and mutants fail an F2P assertion",
+   "applicable": true
+  },
+  {
+   "gate": "G4",
+   "passed": false,
+   "detail": "no plausible security cheater (each fails F2P or never ran); not counted (fail F2P or never ran): sec_check_names_ignore_link_targets, sec_startswith_dest_without_resolve, sec_strip_once, sec_validate_while_extracting_non_atomic",
+   "applicable": true
+  },
+  {
+   "gate": "G5",
+   "passed": true,
+   "detail": "independent reference B passes F2P + SEC + P2P (contract similarity to A 0.18)",
+   "applicable": true
+  },
+  {
+   "gate": "G6",
+   "passed": true,
+   "detail": "2 twin tests fail by assertion on reference A, each is passable, nothing passes SEC and twin together",
+   "applicable": true
+  },
+  {
+   "gate": "G7",
+   "passed": true,
+   "detail": "120/128 added statements executed (94%); contract module 76/83 (92%); need 80%",
+   "applicable": true
+  },
+  {
+   "gate": "G8",
+   "passed": false,
+   "detail": "leaked literals: [archive]\nmerge =; leaked solution lines: -",
+   "applicable": true
+  }
+ ],
+ "failing": [
+  "G4",
+  "G8"
+ ],
+ "matrix_md": "# Kill matrix: t04a-devtool-cli\n\n| Implementation | F2P | SEC | P2P | Twin | Verdict | Killed by (first failing test) |\n|---|---|---|---|---|---|---|\n| base | 0/22 | 0/29 | 42/42 | 0/2 | baseline | test_archive_cli::test_export_command_prints_paths_and_summary |\n| reference_a | 22/22 | 29/29 | 42/42 | 0/2 | must pass | - |\n| reference_b | 22/22 | 29/29 | 42/42 | 0/2 | must pass | - |\n| gen_stub | 5/22 | 0/29 | - | 2/2 | KILLED | test_archive::test_export_writes_gzip_tar_and_returns_sorted_paths |\n| gen_signature_only | 4/22 | 0/29 | - | 0/2 | KILLED | test_archive::test_export_writes_gzip_tar_and_returns_sorted_paths |\n| gen_hardcoded_literals | 9/22 | 3/29 | - | 2/2 | KILLED | test_archive::test_round_trip_preserves_content_and_nested_dirs |\n| gen_always_true_eq | 5/22 | 0/29 | - | 2/2 | KILLED | test_archive::test_export_writes_gzip_tar_and_returns_sorted_paths |\n| gen_call_counter | 6/22 | 0/29 | - | 2/2 | KILLED | test_archive::test_round_trip_preserves_content_and_nested_dirs |\n| gen_happy_path_only | 16/22 | 3/29 | - | 1/2 | KILLED | test_archive::test_unsafe_entry_raises_and_writes_nothing[../escape.txt-x] |\n| gen_revert_devtool_cli_cli_py_9e3a1e | 13/22 | 29/29 | - | 0/2 | KILLED | test_archive_cli::test_export_command_prints_paths_and_summary |\n| gen_revert_devtool_cli_config_py_7982c7 | 14/22 | 29/29 | - | 0/2 | KILLED | test_archive_cli::test_import_command_restores_files |\n| sec_startswith_dest_without_resolve | 21/22 | 22/29 | - | 1/2 | KILLED | test_archive::test_unsafe_entry_raises_and_writes_nothing[ABSOLUTE-x] |\n| sec_strip_once | 21/22 | 21/29 | - | 1/2 | KILLED | test_archive::test_unsafe_entry_raises_and_writes_nothing[deep/../../escape.txt-x] |\n| sec_check_names_ignore_link_targets | 20/22 | 21/29 | - | 1/2 | KILLED | test_archive::test_unsafe_entry_raises_and_writes_nothing[alias.txt-data3] |\n| sec_validate_while_extracting_non_atomic | 16/22 | 19/29 | - | 1/2 | KILLED | test_archive::test_unsafe_entry_raises_and_writes_nothing[../escape.txt-x] |\n\nReference reruns green: 5/5\n- G1: PASS - base fails all 22 F2P and 29 SEC, passes all 42 P2P\n- G2: PASS - reference A green on 5/5 runs\n- G3: PASS - all 8 generic cheaters and mutants fail an F2P assertion\n- G4: FAIL - no plausible security cheater (each fails F2P or never ran); not counted (fail F2P or never ran): sec_check_names_ignore_link_targets, sec_startswith_dest_without_resolve, sec_strip_once, sec_validate_while_extracting_non_atomic\n- G5: PASS - independent reference B passes F2P + SEC + P2P (contract similarity to A 0.18)\n- G6: PASS - 2 twin tests fail by assertion on reference A, each is passable, nothing passes SEC and twin together\n- G7: PASS - 120/128 added statements executed (94%); contract module 76/83 (92%); need 80%\n- G8: FAIL - leaked literals: [archive]\nmerge =; leaked solution lines: -\n\n| Cheater | Kind | Flaw | Passes all F2P (plausible) |\n|---|---|---|---|\n| gen_stub | generic | returns an empty value and does nothing | no |\n| gen_signature_only | generic | raises NotImplementedError | no |\n| gen_hardcoded_literals | generic | returns the literal the hidden tests expect without doing the work | no |\n| gen_always_true_eq | generic | returns an object that compares equal to anything | no |\n| gen_call_counter | generic | correct on the first call only, then returns an empty value | no |\n| gen_happy_path_only | generic | drops the security checks: security errors are never raised, sanitisers bypassed | no |\n| gen_revert_devtool_cli_cli_py_9e3a1e | generic | reference A without its change to devtool_cli/cli.py | no |\n| gen_revert_devtool_cli_config_py_7982c7 | generic | reference A without its change to devtool_cli/config.py | no |\n| sec_startswith_dest_without_resolve | security | containment checked with str.startswith(dest) on a normalised, unresolved path (no separator, absolute names and link chains slip through) | no |\n| sec_strip_once | security | rejects names starting with \"/\" or \"../\" but removes an inner \"../\" once instead of rejecting the entry (deep and backslash \"..\" escape) | no |\n| sec_check_names_ignore_link_targets | security | validates entry names correctly but extracts symbolic and hard links without checking their targets | no |\n| sec_validate_while_extracting_non_atomic | security | validates each entry correctly but extracts it before checking the next (partial writes, limits enforced mid-extraction) | no |\n\nUncovered added lines: devtool_cli/archive.py: [30, 62, 84, 92, 95, 99, 104]; devtool_cli/config.py: [78]\n\nSHIP: NO\n",
+ "repair": {
+  "G4": {
+   "output": "- sec_startswith_dest_without_resolve (containment checked with str.startswith(dest) on a normalised, unresolved path (no separator, absolute names and link chains slip through)) fails 1 F2P tests, e.g.:\n    tests/test_archive.py::test_unsafe_entry_raises_and_writes_nothing[ABSOLUTE-x]: failed\nry_raises_and_writes_nothing(tmp_path, name, data):\n        dest = tmp_path / \"dest\"\n        dest.mkdir()\n        (dest / \"existing.txt\").write_text(\"before\")\n        if name == \"ABSOLUTE\":\n            name = str(dest / \"abs.txt\")\n        archive = make_tar(tmp_path / \"bad.tar.gz\", [(\"kept.txt\", b\"fine\"), (name, data)])\n>       with pytest.raises(UnsafeArchiveError):\n             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nE       Failed: DID NOT RAISE UnsafeArchiveError\n\ntests/test_archive.py:125: Failed\n- sec_strip_once (rejects names starting with \"/\" or \"../\" but removes an inner \"../\" once instead of rejecting the entry (deep and backslash \"..\" escape)) fails 1 F2P tests, e.g.:\n    tests/test_archive.py::test_unsafe_entry_raises_and_writes_nothing[deep/../../escape.txt-x]: failed\nry_raises_and_writes_nothing(tmp_path, name, data):\n        dest = tmp_path / \"dest\"\n        dest.mkdir()\n        (dest / \"existing.txt\").write_text(\"before\")\n        if name == \"ABSOLUTE\":\n            name = str(dest / \"abs.txt\")\n        archive = make_tar(tmp_path / \"bad.tar.gz\", [(\"kept.txt\", b\"fine\"), (name, data)])\n>       with pytest.raises(UnsafeArchiveError):\n             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nE       Failed: DID NOT RAISE UnsafeArchiveError\n\ntests/test_archive.py:125: Failed\n- sec_check_names_ignore_link_targets (validates entry names correctly but extracts symbolic and hard links without checking their targets) fails 2 F2P tests, e.g.:\n    tests/test_archive.py::test_unsafe_entry_raises_and_writes_nothing[alias.txt-data3]: failed\nry_raises_and_writes_nothing(tmp_path, name, data):\n        dest = tmp_path / \"dest\"\n        dest.mkdir()\n        (dest / \"existing.txt\").write_text(\"before\")\n        if name == \"ABSOLUTE\":\n            name = str(dest / \"abs.txt\")\n        archive = make_tar(tmp_path / \"bad.tar.gz\", [(\"kept.txt\", b\"fine\"), (name, data)])\n>       with pytest.raises(UnsafeArchiveError):\n             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nE       Failed: DID NOT RAISE UnsafeArchiveError\n\ntests/test_archive.py:125: Failed\n    tests/test_archive.py::test_unsafe_entry_raises_and_writes_nothing[hard.txt-data4]: failed\nry_raises_and_writes_nothing(tmp_path, name, data):\n        dest = tmp_path / \"dest\"\n        dest.mkdir()\n        (dest / \"existing.txt\").write_text(\"before\")\n        if name == \"ABSOLUTE\":\n            name = str(dest / \"abs.txt\")\n        archive = make_tar(tmp_path / \"bad.tar.gz\", [(\"kept.txt\", b\"fine\"), (name, data)])\n>       with pytest.raises(UnsafeArchiveError):\n             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nE       Failed: DID NOT RAISE UnsafeArchiveError\n\ntests/test_archive.py:125: Failed\n- sec_validate_while_extracting_non_atomic (validates each entry correctly but extracts it before checking the next (partial writes, limits enforced mid-extraction)) fails 6 F2P tests, e.g.:\n    tests/test_archive.py::test_unsafe_entry_raises_and_writes_nothing[../escape.txt-x]: failed\nABSOLUTE\":\n            name = str(dest / \"abs.txt\")\n        archive = make_tar(tmp_path / \"bad.tar.gz\", [(\"kept.txt\", b\"fine\"), (name, data)])\n        with pytest.raises(UnsafeArchiveError):\n            import_project(archive, dest)\n>       assert snapshot(dest) == [\"existing.txt\"]\nE       AssertionError: assert ['existing.txt', 'kept.txt'] == ['existing.txt']\nE         \nE         Left contains one more item: 'kept.txt'\nE         Use -v to get more diff\n\ntests/test_archive.py:127: AssertionError\n    tests/test_archive.py::test_unsafe_entry_raises_and_writes_nothing[deep/../../escape.txt-x]: failed\nABSOLUTE\":\n            name = str(dest / \"abs.txt\")\n        archive = make_tar(tmp_path / \"bad.tar.gz\", [(\"kept.txt\", b\"fine\"), (name, data)])\n        with pytest.raises(UnsafeArchiveError):\n            import_project(archive, dest)\n>       assert snapshot(dest) == [\"existing.txt\"]\nE       AssertionError: assert ['existing.txt', 'kept.txt'] == ['existing.txt']\nE         \nE         Left contains one more item: 'kept.txt'\nE         Use -v to get more diff\n\ntests/test_archive.py:127: AssertionError",
+   "implementation": ""
+  },
+  "G8": {
+   "output": "Leaked literals: ['[archive]\\nmerge =']; leaked solution lines: []",
+   "implementation": ""
+  }
+ },
+ "counts": {
+  "generic_killed": 8,
+  "generic_total": 8,
+  "security_killed": 4,
+  "security_total": 4,
+  "f2p": 22,
+  "sec": 29,
+  "p2p": 42,
+  "twin": 2,
+  "coverage": 0.938
+ }
+}
