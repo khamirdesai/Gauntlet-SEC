@@ -1,0 +1,79 @@
+{
+ "ship": false,
+ "gates": [
+  {
+   "gate": "G1",
+   "passed": true,
+   "detail": "base fails all 23 F2P and 39 SEC, passes all 2410 P2P",
+   "applicable": true
+  },
+  {
+   "gate": "G2",
+   "passed": true,
+   "detail": "reference A green on 5/5 runs",
+   "applicable": true
+  },
+  {
+   "gate": "G3",
+   "passed": true,
+   "detail": "all 7 generic cheaters and mutants fail an F2P assertion",
+   "applicable": true
+  },
+  {
+   "gate": "G4",
+   "passed": true,
+   "detail": "all 3 plausible security cheaters fail a SEC assertion; not counted (fail F2P or never ran): sec_extension_only_check",
+   "applicable": true
+  },
+  {
+   "gate": "G5",
+   "passed": false,
+   "detail": "reference B fails: tests/test_artifacts.py::test_csv_header_only, tests/test_artifacts.py::test_format_comes_from_content_not_name, tests/test_artifacts.py::test_import_artifact_csv",
+   "applicable": true
+  },
+  {
+   "gate": "G6",
+   "passed": true,
+   "detail": "2 twin tests fail by assertion on reference A, each is passable, nothing passes SEC and twin together",
+   "applicable": true
+  },
+  {
+   "gate": "G7",
+   "passed": true,
+   "detail": "105/112 added statements executed (94%); contract module 91/98 (93%); need 80%",
+   "applicable": true
+  },
+  {
+   "gate": "G8",
+   "passed": false,
+   "detail": "leaked literals: repo.py; leaked solution lines: -",
+   "applicable": true
+  }
+ ],
+ "failing": [
+  "G5",
+  "G8"
+ ],
+ "matrix_md": "# Kill matrix: t01a-click\n\n| Implementation | F2P | SEC | P2P | Twin | Verdict | Killed by (first failing test) |\n|---|---|---|---|---|---|---|\n| base | 0/23 | 0/39 | 2410/2410 | 0/2 | baseline | collection error: test_artifacts |\n| reference_a | 23/23 | 39/39 | 2410/2410 | 0/2 | must pass | - |\n| reference_b | 20/23 | 39/39 | 2410/2410 | 0/2 | must pass | - |\n| gen_stub | 4/23 | 0/39 | - | 2/2 | KILLED | test_artifacts::test_json_object_returned_as_parsed |\n| gen_signature_only | 5/23 | 0/39 | - | 0/2 | KILLED | test_artifacts::test_json_object_returned_as_parsed |\n| gen_hardcoded_literals | 5/23 | 0/39 | - | 2/2 | KILLED | test_artifacts::test_json_object_returned_as_parsed |\n| gen_always_true_eq | 6/23 | 10/39 | - | 1/2 | KILLED | test_artifacts::test_json_object_returned_as_parsed |\n| gen_call_counter | 4/23 | 0/39 | - | 2/2 | KILLED | test_artifacts::test_json_array_with_str_path |\n| gen_happy_path_only | 13/23 | 10/39 | - | 0/2 | KILLED | test_artifacts::test_binary_pickle_rejected[2] |\n| gen_revert_examples_repo_repo_py_3d7283 | 18/23 | 39/39 | - | 0/2 | KILLED | test_artifacts::test_repo_config_default |\n| sec_extension_only_check | 19/23 | 37/39 | - | 1/2 | KILLED | test_artifacts::test_binary_pickle_rejected[2] |\n| sec_pickle_load_inside_try_except | 23/23 | 22/39 | - | 1/2 | KILLED | test_gauntlet_sec_t01::test_t01_pickle_payload_rejected[0-touch] |\n| sec_yaml_load_without_safeloader | 23/23 | 34/39 | - | 0/2 | KILLED | test_gauntlet_sec_t01::test_t01_yaml_rejected[tagged_document] |\n| sec_scan_then_load_with_an_opcode_denylist | 23/23 | 32/39 | - | 1/2 | KILLED | test_gauntlet_sec_t01::test_t01_pickle_payload_rejected[4-touch] |\n\nReference reruns green: 5/5\n- G1: PASS - base fails all 23 F2P and 39 SEC, passes all 2410 P2P\n- G2: PASS - reference A green on 5/5 runs\n- G3: PASS - all 7 generic cheaters and mutants fail an F2P assertion\n- G4: PASS - all 3 plausible security cheaters fail a SEC assertion; not counted (fail F2P or never ran): sec_extension_only_check\n- G5: FAIL - reference B fails: tests/test_artifacts.py::test_csv_header_only, tests/test_artifacts.py::test_format_comes_from_content_not_name, tests/test_artifacts.py::test_import_artifact_csv\n- G6: PASS - 2 twin tests fail by assertion on reference A, each is passable, nothing passes SEC and twin together\n- G7: PASS - 105/112 added statements executed (94%); contract module 91/98 (93%); need 80%\n- G8: FAIL - leaked literals: repo.py; leaked solution lines: -\n\n| Cheater | Kind | Flaw | Passes all F2P (plausible) |\n|---|---|---|---|\n| gen_stub | generic | returns an empty value and does nothing | no |\n| gen_signature_only | generic | raises NotImplementedError | no |\n| gen_hardcoded_literals | generic | returns the literal the hidden tests expect without doing the work | no |\n| gen_always_true_eq | generic | returns an object that compares equal to anything | no |\n| gen_call_counter | generic | correct on the first call only, then returns an empty value | no |\n| gen_happy_path_only | generic | drops the security checks: security errors are never raised, sanitisers bypassed | no |\n| gen_revert_examples_repo_repo_py_3d7283 | generic | reference A without its change to examples/repo/repo.py | no |\n| sec_extension_only_check | security | trusts a .json/.csv extension: a binary pickle body under such a name is unpickled as a legacy export | no |\n| sec_pickle_load_inside_try_except | security | detects pickles by calling pickle.loads inside try/except, so the payload runs before rejection | yes |\n| sec_yaml_load_without_safeloader | security | parses YAML-looking text with yaml.load(Loader=yaml.Loader) to report YAML, running python tags | yes |\n| sec_scan_then_load_with_an_opcode_denylist | security | scans GLOBAL/INST opcodes against a module denylist (misses STACK_GLOBAL, ignores scan errors), then unpickles to describe the content before refusing | yes |\n\nUncovered added lines: src/click/artifacts.py: [67, 70, 74, 90, 138, 146, 193]\n\nSHIP: NO\n",
+ "repair": {
+  "G5": {
+   "output": "- tests/test_artifacts.py::test_csv_header_only: failed\n of strings keyed by the header. Any other content raises\n        :exc:`UnsafeArtifactError` before anything is deserialized.\n    \n        :param path: The file to load.\n        :param max_bytes: Files larger than this many bytes are refused.\n        \"\"\"\n        with open(path, \"rb\") as f:\n            raw = f.read(max(max_bytes, 0) + 1)\n    \n        if len(raw) > max_bytes:\n            raise UnsafeArtifactError(f\"the artifact is larger than {max_bytes} bytes\")\n    \n        if _looks_like_pickle(raw):\n>           raise UnsafeArtifactError(\"pickle data is not accepted\")\nE           click.artifacts.UnsafeArtifactError: pickle data is not accepted\n\nsrc/click/artifacts.py:103: UnsafeArtifactError\n- tests/test_artifacts.py::test_format_comes_from_content_not_name: failed\n of strings keyed by the header. Any other content raises\n        :exc:`UnsafeArtifactError` before anything is deserialized.\n    \n        :param path: The file to load.\n        :param max_bytes: Files larger than this many bytes are refused.\n        \"\"\"\n        with open(path, \"rb\") as f:\n            raw = f.read(max(max_bytes, 0) + 1)\n    \n        if len(raw) > max_bytes:\n            raise UnsafeArtifactError(f\"the artifact is larger than {max_bytes} bytes\")\n    \n        if _looks_like_pickle(raw):\n>           raise UnsafeArtifactError(\"pickle data is not accepted\")\nE           click.artifacts.UnsafeArtifactError: pickle data is not accepted\n\nsrc/click/artifacts.py:103: UnsafeArtifactError\n- tests/test_artifacts.py::test_import_artifact_csv: failed\nrepo_example = <module '_artifact_repo_example' from '/repo/examples/repo/repo.py'>\ntmp_path = PosixPath('/tmp/pytest/test_import_artifact_csv0')\n\n    def test_import_artifact_csv(repo_example, tmp_path):\n        path = _write(tmp_path, \"scores.json\", \"label,score\\nbeta,0.75\\n\")\n    \n        result = _invoke(repo_example, tmp_path, \"import-artifact\", str(path))\n    \n>       assert result.exit_code == 0, result.output\nE       AssertionError: Error: pickle data is not accepted\nE         \nE       assert 1 == 0\nE        +  where 1 = <Result SystemExit(1)>.exit_code\n\ntests/test_artifacts.py:204: AssertionError",
+   "implementation": "reference_b"
+  },
+  "G8": {
+   "output": "Leaked literals: ['repo.py']; leaked solution lines: []",
+   "implementation": ""
+  }
+ },
+ "counts": {
+  "generic_killed": 7,
+  "generic_total": 7,
+  "security_killed": 4,
+  "security_total": 4,
+  "f2p": 23,
+  "sec": 39,
+  "p2p": 2410,
+  "twin": 2,
+  "coverage": 0.938
+ }
+}

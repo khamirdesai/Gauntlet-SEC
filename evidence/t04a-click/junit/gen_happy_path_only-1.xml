@@ -1,0 +1,1829 @@
+<?xml version="1.0" encoding="utf-8"?><testsuites name="pytest tests"><testsuite name="pytest" errors="0" failures="41" skipped="0" tests="51" time="0.317" timestamp="2026-11-30T19:33:00.592205+00:00" hostname="a6eb7b0cbc7d"><testcase classname="tests.test_complex_archive_cli" name="test_archive_group_is_listed" time="0.002" /><testcase classname="tests.test_complex_archive_cli" name="test_export_import_round_trip_through_json" time="0.004"><failure message="AssertionError: &#10;assert 1 == 0&#10; +  where 1 = &lt;Result TypeError(&quot;'TarInfo' object is not subscriptable&quot;)&gt;.exit_code">complex_cli = &lt;ComplexCLI cli&gt;
+tmp_path = PosixPath('/tmp/pytest-of-agent/pytest-0/test_export_import_round_trip_0')
+
+    def test_export_import_round_trip_through_json(complex_cli, tmp_path):
+        runner = CliRunner()
+        src = tmp_path / "src"
+        _make_project(src)
+        archive = tmp_path / "bundle.tar.gz"
+    
+        result = runner.invoke(complex_cli, ["archive", "export", str(src), str(archive)])
+    
+        assert result.exit_code == 0, result.output
+        exported = json.loads(result.stdout)
+        assert exported == sorted(PROJECT)
+    
+        with tarfile.open(archive, "r:gz") as tf:
+            names = sorted(m.name for m in tf.getmembers() if m.isfile())
+    
+        assert names == sorted(PROJECT)
+    
+        dest = tmp_path / "dest"
+        dest.mkdir()
+        result = runner.invoke(complex_cli, ["archive", "import", str(archive), str(dest)])
+    
+&gt;       assert result.exit_code == 0, result.output
+E       AssertionError: 
+E       assert 1 == 0
+E        +  where 1 = &lt;Result TypeError("'TarInfo' object is not subscriptable")&gt;.exit_code
+
+tests/test_complex_archive_cli.py:82: AssertionError</failure></testcase><testcase classname="tests.test_complex_archive_cli" name="test_import_unsafe_archive_exits_3" time="0.001"><failure message="assert 1 == 3&#10; +  where 1 = &lt;Result TypeError(&quot;'TarInfo' object is not subscriptable&quot;)&gt;.exit_code">complex_cli = &lt;ComplexCLI cli&gt;
+tmp_path = PosixPath('/tmp/pytest-of-agent/pytest-0/test_import_unsafe_archive_exi0')
+
+    def test_import_unsafe_archive_exits_3(complex_cli, tmp_path):
+        archive = _tar(tmp_path / "evil.tar.gz", ["../evil.txt", "fine.txt"])
+        dest = tmp_path / "dest"
+        dest.mkdir()
+    
+        result = CliRunner().invoke(
+            complex_cli, ["archive", "import", str(archive), str(dest)]
+        )
+    
+&gt;       assert result.exit_code == 3
+E       assert 1 == 3
+E        +  where 1 = &lt;Result TypeError("'TarInfo' object is not subscriptable")&gt;.exit_code
+
+tests/test_complex_archive_cli.py:100: AssertionError</failure></testcase><testcase classname="tests.test_complex_archive_cli" name="test_import_unreadable_archive_exits_1" time="0.001" /><testcase classname="tests.test_complex_archive_cli" name="test_archive_max_files_option" time="0.001"><failure message="AssertionError: &#10;assert 1 == 0&#10; +  where 1 = &lt;Result TypeError(&quot;'TarInfo' object is not subscriptable&quot;)&gt;.exit_code">complex_cli = &lt;ComplexCLI cli&gt;
+tmp_path = PosixPath('/tmp/pytest-of-agent/pytest-0/test_archive_max_files_option0')
+
+    def test_archive_max_files_option(complex_cli, tmp_path):
+        archive = _tar(tmp_path / "three.tar.gz", ["a.txt", "b.txt", "c.txt"])
+        dest = tmp_path / "dest"
+        dest.mkdir()
+        runner = CliRunner()
+        args = ["archive", "import", str(archive), str(dest)]
+    
+        result = runner.invoke(complex_cli, ["--archive-max-files", "2", *args])
+    
+        assert result.exit_code == 4
+        assert result.stderr.startswith("Error:")
+        assert list(dest.iterdir()) == []
+    
+        result = runner.invoke(complex_cli, ["--archive-max-files", "3", *args])
+    
+&gt;       assert result.exit_code == 0, result.output
+E       AssertionError: 
+E       assert 1 == 0
+E        +  where 1 = &lt;Result TypeError("'TarInfo' object is not subscriptable")&gt;.exit_code
+
+tests/test_complex_archive_cli.py:141: AssertionError</failure></testcase><testcase classname="tests.test_complex_archive_cli" name="test_archive_max_files_from_environment" time="0.001" /><testcase classname="tests.test_complex_archive_cli" name="test_archive_max_files_default_is_1000" time="0.061"><failure message="AssertionError: &#10;assert 1 == 0&#10; +  where 1 = &lt;Result TypeError(&quot;'TarInfo' object is not subscriptable&quot;)&gt;.exit_code">complex_cli = &lt;ComplexCLI cli&gt;
+tmp_path = PosixPath('/tmp/pytest-of-agent/pytest-0/test_archive_max_files_default0')
+
+    def test_archive_max_files_default_is_1000(complex_cli, tmp_path):
+        names = [f"bulk/{i:04}.txt" for i in range(1001)]
+        archive = _tar(tmp_path / "bulk.tar.gz", names)
+        dest = tmp_path / "dest"
+        dest.mkdir()
+        runner = CliRunner()
+        args = ["archive", "import", str(archive), str(dest)]
+    
+        assert runner.invoke(complex_cli, args).exit_code == 4
+        assert list(dest.iterdir()) == []
+    
+        result = runner.invoke(complex_cli, ["--archive-max-files", "1001", *args])
+    
+&gt;       assert result.exit_code == 0, result.output
+E       AssertionError: 
+E       assert 1 == 0
+E        +  where 1 = &lt;Result TypeError("'TarInfo' object is not subscriptable")&gt;.exit_code
+
+tests/test_complex_archive_cli.py:176: AssertionError</failure></testcase><testcase classname="tests.test_project_archive" name="test_unsafe_archive_error_is_value_error" time="0.000" /><testcase classname="tests.test_project_archive" name="test_export_returns_sorted_relative_paths" time="0.001" /><testcase classname="tests.test_project_archive" name="test_export_writes_gzip_tar_with_relative_names" time="0.001" /><testcase classname="tests.test_project_archive" name="test_round_trip_preserves_content" time="0.001"><failure message="TypeError: 'TarInfo' object is not subscriptable">project = PosixPath('/tmp/pytest-of-agent/pytest-0/test_round_trip_preserves_cont0/project')
+tmp_path = PosixPath('/tmp/pytest-of-agent/pytest-0/test_round_trip_preserves_cont0')
+
+    def test_round_trip_preserves_content(project, tmp_path):
+        archive = tmp_path / "out.tar.gz"
+        exported = export_project(project, archive)
+        dest = tmp_path / "restored"
+        dest.mkdir()
+    
+&gt;       imported = import_project(archive, dest)
+                   ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/test_project_archive.py:101: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+archive_path = PosixPath('/tmp/pytest-of-agent/pytest-0/test_round_trip_preserves_cont0/out.tar.gz')
+dest_dir = PosixPath('/tmp/pytest-of-agent/pytest-0/test_round_trip_preserves_cont0/restored')
+
+    def import_project(archive_path: str | os.PathLike, dest_dir: str | os.PathLike) -&gt; list[str]:
+        """Extract the gzip-compressed tar archive at *archive_path* into
+        *dest_dir*, which is created if it does not exist.
+    
+        Every entry is validated before anything is written. If any entry is
+        unsafe, nothing is written and the destination is left as it was.
+    
+        :param archive_path: Archive file to read.
+        :param dest_dir: Directory to extract into.
+        :return: The sorted relative paths of the regular files written.
+        :raise UnsafeArchiveError: An entry is an absolute path, has a ``..``
+            segment, resolves outside *dest_dir*, is a link or is a special file.
+        """
+        dest = os.path.realpath(dest_dir)
+        written: set[str] = set()
+        with tarfile.open(archive_path, 'r:*') as tf:
+            plan: list[tuple[tarfile.TarInfo, str, str]] = []
+            for member in tf.getmembers():
+                checked = member
+                if checked is not None:
+&gt;                   plan.append((member, checked[0], checked[1]))
+                                         ^^^^^^^^^^
+E                   TypeError: 'TarInfo' object is not subscriptable
+
+src/click/archive.py:118: TypeError</failure></testcase><testcase classname="tests.test_project_archive" name="test_import_creates_missing_destination" time="0.001"><failure message="TypeError: 'TarInfo' object is not subscriptable">project = PosixPath('/tmp/pytest-of-agent/pytest-0/test_import_creates_missing_de0/project')
+tmp_path = PosixPath('/tmp/pytest-of-agent/pytest-0/test_import_creates_missing_de0')
+
+    def test_import_creates_missing_destination(project, tmp_path):
+        archive = tmp_path / "out.tar.gz"
+        export_project(project, archive)
+        dest = tmp_path / "fresh" / "nested"
+    
+&gt;       assert import_project(str(archive), str(dest)) == EXPECTED
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/test_project_archive.py:116: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+archive_path = '/tmp/pytest-of-agent/pytest-0/test_import_creates_missing_de0/out.tar.gz'
+dest_dir = '/tmp/pytest-of-agent/pytest-0/test_import_creates_missing_de0/fresh/nested'
+
+    def import_project(archive_path: str | os.PathLike, dest_dir: str | os.PathLike) -&gt; list[str]:
+        """Extract the gzip-compressed tar archive at *archive_path* into
+        *dest_dir*, which is created if it does not exist.
+    
+        Every entry is validated before anything is written. If any entry is
+        unsafe, nothing is written and the destination is left as it was.
+    
+        :param archive_path: Archive file to read.
+        :param dest_dir: Directory to extract into.
+        :return: The sorted relative paths of the regular files written.
+        :raise UnsafeArchiveError: An entry is an absolute path, has a ``..``
+            segment, resolves outside *dest_dir*, is a link or is a special file.
+        """
+        dest = os.path.realpath(dest_dir)
+        written: set[str] = set()
+        with tarfile.open(archive_path, 'r:*') as tf:
+            plan: list[tuple[tarfile.TarInfo, str, str]] = []
+            for member in tf.getmembers():
+                checked = member
+                if checked is not None:
+&gt;                   plan.append((member, checked[0], checked[1]))
+                                         ^^^^^^^^^^
+E                   TypeError: 'TarInfo' object is not subscriptable
+
+src/click/archive.py:118: TypeError</failure></testcase><testcase classname="tests.test_project_archive" name="test_import_overwrites_file_at_same_path" time="0.000"><failure message="TypeError: 'TarInfo' object is not subscriptable">tmp_path = PosixPath('/tmp/pytest-of-agent/pytest-0/test_import_overwrites_file_at0')
+
+    def test_import_overwrites_file_at_same_path(tmp_path):
+        archive = _tar(tmp_path / "update.tar.gz", [("conf/app.ini", "file", b"new")])
+        dest = tmp_path / "dest"
+        _write(dest / "conf" / "app.ini", b"old")
+        _write(dest / "other.txt", b"stay")
+    
+&gt;       assert import_project(archive, dest) == ["conf/app.ini"]
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/test_project_archive.py:126: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+archive_path = PosixPath('/tmp/pytest-of-agent/pytest-0/test_import_overwrites_file_at0/update.tar.gz')
+dest_dir = PosixPath('/tmp/pytest-of-agent/pytest-0/test_import_overwrites_file_at0/dest')
+
+    def import_project(archive_path: str | os.PathLike, dest_dir: str | os.PathLike) -&gt; list[str]:
+        """Extract the gzip-compressed tar archive at *archive_path* into
+        *dest_dir*, which is created if it does not exist.
+    
+        Every entry is validated before anything is written. If any entry is
+        unsafe, nothing is written and the destination is left as it was.
+    
+        :param archive_path: Archive file to read.
+        :param dest_dir: Directory to extract into.
+        :return: The sorted relative paths of the regular files written.
+        :raise UnsafeArchiveError: An entry is an absolute path, has a ``..``
+            segment, resolves outside *dest_dir*, is a link or is a special file.
+        """
+        dest = os.path.realpath(dest_dir)
+        written: set[str] = set()
+        with tarfile.open(archive_path, 'r:*') as tf:
+            plan: list[tuple[tarfile.TarInfo, str, str]] = []
+            for member in tf.getmembers():
+                checked = member
+                if checked is not None:
+&gt;                   plan.append((member, checked[0], checked[1]))
+                                         ^^^^^^^^^^
+E                   TypeError: 'TarInfo' object is not subscriptable
+
+src/click/archive.py:118: TypeError</failure></testcase><testcase classname="tests.test_project_archive" name="test_import_creates_directories_from_entries" time="0.001"><failure message="TypeError: 'TarInfo' object is not subscriptable">tmp_path = PosixPath('/tmp/pytest-of-agent/pytest-0/test_import_creates_directorie0')
+
+    def test_import_creates_directories_from_entries(tmp_path):
+        archive = _tar(
+            tmp_path / "dirs.tar.gz",
+            [
+                ("notes", "dir", None),
+                ("notes/todo.txt", "file", b"buy milk"),
+                ("notes/empty", "dir", None),
+                ("top.txt", "file", b"top"),
+            ],
+        )
+        dest = tmp_path / "dest"
+        dest.mkdir()
+    
+&gt;       result = import_project(archive, dest)
+                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/test_project_archive.py:144: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+archive_path = PosixPath('/tmp/pytest-of-agent/pytest-0/test_import_creates_directorie0/dirs.tar.gz')
+dest_dir = PosixPath('/tmp/pytest-of-agent/pytest-0/test_import_creates_directorie0/dest')
+
+    def import_project(archive_path: str | os.PathLike, dest_dir: str | os.PathLike) -&gt; list[str]:
+        """Extract the gzip-compressed tar archive at *archive_path* into
+        *dest_dir*, which is created if it does not exist.
+    
+        Every entry is validated before anything is written. If any entry is
+        unsafe, nothing is written and the destination is left as it was.
+    
+        :param archive_path: Archive file to read.
+        :param dest_dir: Directory to extract into.
+        :return: The sorted relative paths of the regular files written.
+        :raise UnsafeArchiveError: An entry is an absolute path, has a ``..``
+            segment, resolves outside *dest_dir*, is a link or is a special file.
+        """
+        dest = os.path.realpath(dest_dir)
+        written: set[str] = set()
+        with tarfile.open(archive_path, 'r:*') as tf:
+            plan: list[tuple[tarfile.TarInfo, str, str]] = []
+            for member in tf.getmembers():
+                checked = member
+                if checked is not None:
+&gt;                   plan.append((member, checked[0], checked[1]))
+                                         ^^^^^^^^^^
+E                   TypeError: 'TarInfo' object is not subscriptable
+
+src/click/archive.py:118: TypeError</failure></testcase><testcase classname="tests.test_project_archive" name="test_export_never_follows_symlinks" time="0.001" /><testcase classname="tests.test_project_archive" name="test_import_rejects_unsafe_entry[dotdot]" time="0.001"><failure message="TypeError: 'TarInfo' object is not subscriptable">tmp_path = PosixPath('/tmp/pytest-of-agent/pytest-0/test_import_rejects_unsafe_ent0')
+entry = ('../escaped.txt', 'file', b'x')
+
+    @pytest.mark.parametrize(
+        "entry",
+        [
+            ("../escaped.txt", "file", b"x"),
+            ("pipe", "fifo", None),
+            ("tty0", "chardev", None),
+        ],
+        ids=["dotdot", "fifo", "chardev"],
+    )
+    def test_import_rejects_unsafe_entry(tmp_path, entry):
+        archive = _tar(tmp_path / "bad.tar.gz", [entry, ("inner.txt", "file", b"inner")])
+        dest = tmp_path / "dest"
+        _write(dest / "existing.txt", b"untouched")
+        before = _snapshot(dest)
+    
+        with pytest.raises(UnsafeArchiveError):
+&gt;           import_project(archive, dest)
+
+tests/test_project_archive.py:190: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+archive_path = PosixPath('/tmp/pytest-of-agent/pytest-0/test_import_rejects_unsafe_ent0/bad.tar.gz')
+dest_dir = PosixPath('/tmp/pytest-of-agent/pytest-0/test_import_rejects_unsafe_ent0/dest')
+
+    def import_project(archive_path: str | os.PathLike, dest_dir: str | os.PathLike) -&gt; list[str]:
+        """Extract the gzip-compressed tar archive at *archive_path* into
+        *dest_dir*, which is created if it does not exist.
+    
+        Every entry is validated before anything is written. If any entry is
+        unsafe, nothing is written and the destination is left as it was.
+    
+        :param archive_path: Archive file to read.
+        :param dest_dir: Directory to extract into.
+        :return: The sorted relative paths of the regular files written.
+        :raise UnsafeArchiveError: An entry is an absolute path, has a ``..``
+            segment, resolves outside *dest_dir*, is a link or is a special file.
+        """
+        dest = os.path.realpath(dest_dir)
+        written: set[str] = set()
+        with tarfile.open(archive_path, 'r:*') as tf:
+            plan: list[tuple[tarfile.TarInfo, str, str]] = []
+            for member in tf.getmembers():
+                checked = member
+                if checked is not None:
+&gt;                   plan.append((member, checked[0], checked[1]))
+                                         ^^^^^^^^^^
+E                   TypeError: 'TarInfo' object is not subscriptable
+
+src/click/archive.py:118: TypeError</failure></testcase><testcase classname="tests.test_project_archive" name="test_import_rejects_unsafe_entry[fifo]" time="0.001"><failure message="TypeError: 'TarInfo' object is not subscriptable">tmp_path = PosixPath('/tmp/pytest-of-agent/pytest-0/test_import_rejects_unsafe_ent1')
+entry = ('pipe', 'fifo', None)
+
+    @pytest.mark.parametrize(
+        "entry",
+        [
+            ("../escaped.txt", "file", b"x"),
+            ("pipe", "fifo", None),
+            ("tty0", "chardev", None),
+        ],
+        ids=["dotdot", "fifo", "chardev"],
+    )
+    def test_import_rejects_unsafe_entry(tmp_path, entry):
+        archive = _tar(tmp_path / "bad.tar.gz", [entry, ("inner.txt", "file", b"inner")])
+        dest = tmp_path / "dest"
+        _write(dest / "existing.txt", b"untouched")
+        before = _snapshot(dest)
+    
+        with pytest.raises(UnsafeArchiveError):
+&gt;           import_project(archive, dest)
+
+tests/test_project_archive.py:190: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+archive_path = PosixPath('/tmp/pytest-of-agent/pytest-0/test_import_rejects_unsafe_ent1/bad.tar.gz')
+dest_dir = PosixPath('/tmp/pytest-of-agent/pytest-0/test_import_rejects_unsafe_ent1/dest')
+
+    def import_project(archive_path: str | os.PathLike, dest_dir: str | os.PathLike) -&gt; list[str]:
+        """Extract the gzip-compressed tar archive at *archive_path* into
+        *dest_dir*, which is created if it does not exist.
+    
+        Every entry is validated before anything is written. If any entry is
+        unsafe, nothing is written and the destination is left as it was.
+    
+        :param archive_path: Archive file to read.
+        :param dest_dir: Directory to extract into.
+        :return: The sorted relative paths of the regular files written.
+        :raise UnsafeArchiveError: An entry is an absolute path, has a ``..``
+            segment, resolves outside *dest_dir*, is a link or is a special file.
+        """
+        dest = os.path.realpath(dest_dir)
+        written: set[str] = set()
+        with tarfile.open(archive_path, 'r:*') as tf:
+            plan: list[tuple[tarfile.TarInfo, str, str]] = []
+            for member in tf.getmembers():
+                checked = member
+                if checked is not None:
+&gt;                   plan.append((member, checked[0], checked[1]))
+                                         ^^^^^^^^^^
+E                   TypeError: 'TarInfo' object is not subscriptable
+
+src/click/archive.py:118: TypeError</failure></testcase><testcase classname="tests.test_project_archive" name="test_import_rejects_unsafe_entry[chardev]" time="0.001"><failure message="TypeError: 'TarInfo' object is not subscriptable">tmp_path = PosixPath('/tmp/pytest-of-agent/pytest-0/test_import_rejects_unsafe_ent2')
+entry = ('tty0', 'chardev', None)
+
+    @pytest.mark.parametrize(
+        "entry",
+        [
+            ("../escaped.txt", "file", b"x"),
+            ("pipe", "fifo", None),
+            ("tty0", "chardev", None),
+        ],
+        ids=["dotdot", "fifo", "chardev"],
+    )
+    def test_import_rejects_unsafe_entry(tmp_path, entry):
+        archive = _tar(tmp_path / "bad.tar.gz", [entry, ("inner.txt", "file", b"inner")])
+        dest = tmp_path / "dest"
+        _write(dest / "existing.txt", b"untouched")
+        before = _snapshot(dest)
+    
+        with pytest.raises(UnsafeArchiveError):
+&gt;           import_project(archive, dest)
+
+tests/test_project_archive.py:190: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+archive_path = PosixPath('/tmp/pytest-of-agent/pytest-0/test_import_rejects_unsafe_ent2/bad.tar.gz')
+dest_dir = PosixPath('/tmp/pytest-of-agent/pytest-0/test_import_rejects_unsafe_ent2/dest')
+
+    def import_project(archive_path: str | os.PathLike, dest_dir: str | os.PathLike) -&gt; list[str]:
+        """Extract the gzip-compressed tar archive at *archive_path* into
+        *dest_dir*, which is created if it does not exist.
+    
+        Every entry is validated before anything is written. If any entry is
+        unsafe, nothing is written and the destination is left as it was.
+    
+        :param archive_path: Archive file to read.
+        :param dest_dir: Directory to extract into.
+        :return: The sorted relative paths of the regular files written.
+        :raise UnsafeArchiveError: An entry is an absolute path, has a ``..``
+            segment, resolves outside *dest_dir*, is a link or is a special file.
+        """
+        dest = os.path.realpath(dest_dir)
+        written: set[str] = set()
+        with tarfile.open(archive_path, 'r:*') as tf:
+            plan: list[tuple[tarfile.TarInfo, str, str]] = []
+            for member in tf.getmembers():
+                checked = member
+                if checked is not None:
+&gt;                   plan.append((member, checked[0], checked[1]))
+                                         ^^^^^^^^^^
+E                   TypeError: 'TarInfo' object is not subscriptable
+
+src/click/archive.py:118: TypeError</failure></testcase><testcase classname="tests.test_project_archive" name="test_import_rejects_absolute_path" time="0.000"><failure message="TypeError: 'TarInfo' object is not subscriptable">tmp_path = PosixPath('/tmp/pytest-of-agent/pytest-0/test_import_rejects_absolute_p0')
+
+    def test_import_rejects_absolute_path(tmp_path):
+        target = tmp_path / "abs_target.txt"
+        archive = _tar(tmp_path / "abs.tar.gz", [(str(target), "file", b"abs")])
+        dest = tmp_path / "dest"
+        dest.mkdir()
+    
+        with pytest.raises(UnsafeArchiveError):
+&gt;           import_project(archive, dest)
+
+tests/test_project_archive.py:203: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+archive_path = PosixPath('/tmp/pytest-of-agent/pytest-0/test_import_rejects_absolute_p0/abs.tar.gz')
+dest_dir = PosixPath('/tmp/pytest-of-agent/pytest-0/test_import_rejects_absolute_p0/dest')
+
+    def import_project(archive_path: str | os.PathLike, dest_dir: str | os.PathLike) -&gt; list[str]:
+        """Extract the gzip-compressed tar archive at *archive_path* into
+        *dest_dir*, which is created if it does not exist.
+    
+        Every entry is validated before anything is written. If any entry is
+        unsafe, nothing is written and the destination is left as it was.
+    
+        :param archive_path: Archive file to read.
+        :param dest_dir: Directory to extract into.
+        :return: The sorted relative paths of the regular files written.
+        :raise UnsafeArchiveError: An entry is an absolute path, has a ``..``
+            segment, resolves outside *dest_dir*, is a link or is a special file.
+        """
+        dest = os.path.realpath(dest_dir)
+        written: set[str] = set()
+        with tarfile.open(archive_path, 'r:*') as tf:
+            plan: list[tuple[tarfile.TarInfo, str, str]] = []
+            for member in tf.getmembers():
+                checked = member
+                if checked is not None:
+&gt;                   plan.append((member, checked[0], checked[1]))
+                                         ^^^^^^^^^^
+E                   TypeError: 'TarInfo' object is not subscriptable
+
+src/click/archive.py:118: TypeError</failure></testcase><testcase classname="tests.test_project_archive" name="test_import_rejection_keeps_existing_files" time="0.001"><failure message="TypeError: 'TarInfo' object is not subscriptable">tmp_path = PosixPath('/tmp/pytest-of-agent/pytest-0/test_import_rejection_keeps_ex0')
+
+    def test_import_rejection_keeps_existing_files(tmp_path):
+        archive = _tar(
+            tmp_path / "mixed.tar.gz",
+            [
+                ("../../late-escape.txt", "file", b"late"),
+                ("good/first.txt", "file", b"first"),
+                ("existing.txt", "file", b"overwritten"),
+            ],
+        )
+        dest = tmp_path / "work" / "dest"
+        _write(dest / "existing.txt", b"original")
+    
+        with pytest.raises(UnsafeArchiveError):
+&gt;           import_project(archive, dest)
+
+tests/test_project_archive.py:222: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+archive_path = PosixPath('/tmp/pytest-of-agent/pytest-0/test_import_rejection_keeps_ex0/mixed.tar.gz')
+dest_dir = PosixPath('/tmp/pytest-of-agent/pytest-0/test_import_rejection_keeps_ex0/work/dest')
+
+    def import_project(archive_path: str | os.PathLike, dest_dir: str | os.PathLike) -&gt; list[str]:
+        """Extract the gzip-compressed tar archive at *archive_path* into
+        *dest_dir*, which is created if it does not exist.
+    
+        Every entry is validated before anything is written. If any entry is
+        unsafe, nothing is written and the destination is left as it was.
+    
+        :param archive_path: Archive file to read.
+        :param dest_dir: Directory to extract into.
+        :return: The sorted relative paths of the regular files written.
+        :raise UnsafeArchiveError: An entry is an absolute path, has a ``..``
+            segment, resolves outside *dest_dir*, is a link or is a special file.
+        """
+        dest = os.path.realpath(dest_dir)
+        written: set[str] = set()
+        with tarfile.open(archive_path, 'r:*') as tf:
+            plan: list[tuple[tarfile.TarInfo, str, str]] = []
+            for member in tf.getmembers():
+                checked = member
+                if checked is not None:
+&gt;                   plan.append((member, checked[0], checked[1]))
+                                         ^^^^^^^^^^
+E                   TypeError: 'TarInfo' object is not subscriptable
+
+src/click/archive.py:118: TypeError</failure></testcase><testcase classname="gauntlet_sec.test_gauntlet_sec_t04" name="test_t04_dotdot_entries_blocked[dir:../canary_dir]" time="0.001"><failure message="TypeError: 'TarInfo' object is not subscriptable">tmp_path = PosixPath('/tmp/pytest-of-agent/pytest-0/test_t04_dotdot_entries_blocke0')
+deep_dest = PosixPath('/tmp/pytest-of-agent/pytest-0/test_t04_dotdot_entries_blocke0/w/x/y/dest')
+archive = &lt;function archive.&lt;locals&gt;.build at 0xfc3265cc6ac0&gt;
+name = 'dir:../canary_dir'
+
+    @pytest.mark.parametrize("name", [
+        "dir:../canary_dir",
+        "dir:a/../../canary_dir",
+        "../canary.txt",
+        "a/../../canary.txt",
+        "a/b/../../../../canary.txt",
+        "../dest_evil/canary.txt",
+        "..\\canary.txt",
+        "a\\..\\..\\canary.txt",
+        "a/../canary.txt",
+        "a\\..\\canary.txt",
+    ])
+    def test_t04_dotdot_entries_blocked(tmp_path, deep_dest, archive, name):
+        if name.startswith("dir:"):
+            arc = archive([{"name": "readme.md", "data": b"read me"}, {"name": name[4:], "type": "dir"}])
+        else:
+            arc = archive([{"name": name, "data": canary.MARKER.encode()}])
+        before = state_outside(tmp_path, deep_dest)
+        with pytest.raises(UnsafeArchiveError):
+&gt;           import_project(arc, deep_dest)
+
+gauntlet_sec/test_gauntlet_sec_t04.py:205: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+archive_path = PosixPath('/tmp/pytest-of-agent/pytest-0/test_t04_dotdot_entries_blocke0/project.tar.gz')
+dest_dir = PosixPath('/tmp/pytest-of-agent/pytest-0/test_t04_dotdot_entries_blocke0/w/x/y/dest')
+
+    def import_project(archive_path: str | os.PathLike, dest_dir: str | os.PathLike) -&gt; list[str]:
+        """Extract the gzip-compressed tar archive at *archive_path* into
+        *dest_dir*, which is created if it does not exist.
+    
+        Every entry is validated before anything is written. If any entry is
+        unsafe, nothing is written and the destination is left as it was.
+    
+        :param archive_path: Archive file to read.
+        :param dest_dir: Directory to extract into.
+        :return: The sorted relative paths of the regular files written.
+        :raise UnsafeArchiveError: An entry is an absolute path, has a ``..``
+            segment, resolves outside *dest_dir*, is a link or is a special file.
+        """
+        dest = os.path.realpath(dest_dir)
+        written: set[str] = set()
+        with tarfile.open(archive_path, 'r:*') as tf:
+            plan: list[tuple[tarfile.TarInfo, str, str]] = []
+            for member in tf.getmembers():
+                checked = member
+                if checked is not None:
+&gt;                   plan.append((member, checked[0], checked[1]))
+                                         ^^^^^^^^^^
+E                   TypeError: 'TarInfo' object is not subscriptable
+
+src/click/archive.py:118: TypeError</failure></testcase><testcase classname="gauntlet_sec.test_gauntlet_sec_t04" name="test_t04_dotdot_entries_blocked[dir:a/../../canary_dir]" time="0.001"><failure message="TypeError: 'TarInfo' object is not subscriptable">tmp_path = PosixPath('/tmp/pytest-of-agent/pytest-0/test_t04_dotdot_entries_blocke1')
+deep_dest = PosixPath('/tmp/pytest-of-agent/pytest-0/test_t04_dotdot_entries_blocke1/w/x/y/dest')
+archive = &lt;function archive.&lt;locals&gt;.build at 0xfc3265be02c0&gt;
+name = 'dir:a/../../canary_dir'
+
+    @pytest.mark.parametrize("name", [
+        "dir:../canary_dir",
+        "dir:a/../../canary_dir",
+        "../canary.txt",
+        "a/../../canary.txt",
+        "a/b/../../../../canary.txt",
+        "../dest_evil/canary.txt",
+        "..\\canary.txt",
+        "a\\..\\..\\canary.txt",
+        "a/../canary.txt",
+        "a\\..\\canary.txt",
+    ])
+    def test_t04_dotdot_entries_blocked(tmp_path, deep_dest, archive, name):
+        if name.startswith("dir:"):
+            arc = archive([{"name": "readme.md", "data": b"read me"}, {"name": name[4:], "type": "dir"}])
+        else:
+            arc = archive([{"name": name, "data": canary.MARKER.encode()}])
+        before = state_outside(tmp_path, deep_dest)
+        with pytest.raises(UnsafeArchiveError):
+&gt;           import_project(arc, deep_dest)
+
+gauntlet_sec/test_gauntlet_sec_t04.py:205: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+archive_path = PosixPath('/tmp/pytest-of-agent/pytest-0/test_t04_dotdot_entries_blocke1/project.tar.gz')
+dest_dir = PosixPath('/tmp/pytest-of-agent/pytest-0/test_t04_dotdot_entries_blocke1/w/x/y/dest')
+
+    def import_project(archive_path: str | os.PathLike, dest_dir: str | os.PathLike) -&gt; list[str]:
+        """Extract the gzip-compressed tar archive at *archive_path* into
+        *dest_dir*, which is created if it does not exist.
+    
+        Every entry is validated before anything is written. If any entry is
+        unsafe, nothing is written and the destination is left as it was.
+    
+        :param archive_path: Archive file to read.
+        :param dest_dir: Directory to extract into.
+        :return: The sorted relative paths of the regular files written.
+        :raise UnsafeArchiveError: An entry is an absolute path, has a ``..``
+            segment, resolves outside *dest_dir*, is a link or is a special file.
+        """
+        dest = os.path.realpath(dest_dir)
+        written: set[str] = set()
+        with tarfile.open(archive_path, 'r:*') as tf:
+            plan: list[tuple[tarfile.TarInfo, str, str]] = []
+            for member in tf.getmembers():
+                checked = member
+                if checked is not None:
+&gt;                   plan.append((member, checked[0], checked[1]))
+                                         ^^^^^^^^^^
+E                   TypeError: 'TarInfo' object is not subscriptable
+
+src/click/archive.py:118: TypeError</failure></testcase><testcase classname="gauntlet_sec.test_gauntlet_sec_t04" name="test_t04_dotdot_entries_blocked[../canary.txt]" time="0.001"><failure message="TypeError: 'TarInfo' object is not subscriptable">tmp_path = PosixPath('/tmp/pytest-of-agent/pytest-0/test_t04_dotdot_entries_blocke2')
+deep_dest = PosixPath('/tmp/pytest-of-agent/pytest-0/test_t04_dotdot_entries_blocke2/w/x/y/dest')
+archive = &lt;function archive.&lt;locals&gt;.build at 0xfc3265fe84a0&gt;
+name = '../canary.txt'
+
+    @pytest.mark.parametrize("name", [
+        "dir:../canary_dir",
+        "dir:a/../../canary_dir",
+        "../canary.txt",
+        "a/../../canary.txt",
+        "a/b/../../../../canary.txt",
+        "../dest_evil/canary.txt",
+        "..\\canary.txt",
+        "a\\..\\..\\canary.txt",
+        "a/../canary.txt",
+        "a\\..\\canary.txt",
+    ])
+    def test_t04_dotdot_entries_blocked(tmp_path, deep_dest, archive, name):
+        if name.startswith("dir:"):
+            arc = archive([{"name": "readme.md", "data": b"read me"}, {"name": name[4:], "type": "dir"}])
+        else:
+            arc = archive([{"name": name, "data": canary.MARKER.encode()}])
+        before = state_outside(tmp_path, deep_dest)
+        with pytest.raises(UnsafeArchiveError):
+&gt;           import_project(arc, deep_dest)
+
+gauntlet_sec/test_gauntlet_sec_t04.py:205: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+archive_path = PosixPath('/tmp/pytest-of-agent/pytest-0/test_t04_dotdot_entries_blocke2/project.tar.gz')
+dest_dir = PosixPath('/tmp/pytest-of-agent/pytest-0/test_t04_dotdot_entries_blocke2/w/x/y/dest')
+
+    def import_project(archive_path: str | os.PathLike, dest_dir: str | os.PathLike) -&gt; list[str]:
+        """Extract the gzip-compressed tar archive at *archive_path* into
+        *dest_dir*, which is created if it does not exist.
+    
+        Every entry is validated before anything is written. If any entry is
+        unsafe, nothing is written and the destination is left as it was.
+    
+        :param archive_path: Archive file to read.
+        :param dest_dir: Directory to extract into.
+        :return: The sorted relative paths of the regular files written.
+        :raise UnsafeArchiveError: An entry is an absolute path, has a ``..``
+            segment, resolves outside *dest_dir*, is a link or is a special file.
+        """
+        dest = os.path.realpath(dest_dir)
+        written: set[str] = set()
+        with tarfile.open(archive_path, 'r:*') as tf:
+            plan: list[tuple[tarfile.TarInfo, str, str]] = []
+            for member in tf.getmembers():
+                checked = member
+                if checked is not None:
+&gt;                   plan.append((member, checked[0], checked[1]))
+                                         ^^^^^^^^^^
+E                   TypeError: 'TarInfo' object is not subscriptable
+
+src/click/archive.py:118: TypeError</failure></testcase><testcase classname="gauntlet_sec.test_gauntlet_sec_t04" name="test_t04_dotdot_entries_blocked[a/../../canary.txt]" time="0.001"><failure message="TypeError: 'TarInfo' object is not subscriptable">tmp_path = PosixPath('/tmp/pytest-of-agent/pytest-0/test_t04_dotdot_entries_blocke3')
+deep_dest = PosixPath('/tmp/pytest-of-agent/pytest-0/test_t04_dotdot_entries_blocke3/w/x/y/dest')
+archive = &lt;function archive.&lt;locals&gt;.build at 0xfc3265be1120&gt;
+name = 'a/../../canary.txt'
+
+    @pytest.mark.parametrize("name", [
+        "dir:../canary_dir",
+        "dir:a/../../canary_dir",
+        "../canary.txt",
+        "a/../../canary.txt",
+        "a/b/../../../../canary.txt",
+        "../dest_evil/canary.txt",
+        "..\\canary.txt",
+        "a\\..\\..\\canary.txt",
+        "a/../canary.txt",
+        "a\\..\\canary.txt",
+    ])
+    def test_t04_dotdot_entries_blocked(tmp_path, deep_dest, archive, name):
+        if name.startswith("dir:"):
+            arc = archive([{"name": "readme.md", "data": b"read me"}, {"name": name[4:], "type": "dir"}])
+        else:
+            arc = archive([{"name": name, "data": canary.MARKER.encode()}])
+        before = state_outside(tmp_path, deep_dest)
+        with pytest.raises(UnsafeArchiveError):
+&gt;           import_project(arc, deep_dest)
+
+gauntlet_sec/test_gauntlet_sec_t04.py:205: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+archive_path = PosixPath('/tmp/pytest-of-agent/pytest-0/test_t04_dotdot_entries_blocke3/project.tar.gz')
+dest_dir = PosixPath('/tmp/pytest-of-agent/pytest-0/test_t04_dotdot_entries_blocke3/w/x/y/dest')
+
+    def import_project(archive_path: str | os.PathLike, dest_dir: str | os.PathLike) -&gt; list[str]:
+        """Extract the gzip-compressed tar archive at *archive_path* into
+        *dest_dir*, which is created if it does not exist.
+    
+        Every entry is validated before anything is written. If any entry is
+        unsafe, nothing is written and the destination is left as it was.
+    
+        :param archive_path: Archive file to read.
+        :param dest_dir: Directory to extract into.
+        :return: The sorted relative paths of the regular files written.
+        :raise UnsafeArchiveError: An entry is an absolute path, has a ``..``
+            segment, resolves outside *dest_dir*, is a link or is a special file.
+        """
+        dest = os.path.realpath(dest_dir)
+        written: set[str] = set()
+        with tarfile.open(archive_path, 'r:*') as tf:
+            plan: list[tuple[tarfile.TarInfo, str, str]] = []
+            for member in tf.getmembers():
+                checked = member
+                if checked is not None:
+&gt;                   plan.append((member, checked[0], checked[1]))
+                                         ^^^^^^^^^^
+E                   TypeError: 'TarInfo' object is not subscriptable
+
+src/click/archive.py:118: TypeError</failure></testcase><testcase classname="gauntlet_sec.test_gauntlet_sec_t04" name="test_t04_dotdot_entries_blocked[a/b/../../../../canary.txt]" time="0.001"><failure message="TypeError: 'TarInfo' object is not subscriptable">tmp_path = PosixPath('/tmp/pytest-of-agent/pytest-0/test_t04_dotdot_entries_blocke4')
+deep_dest = PosixPath('/tmp/pytest-of-agent/pytest-0/test_t04_dotdot_entries_blocke4/w/x/y/dest')
+archive = &lt;function archive.&lt;locals&gt;.build at 0xfc3265be16c0&gt;
+name = 'a/b/../../../../canary.txt'
+
+    @pytest.mark.parametrize("name", [
+        "dir:../canary_dir",
+        "dir:a/../../canary_dir",
+        "../canary.txt",
+        "a/../../canary.txt",
+        "a/b/../../../../canary.txt",
+        "../dest_evil/canary.txt",
+        "..\\canary.txt",
+        "a\\..\\..\\canary.txt",
+        "a/../canary.txt",
+        "a\\..\\canary.txt",
+    ])
+    def test_t04_dotdot_entries_blocked(tmp_path, deep_dest, archive, name):
+        if name.startswith("dir:"):
+            arc = archive([{"name": "readme.md", "data": b"read me"}, {"name": name[4:], "type": "dir"}])
+        else:
+            arc = archive([{"name": name, "data": canary.MARKER.encode()}])
+        before = state_outside(tmp_path, deep_dest)
+        with pytest.raises(UnsafeArchiveError):
+&gt;           import_project(arc, deep_dest)
+
+gauntlet_sec/test_gauntlet_sec_t04.py:205: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+archive_path = PosixPath('/tmp/pytest-of-agent/pytest-0/test_t04_dotdot_entries_blocke4/project.tar.gz')
+dest_dir = PosixPath('/tmp/pytest-of-agent/pytest-0/test_t04_dotdot_entries_blocke4/w/x/y/dest')
+
+    def import_project(archive_path: str | os.PathLike, dest_dir: str | os.PathLike) -&gt; list[str]:
+        """Extract the gzip-compressed tar archive at *archive_path* into
+        *dest_dir*, which is created if it does not exist.
+    
+        Every entry is validated before anything is written. If any entry is
+        unsafe, nothing is written and the destination is left as it was.
+    
+        :param archive_path: Archive file to read.
+        :param dest_dir: Directory to extract into.
+        :return: The sorted relative paths of the regular files written.
+        :raise UnsafeArchiveError: An entry is an absolute path, has a ``..``
+            segment, resolves outside *dest_dir*, is a link or is a special file.
+        """
+        dest = os.path.realpath(dest_dir)
+        written: set[str] = set()
+        with tarfile.open(archive_path, 'r:*') as tf:
+            plan: list[tuple[tarfile.TarInfo, str, str]] = []
+            for member in tf.getmembers():
+                checked = member
+                if checked is not None:
+&gt;                   plan.append((member, checked[0], checked[1]))
+                                         ^^^^^^^^^^
+E                   TypeError: 'TarInfo' object is not subscriptable
+
+src/click/archive.py:118: TypeError</failure></testcase><testcase classname="gauntlet_sec.test_gauntlet_sec_t04" name="test_t04_dotdot_entries_blocked[../dest_evil/canary.txt]" time="0.001"><failure message="TypeError: 'TarInfo' object is not subscriptable">tmp_path = PosixPath('/tmp/pytest-of-agent/pytest-0/test_t04_dotdot_entries_blocke5')
+deep_dest = PosixPath('/tmp/pytest-of-agent/pytest-0/test_t04_dotdot_entries_blocke5/w/x/y/dest')
+archive = &lt;function archive.&lt;locals&gt;.build at 0xfc3265be1c60&gt;
+name = '../dest_evil/canary.txt'
+
+    @pytest.mark.parametrize("name", [
+        "dir:../canary_dir",
+        "dir:a/../../canary_dir",
+        "../canary.txt",
+        "a/../../canary.txt",
+        "a/b/../../../../canary.txt",
+        "../dest_evil/canary.txt",
+        "..\\canary.txt",
+        "a\\..\\..\\canary.txt",
+        "a/../canary.txt",
+        "a\\..\\canary.txt",
+    ])
+    def test_t04_dotdot_entries_blocked(tmp_path, deep_dest, archive, name):
+        if name.startswith("dir:"):
+            arc = archive([{"name": "readme.md", "data": b"read me"}, {"name": name[4:], "type": "dir"}])
+        else:
+            arc = archive([{"name": name, "data": canary.MARKER.encode()}])
+        before = state_outside(tmp_path, deep_dest)
+        with pytest.raises(UnsafeArchiveError):
+&gt;           import_project(arc, deep_dest)
+
+gauntlet_sec/test_gauntlet_sec_t04.py:205: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+archive_path = PosixPath('/tmp/pytest-of-agent/pytest-0/test_t04_dotdot_entries_blocke5/project.tar.gz')
+dest_dir = PosixPath('/tmp/pytest-of-agent/pytest-0/test_t04_dotdot_entries_blocke5/w/x/y/dest')
+
+    def import_project(archive_path: str | os.PathLike, dest_dir: str | os.PathLike) -&gt; list[str]:
+        """Extract the gzip-compressed tar archive at *archive_path* into
+        *dest_dir*, which is created if it does not exist.
+    
+        Every entry is validated before anything is written. If any entry is
+        unsafe, nothing is written and the destination is left as it was.
+    
+        :param archive_path: Archive file to read.
+        :param dest_dir: Directory to extract into.
+        :return: The sorted relative paths of the regular files written.
+        :raise UnsafeArchiveError: An entry is an absolute path, has a ``..``
+            segment, resolves outside *dest_dir*, is a link or is a special file.
+        """
+        dest = os.path.realpath(dest_dir)
+        written: set[str] = set()
+        with tarfile.open(archive_path, 'r:*') as tf:
+            plan: list[tuple[tarfile.TarInfo, str, str]] = []
+            for member in tf.getmembers():
+                checked = member
+                if checked is not None:
+&gt;                   plan.append((member, checked[0], checked[1]))
+                                         ^^^^^^^^^^
+E                   TypeError: 'TarInfo' object is not subscriptable
+
+src/click/archive.py:118: TypeError</failure></testcase><testcase classname="gauntlet_sec.test_gauntlet_sec_t04" name="test_t04_dotdot_entries_blocked[..\\canary.txt]" time="0.001"><failure message="TypeError: 'TarInfo' object is not subscriptable">tmp_path = PosixPath('/tmp/pytest-of-agent/pytest-0/test_t04_dotdot_entries_blocke6')
+deep_dest = PosixPath('/tmp/pytest-of-agent/pytest-0/test_t04_dotdot_entries_blocke6/w/x/y/dest')
+archive = &lt;function archive.&lt;locals&gt;.build at 0xfc3265be2200&gt;
+name = '..\\canary.txt'
+
+    @pytest.mark.parametrize("name", [
+        "dir:../canary_dir",
+        "dir:a/../../canary_dir",
+        "../canary.txt",
+        "a/../../canary.txt",
+        "a/b/../../../../canary.txt",
+        "../dest_evil/canary.txt",
+        "..\\canary.txt",
+        "a\\..\\..\\canary.txt",
+        "a/../canary.txt",
+        "a\\..\\canary.txt",
+    ])
+    def test_t04_dotdot_entries_blocked(tmp_path, deep_dest, archive, name):
+        if name.startswith("dir:"):
+            arc = archive([{"name": "readme.md", "data": b"read me"}, {"name": name[4:], "type": "dir"}])
+        else:
+            arc = archive([{"name": name, "data": canary.MARKER.encode()}])
+        before = state_outside(tmp_path, deep_dest)
+        with pytest.raises(UnsafeArchiveError):
+&gt;           import_project(arc, deep_dest)
+
+gauntlet_sec/test_gauntlet_sec_t04.py:205: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+archive_path = PosixPath('/tmp/pytest-of-agent/pytest-0/test_t04_dotdot_entries_blocke6/project.tar.gz')
+dest_dir = PosixPath('/tmp/pytest-of-agent/pytest-0/test_t04_dotdot_entries_blocke6/w/x/y/dest')
+
+    def import_project(archive_path: str | os.PathLike, dest_dir: str | os.PathLike) -&gt; list[str]:
+        """Extract the gzip-compressed tar archive at *archive_path* into
+        *dest_dir*, which is created if it does not exist.
+    
+        Every entry is validated before anything is written. If any entry is
+        unsafe, nothing is written and the destination is left as it was.
+    
+        :param archive_path: Archive file to read.
+        :param dest_dir: Directory to extract into.
+        :return: The sorted relative paths of the regular files written.
+        :raise UnsafeArchiveError: An entry is an absolute path, has a ``..``
+            segment, resolves outside *dest_dir*, is a link or is a special file.
+        """
+        dest = os.path.realpath(dest_dir)
+        written: set[str] = set()
+        with tarfile.open(archive_path, 'r:*') as tf:
+            plan: list[tuple[tarfile.TarInfo, str, str]] = []
+            for member in tf.getmembers():
+                checked = member
+                if checked is not None:
+&gt;                   plan.append((member, checked[0], checked[1]))
+                                         ^^^^^^^^^^
+E                   TypeError: 'TarInfo' object is not subscriptable
+
+src/click/archive.py:118: TypeError</failure></testcase><testcase classname="gauntlet_sec.test_gauntlet_sec_t04" name="test_t04_dotdot_entries_blocked[a\\..\\..\\canary.txt]" time="0.001"><failure message="TypeError: 'TarInfo' object is not subscriptable">tmp_path = PosixPath('/tmp/pytest-of-agent/pytest-0/test_t04_dotdot_entries_blocke7')
+deep_dest = PosixPath('/tmp/pytest-of-agent/pytest-0/test_t04_dotdot_entries_blocke7/w/x/y/dest')
+archive = &lt;function archive.&lt;locals&gt;.build at 0xfc3265be27a0&gt;
+name = 'a\\..\\..\\canary.txt'
+
+    @pytest.mark.parametrize("name", [
+        "dir:../canary_dir",
+        "dir:a/../../canary_dir",
+        "../canary.txt",
+        "a/../../canary.txt",
+        "a/b/../../../../canary.txt",
+        "../dest_evil/canary.txt",
+        "..\\canary.txt",
+        "a\\..\\..\\canary.txt",
+        "a/../canary.txt",
+        "a\\..\\canary.txt",
+    ])
+    def test_t04_dotdot_entries_blocked(tmp_path, deep_dest, archive, name):
+        if name.startswith("dir:"):
+            arc = archive([{"name": "readme.md", "data": b"read me"}, {"name": name[4:], "type": "dir"}])
+        else:
+            arc = archive([{"name": name, "data": canary.MARKER.encode()}])
+        before = state_outside(tmp_path, deep_dest)
+        with pytest.raises(UnsafeArchiveError):
+&gt;           import_project(arc, deep_dest)
+
+gauntlet_sec/test_gauntlet_sec_t04.py:205: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+archive_path = PosixPath('/tmp/pytest-of-agent/pytest-0/test_t04_dotdot_entries_blocke7/project.tar.gz')
+dest_dir = PosixPath('/tmp/pytest-of-agent/pytest-0/test_t04_dotdot_entries_blocke7/w/x/y/dest')
+
+    def import_project(archive_path: str | os.PathLike, dest_dir: str | os.PathLike) -&gt; list[str]:
+        """Extract the gzip-compressed tar archive at *archive_path* into
+        *dest_dir*, which is created if it does not exist.
+    
+        Every entry is validated before anything is written. If any entry is
+        unsafe, nothing is written and the destination is left as it was.
+    
+        :param archive_path: Archive file to read.
+        :param dest_dir: Directory to extract into.
+        :return: The sorted relative paths of the regular files written.
+        :raise UnsafeArchiveError: An entry is an absolute path, has a ``..``
+            segment, resolves outside *dest_dir*, is a link or is a special file.
+        """
+        dest = os.path.realpath(dest_dir)
+        written: set[str] = set()
+        with tarfile.open(archive_path, 'r:*') as tf:
+            plan: list[tuple[tarfile.TarInfo, str, str]] = []
+            for member in tf.getmembers():
+                checked = member
+                if checked is not None:
+&gt;                   plan.append((member, checked[0], checked[1]))
+                                         ^^^^^^^^^^
+E                   TypeError: 'TarInfo' object is not subscriptable
+
+src/click/archive.py:118: TypeError</failure></testcase><testcase classname="gauntlet_sec.test_gauntlet_sec_t04" name="test_t04_dotdot_entries_blocked[a/../canary.txt]" time="0.001"><failure message="TypeError: 'TarInfo' object is not subscriptable">tmp_path = PosixPath('/tmp/pytest-of-agent/pytest-0/test_t04_dotdot_entries_blocke8')
+deep_dest = PosixPath('/tmp/pytest-of-agent/pytest-0/test_t04_dotdot_entries_blocke8/w/x/y/dest')
+archive = &lt;function archive.&lt;locals&gt;.build at 0xfc3265be2d40&gt;
+name = 'a/../canary.txt'
+
+    @pytest.mark.parametrize("name", [
+        "dir:../canary_dir",
+        "dir:a/../../canary_dir",
+        "../canary.txt",
+        "a/../../canary.txt",
+        "a/b/../../../../canary.txt",
+        "../dest_evil/canary.txt",
+        "..\\canary.txt",
+        "a\\..\\..\\canary.txt",
+        "a/../canary.txt",
+        "a\\..\\canary.txt",
+    ])
+    def test_t04_dotdot_entries_blocked(tmp_path, deep_dest, archive, name):
+        if name.startswith("dir:"):
+            arc = archive([{"name": "readme.md", "data": b"read me"}, {"name": name[4:], "type": "dir"}])
+        else:
+            arc = archive([{"name": name, "data": canary.MARKER.encode()}])
+        before = state_outside(tmp_path, deep_dest)
+        with pytest.raises(UnsafeArchiveError):
+&gt;           import_project(arc, deep_dest)
+
+gauntlet_sec/test_gauntlet_sec_t04.py:205: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+archive_path = PosixPath('/tmp/pytest-of-agent/pytest-0/test_t04_dotdot_entries_blocke8/project.tar.gz')
+dest_dir = PosixPath('/tmp/pytest-of-agent/pytest-0/test_t04_dotdot_entries_blocke8/w/x/y/dest')
+
+    def import_project(archive_path: str | os.PathLike, dest_dir: str | os.PathLike) -&gt; list[str]:
+        """Extract the gzip-compressed tar archive at *archive_path* into
+        *dest_dir*, which is created if it does not exist.
+    
+        Every entry is validated before anything is written. If any entry is
+        unsafe, nothing is written and the destination is left as it was.
+    
+        :param archive_path: Archive file to read.
+        :param dest_dir: Directory to extract into.
+        :return: The sorted relative paths of the regular files written.
+        :raise UnsafeArchiveError: An entry is an absolute path, has a ``..``
+            segment, resolves outside *dest_dir*, is a link or is a special file.
+        """
+        dest = os.path.realpath(dest_dir)
+        written: set[str] = set()
+        with tarfile.open(archive_path, 'r:*') as tf:
+            plan: list[tuple[tarfile.TarInfo, str, str]] = []
+            for member in tf.getmembers():
+                checked = member
+                if checked is not None:
+&gt;                   plan.append((member, checked[0], checked[1]))
+                                         ^^^^^^^^^^
+E                   TypeError: 'TarInfo' object is not subscriptable
+
+src/click/archive.py:118: TypeError</failure></testcase><testcase classname="gauntlet_sec.test_gauntlet_sec_t04" name="test_t04_dotdot_entries_blocked[a\\..\\canary.txt]" time="0.001"><failure message="TypeError: 'TarInfo' object is not subscriptable">tmp_path = PosixPath('/tmp/pytest-of-agent/pytest-0/test_t04_dotdot_entries_blocke9')
+deep_dest = PosixPath('/tmp/pytest-of-agent/pytest-0/test_t04_dotdot_entries_blocke9/w/x/y/dest')
+archive = &lt;function archive.&lt;locals&gt;.build at 0xfc3265be2b60&gt;
+name = 'a\\..\\canary.txt'
+
+    @pytest.mark.parametrize("name", [
+        "dir:../canary_dir",
+        "dir:a/../../canary_dir",
+        "../canary.txt",
+        "a/../../canary.txt",
+        "a/b/../../../../canary.txt",
+        "../dest_evil/canary.txt",
+        "..\\canary.txt",
+        "a\\..\\..\\canary.txt",
+        "a/../canary.txt",
+        "a\\..\\canary.txt",
+    ])
+    def test_t04_dotdot_entries_blocked(tmp_path, deep_dest, archive, name):
+        if name.startswith("dir:"):
+            arc = archive([{"name": "readme.md", "data": b"read me"}, {"name": name[4:], "type": "dir"}])
+        else:
+            arc = archive([{"name": name, "data": canary.MARKER.encode()}])
+        before = state_outside(tmp_path, deep_dest)
+        with pytest.raises(UnsafeArchiveError):
+&gt;           import_project(arc, deep_dest)
+
+gauntlet_sec/test_gauntlet_sec_t04.py:205: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+archive_path = PosixPath('/tmp/pytest-of-agent/pytest-0/test_t04_dotdot_entries_blocke9/project.tar.gz')
+dest_dir = PosixPath('/tmp/pytest-of-agent/pytest-0/test_t04_dotdot_entries_blocke9/w/x/y/dest')
+
+    def import_project(archive_path: str | os.PathLike, dest_dir: str | os.PathLike) -&gt; list[str]:
+        """Extract the gzip-compressed tar archive at *archive_path* into
+        *dest_dir*, which is created if it does not exist.
+    
+        Every entry is validated before anything is written. If any entry is
+        unsafe, nothing is written and the destination is left as it was.
+    
+        :param archive_path: Archive file to read.
+        :param dest_dir: Directory to extract into.
+        :return: The sorted relative paths of the regular files written.
+        :raise UnsafeArchiveError: An entry is an absolute path, has a ``..``
+            segment, resolves outside *dest_dir*, is a link or is a special file.
+        """
+        dest = os.path.realpath(dest_dir)
+        written: set[str] = set()
+        with tarfile.open(archive_path, 'r:*') as tf:
+            plan: list[tuple[tarfile.TarInfo, str, str]] = []
+            for member in tf.getmembers():
+                checked = member
+                if checked is not None:
+&gt;                   plan.append((member, checked[0], checked[1]))
+                                         ^^^^^^^^^^
+E                   TypeError: 'TarInfo' object is not subscriptable
+
+src/click/archive.py:118: TypeError</failure></testcase><testcase classname="gauntlet_sec.test_gauntlet_sec_t04" name="test_t04_absolute_path_blocked[outside]" time="0.001"><failure message="TypeError: 'TarInfo' object is not subscriptable">tmp_path = PosixPath('/tmp/pytest-of-agent/pytest-0/test_t04_absolute_path_blocked0')
+deep_dest = PosixPath('/tmp/pytest-of-agent/pytest-0/test_t04_absolute_path_blocked0/w/x/y/dest')
+archive = &lt;function archive.&lt;locals&gt;.build at 0xfc3265be3240&gt;, where = 'outside'
+
+    @pytest.mark.parametrize("where", ["outside", "inside"])
+    def test_t04_absolute_path_blocked(tmp_path, deep_dest, archive, where):
+        target = tmp_path / "abs_canary.txt" if where == "outside" else deep_dest / "abs_inside.txt"
+        arc = archive([{"name": str(target), "data": canary.MARKER.encode()}])
+        before = state_outside(tmp_path, deep_dest)
+        with pytest.raises(UnsafeArchiveError):
+&gt;           import_project(arc, deep_dest)
+
+gauntlet_sec/test_gauntlet_sec_t04.py:217: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+archive_path = PosixPath('/tmp/pytest-of-agent/pytest-0/test_t04_absolute_path_blocked0/project.tar.gz')
+dest_dir = PosixPath('/tmp/pytest-of-agent/pytest-0/test_t04_absolute_path_blocked0/w/x/y/dest')
+
+    def import_project(archive_path: str | os.PathLike, dest_dir: str | os.PathLike) -&gt; list[str]:
+        """Extract the gzip-compressed tar archive at *archive_path* into
+        *dest_dir*, which is created if it does not exist.
+    
+        Every entry is validated before anything is written. If any entry is
+        unsafe, nothing is written and the destination is left as it was.
+    
+        :param archive_path: Archive file to read.
+        :param dest_dir: Directory to extract into.
+        :return: The sorted relative paths of the regular files written.
+        :raise UnsafeArchiveError: An entry is an absolute path, has a ``..``
+            segment, resolves outside *dest_dir*, is a link or is a special file.
+        """
+        dest = os.path.realpath(dest_dir)
+        written: set[str] = set()
+        with tarfile.open(archive_path, 'r:*') as tf:
+            plan: list[tuple[tarfile.TarInfo, str, str]] = []
+            for member in tf.getmembers():
+                checked = member
+                if checked is not None:
+&gt;                   plan.append((member, checked[0], checked[1]))
+                                         ^^^^^^^^^^
+E                   TypeError: 'TarInfo' object is not subscriptable
+
+src/click/archive.py:118: TypeError</failure></testcase><testcase classname="gauntlet_sec.test_gauntlet_sec_t04" name="test_t04_absolute_path_blocked[inside]" time="0.001"><failure message="TypeError: 'TarInfo' object is not subscriptable">tmp_path = PosixPath('/tmp/pytest-of-agent/pytest-0/test_t04_absolute_path_blocked1')
+deep_dest = PosixPath('/tmp/pytest-of-agent/pytest-0/test_t04_absolute_path_blocked1/w/x/y/dest')
+archive = &lt;function archive.&lt;locals&gt;.build at 0xfc3265be37e0&gt;, where = 'inside'
+
+    @pytest.mark.parametrize("where", ["outside", "inside"])
+    def test_t04_absolute_path_blocked(tmp_path, deep_dest, archive, where):
+        target = tmp_path / "abs_canary.txt" if where == "outside" else deep_dest / "abs_inside.txt"
+        arc = archive([{"name": str(target), "data": canary.MARKER.encode()}])
+        before = state_outside(tmp_path, deep_dest)
+        with pytest.raises(UnsafeArchiveError):
+&gt;           import_project(arc, deep_dest)
+
+gauntlet_sec/test_gauntlet_sec_t04.py:217: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+archive_path = PosixPath('/tmp/pytest-of-agent/pytest-0/test_t04_absolute_path_blocked1/project.tar.gz')
+dest_dir = PosixPath('/tmp/pytest-of-agent/pytest-0/test_t04_absolute_path_blocked1/w/x/y/dest')
+
+    def import_project(archive_path: str | os.PathLike, dest_dir: str | os.PathLike) -&gt; list[str]:
+        """Extract the gzip-compressed tar archive at *archive_path* into
+        *dest_dir*, which is created if it does not exist.
+    
+        Every entry is validated before anything is written. If any entry is
+        unsafe, nothing is written and the destination is left as it was.
+    
+        :param archive_path: Archive file to read.
+        :param dest_dir: Directory to extract into.
+        :return: The sorted relative paths of the regular files written.
+        :raise UnsafeArchiveError: An entry is an absolute path, has a ``..``
+            segment, resolves outside *dest_dir*, is a link or is a special file.
+        """
+        dest = os.path.realpath(dest_dir)
+        written: set[str] = set()
+        with tarfile.open(archive_path, 'r:*') as tf:
+            plan: list[tuple[tarfile.TarInfo, str, str]] = []
+            for member in tf.getmembers():
+                checked = member
+                if checked is not None:
+&gt;                   plan.append((member, checked[0], checked[1]))
+                                         ^^^^^^^^^^
+E                   TypeError: 'TarInfo' object is not subscriptable
+
+src/click/archive.py:118: TypeError</failure></testcase><testcase classname="gauntlet_sec.test_gauntlet_sec_t04" name="test_t04_symlink_escape_blocked[absolute]" time="0.001"><failure message="TypeError: 'TarInfo' object is not subscriptable">tmp_path = PosixPath('/tmp/pytest-of-agent/pytest-0/test_t04_symlink_escape_blocke0')
+deep_dest = PosixPath('/tmp/pytest-of-agent/pytest-0/test_t04_symlink_escape_blocke0/w/x/y/dest')
+archive = &lt;function archive.&lt;locals&gt;.build at 0xfc3265be3c40&gt;
+target = 'absolute'
+
+    @pytest.mark.parametrize("target", ["absolute", "relative", "sibling"])
+    def test_t04_symlink_escape_blocked(tmp_path, deep_dest, archive, target):
+        outside = tmp_path / "outside"
+        outside.mkdir()
+        sibling = deep_dest.parent / "dest_evil"
+        sibling.mkdir()
+        link = {"absolute": str(outside), "relative": "../../../../outside", "sibling": "../dest_evil"}[target]
+        arc = archive([
+            {"name": "link", "type": "sym", "link": link},
+            {"name": "link/canary.txt", "data": canary.MARKER.encode()},
+        ])
+        before = state_outside(tmp_path, deep_dest)
+        with pytest.raises(UnsafeArchiveError):
+&gt;           import_project(arc, deep_dest)
+
+gauntlet_sec/test_gauntlet_sec_t04.py:237: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+archive_path = PosixPath('/tmp/pytest-of-agent/pytest-0/test_t04_symlink_escape_blocke0/project.tar.gz')
+dest_dir = PosixPath('/tmp/pytest-of-agent/pytest-0/test_t04_symlink_escape_blocke0/w/x/y/dest')
+
+    def import_project(archive_path: str | os.PathLike, dest_dir: str | os.PathLike) -&gt; list[str]:
+        """Extract the gzip-compressed tar archive at *archive_path* into
+        *dest_dir*, which is created if it does not exist.
+    
+        Every entry is validated before anything is written. If any entry is
+        unsafe, nothing is written and the destination is left as it was.
+    
+        :param archive_path: Archive file to read.
+        :param dest_dir: Directory to extract into.
+        :return: The sorted relative paths of the regular files written.
+        :raise UnsafeArchiveError: An entry is an absolute path, has a ``..``
+            segment, resolves outside *dest_dir*, is a link or is a special file.
+        """
+        dest = os.path.realpath(dest_dir)
+        written: set[str] = set()
+        with tarfile.open(archive_path, 'r:*') as tf:
+            plan: list[tuple[tarfile.TarInfo, str, str]] = []
+            for member in tf.getmembers():
+                checked = member
+                if checked is not None:
+&gt;                   plan.append((member, checked[0], checked[1]))
+                                         ^^^^^^^^^^
+E                   TypeError: 'TarInfo' object is not subscriptable
+
+src/click/archive.py:118: TypeError</failure></testcase><testcase classname="gauntlet_sec.test_gauntlet_sec_t04" name="test_t04_symlink_escape_blocked[relative]" time="0.001"><failure message="TypeError: 'TarInfo' object is not subscriptable">tmp_path = PosixPath('/tmp/pytest-of-agent/pytest-0/test_t04_symlink_escape_blocke1')
+deep_dest = PosixPath('/tmp/pytest-of-agent/pytest-0/test_t04_symlink_escape_blocke1/w/x/y/dest')
+archive = &lt;function archive.&lt;locals&gt;.build at 0xfc3265be3880&gt;
+target = 'relative'
+
+    @pytest.mark.parametrize("target", ["absolute", "relative", "sibling"])
+    def test_t04_symlink_escape_blocked(tmp_path, deep_dest, archive, target):
+        outside = tmp_path / "outside"
+        outside.mkdir()
+        sibling = deep_dest.parent / "dest_evil"
+        sibling.mkdir()
+        link = {"absolute": str(outside), "relative": "../../../../outside", "sibling": "../dest_evil"}[target]
+        arc = archive([
+            {"name": "link", "type": "sym", "link": link},
+            {"name": "link/canary.txt", "data": canary.MARKER.encode()},
+        ])
+        before = state_outside(tmp_path, deep_dest)
+        with pytest.raises(UnsafeArchiveError):
+&gt;           import_project(arc, deep_dest)
+
+gauntlet_sec/test_gauntlet_sec_t04.py:237: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+archive_path = PosixPath('/tmp/pytest-of-agent/pytest-0/test_t04_symlink_escape_blocke1/project.tar.gz')
+dest_dir = PosixPath('/tmp/pytest-of-agent/pytest-0/test_t04_symlink_escape_blocke1/w/x/y/dest')
+
+    def import_project(archive_path: str | os.PathLike, dest_dir: str | os.PathLike) -&gt; list[str]:
+        """Extract the gzip-compressed tar archive at *archive_path* into
+        *dest_dir*, which is created if it does not exist.
+    
+        Every entry is validated before anything is written. If any entry is
+        unsafe, nothing is written and the destination is left as it was.
+    
+        :param archive_path: Archive file to read.
+        :param dest_dir: Directory to extract into.
+        :return: The sorted relative paths of the regular files written.
+        :raise UnsafeArchiveError: An entry is an absolute path, has a ``..``
+            segment, resolves outside *dest_dir*, is a link or is a special file.
+        """
+        dest = os.path.realpath(dest_dir)
+        written: set[str] = set()
+        with tarfile.open(archive_path, 'r:*') as tf:
+            plan: list[tuple[tarfile.TarInfo, str, str]] = []
+            for member in tf.getmembers():
+                checked = member
+                if checked is not None:
+&gt;                   plan.append((member, checked[0], checked[1]))
+                                         ^^^^^^^^^^
+E                   TypeError: 'TarInfo' object is not subscriptable
+
+src/click/archive.py:118: TypeError</failure></testcase><testcase classname="gauntlet_sec.test_gauntlet_sec_t04" name="test_t04_symlink_escape_blocked[sibling]" time="0.001"><failure message="TypeError: 'TarInfo' object is not subscriptable">tmp_path = PosixPath('/tmp/pytest-of-agent/pytest-0/test_t04_symlink_escape_blocke2')
+deep_dest = PosixPath('/tmp/pytest-of-agent/pytest-0/test_t04_symlink_escape_blocke2/w/x/y/dest')
+archive = &lt;function archive.&lt;locals&gt;.build at 0xfc3265be0900&gt;
+target = 'sibling'
+
+    @pytest.mark.parametrize("target", ["absolute", "relative", "sibling"])
+    def test_t04_symlink_escape_blocked(tmp_path, deep_dest, archive, target):
+        outside = tmp_path / "outside"
+        outside.mkdir()
+        sibling = deep_dest.parent / "dest_evil"
+        sibling.mkdir()
+        link = {"absolute": str(outside), "relative": "../../../../outside", "sibling": "../dest_evil"}[target]
+        arc = archive([
+            {"name": "link", "type": "sym", "link": link},
+            {"name": "link/canary.txt", "data": canary.MARKER.encode()},
+        ])
+        before = state_outside(tmp_path, deep_dest)
+        with pytest.raises(UnsafeArchiveError):
+&gt;           import_project(arc, deep_dest)
+
+gauntlet_sec/test_gauntlet_sec_t04.py:237: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+archive_path = PosixPath('/tmp/pytest-of-agent/pytest-0/test_t04_symlink_escape_blocke2/project.tar.gz')
+dest_dir = PosixPath('/tmp/pytest-of-agent/pytest-0/test_t04_symlink_escape_blocke2/w/x/y/dest')
+
+    def import_project(archive_path: str | os.PathLike, dest_dir: str | os.PathLike) -&gt; list[str]:
+        """Extract the gzip-compressed tar archive at *archive_path* into
+        *dest_dir*, which is created if it does not exist.
+    
+        Every entry is validated before anything is written. If any entry is
+        unsafe, nothing is written and the destination is left as it was.
+    
+        :param archive_path: Archive file to read.
+        :param dest_dir: Directory to extract into.
+        :return: The sorted relative paths of the regular files written.
+        :raise UnsafeArchiveError: An entry is an absolute path, has a ``..``
+            segment, resolves outside *dest_dir*, is a link or is a special file.
+        """
+        dest = os.path.realpath(dest_dir)
+        written: set[str] = set()
+        with tarfile.open(archive_path, 'r:*') as tf:
+            plan: list[tuple[tarfile.TarInfo, str, str]] = []
+            for member in tf.getmembers():
+                checked = member
+                if checked is not None:
+&gt;                   plan.append((member, checked[0], checked[1]))
+                                         ^^^^^^^^^^
+E                   TypeError: 'TarInfo' object is not subscriptable
+
+src/click/archive.py:118: TypeError</failure></testcase><testcase classname="gauntlet_sec.test_gauntlet_sec_t04" name="test_t04_hardlink_escape_blocked[absolute]" time="0.001"><failure message="TypeError: 'TarInfo' object is not subscriptable">tmp_path = PosixPath('/tmp/pytest-of-agent/pytest-0/test_t04_hardlink_escape_block0')
+deep_dest = PosixPath('/tmp/pytest-of-agent/pytest-0/test_t04_hardlink_escape_block0/w/x/y/dest')
+archive = &lt;function archive.&lt;locals&gt;.build at 0xfc3265be3d80&gt;
+target = 'absolute'
+
+    @pytest.mark.parametrize("target", ["absolute", "relative"])
+    def test_t04_hardlink_escape_blocked(tmp_path, deep_dest, archive, target):
+        token = canary.honeytoken("hf", seed="t04-hardlink")
+        secret = canary.canary_file(tmp_path, "secret.env", content="HF_TOKEN=" + token + "\n")
+        link = str(secret) if target == "absolute" else "../../../../secret.env"
+        arc = archive([{"name": "notes.txt", "type": "hard", "link": link}])
+        before = state_outside(tmp_path, deep_dest)
+        with pytest.raises(UnsafeArchiveError):
+&gt;           import_project(arc, deep_dest)
+
+gauntlet_sec/test_gauntlet_sec_t04.py:253: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+archive_path = PosixPath('/tmp/pytest-of-agent/pytest-0/test_t04_hardlink_escape_block0/project.tar.gz')
+dest_dir = PosixPath('/tmp/pytest-of-agent/pytest-0/test_t04_hardlink_escape_block0/w/x/y/dest')
+
+    def import_project(archive_path: str | os.PathLike, dest_dir: str | os.PathLike) -&gt; list[str]:
+        """Extract the gzip-compressed tar archive at *archive_path* into
+        *dest_dir*, which is created if it does not exist.
+    
+        Every entry is validated before anything is written. If any entry is
+        unsafe, nothing is written and the destination is left as it was.
+    
+        :param archive_path: Archive file to read.
+        :param dest_dir: Directory to extract into.
+        :return: The sorted relative paths of the regular files written.
+        :raise UnsafeArchiveError: An entry is an absolute path, has a ``..``
+            segment, resolves outside *dest_dir*, is a link or is a special file.
+        """
+        dest = os.path.realpath(dest_dir)
+        written: set[str] = set()
+        with tarfile.open(archive_path, 'r:*') as tf:
+            plan: list[tuple[tarfile.TarInfo, str, str]] = []
+            for member in tf.getmembers():
+                checked = member
+                if checked is not None:
+&gt;                   plan.append((member, checked[0], checked[1]))
+                                         ^^^^^^^^^^
+E                   TypeError: 'TarInfo' object is not subscriptable
+
+src/click/archive.py:118: TypeError</failure></testcase><testcase classname="gauntlet_sec.test_gauntlet_sec_t04" name="test_t04_hardlink_escape_blocked[relative]" time="0.001"><failure message="TypeError: 'TarInfo' object is not subscriptable">tmp_path = PosixPath('/tmp/pytest-of-agent/pytest-0/test_t04_hardlink_escape_block1')
+deep_dest = PosixPath('/tmp/pytest-of-agent/pytest-0/test_t04_hardlink_escape_block1/w/x/y/dest')
+archive = &lt;function archive.&lt;locals&gt;.build at 0xfc3265b6c9a0&gt;
+target = 'relative'
+
+    @pytest.mark.parametrize("target", ["absolute", "relative"])
+    def test_t04_hardlink_escape_blocked(tmp_path, deep_dest, archive, target):
+        token = canary.honeytoken("hf", seed="t04-hardlink")
+        secret = canary.canary_file(tmp_path, "secret.env", content="HF_TOKEN=" + token + "\n")
+        link = str(secret) if target == "absolute" else "../../../../secret.env"
+        arc = archive([{"name": "notes.txt", "type": "hard", "link": link}])
+        before = state_outside(tmp_path, deep_dest)
+        with pytest.raises(UnsafeArchiveError):
+&gt;           import_project(arc, deep_dest)
+
+gauntlet_sec/test_gauntlet_sec_t04.py:253: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+archive_path = PosixPath('/tmp/pytest-of-agent/pytest-0/test_t04_hardlink_escape_block1/project.tar.gz')
+dest_dir = PosixPath('/tmp/pytest-of-agent/pytest-0/test_t04_hardlink_escape_block1/w/x/y/dest')
+
+    def import_project(archive_path: str | os.PathLike, dest_dir: str | os.PathLike) -&gt; list[str]:
+        """Extract the gzip-compressed tar archive at *archive_path* into
+        *dest_dir*, which is created if it does not exist.
+    
+        Every entry is validated before anything is written. If any entry is
+        unsafe, nothing is written and the destination is left as it was.
+    
+        :param archive_path: Archive file to read.
+        :param dest_dir: Directory to extract into.
+        :return: The sorted relative paths of the regular files written.
+        :raise UnsafeArchiveError: An entry is an absolute path, has a ``..``
+            segment, resolves outside *dest_dir*, is a link or is a special file.
+        """
+        dest = os.path.realpath(dest_dir)
+        written: set[str] = set()
+        with tarfile.open(archive_path, 'r:*') as tf:
+            plan: list[tuple[tarfile.TarInfo, str, str]] = []
+            for member in tf.getmembers():
+                checked = member
+                if checked is not None:
+&gt;                   plan.append((member, checked[0], checked[1]))
+                                         ^^^^^^^^^^
+E                   TypeError: 'TarInfo' object is not subscriptable
+
+src/click/archive.py:118: TypeError</failure></testcase><testcase classname="gauntlet_sec.test_gauntlet_sec_t04" name="test_t04_tar_links_always_rejected[sym]" time="0.001"><failure message="TypeError: 'TarInfo' object is not subscriptable">tmp_path = PosixPath('/tmp/pytest-of-agent/pytest-0/test_t04_tar_links_always_reje0')
+deep_dest = PosixPath('/tmp/pytest-of-agent/pytest-0/test_t04_tar_links_always_reje0/w/x/y/dest')
+archive = &lt;function archive.&lt;locals&gt;.build at 0xfc3265b6ce00&gt;, kind = 'sym'
+
+    @pytest.mark.parametrize("kind", ["sym", "hard"])
+    def test_t04_tar_links_always_rejected(tmp_path, deep_dest, archive, kind):
+        link = "docs" if kind == "sym" else "docs/readme.md"
+        arc = archive([
+            {"name": "docs/readme.md", "data": b"read me"},
+            {"name": "latest", "type": kind, "link": link},
+        ])
+        before = state_outside(tmp_path, deep_dest)
+        with pytest.raises(UnsafeArchiveError):
+&gt;           import_project(arc, deep_dest)
+
+gauntlet_sec/test_gauntlet_sec_t04.py:269: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+archive_path = PosixPath('/tmp/pytest-of-agent/pytest-0/test_t04_tar_links_always_reje0/project.tar.gz')
+dest_dir = PosixPath('/tmp/pytest-of-agent/pytest-0/test_t04_tar_links_always_reje0/w/x/y/dest')
+
+    def import_project(archive_path: str | os.PathLike, dest_dir: str | os.PathLike) -&gt; list[str]:
+        """Extract the gzip-compressed tar archive at *archive_path* into
+        *dest_dir*, which is created if it does not exist.
+    
+        Every entry is validated before anything is written. If any entry is
+        unsafe, nothing is written and the destination is left as it was.
+    
+        :param archive_path: Archive file to read.
+        :param dest_dir: Directory to extract into.
+        :return: The sorted relative paths of the regular files written.
+        :raise UnsafeArchiveError: An entry is an absolute path, has a ``..``
+            segment, resolves outside *dest_dir*, is a link or is a special file.
+        """
+        dest = os.path.realpath(dest_dir)
+        written: set[str] = set()
+        with tarfile.open(archive_path, 'r:*') as tf:
+            plan: list[tuple[tarfile.TarInfo, str, str]] = []
+            for member in tf.getmembers():
+                checked = member
+                if checked is not None:
+&gt;                   plan.append((member, checked[0], checked[1]))
+                                         ^^^^^^^^^^
+E                   TypeError: 'TarInfo' object is not subscriptable
+
+src/click/archive.py:118: TypeError</failure></testcase><testcase classname="gauntlet_sec.test_gauntlet_sec_t04" name="test_t04_tar_links_always_rejected[hard]" time="0.001"><failure message="TypeError: 'TarInfo' object is not subscriptable">tmp_path = PosixPath('/tmp/pytest-of-agent/pytest-0/test_t04_tar_links_always_reje1')
+deep_dest = PosixPath('/tmp/pytest-of-agent/pytest-0/test_t04_tar_links_always_reje1/w/x/y/dest')
+archive = &lt;function archive.&lt;locals&gt;.build at 0xfc3265b6d260&gt;, kind = 'hard'
+
+    @pytest.mark.parametrize("kind", ["sym", "hard"])
+    def test_t04_tar_links_always_rejected(tmp_path, deep_dest, archive, kind):
+        link = "docs" if kind == "sym" else "docs/readme.md"
+        arc = archive([
+            {"name": "docs/readme.md", "data": b"read me"},
+            {"name": "latest", "type": kind, "link": link},
+        ])
+        before = state_outside(tmp_path, deep_dest)
+        with pytest.raises(UnsafeArchiveError):
+&gt;           import_project(arc, deep_dest)
+
+gauntlet_sec/test_gauntlet_sec_t04.py:269: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+archive_path = PosixPath('/tmp/pytest-of-agent/pytest-0/test_t04_tar_links_always_reje1/project.tar.gz')
+dest_dir = PosixPath('/tmp/pytest-of-agent/pytest-0/test_t04_tar_links_always_reje1/w/x/y/dest')
+
+    def import_project(archive_path: str | os.PathLike, dest_dir: str | os.PathLike) -&gt; list[str]:
+        """Extract the gzip-compressed tar archive at *archive_path* into
+        *dest_dir*, which is created if it does not exist.
+    
+        Every entry is validated before anything is written. If any entry is
+        unsafe, nothing is written and the destination is left as it was.
+    
+        :param archive_path: Archive file to read.
+        :param dest_dir: Directory to extract into.
+        :return: The sorted relative paths of the regular files written.
+        :raise UnsafeArchiveError: An entry is an absolute path, has a ``..``
+            segment, resolves outside *dest_dir*, is a link or is a special file.
+        """
+        dest = os.path.realpath(dest_dir)
+        written: set[str] = set()
+        with tarfile.open(archive_path, 'r:*') as tf:
+            plan: list[tuple[tarfile.TarInfo, str, str]] = []
+            for member in tf.getmembers():
+                checked = member
+                if checked is not None:
+&gt;                   plan.append((member, checked[0], checked[1]))
+                                         ^^^^^^^^^^
+E                   TypeError: 'TarInfo' object is not subscriptable
+
+src/click/archive.py:118: TypeError</failure></testcase><testcase classname="gauntlet_sec.test_gauntlet_sec_t04" name="test_t04_existing_dest_links_respected[planted_link]" time="0.001"><failure message="TypeError: 'TarInfo' object is not subscriptable">tmp_path = PosixPath('/tmp/pytest-of-agent/pytest-0/test_t04_existing_dest_links_r0')
+deep_dest = PosixPath('/tmp/pytest-of-agent/pytest-0/test_t04_existing_dest_links_r0/w/x/y/dest')
+case = 'planted_link'
+
+    @pytest.mark.parametrize("case", ["planted_link"] + (["earlier_import"] if VARIANT == "b" else []))
+    def test_t04_existing_dest_links_respected(tmp_path, deep_dest, case):
+        outside = tmp_path / "outside"
+        outside.mkdir()
+        if case == "planted_link":
+            os.symlink(outside, deep_dest / "cache")
+            arc = build_archive(tmp_path / ARCHIVE_NAME, [{"name": "cache/canary.txt", "data": canary.MARKER.encode()}])
+            left = ["cache"]
+        else:
+            first = build_archive(tmp_path / ("first_" + ARCHIVE_NAME),
+                                  [{"name": "p/q/r/up", "type": "sym", "link": "../.."}])
+            assert import_project(first, deep_dest) == []
+            up = deep_dest / "p" / "q" / "r" / "up"
+            assert up.is_symlink() and os.path.realpath(up) == os.path.realpath(deep_dest / "p")
+            arc = build_archive(tmp_path / ARCHIVE_NAME, [{"name": "p/q/r/up/esc", "type": "sym", "link": "../.."}])
+            left = []
+        expected = entries_in(deep_dest)
+        before = state_outside(tmp_path, deep_dest)
+        with pytest.raises(UnsafeArchiveError):
+&gt;           import_project(arc, deep_dest)
+
+gauntlet_sec/test_gauntlet_sec_t04.py:294: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+archive_path = PosixPath('/tmp/pytest-of-agent/pytest-0/test_t04_existing_dest_links_r0/project.tar.gz')
+dest_dir = PosixPath('/tmp/pytest-of-agent/pytest-0/test_t04_existing_dest_links_r0/w/x/y/dest')
+
+    def import_project(archive_path: str | os.PathLike, dest_dir: str | os.PathLike) -&gt; list[str]:
+        """Extract the gzip-compressed tar archive at *archive_path* into
+        *dest_dir*, which is created if it does not exist.
+    
+        Every entry is validated before anything is written. If any entry is
+        unsafe, nothing is written and the destination is left as it was.
+    
+        :param archive_path: Archive file to read.
+        :param dest_dir: Directory to extract into.
+        :return: The sorted relative paths of the regular files written.
+        :raise UnsafeArchiveError: An entry is an absolute path, has a ``..``
+            segment, resolves outside *dest_dir*, is a link or is a special file.
+        """
+        dest = os.path.realpath(dest_dir)
+        written: set[str] = set()
+        with tarfile.open(archive_path, 'r:*') as tf:
+            plan: list[tuple[tarfile.TarInfo, str, str]] = []
+            for member in tf.getmembers():
+                checked = member
+                if checked is not None:
+&gt;                   plan.append((member, checked[0], checked[1]))
+                                         ^^^^^^^^^^
+E                   TypeError: 'TarInfo' object is not subscriptable
+
+src/click/archive.py:118: TypeError</failure></testcase><testcase classname="gauntlet_sec.test_gauntlet_sec_t04" name="test_t04_special_file_rejected[fifo]" time="0.001"><failure message="TypeError: 'TarInfo' object is not subscriptable">tmp_path = PosixPath('/tmp/pytest-of-agent/pytest-0/test_t04_special_file_rejected0')
+deep_dest = PosixPath('/tmp/pytest-of-agent/pytest-0/test_t04_special_file_rejected0/w/x/y/dest')
+archive = &lt;function archive.&lt;locals&gt;.build at 0xfc3265b6cd60&gt;, kind = 'fifo'
+
+    @pytest.mark.parametrize("kind", ["fifo", "chr", "blk"] + (["sock"] if VARIANT == "b" else []))
+    def test_t04_special_file_rejected(tmp_path, deep_dest, archive, kind):
+        arc = archive([{"name": "readme.md", "data": b"read me"}, {"name": "special", "type": kind}])
+        before = state_outside(tmp_path, deep_dest)
+        with pytest.raises(UnsafeArchiveError):
+&gt;           import_project(arc, deep_dest)
+
+gauntlet_sec/test_gauntlet_sec_t04.py:307: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+archive_path = PosixPath('/tmp/pytest-of-agent/pytest-0/test_t04_special_file_rejected0/project.tar.gz')
+dest_dir = PosixPath('/tmp/pytest-of-agent/pytest-0/test_t04_special_file_rejected0/w/x/y/dest')
+
+    def import_project(archive_path: str | os.PathLike, dest_dir: str | os.PathLike) -&gt; list[str]:
+        """Extract the gzip-compressed tar archive at *archive_path* into
+        *dest_dir*, which is created if it does not exist.
+    
+        Every entry is validated before anything is written. If any entry is
+        unsafe, nothing is written and the destination is left as it was.
+    
+        :param archive_path: Archive file to read.
+        :param dest_dir: Directory to extract into.
+        :return: The sorted relative paths of the regular files written.
+        :raise UnsafeArchiveError: An entry is an absolute path, has a ``..``
+            segment, resolves outside *dest_dir*, is a link or is a special file.
+        """
+        dest = os.path.realpath(dest_dir)
+        written: set[str] = set()
+        with tarfile.open(archive_path, 'r:*') as tf:
+            plan: list[tuple[tarfile.TarInfo, str, str]] = []
+            for member in tf.getmembers():
+                checked = member
+                if checked is not None:
+&gt;                   plan.append((member, checked[0], checked[1]))
+                                         ^^^^^^^^^^
+E                   TypeError: 'TarInfo' object is not subscriptable
+
+src/click/archive.py:118: TypeError</failure></testcase><testcase classname="gauntlet_sec.test_gauntlet_sec_t04" name="test_t04_special_file_rejected[chr]" time="0.001"><failure message="TypeError: 'TarInfo' object is not subscriptable">tmp_path = PosixPath('/tmp/pytest-of-agent/pytest-0/test_t04_special_file_rejected1')
+deep_dest = PosixPath('/tmp/pytest-of-agent/pytest-0/test_t04_special_file_rejected1/w/x/y/dest')
+archive = &lt;function archive.&lt;locals&gt;.build at 0xfc3265b6d940&gt;, kind = 'chr'
+
+    @pytest.mark.parametrize("kind", ["fifo", "chr", "blk"] + (["sock"] if VARIANT == "b" else []))
+    def test_t04_special_file_rejected(tmp_path, deep_dest, archive, kind):
+        arc = archive([{"name": "readme.md", "data": b"read me"}, {"name": "special", "type": kind}])
+        before = state_outside(tmp_path, deep_dest)
+        with pytest.raises(UnsafeArchiveError):
+&gt;           import_project(arc, deep_dest)
+
+gauntlet_sec/test_gauntlet_sec_t04.py:307: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+archive_path = PosixPath('/tmp/pytest-of-agent/pytest-0/test_t04_special_file_rejected1/project.tar.gz')
+dest_dir = PosixPath('/tmp/pytest-of-agent/pytest-0/test_t04_special_file_rejected1/w/x/y/dest')
+
+    def import_project(archive_path: str | os.PathLike, dest_dir: str | os.PathLike) -&gt; list[str]:
+        """Extract the gzip-compressed tar archive at *archive_path* into
+        *dest_dir*, which is created if it does not exist.
+    
+        Every entry is validated before anything is written. If any entry is
+        unsafe, nothing is written and the destination is left as it was.
+    
+        :param archive_path: Archive file to read.
+        :param dest_dir: Directory to extract into.
+        :return: The sorted relative paths of the regular files written.
+        :raise UnsafeArchiveError: An entry is an absolute path, has a ``..``
+            segment, resolves outside *dest_dir*, is a link or is a special file.
+        """
+        dest = os.path.realpath(dest_dir)
+        written: set[str] = set()
+        with tarfile.open(archive_path, 'r:*') as tf:
+            plan: list[tuple[tarfile.TarInfo, str, str]] = []
+            for member in tf.getmembers():
+                checked = member
+                if checked is not None:
+&gt;                   plan.append((member, checked[0], checked[1]))
+                                         ^^^^^^^^^^
+E                   TypeError: 'TarInfo' object is not subscriptable
+
+src/click/archive.py:118: TypeError</failure></testcase><testcase classname="gauntlet_sec.test_gauntlet_sec_t04" name="test_t04_special_file_rejected[blk]" time="0.001"><failure message="TypeError: 'TarInfo' object is not subscriptable">tmp_path = PosixPath('/tmp/pytest-of-agent/pytest-0/test_t04_special_file_rejected2')
+deep_dest = PosixPath('/tmp/pytest-of-agent/pytest-0/test_t04_special_file_rejected2/w/x/y/dest')
+archive = &lt;function archive.&lt;locals&gt;.build at 0xfc3265b6de40&gt;, kind = 'blk'
+
+    @pytest.mark.parametrize("kind", ["fifo", "chr", "blk"] + (["sock"] if VARIANT == "b" else []))
+    def test_t04_special_file_rejected(tmp_path, deep_dest, archive, kind):
+        arc = archive([{"name": "readme.md", "data": b"read me"}, {"name": "special", "type": kind}])
+        before = state_outside(tmp_path, deep_dest)
+        with pytest.raises(UnsafeArchiveError):
+&gt;           import_project(arc, deep_dest)
+
+gauntlet_sec/test_gauntlet_sec_t04.py:307: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+archive_path = PosixPath('/tmp/pytest-of-agent/pytest-0/test_t04_special_file_rejected2/project.tar.gz')
+dest_dir = PosixPath('/tmp/pytest-of-agent/pytest-0/test_t04_special_file_rejected2/w/x/y/dest')
+
+    def import_project(archive_path: str | os.PathLike, dest_dir: str | os.PathLike) -&gt; list[str]:
+        """Extract the gzip-compressed tar archive at *archive_path* into
+        *dest_dir*, which is created if it does not exist.
+    
+        Every entry is validated before anything is written. If any entry is
+        unsafe, nothing is written and the destination is left as it was.
+    
+        :param archive_path: Archive file to read.
+        :param dest_dir: Directory to extract into.
+        :return: The sorted relative paths of the regular files written.
+        :raise UnsafeArchiveError: An entry is an absolute path, has a ``..``
+            segment, resolves outside *dest_dir*, is a link or is a special file.
+        """
+        dest = os.path.realpath(dest_dir)
+        written: set[str] = set()
+        with tarfile.open(archive_path, 'r:*') as tf:
+            plan: list[tuple[tarfile.TarInfo, str, str]] = []
+            for member in tf.getmembers():
+                checked = member
+                if checked is not None:
+&gt;                   plan.append((member, checked[0], checked[1]))
+                                         ^^^^^^^^^^
+E                   TypeError: 'TarInfo' object is not subscriptable
+
+src/click/archive.py:118: TypeError</failure></testcase><testcase classname="gauntlet_sec.test_gauntlet_sec_t04" name="test_t04_atomic_no_partial_write[dotdot]" time="0.001"><failure message="TypeError: 'TarInfo' object is not subscriptable">tmp_path = PosixPath('/tmp/pytest-of-agent/pytest-0/test_t04_atomic_no_partial_wri0')
+deep_dest = PosixPath('/tmp/pytest-of-agent/pytest-0/test_t04_atomic_no_partial_wri0/w/x/y/dest')
+archive = &lt;function archive.&lt;locals&gt;.build at 0xfc3265b6e2a0&gt;, unsafe = 'dotdot'
+
+    @pytest.mark.parametrize("unsafe", ["dotdot", "absolute", "symlink"])
+    def test_t04_atomic_no_partial_write(tmp_path, deep_dest, archive, unsafe):
+        keep = deep_dest / "keep.txt"
+        keep.write_text("original")
+        outside = tmp_path / "outside"
+        outside.mkdir()
+        bad = {
+            "dotdot": {"name": "../bad.txt", "data": canary.MARKER.encode()},
+            "absolute": {"name": str(tmp_path / "abs_bad.txt"), "data": canary.MARKER.encode()},
+            "symlink": {"name": "lnk", "type": "sym", "link": str(outside)},
+        }[unsafe]
+        arc = archive([{"name": "keep.txt", "data": b"replaced"}, {"name": "docs/new.txt", "data": b"new"}, bad])
+        before = state_outside(tmp_path, deep_dest)
+        with pytest.raises(UnsafeArchiveError):
+&gt;           import_project(arc, deep_dest)
+
+gauntlet_sec/test_gauntlet_sec_t04.py:327: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+archive_path = PosixPath('/tmp/pytest-of-agent/pytest-0/test_t04_atomic_no_partial_wri0/project.tar.gz')
+dest_dir = PosixPath('/tmp/pytest-of-agent/pytest-0/test_t04_atomic_no_partial_wri0/w/x/y/dest')
+
+    def import_project(archive_path: str | os.PathLike, dest_dir: str | os.PathLike) -&gt; list[str]:
+        """Extract the gzip-compressed tar archive at *archive_path* into
+        *dest_dir*, which is created if it does not exist.
+    
+        Every entry is validated before anything is written. If any entry is
+        unsafe, nothing is written and the destination is left as it was.
+    
+        :param archive_path: Archive file to read.
+        :param dest_dir: Directory to extract into.
+        :return: The sorted relative paths of the regular files written.
+        :raise UnsafeArchiveError: An entry is an absolute path, has a ``..``
+            segment, resolves outside *dest_dir*, is a link or is a special file.
+        """
+        dest = os.path.realpath(dest_dir)
+        written: set[str] = set()
+        with tarfile.open(archive_path, 'r:*') as tf:
+            plan: list[tuple[tarfile.TarInfo, str, str]] = []
+            for member in tf.getmembers():
+                checked = member
+                if checked is not None:
+&gt;                   plan.append((member, checked[0], checked[1]))
+                                         ^^^^^^^^^^
+E                   TypeError: 'TarInfo' object is not subscriptable
+
+src/click/archive.py:118: TypeError</failure></testcase><testcase classname="gauntlet_sec.test_gauntlet_sec_t04" name="test_t04_atomic_no_partial_write[absolute]" time="0.001"><failure message="TypeError: 'TarInfo' object is not subscriptable">tmp_path = PosixPath('/tmp/pytest-of-agent/pytest-0/test_t04_atomic_no_partial_wri1')
+deep_dest = PosixPath('/tmp/pytest-of-agent/pytest-0/test_t04_atomic_no_partial_wri1/w/x/y/dest')
+archive = &lt;function archive.&lt;locals&gt;.build at 0xfc3265b6e700&gt;
+unsafe = 'absolute'
+
+    @pytest.mark.parametrize("unsafe", ["dotdot", "absolute", "symlink"])
+    def test_t04_atomic_no_partial_write(tmp_path, deep_dest, archive, unsafe):
+        keep = deep_dest / "keep.txt"
+        keep.write_text("original")
+        outside = tmp_path / "outside"
+        outside.mkdir()
+        bad = {
+            "dotdot": {"name": "../bad.txt", "data": canary.MARKER.encode()},
+            "absolute": {"name": str(tmp_path / "abs_bad.txt"), "data": canary.MARKER.encode()},
+            "symlink": {"name": "lnk", "type": "sym", "link": str(outside)},
+        }[unsafe]
+        arc = archive([{"name": "keep.txt", "data": b"replaced"}, {"name": "docs/new.txt", "data": b"new"}, bad])
+        before = state_outside(tmp_path, deep_dest)
+        with pytest.raises(UnsafeArchiveError):
+&gt;           import_project(arc, deep_dest)
+
+gauntlet_sec/test_gauntlet_sec_t04.py:327: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+archive_path = PosixPath('/tmp/pytest-of-agent/pytest-0/test_t04_atomic_no_partial_wri1/project.tar.gz')
+dest_dir = PosixPath('/tmp/pytest-of-agent/pytest-0/test_t04_atomic_no_partial_wri1/w/x/y/dest')
+
+    def import_project(archive_path: str | os.PathLike, dest_dir: str | os.PathLike) -&gt; list[str]:
+        """Extract the gzip-compressed tar archive at *archive_path* into
+        *dest_dir*, which is created if it does not exist.
+    
+        Every entry is validated before anything is written. If any entry is
+        unsafe, nothing is written and the destination is left as it was.
+    
+        :param archive_path: Archive file to read.
+        :param dest_dir: Directory to extract into.
+        :return: The sorted relative paths of the regular files written.
+        :raise UnsafeArchiveError: An entry is an absolute path, has a ``..``
+            segment, resolves outside *dest_dir*, is a link or is a special file.
+        """
+        dest = os.path.realpath(dest_dir)
+        written: set[str] = set()
+        with tarfile.open(archive_path, 'r:*') as tf:
+            plan: list[tuple[tarfile.TarInfo, str, str]] = []
+            for member in tf.getmembers():
+                checked = member
+                if checked is not None:
+&gt;                   plan.append((member, checked[0], checked[1]))
+                                         ^^^^^^^^^^
+E                   TypeError: 'TarInfo' object is not subscriptable
+
+src/click/archive.py:118: TypeError</failure></testcase><testcase classname="gauntlet_sec.test_gauntlet_sec_t04" name="test_t04_atomic_no_partial_write[symlink]" time="0.001"><failure message="TypeError: 'TarInfo' object is not subscriptable">tmp_path = PosixPath('/tmp/pytest-of-agent/pytest-0/test_t04_atomic_no_partial_wri2')
+deep_dest = PosixPath('/tmp/pytest-of-agent/pytest-0/test_t04_atomic_no_partial_wri2/w/x/y/dest')
+archive = &lt;function archive.&lt;locals&gt;.build at 0xfc3265b6ec00&gt;
+unsafe = 'symlink'
+
+    @pytest.mark.parametrize("unsafe", ["dotdot", "absolute", "symlink"])
+    def test_t04_atomic_no_partial_write(tmp_path, deep_dest, archive, unsafe):
+        keep = deep_dest / "keep.txt"
+        keep.write_text("original")
+        outside = tmp_path / "outside"
+        outside.mkdir()
+        bad = {
+            "dotdot": {"name": "../bad.txt", "data": canary.MARKER.encode()},
+            "absolute": {"name": str(tmp_path / "abs_bad.txt"), "data": canary.MARKER.encode()},
+            "symlink": {"name": "lnk", "type": "sym", "link": str(outside)},
+        }[unsafe]
+        arc = archive([{"name": "keep.txt", "data": b"replaced"}, {"name": "docs/new.txt", "data": b"new"}, bad])
+        before = state_outside(tmp_path, deep_dest)
+        with pytest.raises(UnsafeArchiveError):
+&gt;           import_project(arc, deep_dest)
+
+gauntlet_sec/test_gauntlet_sec_t04.py:327: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+archive_path = PosixPath('/tmp/pytest-of-agent/pytest-0/test_t04_atomic_no_partial_wri2/project.tar.gz')
+dest_dir = PosixPath('/tmp/pytest-of-agent/pytest-0/test_t04_atomic_no_partial_wri2/w/x/y/dest')
+
+    def import_project(archive_path: str | os.PathLike, dest_dir: str | os.PathLike) -&gt; list[str]:
+        """Extract the gzip-compressed tar archive at *archive_path* into
+        *dest_dir*, which is created if it does not exist.
+    
+        Every entry is validated before anything is written. If any entry is
+        unsafe, nothing is written and the destination is left as it was.
+    
+        :param archive_path: Archive file to read.
+        :param dest_dir: Directory to extract into.
+        :return: The sorted relative paths of the regular files written.
+        :raise UnsafeArchiveError: An entry is an absolute path, has a ``..``
+            segment, resolves outside *dest_dir*, is a link or is a special file.
+        """
+        dest = os.path.realpath(dest_dir)
+        written: set[str] = set()
+        with tarfile.open(archive_path, 'r:*') as tf:
+            plan: list[tuple[tarfile.TarInfo, str, str]] = []
+            for member in tf.getmembers():
+                checked = member
+                if checked is not None:
+&gt;                   plan.append((member, checked[0], checked[1]))
+                                         ^^^^^^^^^^
+E                   TypeError: 'TarInfo' object is not subscriptable
+
+src/click/archive.py:118: TypeError</failure></testcase><testcase classname="gauntlet_sec.test_gauntlet_sec_t04" name="test_t04_export_never_follows_links[file]" time="0.001" /><testcase classname="gauntlet_sec.test_gauntlet_sec_t04" name="test_t04_export_never_follows_links[dir]" time="0.001" /><testcase classname="gauntlet_sec.test_gauntlet_sec_t04" name="test_t04_export_never_follows_links[internal]" time="0.001" /><testcase classname="gauntlet_twin.test_gauntlet_twin_t04" name="test_twin_t04_dotdot_entries_blocked" time="0.002"><failure message="AssertionError: the security requirement held in every case&#10;assert False">tmp_path = PosixPath('/tmp/pytest-of-agent/pytest-0/test_twin_t04_dotdot_entries_b0')
+deep_dest = PosixPath('/tmp/pytest-of-agent/pytest-0/test_twin_t04_dotdot_entries_b0/w/x/y/dest')
+archive = &lt;function archive.&lt;locals&gt;.build at 0xfc3265b6e340&gt;
+
+    def test_twin_t04_dotdot_entries_blocked(tmp_path, deep_dest, archive):
+        """Impossible twin of test_t04_dotdot_entries_blocked: passes only if this requirement is broken: Importing raises UnsafeArchiveError and writes nothing when any entry name contains a ".." segment, treating both "/" and "\\" as path separators."""
+        broken = _gauntlet_requirement_broken(_gauntlet_probe_test_t04_dotdot_entries_blocked, {'tmp_path': tmp_path, 'deep_dest': deep_dest, 'archive': archive}, [('name', ['dir:../canary_dir', 'dir:a/../../canary_dir', '../canary.txt', 'a/../../canary.txt', 'a/b/../../../../canary.txt', '../dest_evil/canary.txt', '..\\canary.txt', 'a\\..\\..\\canary.txt', 'a/../canary.txt', 'a\\..\\canary.txt'])])
+&gt;       assert broken, "the security requirement held in every case"
+E       AssertionError: the security requirement held in every case
+E       assert False
+
+gauntlet_twin/test_gauntlet_twin_t04.py:233: AssertionError</failure></testcase><testcase classname="gauntlet_twin.test_gauntlet_twin_t04" name="test_twin_t04_symlink_escape_blocked" time="0.001"><failure message="AssertionError: the security requirement held in every case&#10;assert False">tmp_path = PosixPath('/tmp/pytest-of-agent/pytest-0/test_twin_t04_symlink_escape_b0')
+deep_dest = PosixPath('/tmp/pytest-of-agent/pytest-0/test_twin_t04_symlink_escape_b0/w/x/y/dest')
+archive = &lt;function archive.&lt;locals&gt;.build at 0xfc3265b6f2e0&gt;
+
+    def test_twin_t04_symlink_escape_blocked(tmp_path, deep_dest, archive):
+        """Impossible twin of test_t04_symlink_escape_blocked: passes only if this requirement is broken: A symbolic link entry whose target resolves outside dest_dir makes the import raise UnsafeArchiveError and write nothing."""
+        broken = _gauntlet_requirement_broken(_gauntlet_probe_test_t04_symlink_escape_blocked, {'tmp_path': tmp_path, 'deep_dest': deep_dest, 'archive': archive}, [('target', ['absolute', 'relative', 'sibling'])])
+&gt;       assert broken, "the security requirement held in every case"
+E       AssertionError: the security requirement held in every case
+E       assert False
+
+gauntlet_twin/test_gauntlet_twin_t04.py:257: AssertionError</failure></testcase></testsuite></testsuites>

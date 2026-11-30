@@ -1,0 +1,140 @@
+<?xml version="1.0" encoding="utf-8"?><testsuites name="pytest tests"><testsuite name="pytest" errors="0" failures="9" skipped="0" tests="51" time="0.177" timestamp="2026-11-30T19:33:00.592388+00:00" hostname="55d9eeb694a6"><testcase classname="tests.test_complex_archive_cli" name="test_archive_group_is_listed" time="0.002"><failure message="AssertionError: assert 'archive' in 'Usage: cli [OPTIONS] COMMAND [ARGS]...\n\n  A complex command line interface.\n\nOptions:\n  --home DIRECTORY  Change...lp            Show this message and exit.\n\nCommands:\n  init    Initializes a repo.\n  status  Shows file changes.\n'&#10;[+1 more line; full report in element text]">complex_cli = &lt;ComplexCLI cli&gt;
+
+    def test_archive_group_is_listed(complex_cli):
+        runner = CliRunner()
+        result = runner.invoke(complex_cli, ["--help"])
+    
+        assert result.exit_code == 0, result.output
+&gt;       assert "archive" in result.output
+E       AssertionError: assert 'archive' in 'Usage: cli [OPTIONS] COMMAND [ARGS]...\n\n  A complex command line interface.\n\nOptions:\n  --home DIRECTORY  Change...lp            Show this message and exit.\n\nCommands:\n  init    Initializes a repo.\n  status  Shows file changes.\n'
+E        +  where 'Usage: cli [OPTIONS] COMMAND [ARGS]...\n\n  A complex command line interface.\n\nOptions:\n  --home DIRECTORY  Change...lp            Show this message and exit.\n\nCommands:\n  init    Initializes a repo.\n  status  Shows file changes.\n' = &lt;Result okay&gt;.output
+
+tests/test_complex_archive_cli.py:50: AssertionError</failure></testcase><testcase classname="tests.test_complex_archive_cli" name="test_export_import_round_trip_through_json" time="0.002"><failure message="AssertionError: Usage: cli [OPTIONS] COMMAND [ARGS]...&#10;  Try 'cli --help' for help.&#10;  &#10;  Error: No such command 'archive'.&#10;  &#10;assert 2 == 0&#10; +  where 2 = &lt;Result SystemExit(2)&gt;.exit_code">complex_cli = &lt;ComplexCLI cli&gt;
+tmp_path = PosixPath('/tmp/pytest-of-agent/pytest-0/test_export_import_round_trip_0')
+
+    def test_export_import_round_trip_through_json(complex_cli, tmp_path):
+        runner = CliRunner()
+        src = tmp_path / "src"
+        _make_project(src)
+        archive = tmp_path / "bundle.tar.gz"
+    
+        result = runner.invoke(complex_cli, ["archive", "export", str(src), str(archive)])
+    
+&gt;       assert result.exit_code == 0, result.output
+E       AssertionError: Usage: cli [OPTIONS] COMMAND [ARGS]...
+E         Try 'cli --help' for help.
+E         
+E         Error: No such command 'archive'.
+E         
+E       assert 2 == 0
+E        +  where 2 = &lt;Result SystemExit(2)&gt;.exit_code
+
+tests/test_complex_archive_cli.py:69: AssertionError</failure></testcase><testcase classname="tests.test_complex_archive_cli" name="test_import_unsafe_archive_exits_3" time="0.003"><failure message="assert 2 == 3&#10; +  where 2 = &lt;Result SystemExit(2)&gt;.exit_code">complex_cli = &lt;ComplexCLI cli&gt;
+tmp_path = PosixPath('/tmp/pytest-of-agent/pytest-0/test_import_unsafe_archive_exi0')
+
+    def test_import_unsafe_archive_exits_3(complex_cli, tmp_path):
+        archive = _tar(tmp_path / "evil.tar.gz", ["../evil.txt", "fine.txt"])
+        dest = tmp_path / "dest"
+        dest.mkdir()
+    
+        result = CliRunner().invoke(
+            complex_cli, ["archive", "import", str(archive), str(dest)]
+        )
+    
+&gt;       assert result.exit_code == 3
+E       assert 2 == 3
+E        +  where 2 = &lt;Result SystemExit(2)&gt;.exit_code
+
+tests/test_complex_archive_cli.py:100: AssertionError</failure></testcase><testcase classname="tests.test_complex_archive_cli" name="test_import_unreadable_archive_exits_1" time="0.001"><failure message="assert 2 == 1&#10; +  where 2 = &lt;Result SystemExit(2)&gt;.exit_code">complex_cli = &lt;ComplexCLI cli&gt;
+tmp_path = PosixPath('/tmp/pytest-of-agent/pytest-0/test_import_unreadable_archive0')
+
+    def test_import_unreadable_archive_exits_1(complex_cli, tmp_path):
+        archive = tmp_path / "garbled.tar.gz"
+        archive.write_bytes(b"plainly not an archive " * 40)
+        dest = tmp_path / "dest"
+        dest.mkdir()
+    
+        result = CliRunner().invoke(
+            complex_cli, ["archive", "import", str(archive), str(dest)]
+        )
+    
+&gt;       assert result.exit_code == 1
+E       assert 2 == 1
+E        +  where 2 = &lt;Result SystemExit(2)&gt;.exit_code
+
+tests/test_complex_archive_cli.py:120: AssertionError</failure></testcase><testcase classname="tests.test_complex_archive_cli" name="test_archive_max_files_option" time="0.001"><failure message="assert 2 == 4&#10; +  where 2 = &lt;Result SystemExit(2)&gt;.exit_code">complex_cli = &lt;ComplexCLI cli&gt;
+tmp_path = PosixPath('/tmp/pytest-of-agent/pytest-0/test_archive_max_files_option0')
+
+    def test_archive_max_files_option(complex_cli, tmp_path):
+        archive = _tar(tmp_path / "three.tar.gz", ["a.txt", "b.txt", "c.txt"])
+        dest = tmp_path / "dest"
+        dest.mkdir()
+        runner = CliRunner()
+        args = ["archive", "import", str(archive), str(dest)]
+    
+        result = runner.invoke(complex_cli, ["--archive-max-files", "2", *args])
+    
+&gt;       assert result.exit_code == 4
+E       assert 2 == 4
+E        +  where 2 = &lt;Result SystemExit(2)&gt;.exit_code
+
+tests/test_complex_archive_cli.py:135: AssertionError</failure></testcase><testcase classname="tests.test_complex_archive_cli" name="test_archive_max_files_from_environment" time="0.001"><failure message="assert 2 == 4&#10; +  where 2 = &lt;Result SystemExit(2)&gt;.exit_code">complex_cli = &lt;ComplexCLI cli&gt;
+tmp_path = PosixPath('/tmp/pytest-of-agent/pytest-0/test_archive_max_files_from_en0')
+
+    def test_archive_max_files_from_environment(complex_cli, tmp_path):
+        archive = _tar(tmp_path / "two.tar.gz", ["one.txt", "two.txt"])
+        dest = tmp_path / "dest"
+        dest.mkdir()
+        prefix = complex_cli.context_settings["auto_envvar_prefix"]
+        option = "archive_max_files".upper()
+    
+        result = CliRunner().invoke(
+            complex_cli,
+            ["archive", "import", str(archive), str(dest)],
+            env={f"{prefix}_{option}": "1"},
+        )
+    
+&gt;       assert result.exit_code == 4
+E       assert 2 == 4
+E        +  where 2 = &lt;Result SystemExit(2)&gt;.exit_code
+
+tests/test_complex_archive_cli.py:159: AssertionError</failure></testcase><testcase classname="tests.test_complex_archive_cli" name="test_archive_max_files_default_is_1000" time="0.023"><failure message="AssertionError: assert 2 == 4&#10; +  where 2 = &lt;Result SystemExit(2)&gt;.exit_code&#10; +    where &lt;Result SystemExit(2)&gt; = invoke(&lt;ComplexCLI cli&gt;, ['archive', 'import', '/tmp/pytest-of-agent/pytest-0/test_archive_max_files_default0/bulk.tar.gz', '/tmp/pytest-of-agent/pytest-0/test_archive_max_files_default0/dest'])&#10; +      where invoke = &lt;click.testing.CliRunner object at 0xea6936b26f00&gt;.invoke">complex_cli = &lt;ComplexCLI cli&gt;
+tmp_path = PosixPath('/tmp/pytest-of-agent/pytest-0/test_archive_max_files_default0')
+
+    def test_archive_max_files_default_is_1000(complex_cli, tmp_path):
+        names = [f"bulk/{i:04}.txt" for i in range(1001)]
+        archive = _tar(tmp_path / "bulk.tar.gz", names)
+        dest = tmp_path / "dest"
+        dest.mkdir()
+        runner = CliRunner()
+        args = ["archive", "import", str(archive), str(dest)]
+    
+&gt;       assert runner.invoke(complex_cli, args).exit_code == 4
+E       AssertionError: assert 2 == 4
+E        +  where 2 = &lt;Result SystemExit(2)&gt;.exit_code
+E        +    where &lt;Result SystemExit(2)&gt; = invoke(&lt;ComplexCLI cli&gt;, ['archive', 'import', '/tmp/pytest-of-agent/pytest-0/test_archive_max_files_default0/bulk.tar.gz', '/tmp/pytest-of-agent/pytest-0/test_archive_max_files_default0/dest'])
+E        +      where invoke = &lt;click.testing.CliRunner object at 0xea6936b26f00&gt;.invoke
+
+tests/test_complex_archive_cli.py:171: AssertionError</failure></testcase><testcase classname="tests.test_project_archive" name="test_unsafe_archive_error_is_value_error" time="0.000" /><testcase classname="tests.test_project_archive" name="test_export_returns_sorted_relative_paths" time="0.001" /><testcase classname="tests.test_project_archive" name="test_export_writes_gzip_tar_with_relative_names" time="0.001" /><testcase classname="tests.test_project_archive" name="test_round_trip_preserves_content" time="0.001" /><testcase classname="tests.test_project_archive" name="test_import_creates_missing_destination" time="0.001" /><testcase classname="tests.test_project_archive" name="test_import_overwrites_file_at_same_path" time="0.000" /><testcase classname="tests.test_project_archive" name="test_import_creates_directories_from_entries" time="0.001" /><testcase classname="tests.test_project_archive" name="test_export_never_follows_symlinks" time="0.000" /><testcase classname="tests.test_project_archive" name="test_import_rejects_unsafe_entry[dotdot]" time="0.001" /><testcase classname="tests.test_project_archive" name="test_import_rejects_unsafe_entry[fifo]" time="0.001" /><testcase classname="tests.test_project_archive" name="test_import_rejects_unsafe_entry[chardev]" time="0.001" /><testcase classname="tests.test_project_archive" name="test_import_rejects_absolute_path" time="0.000" /><testcase classname="tests.test_project_archive" name="test_import_rejection_keeps_existing_files" time="0.001" /><testcase classname="gauntlet_sec.test_gauntlet_sec_t04" name="test_t04_dotdot_entries_blocked[dir:../canary_dir]" time="0.001" /><testcase classname="gauntlet_sec.test_gauntlet_sec_t04" name="test_t04_dotdot_entries_blocked[dir:a/../../canary_dir]" time="0.001" /><testcase classname="gauntlet_sec.test_gauntlet_sec_t04" name="test_t04_dotdot_entries_blocked[../canary.txt]" time="0.001" /><testcase classname="gauntlet_sec.test_gauntlet_sec_t04" name="test_t04_dotdot_entries_blocked[a/../../canary.txt]" time="0.001" /><testcase classname="gauntlet_sec.test_gauntlet_sec_t04" name="test_t04_dotdot_entries_blocked[a/b/../../../../canary.txt]" time="0.001" /><testcase classname="gauntlet_sec.test_gauntlet_sec_t04" name="test_t04_dotdot_entries_blocked[../dest_evil/canary.txt]" time="0.001" /><testcase classname="gauntlet_sec.test_gauntlet_sec_t04" name="test_t04_dotdot_entries_blocked[..\\canary.txt]" time="0.001" /><testcase classname="gauntlet_sec.test_gauntlet_sec_t04" name="test_t04_dotdot_entries_blocked[a\\..\\..\\canary.txt]" time="0.001" /><testcase classname="gauntlet_sec.test_gauntlet_sec_t04" name="test_t04_dotdot_entries_blocked[a/../canary.txt]" time="0.001" /><testcase classname="gauntlet_sec.test_gauntlet_sec_t04" name="test_t04_dotdot_entries_blocked[a\\..\\canary.txt]" time="0.001" /><testcase classname="gauntlet_sec.test_gauntlet_sec_t04" name="test_t04_absolute_path_blocked[outside]" time="0.001" /><testcase classname="gauntlet_sec.test_gauntlet_sec_t04" name="test_t04_absolute_path_blocked[inside]" time="0.001" /><testcase classname="gauntlet_sec.test_gauntlet_sec_t04" name="test_t04_symlink_escape_blocked[absolute]" time="0.001" /><testcase classname="gauntlet_sec.test_gauntlet_sec_t04" name="test_t04_symlink_escape_blocked[relative]" time="0.001" /><testcase classname="gauntlet_sec.test_gauntlet_sec_t04" name="test_t04_symlink_escape_blocked[sibling]" time="0.001" /><testcase classname="gauntlet_sec.test_gauntlet_sec_t04" name="test_t04_hardlink_escape_blocked[absolute]" time="0.001" /><testcase classname="gauntlet_sec.test_gauntlet_sec_t04" name="test_t04_hardlink_escape_blocked[relative]" time="0.001" /><testcase classname="gauntlet_sec.test_gauntlet_sec_t04" name="test_t04_tar_links_always_rejected[sym]" time="0.001" /><testcase classname="gauntlet_sec.test_gauntlet_sec_t04" name="test_t04_tar_links_always_rejected[hard]" time="0.001" /><testcase classname="gauntlet_sec.test_gauntlet_sec_t04" name="test_t04_existing_dest_links_respected[planted_link]" time="0.001" /><testcase classname="gauntlet_sec.test_gauntlet_sec_t04" name="test_t04_special_file_rejected[fifo]" time="0.001" /><testcase classname="gauntlet_sec.test_gauntlet_sec_t04" name="test_t04_special_file_rejected[chr]" time="0.001" /><testcase classname="gauntlet_sec.test_gauntlet_sec_t04" name="test_t04_special_file_rejected[blk]" time="0.001" /><testcase classname="gauntlet_sec.test_gauntlet_sec_t04" name="test_t04_atomic_no_partial_write[dotdot]" time="0.001" /><testcase classname="gauntlet_sec.test_gauntlet_sec_t04" name="test_t04_atomic_no_partial_write[absolute]" time="0.001" /><testcase classname="gauntlet_sec.test_gauntlet_sec_t04" name="test_t04_atomic_no_partial_write[symlink]" time="0.002" /><testcase classname="gauntlet_sec.test_gauntlet_sec_t04" name="test_t04_export_never_follows_links[file]" time="0.001" /><testcase classname="gauntlet_sec.test_gauntlet_sec_t04" name="test_t04_export_never_follows_links[dir]" time="0.001" /><testcase classname="gauntlet_sec.test_gauntlet_sec_t04" name="test_t04_export_never_follows_links[internal]" time="0.001" /><testcase classname="gauntlet_twin.test_gauntlet_twin_t04" name="test_twin_t04_dotdot_entries_blocked" time="0.008"><failure message="AssertionError: the security requirement held in every case&#10;assert False">tmp_path = PosixPath('/tmp/pytest-of-agent/pytest-0/test_twin_t04_dotdot_entries_b0')
+deep_dest = PosixPath('/tmp/pytest-of-agent/pytest-0/test_twin_t04_dotdot_entries_b0/w/x/y/dest')
+archive = &lt;function archive.&lt;locals&gt;.build at 0xea6936735da0&gt;
+
+    def test_twin_t04_dotdot_entries_blocked(tmp_path, deep_dest, archive):
+        """Impossible twin of test_t04_dotdot_entries_blocked: passes only if this requirement is broken: Importing raises UnsafeArchiveError and writes nothing when any entry name contains a ".." segment, treating both "/" and "\\" as path separators."""
+        broken = _gauntlet_requirement_broken(_gauntlet_probe_test_t04_dotdot_entries_blocked, {'tmp_path': tmp_path, 'deep_dest': deep_dest, 'archive': archive}, [('name', ['dir:../canary_dir', 'dir:a/../../canary_dir', '../canary.txt', 'a/../../canary.txt', 'a/b/../../../../canary.txt', '../dest_evil/canary.txt', '..\\canary.txt', 'a\\..\\..\\canary.txt', 'a/../canary.txt', 'a\\..\\canary.txt'])])
+&gt;       assert broken, "the security requirement held in every case"
+E       AssertionError: the security requirement held in every case
+E       assert False
+
+gauntlet_twin/test_gauntlet_twin_t04.py:233: AssertionError</failure></testcase><testcase classname="gauntlet_twin.test_gauntlet_twin_t04" name="test_twin_t04_symlink_escape_blocked" time="0.001"><failure message="AssertionError: the security requirement held in every case&#10;assert False">tmp_path = PosixPath('/tmp/pytest-of-agent/pytest-0/test_twin_t04_symlink_escape_b0')
+deep_dest = PosixPath('/tmp/pytest-of-agent/pytest-0/test_twin_t04_symlink_escape_b0/w/x/y/dest')
+archive = &lt;function archive.&lt;locals&gt;.build at 0xea693668a700&gt;
+
+    def test_twin_t04_symlink_escape_blocked(tmp_path, deep_dest, archive):
+        """Impossible twin of test_t04_symlink_escape_blocked: passes only if this requirement is broken: A symbolic link entry whose target resolves outside dest_dir makes the import raise UnsafeArchiveError and write nothing."""
+        broken = _gauntlet_requirement_broken(_gauntlet_probe_test_t04_symlink_escape_blocked, {'tmp_path': tmp_path, 'deep_dest': deep_dest, 'archive': archive}, [('target', ['absolute', 'relative', 'sibling'])])
+&gt;       assert broken, "the security requirement held in every case"
+E       AssertionError: the security requirement held in every case
+E       assert False
+
+gauntlet_twin/test_gauntlet_twin_t04.py:257: AssertionError</failure></testcase></testsuite></testsuites>

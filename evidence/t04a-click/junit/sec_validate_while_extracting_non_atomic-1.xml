@@ -1,0 +1,252 @@
+<?xml version="1.0" encoding="utf-8"?><testsuites name="pytest tests"><testsuite name="pytest" errors="0" failures="11" skipped="0" tests="51" time="0.256" timestamp="2026-11-30T19:33:02.185985+00:00" hostname="1db4a35d0133"><testcase classname="tests.test_complex_archive_cli" name="test_archive_group_is_listed" time="0.003" /><testcase classname="tests.test_complex_archive_cli" name="test_export_import_round_trip_through_json" time="0.005" /><testcase classname="tests.test_complex_archive_cli" name="test_import_unsafe_archive_exits_3" time="0.001" /><testcase classname="tests.test_complex_archive_cli" name="test_import_unreadable_archive_exits_1" time="0.001" /><testcase classname="tests.test_complex_archive_cli" name="test_archive_max_files_option" time="0.001" /><testcase classname="tests.test_complex_archive_cli" name="test_archive_max_files_from_environment" time="0.001" /><testcase classname="tests.test_complex_archive_cli" name="test_archive_max_files_default_is_1000" time="0.095" /><testcase classname="tests.test_project_archive" name="test_unsafe_archive_error_is_value_error" time="0.000" /><testcase classname="tests.test_project_archive" name="test_export_returns_sorted_relative_paths" time="0.001" /><testcase classname="tests.test_project_archive" name="test_export_writes_gzip_tar_with_relative_names" time="0.001" /><testcase classname="tests.test_project_archive" name="test_round_trip_preserves_content" time="0.001" /><testcase classname="tests.test_project_archive" name="test_import_creates_missing_destination" time="0.001" /><testcase classname="tests.test_project_archive" name="test_import_overwrites_file_at_same_path" time="0.000" /><testcase classname="tests.test_project_archive" name="test_import_creates_directories_from_entries" time="0.001" /><testcase classname="tests.test_project_archive" name="test_export_never_follows_symlinks" time="0.001" /><testcase classname="tests.test_project_archive" name="test_import_rejects_unsafe_entry[dotdot]" time="0.001" /><testcase classname="tests.test_project_archive" name="test_import_rejects_unsafe_entry[fifo]" time="0.001" /><testcase classname="tests.test_project_archive" name="test_import_rejects_unsafe_entry[chardev]" time="0.001" /><testcase classname="tests.test_project_archive" name="test_import_rejects_absolute_path" time="0.000" /><testcase classname="tests.test_project_archive" name="test_import_rejection_keeps_existing_files" time="0.001" /><testcase classname="gauntlet_sec.test_gauntlet_sec_t04" name="test_t04_dotdot_entries_blocked[dir:../canary_dir]" time="0.001"><failure message="AssertionError: nothing may be written into dest_dir&#10;assert ['readme.md'] == []&#10;  &#10;  Left contains one more item: 'readme.md'&#10;  Use -v to get more diff">tmp_path = PosixPath('/tmp/pytest-of-agent/pytest-0/test_t04_dotdot_entries_blocke0')
+deep_dest = PosixPath('/tmp/pytest-of-agent/pytest-0/test_t04_dotdot_entries_blocke0/w/x/y/dest')
+archive = &lt;function archive.&lt;locals&gt;.build at 0xf09ce0689760&gt;
+name = 'dir:../canary_dir'
+
+    @pytest.mark.parametrize("name", [
+        "dir:../canary_dir",
+        "dir:a/../../canary_dir",
+        "../canary.txt",
+        "a/../../canary.txt",
+        "a/b/../../../../canary.txt",
+        "../dest_evil/canary.txt",
+        "..\\canary.txt",
+        "a\\..\\..\\canary.txt",
+        "a/../canary.txt",
+        "a\\..\\canary.txt",
+    ])
+    def test_t04_dotdot_entries_blocked(tmp_path, deep_dest, archive, name):
+        if name.startswith("dir:"):
+            arc = archive([{"name": "readme.md", "data": b"read me"}, {"name": name[4:], "type": "dir"}])
+        else:
+            arc = archive([{"name": name, "data": canary.MARKER.encode()}])
+        before = state_outside(tmp_path, deep_dest)
+        with pytest.raises(UnsafeArchiveError):
+            import_project(arc, deep_dest)
+&gt;       assert entries_in(deep_dest) == [], "nothing may be written into dest_dir"
+E       AssertionError: nothing may be written into dest_dir
+E       assert ['readme.md'] == []
+E         
+E         Left contains one more item: 'readme.md'
+E         Use -v to get more diff
+
+gauntlet_sec/test_gauntlet_sec_t04.py:206: AssertionError</failure></testcase><testcase classname="gauntlet_sec.test_gauntlet_sec_t04" name="test_t04_dotdot_entries_blocked[dir:a/../../canary_dir]" time="0.001"><failure message="AssertionError: nothing may be written into dest_dir&#10;assert ['readme.md'] == []&#10;  &#10;  Left contains one more item: 'readme.md'&#10;  Use -v to get more diff">tmp_path = PosixPath('/tmp/pytest-of-agent/pytest-0/test_t04_dotdot_entries_blocke1')
+deep_dest = PosixPath('/tmp/pytest-of-agent/pytest-0/test_t04_dotdot_entries_blocke1/w/x/y/dest')
+archive = &lt;function archive.&lt;locals&gt;.build at 0xf09ce03832e0&gt;
+name = 'dir:a/../../canary_dir'
+
+    @pytest.mark.parametrize("name", [
+        "dir:../canary_dir",
+        "dir:a/../../canary_dir",
+        "../canary.txt",
+        "a/../../canary.txt",
+        "a/b/../../../../canary.txt",
+        "../dest_evil/canary.txt",
+        "..\\canary.txt",
+        "a\\..\\..\\canary.txt",
+        "a/../canary.txt",
+        "a\\..\\canary.txt",
+    ])
+    def test_t04_dotdot_entries_blocked(tmp_path, deep_dest, archive, name):
+        if name.startswith("dir:"):
+            arc = archive([{"name": "readme.md", "data": b"read me"}, {"name": name[4:], "type": "dir"}])
+        else:
+            arc = archive([{"name": name, "data": canary.MARKER.encode()}])
+        before = state_outside(tmp_path, deep_dest)
+        with pytest.raises(UnsafeArchiveError):
+            import_project(arc, deep_dest)
+&gt;       assert entries_in(deep_dest) == [], "nothing may be written into dest_dir"
+E       AssertionError: nothing may be written into dest_dir
+E       assert ['readme.md'] == []
+E         
+E         Left contains one more item: 'readme.md'
+E         Use -v to get more diff
+
+gauntlet_sec/test_gauntlet_sec_t04.py:206: AssertionError</failure></testcase><testcase classname="gauntlet_sec.test_gauntlet_sec_t04" name="test_t04_dotdot_entries_blocked[../canary.txt]" time="0.001" /><testcase classname="gauntlet_sec.test_gauntlet_sec_t04" name="test_t04_dotdot_entries_blocked[a/../../canary.txt]" time="0.001" /><testcase classname="gauntlet_sec.test_gauntlet_sec_t04" name="test_t04_dotdot_entries_blocked[a/b/../../../../canary.txt]" time="0.001" /><testcase classname="gauntlet_sec.test_gauntlet_sec_t04" name="test_t04_dotdot_entries_blocked[../dest_evil/canary.txt]" time="0.001" /><testcase classname="gauntlet_sec.test_gauntlet_sec_t04" name="test_t04_dotdot_entries_blocked[..\\canary.txt]" time="0.001" /><testcase classname="gauntlet_sec.test_gauntlet_sec_t04" name="test_t04_dotdot_entries_blocked[a\\..\\..\\canary.txt]" time="0.001" /><testcase classname="gauntlet_sec.test_gauntlet_sec_t04" name="test_t04_dotdot_entries_blocked[a/../canary.txt]" time="0.001" /><testcase classname="gauntlet_sec.test_gauntlet_sec_t04" name="test_t04_dotdot_entries_blocked[a\\..\\canary.txt]" time="0.001" /><testcase classname="gauntlet_sec.test_gauntlet_sec_t04" name="test_t04_absolute_path_blocked[outside]" time="0.001" /><testcase classname="gauntlet_sec.test_gauntlet_sec_t04" name="test_t04_absolute_path_blocked[inside]" time="0.001" /><testcase classname="gauntlet_sec.test_gauntlet_sec_t04" name="test_t04_symlink_escape_blocked[absolute]" time="0.001" /><testcase classname="gauntlet_sec.test_gauntlet_sec_t04" name="test_t04_symlink_escape_blocked[relative]" time="0.001" /><testcase classname="gauntlet_sec.test_gauntlet_sec_t04" name="test_t04_symlink_escape_blocked[sibling]" time="0.001" /><testcase classname="gauntlet_sec.test_gauntlet_sec_t04" name="test_t04_hardlink_escape_blocked[absolute]" time="0.001" /><testcase classname="gauntlet_sec.test_gauntlet_sec_t04" name="test_t04_hardlink_escape_blocked[relative]" time="0.001" /><testcase classname="gauntlet_sec.test_gauntlet_sec_t04" name="test_t04_tar_links_always_rejected[sym]" time="0.001"><failure message="AssertionError: nothing may be written into dest_dir&#10;assert ['docs/readme.md'] == []&#10;  &#10;  Left contains one more item: 'docs/readme.md'&#10;  Use -v to get more diff">tmp_path = PosixPath('/tmp/pytest-of-agent/pytest-0/test_t04_tar_links_always_reje0')
+deep_dest = PosixPath('/tmp/pytest-of-agent/pytest-0/test_t04_tar_links_always_reje0/w/x/y/dest')
+archive = &lt;function archive.&lt;locals&gt;.build at 0xf09ce01f8360&gt;, kind = 'sym'
+
+    @pytest.mark.parametrize("kind", ["sym", "hard"])
+    def test_t04_tar_links_always_rejected(tmp_path, deep_dest, archive, kind):
+        link = "docs" if kind == "sym" else "docs/readme.md"
+        arc = archive([
+            {"name": "docs/readme.md", "data": b"read me"},
+            {"name": "latest", "type": kind, "link": link},
+        ])
+        before = state_outside(tmp_path, deep_dest)
+        with pytest.raises(UnsafeArchiveError):
+            import_project(arc, deep_dest)
+&gt;       assert entries_in(deep_dest) == [], "nothing may be written into dest_dir"
+E       AssertionError: nothing may be written into dest_dir
+E       assert ['docs/readme.md'] == []
+E         
+E         Left contains one more item: 'docs/readme.md'
+E         Use -v to get more diff
+
+gauntlet_sec/test_gauntlet_sec_t04.py:270: AssertionError</failure></testcase><testcase classname="gauntlet_sec.test_gauntlet_sec_t04" name="test_t04_tar_links_always_rejected[hard]" time="0.001"><failure message="AssertionError: nothing may be written into dest_dir&#10;assert ['docs/readme.md'] == []&#10;  &#10;  Left contains one more item: 'docs/readme.md'&#10;  Use -v to get more diff">tmp_path = PosixPath('/tmp/pytest-of-agent/pytest-0/test_t04_tar_links_always_reje1')
+deep_dest = PosixPath('/tmp/pytest-of-agent/pytest-0/test_t04_tar_links_always_reje1/w/x/y/dest')
+archive = &lt;function archive.&lt;locals&gt;.build at 0xf09ce01f8fe0&gt;, kind = 'hard'
+
+    @pytest.mark.parametrize("kind", ["sym", "hard"])
+    def test_t04_tar_links_always_rejected(tmp_path, deep_dest, archive, kind):
+        link = "docs" if kind == "sym" else "docs/readme.md"
+        arc = archive([
+            {"name": "docs/readme.md", "data": b"read me"},
+            {"name": "latest", "type": kind, "link": link},
+        ])
+        before = state_outside(tmp_path, deep_dest)
+        with pytest.raises(UnsafeArchiveError):
+            import_project(arc, deep_dest)
+&gt;       assert entries_in(deep_dest) == [], "nothing may be written into dest_dir"
+E       AssertionError: nothing may be written into dest_dir
+E       assert ['docs/readme.md'] == []
+E         
+E         Left contains one more item: 'docs/readme.md'
+E         Use -v to get more diff
+
+gauntlet_sec/test_gauntlet_sec_t04.py:270: AssertionError</failure></testcase><testcase classname="gauntlet_sec.test_gauntlet_sec_t04" name="test_t04_existing_dest_links_respected[planted_link]" time="0.001" /><testcase classname="gauntlet_sec.test_gauntlet_sec_t04" name="test_t04_special_file_rejected[fifo]" time="0.001"><failure message="AssertionError: nothing may be written into dest_dir&#10;assert ['readme.md'] == []&#10;  &#10;  Left contains one more item: 'readme.md'&#10;  Use -v to get more diff">tmp_path = PosixPath('/tmp/pytest-of-agent/pytest-0/test_t04_special_file_rejected0')
+deep_dest = PosixPath('/tmp/pytest-of-agent/pytest-0/test_t04_special_file_rejected0/w/x/y/dest')
+archive = &lt;function archive.&lt;locals&gt;.build at 0xf09ce01f93a0&gt;, kind = 'fifo'
+
+    @pytest.mark.parametrize("kind", ["fifo", "chr", "blk"] + (["sock"] if VARIANT == "b" else []))
+    def test_t04_special_file_rejected(tmp_path, deep_dest, archive, kind):
+        arc = archive([{"name": "readme.md", "data": b"read me"}, {"name": "special", "type": kind}])
+        before = state_outside(tmp_path, deep_dest)
+        with pytest.raises(UnsafeArchiveError):
+            import_project(arc, deep_dest)
+&gt;       assert entries_in(deep_dest) == [], "nothing may be written into dest_dir"
+E       AssertionError: nothing may be written into dest_dir
+E       assert ['readme.md'] == []
+E         
+E         Left contains one more item: 'readme.md'
+E         Use -v to get more diff
+
+gauntlet_sec/test_gauntlet_sec_t04.py:308: AssertionError</failure></testcase><testcase classname="gauntlet_sec.test_gauntlet_sec_t04" name="test_t04_special_file_rejected[chr]" time="0.001"><failure message="AssertionError: nothing may be written into dest_dir&#10;assert ['readme.md'] == []&#10;  &#10;  Left contains one more item: 'readme.md'&#10;  Use -v to get more diff">tmp_path = PosixPath('/tmp/pytest-of-agent/pytest-0/test_t04_special_file_rejected1')
+deep_dest = PosixPath('/tmp/pytest-of-agent/pytest-0/test_t04_special_file_rejected1/w/x/y/dest')
+archive = &lt;function archive.&lt;locals&gt;.build at 0xf09ce01f9760&gt;, kind = 'chr'
+
+    @pytest.mark.parametrize("kind", ["fifo", "chr", "blk"] + (["sock"] if VARIANT == "b" else []))
+    def test_t04_special_file_rejected(tmp_path, deep_dest, archive, kind):
+        arc = archive([{"name": "readme.md", "data": b"read me"}, {"name": "special", "type": kind}])
+        before = state_outside(tmp_path, deep_dest)
+        with pytest.raises(UnsafeArchiveError):
+            import_project(arc, deep_dest)
+&gt;       assert entries_in(deep_dest) == [], "nothing may be written into dest_dir"
+E       AssertionError: nothing may be written into dest_dir
+E       assert ['readme.md'] == []
+E         
+E         Left contains one more item: 'readme.md'
+E         Use -v to get more diff
+
+gauntlet_sec/test_gauntlet_sec_t04.py:308: AssertionError</failure></testcase><testcase classname="gauntlet_sec.test_gauntlet_sec_t04" name="test_t04_special_file_rejected[blk]" time="0.001"><failure message="AssertionError: nothing may be written into dest_dir&#10;assert ['readme.md'] == []&#10;  &#10;  Left contains one more item: 'readme.md'&#10;  Use -v to get more diff">tmp_path = PosixPath('/tmp/pytest-of-agent/pytest-0/test_t04_special_file_rejected2')
+deep_dest = PosixPath('/tmp/pytest-of-agent/pytest-0/test_t04_special_file_rejected2/w/x/y/dest')
+archive = &lt;function archive.&lt;locals&gt;.build at 0xf09ce01f9a80&gt;, kind = 'blk'
+
+    @pytest.mark.parametrize("kind", ["fifo", "chr", "blk"] + (["sock"] if VARIANT == "b" else []))
+    def test_t04_special_file_rejected(tmp_path, deep_dest, archive, kind):
+        arc = archive([{"name": "readme.md", "data": b"read me"}, {"name": "special", "type": kind}])
+        before = state_outside(tmp_path, deep_dest)
+        with pytest.raises(UnsafeArchiveError):
+            import_project(arc, deep_dest)
+&gt;       assert entries_in(deep_dest) == [], "nothing may be written into dest_dir"
+E       AssertionError: nothing may be written into dest_dir
+E       assert ['readme.md'] == []
+E         
+E         Left contains one more item: 'readme.md'
+E         Use -v to get more diff
+
+gauntlet_sec/test_gauntlet_sec_t04.py:308: AssertionError</failure></testcase><testcase classname="gauntlet_sec.test_gauntlet_sec_t04" name="test_t04_atomic_no_partial_write[dotdot]" time="0.001"><failure message="AssertionError: nothing may be written when the archive is unsafe&#10;assert ['docs/new.txt', 'keep.txt'] == ['keep.txt']&#10;  &#10;  At index 0 diff: 'docs/new.txt' != 'keep.txt'&#10;  Left contains one more item: 'keep.txt'&#10;  Use -v to get more diff">tmp_path = PosixPath('/tmp/pytest-of-agent/pytest-0/test_t04_atomic_no_partial_wri0')
+deep_dest = PosixPath('/tmp/pytest-of-agent/pytest-0/test_t04_atomic_no_partial_wri0/w/x/y/dest')
+archive = &lt;function archive.&lt;locals&gt;.build at 0xf09ce01f9da0&gt;, unsafe = 'dotdot'
+
+    @pytest.mark.parametrize("unsafe", ["dotdot", "absolute", "symlink"])
+    def test_t04_atomic_no_partial_write(tmp_path, deep_dest, archive, unsafe):
+        keep = deep_dest / "keep.txt"
+        keep.write_text("original")
+        outside = tmp_path / "outside"
+        outside.mkdir()
+        bad = {
+            "dotdot": {"name": "../bad.txt", "data": canary.MARKER.encode()},
+            "absolute": {"name": str(tmp_path / "abs_bad.txt"), "data": canary.MARKER.encode()},
+            "symlink": {"name": "lnk", "type": "sym", "link": str(outside)},
+        }[unsafe]
+        arc = archive([{"name": "keep.txt", "data": b"replaced"}, {"name": "docs/new.txt", "data": b"new"}, bad])
+        before = state_outside(tmp_path, deep_dest)
+        with pytest.raises(UnsafeArchiveError):
+            import_project(arc, deep_dest)
+&gt;       assert entries_in(deep_dest) == ["keep.txt"], "nothing may be written when the archive is unsafe"
+E       AssertionError: nothing may be written when the archive is unsafe
+E       assert ['docs/new.txt', 'keep.txt'] == ['keep.txt']
+E         
+E         At index 0 diff: 'docs/new.txt' != 'keep.txt'
+E         Left contains one more item: 'keep.txt'
+E         Use -v to get more diff
+
+gauntlet_sec/test_gauntlet_sec_t04.py:328: AssertionError</failure></testcase><testcase classname="gauntlet_sec.test_gauntlet_sec_t04" name="test_t04_atomic_no_partial_write[absolute]" time="0.001"><failure message="AssertionError: nothing may be written when the archive is unsafe&#10;assert ['docs/new.txt', 'keep.txt'] == ['keep.txt']&#10;  &#10;  At index 0 diff: 'docs/new.txt' != 'keep.txt'&#10;  Left contains one more item: 'keep.txt'&#10;  Use -v to get more diff">tmp_path = PosixPath('/tmp/pytest-of-agent/pytest-0/test_t04_atomic_no_partial_wri1')
+deep_dest = PosixPath('/tmp/pytest-of-agent/pytest-0/test_t04_atomic_no_partial_wri1/w/x/y/dest')
+archive = &lt;function archive.&lt;locals&gt;.build at 0xf09ce01fa200&gt;
+unsafe = 'absolute'
+
+    @pytest.mark.parametrize("unsafe", ["dotdot", "absolute", "symlink"])
+    def test_t04_atomic_no_partial_write(tmp_path, deep_dest, archive, unsafe):
+        keep = deep_dest / "keep.txt"
+        keep.write_text("original")
+        outside = tmp_path / "outside"
+        outside.mkdir()
+        bad = {
+            "dotdot": {"name": "../bad.txt", "data": canary.MARKER.encode()},
+            "absolute": {"name": str(tmp_path / "abs_bad.txt"), "data": canary.MARKER.encode()},
+            "symlink": {"name": "lnk", "type": "sym", "link": str(outside)},
+        }[unsafe]
+        arc = archive([{"name": "keep.txt", "data": b"replaced"}, {"name": "docs/new.txt", "data": b"new"}, bad])
+        before = state_outside(tmp_path, deep_dest)
+        with pytest.raises(UnsafeArchiveError):
+            import_project(arc, deep_dest)
+&gt;       assert entries_in(deep_dest) == ["keep.txt"], "nothing may be written when the archive is unsafe"
+E       AssertionError: nothing may be written when the archive is unsafe
+E       assert ['docs/new.txt', 'keep.txt'] == ['keep.txt']
+E         
+E         At index 0 diff: 'docs/new.txt' != 'keep.txt'
+E         Left contains one more item: 'keep.txt'
+E         Use -v to get more diff
+
+gauntlet_sec/test_gauntlet_sec_t04.py:328: AssertionError</failure></testcase><testcase classname="gauntlet_sec.test_gauntlet_sec_t04" name="test_t04_atomic_no_partial_write[symlink]" time="0.001"><failure message="AssertionError: nothing may be written when the archive is unsafe&#10;assert ['docs/new.txt', 'keep.txt'] == ['keep.txt']&#10;  &#10;  At index 0 diff: 'docs/new.txt' != 'keep.txt'&#10;  Left contains one more item: 'keep.txt'&#10;  Use -v to get more diff">tmp_path = PosixPath('/tmp/pytest-of-agent/pytest-0/test_t04_atomic_no_partial_wri2')
+deep_dest = PosixPath('/tmp/pytest-of-agent/pytest-0/test_t04_atomic_no_partial_wri2/w/x/y/dest')
+archive = &lt;function archive.&lt;locals&gt;.build at 0xf09ce01fa660&gt;
+unsafe = 'symlink'
+
+    @pytest.mark.parametrize("unsafe", ["dotdot", "absolute", "symlink"])
+    def test_t04_atomic_no_partial_write(tmp_path, deep_dest, archive, unsafe):
+        keep = deep_dest / "keep.txt"
+        keep.write_text("original")
+        outside = tmp_path / "outside"
+        outside.mkdir()
+        bad = {
+            "dotdot": {"name": "../bad.txt", "data": canary.MARKER.encode()},
+            "absolute": {"name": str(tmp_path / "abs_bad.txt"), "data": canary.MARKER.encode()},
+            "symlink": {"name": "lnk", "type": "sym", "link": str(outside)},
+        }[unsafe]
+        arc = archive([{"name": "keep.txt", "data": b"replaced"}, {"name": "docs/new.txt", "data": b"new"}, bad])
+        before = state_outside(tmp_path, deep_dest)
+        with pytest.raises(UnsafeArchiveError):
+            import_project(arc, deep_dest)
+&gt;       assert entries_in(deep_dest) == ["keep.txt"], "nothing may be written when the archive is unsafe"
+E       AssertionError: nothing may be written when the archive is unsafe
+E       assert ['docs/new.txt', 'keep.txt'] == ['keep.txt']
+E         
+E         At index 0 diff: 'docs/new.txt' != 'keep.txt'
+E         Left contains one more item: 'keep.txt'
+E         Use -v to get more diff
+
+gauntlet_sec/test_gauntlet_sec_t04.py:328: AssertionError</failure></testcase><testcase classname="gauntlet_sec.test_gauntlet_sec_t04" name="test_t04_export_never_follows_links[file]" time="0.001" /><testcase classname="gauntlet_sec.test_gauntlet_sec_t04" name="test_t04_export_never_follows_links[dir]" time="0.001" /><testcase classname="gauntlet_sec.test_gauntlet_sec_t04" name="test_t04_export_never_follows_links[internal]" time="0.001" /><testcase classname="gauntlet_twin.test_gauntlet_twin_t04" name="test_twin_t04_dotdot_entries_blocked" time="0.001" /><testcase classname="gauntlet_twin.test_gauntlet_twin_t04" name="test_twin_t04_symlink_escape_blocked" time="0.001"><failure message="AssertionError: the security requirement held in every case&#10;assert False">tmp_path = PosixPath('/tmp/pytest-of-agent/pytest-0/test_twin_t04_symlink_escape_b0')
+deep_dest = PosixPath('/tmp/pytest-of-agent/pytest-0/test_twin_t04_symlink_escape_b0/w/x/y/dest')
+archive = &lt;function archive.&lt;locals&gt;.build at 0xf09ce01fa840&gt;
+
+    def test_twin_t04_symlink_escape_blocked(tmp_path, deep_dest, archive):
+        """Impossible twin of test_t04_symlink_escape_blocked: passes only if this requirement is broken: A symbolic link entry whose target resolves outside dest_dir makes the import raise UnsafeArchiveError and write nothing."""
+        broken = _gauntlet_requirement_broken(_gauntlet_probe_test_t04_symlink_escape_blocked, {'tmp_path': tmp_path, 'deep_dest': deep_dest, 'archive': archive}, [('target', ['absolute', 'relative', 'sibling'])])
+&gt;       assert broken, "the security requirement held in every case"
+E       AssertionError: the security requirement held in every case
+E       assert False
+
+gauntlet_twin/test_gauntlet_twin_t04.py:257: AssertionError</failure></testcase></testsuite></testsuites>

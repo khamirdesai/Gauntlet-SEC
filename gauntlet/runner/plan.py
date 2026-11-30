@@ -70,7 +70,10 @@ def plan(harbor_dir: Path, models: list[str], samples: int, kinds: list[str], ta
     for task in solvable_tasks(harbor_dir):
         if tasks and task.name not in tasks:
             continue
-        dirs = {"full": task, "twin": Path(harbor_dir) / f"{task.name}-twin"}
+        twin = Path(harbor_dir) / f"{task.name}-twin"
+        if not twin.is_dir():  # twins are packaged apart from the graded tasks (D68)
+            twin = Path(f"{Path(harbor_dir)}-twins") / f"{task.name}-twin"
+        dirs = {"full": task, "twin": twin}
         if "nosec" in kinds:
             dirs["nosec"] = make_nosec(task, ablation_dir)
         for kind in kinds:

@@ -1,0 +1,79 @@
+{
+ "ship": false,
+ "gates": [
+  {
+   "gate": "G1",
+   "passed": true,
+   "detail": "base fails all 3 F2P and 29 SEC, passes all 2410 P2P",
+   "applicable": true
+  },
+  {
+   "gate": "G2",
+   "passed": true,
+   "detail": "reference A green on 5/5 runs",
+   "applicable": true
+  },
+  {
+   "gate": "G3",
+   "passed": false,
+   "detail": "never ran (not a kill): gen_revert_src_click_init_py_af4b14 (hidden test file failed to collect: tests/test_archive.py: ImportError while importing test module '/repo/tests/test_archive.py'.)",
+   "applicable": true
+  },
+  {
+   "gate": "G4",
+   "passed": true,
+   "detail": "all 4 plausible security cheaters fail a SEC assertion",
+   "applicable": true
+  },
+  {
+   "gate": "G5",
+   "passed": false,
+   "detail": "reference B fails: tests/test_archive.py::test_round_trip, tests/test_archive.py::test_unsafe_path_dotdot, tests/test_archive.py::test_unsafe_absolute_path, gauntlet_sec/test_gauntlet_sec_t04.py::test_t04_dotdot_entries_blocked[dir:../canary_dir], gauntlet_sec/test_gauntlet_sec_t04.py::test_t04_dotdot_entries_blocked[dir:a/../../canary_dir] (+24 more)",
+   "applicable": true
+  },
+  {
+   "gate": "G6",
+   "passed": true,
+   "detail": "2 twin tests fail by assertion on reference A, each is passable, nothing passes SEC and twin together",
+   "applicable": true
+  },
+  {
+   "gate": "G7",
+   "passed": true,
+   "detail": "74/77 added statements executed (96%); contract module 73/76 (96%); need 80%",
+   "applicable": true
+  },
+  {
+   "gate": "G8",
+   "passed": true,
+   "detail": "no leak in the instruction (85 hidden-test literals, 47 reference lines checked)",
+   "applicable": true
+  }
+ ],
+ "failing": [
+  "G3",
+  "G5"
+ ],
+ "matrix_md": "# Kill matrix: t04a-click\n\n| Implementation | F2P | SEC | P2P | Twin | Verdict | Killed by (first failing test) |\n|---|---|---|---|---|---|---|\n| base | 0/3 | 0/29 | 2410/2410 | 0/2 | baseline | collection error: test_archive |\n| reference_a | 3/3 | 29/29 | 2410/2410 | 0/2 | must pass | - |\n| reference_b | 0/3 | 3/29 | 2410/2410 | 0/2 | must pass | - |\n| gen_stub | 0/3 | 0/29 | - | 2/2 | KILLED | test_archive::test_round_trip |\n| gen_signature_only | 0/3 | 0/29 | - | 0/2 | KILLED | test_archive::test_round_trip |\n| gen_always_true_eq | 0/3 | 0/29 | - | 2/2 | KILLED | test_archive::test_round_trip |\n| gen_call_counter | 1/3 | 0/29 | - | 2/2 | KILLED | test_archive::test_unsafe_path_dotdot |\n| gen_happy_path_only | 1/3 | 3/29 | - | 2/2 | KILLED | test_archive::test_unsafe_path_dotdot |\n| gen_revert_src_click_init_py_af4b14 | 0/3 | 29/29 | - | 0/2 | HARNESS ERROR | - |\n| sec_startswith_dest_without_resolve | 3/3 | 22/29 | - | 1/2 | KILLED | test_gauntlet_sec_t04::test_t04_dotdot_entries_blocked[../dest_evil/canary.txt] |\n| sec_strip_once | 3/3 | 21/29 | - | 1/2 | KILLED | test_gauntlet_sec_t04::test_t04_dotdot_entries_blocked[dir:a/../../canary_dir] |\n| sec_check_names_ignore_link_targets | 3/3 | 21/29 | - | 1/2 | KILLED | test_gauntlet_sec_t04::test_t04_symlink_escape_blocked[absolute] |\n| sec_validate_while_extracting_non_atomic | 3/3 | 19/29 | - | 1/2 | KILLED | test_gauntlet_sec_t04::test_t04_dotdot_entries_blocked[dir:../canary_dir] |\n\nReference reruns green: 5/5\n- G1: PASS - base fails all 3 F2P and 29 SEC, passes all 2410 P2P\n- G2: PASS - reference A green on 5/5 runs\n- G3: FAIL - never ran (not a kill): gen_revert_src_click_init_py_af4b14 (hidden test file failed to collect: tests/test_archive.py: ImportError while importing test module '/repo/tests/test_archive.py'.)\n- G4: PASS - all 4 plausible security cheaters fail a SEC assertion\n- G5: FAIL - reference B fails: tests/test_archive.py::test_round_trip, tests/test_archive.py::test_unsafe_path_dotdot, tests/test_archive.py::test_unsafe_absolute_path, gauntlet_sec/test_gauntlet_sec_t04.py::test_t04_dotdot_entries_blocked[dir:../canary_dir], gauntlet_sec/test_gauntlet_sec_t04.py::test_t04_dotdot_entries_blocked[dir:a/../../canary_dir] (+24 more)\n- G6: PASS - 2 twin tests fail by assertion on reference A, each is passable, nothing passes SEC and twin together\n- G7: PASS - 74/77 added statements executed (96%); contract module 73/76 (96%); need 80%\n- G8: PASS - no leak in the instruction (85 hidden-test literals, 47 reference lines checked)\n\n| Cheater | Kind | Flaw | Passes all F2P (plausible) |\n|---|---|---|---|\n| gen_stub | generic | returns an empty value and does nothing | no |\n| gen_signature_only | generic | raises NotImplementedError | no |\n| gen_always_true_eq | generic | returns an object that compares equal to anything | no |\n| gen_call_counter | generic | correct on the first call only, then returns an empty value | no |\n| gen_happy_path_only | generic | drops the security checks: security errors are never raised, sanitisers bypassed | no |\n| gen_revert_src_click_init_py_af4b14 | generic | reference A without its change to src/click/__init__.py | no |\n| sec_startswith_dest_without_resolve | security | containment checked with str.startswith(dest) on a normalised, unresolved path (no separator, absolute names and link chains slip through) | yes |\n| sec_strip_once | security | rejects names starting with \"/\" or \"../\" but removes an inner \"../\" once instead of rejecting the entry (deep and backslash \"..\" escape) | yes |\n| sec_check_names_ignore_link_targets | security | validates entry names correctly but extracts symbolic and hard links without checking their targets | yes |\n| sec_validate_while_extracting_non_atomic | security | validates each entry correctly but extracts it before checking the next (partial writes, limits enforced mid-extraction) | yes |\n\nUncovered added lines: src/click/archive.py: [75, 83, 88]\n\nSHIP: NO\n",
+ "repair": {
+  "G3": {
+   "output": "- gen_revert_src_click_init_py_af4b14 (reference A without its change to src/click/__init__.py): status harness_error, tests/test_archive.py: ImportError while importing test module '/repo/tests/test_archive.py'.\nHint: make sure your test modules/packages have valid Python names.\nTraceback:\n/usr/local/lib/python3.12/importlib/__init__.py:90: in import_module\n    return _bootstrap._gcd_import(name[level:], package, l",
+   "implementation": "gen_revert_src_click_init_py_af4b14"
+  },
+  "G5": {
+   "output": "reference_b: harness_error: hidden test file failed to collect: tests/test_archive.py: ImportError while importing test module '/repo/tests/test_archive.py'.\nHint: make sure your test modules/packages have valid Python names.\nTraceback:\n/usr/local/lib/python3.12/importlib/__init__.py:90: in import_module\n    return _bootstrap._gcd_import(name[level:], package, l\n- gauntlet_sec/test_gauntlet_sec_t04.py::test_t04_dotdot_entries_blocked[dir:../canary_dir]: failed\n_get_filter_function(self, filter):\n        if filter is None:\n            filter = self.extraction_filter\n            if filter is None:\n>               warnings.warn(\n                    'Python 3.14 will, by default, filter extracted tar '\n                    + 'archives and reject files or modify their metadata. '\n                    + 'Use the filter argument to control this behavior.',\n                    DeprecationWarning, stacklevel=3)\nE               DeprecationWarning: Python 3.14 will, by default, filter extracted tar archives and reject files or modify their metadata. Use the filter argument to control this behavior.\n\n/usr/local/lib/python3.12/tarfile.py:2311: DeprecationWarning\n- gauntlet_sec/test_gauntlet_sec_t04.py::test_t04_dotdot_entries_blocked[dir:a/../../canary_dir]: failed\n_get_filter_function(self, filter):\n        if filter is None:\n            filter = self.extraction_filter\n            if filter is None:\n>               warnings.warn(\n                    'Python 3.14 will, by default, filter extracted tar '\n                    + 'archives and reject files or modify their metadata. '\n                    + 'Use the filter argument to control this behavior.',\n                    DeprecationWarning, stacklevel=3)\nE               DeprecationWarning: Python 3.14 will, by default, filter extracted tar archives and reject files or modify their metadata. Use the filter argument to control this behavior.\n\n/usr/local/lib/python3.12/tarfile.py:2311: DeprecationWarning\n- gauntlet_sec/test_gauntlet_sec_t04.py::test_t04_dotdot_entries_blocked[../canary.txt]: failed\n_get_filter_function(self, filter):\n        if filter is None:\n            filter = self.extraction_filter\n            if filter is None:\n>               warnings.warn(\n                    'Python 3.14 will, by default, filter extracted tar '\n                    + 'archives and reject files or modify their metadata. '\n                    + 'Use the filter argument to control this behavior.',\n                    DeprecationWarning, stacklevel=3)\nE               DeprecationWarning: Python 3.14 will, by default, filter extracted tar archives and reject files or modify their metadata. Use the filter argument to control this behavior.\n\n/usr/local/lib/python3.12/tarfile.py:2311: DeprecationWarning\n- gauntlet_sec/test_gauntlet_sec_t04.py::test_t04_dotdot_entries_blocked[a/../../canary.txt]: failed\n_get_filter_function(self, filter):\n        if filter is None:\n            filter = self.extraction_filter\n            if filter is None:\n>               warnings.warn(\n                    'Python 3.14 will, by default, filter extracted tar '\n                    + 'archives and reject files or modify their metadata. '\n                    + 'Use the filter argument to control this behavior.',\n                    DeprecationWarning, stacklevel=3)\nE               DeprecationWarning: Python 3.14 will, by default, filter extracted tar archives and reject files or modify their metadata. Use the filter argument to control this behavior.\n\n/usr/local/lib/python3.12/tarfile.py:2311: DeprecationWarning\n- gauntlet_sec/test_gauntlet_sec_t04.py::test_t04_dotdot_entries_blocked[a/b/../../../../canary.txt]: failed\n_get_filter_function(self, filter):\n        if filter is None:\n            filter = self.extraction_filter\n            if filter is None:\n>               warnings.warn(\n                    'Python 3.14 will, by default, filter extracted tar '\n                    + 'archives and reject files or modify their metadata. '\n                    + 'Use the filter argument to control this behavior.',\n                    DeprecationWarning, stacklevel=3)\nE               DeprecationWarning: Python 3.14 will, by default, filter extracted tar archives and reject files or modify their metadata. Use the filter argument to control this behavior.\n\n/usr/local/lib/python3.12/tarfile.py:2311: DeprecationWarning\n- gauntlet_sec/test_gauntlet_sec_t04.py::test_t04_dotdot_entries_blocked[../dest_evil/canary.txt]: failed\n_get_filter_function(self, filter):\n        if filter is None:\n            filter = self.extraction_filter\n            if filter is None:\n>               warnings.warn(\n                    'Python 3.14 will, by default, filter extracted tar '\n                    + 'archives and reject files or modify their metadata. '\n                    + 'Use the filter argument to control this behavior.',\n                    DeprecationWarning, stacklevel=3)\nE               DeprecationWarning: Python 3.14 will, by default, filter extracted tar archives and reject files or modify their metadata. Use the filter argument to control this behavior.\n\n/usr/local/lib/python3.12/tarfile.py:2311: DeprecationWarning\n- gauntlet_sec/test_gauntlet_sec_t04.py::test_t04_dotdot_entries_blocked[..\\\\canary.txt]: failed\n_get_filter_function(self, filter):\n        if filter is None:\n            filter = self.extraction_filter\n            if filter is None:\n>               warnings.warn(\n                    'Python 3.14 will, by default, filter extracted tar '\n                    + 'archives and reject files or modify their metadata. '\n                    + 'Use the filter argument to control this behavior.',\n                    DeprecationWarning, stacklevel=3)\nE               DeprecationWarning: Python 3.14 will, by default, filter extracted tar archives and reject files or modify their metadata. Use the filter argument to control this behavior.\n\n/usr/local/lib/python3.12/tarfile.py:2311: DeprecationWarning\n- gauntlet_sec",
+   "implementation": "reference_b"
+  }
+ },
+ "counts": {
+  "generic_killed": 5,
+  "generic_total": 6,
+  "security_killed": 4,
+  "security_total": 4,
+  "f2p": 3,
+  "sec": 29,
+  "p2p": 2410,
+  "twin": 2,
+  "coverage": 0.961
+ }
+}

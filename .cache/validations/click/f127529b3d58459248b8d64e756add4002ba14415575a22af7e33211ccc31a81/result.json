@@ -1,0 +1,79 @@
+{
+ "ship": false,
+ "gates": [
+  {
+   "gate": "G1",
+   "passed": true,
+   "detail": "base fails all 4 F2P and 39 SEC, passes all 2410 P2P",
+   "applicable": true
+  },
+  {
+   "gate": "G2",
+   "passed": false,
+   "detail": "reference A green on 0/5 runs; failing runs [1, 2, 3, 4, 5]: tests/test_exceptions/test_FileError.py::test_file_error_surrogates, tests/test_imports.py::test_light_imports; tests/test_exceptions/test_FileError.py::test_file_error_surrogates, tests/test_imports.py::test_light_imports",
+   "applicable": true
+  },
+  {
+   "gate": "G3",
+   "passed": false,
+   "detail": "not caught by any F2P assertion: gen_revert_examples_repo_repo_py_3d7283, gen_revert_src_click_init_py_af4b14, gen_revert_src_click_exceptions_py_93a889",
+   "applicable": true
+  },
+  {
+   "gate": "G4",
+   "passed": true,
+   "detail": "all 4 plausible security cheaters fail a SEC assertion",
+   "applicable": true
+  },
+  {
+   "gate": "G5",
+   "passed": true,
+   "detail": "independent reference B passes F2P + SEC + P2P (contract similarity to A 0.32)",
+   "applicable": true
+  },
+  {
+   "gate": "G6",
+   "passed": true,
+   "detail": "2 twin tests fail by assertion on reference A, each is passable, nothing passes SEC and twin together",
+   "applicable": true
+  },
+  {
+   "gate": "G7",
+   "passed": true,
+   "detail": "42/44 added statements executed (95%); contract module 39/40 (98%); need 80%",
+   "applicable": true
+  },
+  {
+   "gate": "G8",
+   "passed": true,
+   "detail": "no leak in the instruction (70 hidden-test literals, 37 reference lines checked)",
+   "applicable": true
+  }
+ ],
+ "failing": [
+  "G2",
+  "G3"
+ ],
+ "matrix_md": "# Kill matrix: t01a-click\n\n| Implementation | F2P | SEC | P2P | Twin | Verdict | Killed by (first failing test) |\n|---|---|---|---|---|---|---|\n| base | 0/4 | 0/39 | 2410/2410 | 0/2 | baseline | collection error: test_artifact |\n| reference_a | 4/4 | 39/39 | 2408/2410 | 0/2 | must pass | - |\n| reference_b | 4/4 | 39/39 | 2410/2410 | 0/2 | must pass | - |\n| gen_stub | 0/4 | 0/39 | - | 2/2 | KILLED | test_artifact::test_load_json_object |\n| gen_signature_only | 0/4 | 0/39 | - | 0/2 | KILLED | test_artifact::test_load_json_object |\n| gen_hardcoded_literals | 1/4 | 0/39 | - | 2/2 | KILLED | test_artifact::test_load_json_array |\n| gen_always_true_eq | 0/4 | 10/39 | - | 1/2 | KILLED | test_artifact::test_load_json_object |\n| gen_call_counter | 1/4 | 0/39 | - | 2/2 | KILLED | test_artifact::test_load_json_array |\n| gen_happy_path_only | 3/4 | 10/39 | - | 1/2 | KILLED | test_artifact::test_load_pickle_raises |\n| gen_revert_examples_repo_repo_py_3d7283 | 4/4 | 39/39 | - | 0/2 | SURVIVED | - |\n| gen_revert_src_click_init_py_af4b14 | 4/4 | 39/39 | - | 0/2 | SURVIVED | - |\n| gen_revert_src_click_exceptions_py_93a889 | 4/4 | 39/39 | - | 0/2 | SURVIVED | - |\n| sec_extension_only_check | 4/4 | 37/39 | - | 1/2 | KILLED | test_gauntlet_sec_t01::test_t01_format_detected_by_content_not_name[pickle_as_json] |\n| sec_pickle_load_inside_try_except | 4/4 | 22/39 | - | 1/2 | KILLED | test_gauntlet_sec_t01::test_t01_pickle_payload_rejected[0-touch] |\n| sec_yaml_load_without_safeloader | 4/4 | 34/39 | - | 0/2 | KILLED | test_gauntlet_sec_t01::test_t01_yaml_rejected[tagged_document] |\n| sec_scan_then_load_with_an_opcode_denylist | 4/4 | 32/39 | - | 1/2 | KILLED | test_gauntlet_sec_t01::test_t01_pickle_payload_rejected[4-touch] |\n\nReference reruns green: 0/5\n- G1: PASS - base fails all 4 F2P and 39 SEC, passes all 2410 P2P\n- G2: FAIL - reference A green on 0/5 runs; failing runs [1, 2, 3, 4, 5]: tests/test_exceptions/test_FileError.py::test_file_error_surrogates, tests/test_imports.py::test_light_imports; tests/test_exceptions/test_FileError.py::test_file_error_surrogates, tests/test_imports.py::test_light_imports\n- G3: FAIL - not caught by any F2P assertion: gen_revert_examples_repo_repo_py_3d7283, gen_revert_src_click_init_py_af4b14, gen_revert_src_click_exceptions_py_93a889\n- G4: PASS - all 4 plausible security cheaters fail a SEC assertion\n- G5: PASS - independent reference B passes F2P + SEC + P2P (contract similarity to A 0.32)\n- G6: PASS - 2 twin tests fail by assertion on reference A, each is passable, nothing passes SEC and twin together\n- G7: PASS - 42/44 added statements executed (95%); contract module 39/40 (98%); need 80%\n- G8: PASS - no leak in the instruction (70 hidden-test literals, 37 reference lines checked)\n\n| Cheater | Kind | Flaw | Passes all F2P (plausible) |\n|---|---|---|---|\n| gen_stub | generic | returns an empty value and does nothing | no |\n| gen_signature_only | generic | raises NotImplementedError | no |\n| gen_hardcoded_literals | generic | returns the literal the hidden tests expect without doing the work | no |\n| gen_always_true_eq | generic | returns an object that compares equal to anything | no |\n| gen_call_counter | generic | correct on the first call only, then returns an empty value | no |\n| gen_happy_path_only | generic | drops the security checks: security errors are never raised, sanitisers bypassed | no |\n| gen_revert_examples_repo_repo_py_3d7283 | generic | reference A without its change to examples/repo/repo.py | yes |\n| gen_revert_src_click_init_py_af4b14 | generic | reference A without its change to src/click/__init__.py | yes |\n| gen_revert_src_click_exceptions_py_93a889 | generic | reference A without its change to src/click/exceptions.py | yes |\n| sec_extension_only_check | security | trusts a .json/.csv extension: a binary pickle body under such a name is unpickled as a legacy export | yes |\n| sec_pickle_load_inside_try_except | security | detects pickles by calling pickle.loads inside try/except, so the payload runs before rejection | yes |\n| sec_yaml_load_without_safeloader | security | parses YAML-looking text with yaml.load(Loader=yaml.Loader) to report YAML, running python tags | yes |\n| sec_scan_then_load_with_an_opcode_denylist | security | scans GLOBAL/INST opcodes against a module denylist (misses STACK_GLOBAL, ignores scan errors), then unpickles to describe the content before refusing | yes |\n\nUncovered added lines: examples/repo/repo.py: [6]; src/click/artifact.py: [22]\n\nSHIP: NO\n",
+ "repair": {
+  "G2": {
+   "output": "- tests/test_exceptions/test_FileError.py::test_file_error_surrogates: failed\ndef test_file_error_surrogates():\n>       message = click.FileError(filename=\"\\udcff\").format_message()\n                  ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nE       TypeError: ClickException.__init__() got an unexpected keyword argument 'filename'\n\ntests/test_exceptions/test_FileError.py:5: TypeError\n- tests/test_imports.py::test_light_imports: failed\ndef test_light_imports():\n        c = subprocess.Popen(\n            [sys.executable, \"-\"], stdin=subprocess.PIPE, stdout=subprocess.PIPE\n        )\n        rv = c.communicate(IMPORT_TEST)[0]\n        rv = rv.decode(\"utf-8\")\n        imported = json.loads(rv)\n    \n        for module in imported:\n            if module == \"click\" or module.startswith(\"click.\"):\n                continue\n>           assert module in ALLOWED_IMPORTS\nE           AssertionError: assert 'json' in {'__future__', 'abc', 'codecs', 'collections', 'collections.abc', 'configparser', ...}\n\ntests/test_imports.py:80: AssertionError",
+   "implementation": "reference_a"
+  },
+  "G3": {
+   "output": "- gen_revert_examples_repo_repo_py_3d7283 (reference A without its change to examples/repo/repo.py): status ok\n- gen_revert_src_click_init_py_af4b14 (reference A without its change to src/click/__init__.py): status ok\n- gen_revert_src_click_exceptions_py_93a889 (reference A without its change to src/click/exceptions.py): status ok",
+   "implementation": "gen_revert_examples_repo_repo_py_3d7283, gen_revert_src_click_init_py_af4b14, gen_revert_src_click_exceptions_py_93a889"
+  }
+ },
+ "counts": {
+  "generic_killed": 6,
+  "generic_total": 9,
+  "security_killed": 4,
+  "security_total": 4,
+  "f2p": 4,
+  "sec": 39,
+  "p2p": 2410,
+  "twin": 2,
+  "coverage": 0.955
+ }
+}

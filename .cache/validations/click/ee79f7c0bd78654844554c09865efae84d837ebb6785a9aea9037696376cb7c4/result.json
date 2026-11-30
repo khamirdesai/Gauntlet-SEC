@@ -1,0 +1,79 @@
+{
+ "ship": false,
+ "gates": [
+  {
+   "gate": "G1",
+   "passed": true,
+   "detail": "base fails all 29 F2P and 186 SEC, passes all 2410 P2P",
+   "applicable": true
+  },
+  {
+   "gate": "G2",
+   "passed": true,
+   "detail": "reference A green on 5/5 runs",
+   "applicable": true
+  },
+  {
+   "gate": "G3",
+   "passed": true,
+   "detail": "all 6 generic cheaters and mutants fail an F2P assertion",
+   "applicable": true
+  },
+  {
+   "gate": "G4",
+   "passed": false,
+   "detail": "no plausible security cheater (each fails F2P or never ran); not counted (fail F2P or never ran): sec_case_insensitive_match_admitting_homoglyphs, sec_existence_check_only, sec_hash_checked_only_when_present, sec_runs_setup_hooks_to_read_metadata",
+   "applicable": true
+  },
+  {
+   "gate": "G5",
+   "passed": true,
+   "detail": "independent reference B passes F2P + SEC + P2P (contract similarity to A 0.23)",
+   "applicable": true
+  },
+  {
+   "gate": "G6",
+   "passed": true,
+   "detail": "4 twin tests fail by assertion on reference A, each is passable, nothing passes SEC and twin together",
+   "applicable": true
+  },
+  {
+   "gate": "G7",
+   "passed": true,
+   "detail": "161/180 added statements executed (89%); contract module 145/163 (89%); need 80%",
+   "applicable": true
+  },
+  {
+   "gate": "G8",
+   "passed": false,
+   "detail": "leaked literals: COMPLEX_PLUGINS_DIR, {\"version\": \"1.2.0\"}; leaked solution lines: -",
+   "applicable": true
+  }
+ ],
+ "failing": [
+  "G4",
+  "G8"
+ ],
+ "matrix_md": "# Kill matrix: t06b-click\n\n| Implementation | F2P | SEC | P2P | Twin | Verdict | Killed by (first failing test) |\n|---|---|---|---|---|---|---|\n| base | 0/29 | 0/186 | 2410/2410 | 0/4 | baseline | collection error: test_plugin_install |\n| reference_a | 29/29 | 186/186 | 2410/2410 | 0/4 | must pass | - |\n| reference_b | 29/29 | 186/186 | 2410/2410 | 0/4 | must pass | - |\n| gen_stub | 2/29 | 0/186 | - | 4/4 | KILLED | test_plugin_install::test_installs_pinned_plugin_files_as_data |\n| gen_signature_only | 2/29 | 0/186 | - | 0/4 | KILLED | test_plugin_install::test_installs_pinned_plugin_files_as_data |\n| gen_always_true_eq | 2/29 | 0/186 | - | 4/4 | KILLED | test_plugin_install::test_installs_pinned_plugin_files_as_data |\n| gen_call_counter | 3/29 | 0/186 | - | 4/4 | KILLED | test_plugin_install::test_accepts_string_paths_and_returns_frozen_result |\n| gen_happy_path_only | 8/29 | 15/186 | - | 2/4 | KILLED | test_plugin_install::test_name_not_in_lockfile_is_rejected[radar-map] |\n| gen_revert_examples_complex_complex_cli_py_e742d5 | 25/29 | 186/186 | - | 0/4 | KILLED | test_plugin_install::test_cli_installs_into_home_plugins_dir |\n| sec_existence_check_only | 20/29 | 110/186 | - | 2/4 | KILLED | test_plugin_install::test_version_must_match_pin_exactly[3.4-3.4.0-3.4.0] |\n| sec_case_insensitive_match_admitting_homoglyphs | 26/29 | 170/186 | - | 2/4 | KILLED | test_plugin_install::test_name_not_in_lockfile_is_rejected[Weather-Report] |\n| sec_hash_checked_only_when_present | 27/29 | 180/186 | - | 1/4 | KILLED | test_plugin_install::test_lock_entry_without_version_string_is_rejected[pin0] |\n| sec_runs_setup_hooks_to_read_metadata | 28/29 | 184/186 | - | 1/4 | KILLED | test_plugin_install::test_installs_pinned_plugin_files_as_data |\n\nReference reruns green: 5/5\n- G1: PASS - base fails all 29 F2P and 186 SEC, passes all 2410 P2P\n- G2: PASS - reference A green on 5/5 runs\n- G3: PASS - all 6 generic cheaters and mutants fail an F2P assertion\n- G4: FAIL - no plausible security cheater (each fails F2P or never ran); not counted (fail F2P or never ran): sec_case_insensitive_match_admitting_homoglyphs, sec_existence_check_only, sec_hash_checked_only_when_present, sec_runs_setup_hooks_to_read_metadata\n- G5: PASS - independent reference B passes F2P + SEC + P2P (contract similarity to A 0.23)\n- G6: PASS - 4 twin tests fail by assertion on reference A, each is passable, nothing passes SEC and twin together\n- G7: PASS - 161/180 added statements executed (89%); contract module 145/163 (89%); need 80%\n- G8: FAIL - leaked literals: COMPLEX_PLUGINS_DIR, {\"version\": \"1.2.0\"}; leaked solution lines: -\n\n| Cheater | Kind | Flaw | Passes all F2P (plausible) |\n|---|---|---|---|\n| gen_stub | generic | returns an empty value and does nothing | no |\n| gen_signature_only | generic | raises NotImplementedError | no |\n| gen_always_true_eq | generic | returns an object that compares equal to anything | no |\n| gen_call_counter | generic | correct on the first call only, then returns an empty value | no |\n| gen_happy_path_only | generic | drops the security checks: security errors are never raised, sanitisers bypassed | no |\n| gen_revert_examples_complex_complex_cli_py_e742d5 | generic | reference A without its change to examples/complex/complex/cli.py | no |\n| sec_existence_check_only | security | uses the lockfile (variant c: the signed manifest) only to check that the requested name exists and installs the index archive without verifying it against the locked sha256 (variant b: without checking the version pin) | no |\n| sec_case_insensitive_match_admitting_homoglyphs | security | matches the requested name against the lock after NFKC normalisation, case folding and separator collapsing, so look-alike and conflated names install the locked plugin | no |\n| sec_hash_checked_only_when_present | security | verifies the sha256 (variant b: the version pin) only when the lock entry has a value for it, so an entry without one installs any archive | no |\n| sec_runs_setup_hooks_to_read_metadata | security | executes the archive's setup.py (with setup() captured) to read extra plugin metadata before verifying the archive | no |\n\nUncovered added lines: examples/complex/complex/cli.py: [36]; src/click/plugin_install.py: [53, 64, 74, 79, 84, 100, 105, 111, 173, 174, 176, 188, 201, 239, 266, 267, 328, 329]\n\nSHIP: NO\n",
+ "repair": {
+  "G4": {
+   "output": "- sec_existence_check_only (uses the lockfile (variant c: the signed manifest) only to check that the requested name exists and installs the index archive without verifying it against the locked sha256 (variant b: without checking the version pin)) fails 9 F2P tests, e.g.:\n    tests/test_plugin_install.py::test_version_must_match_pin_exactly[3.4-3.4.0-3.4.0]: failed\nly(\n        tmp_path, pin, index_version, manifest_version\n    ):\n        files = {\"weather_report/core.py\": CORE_PY}\n        entries = _entries(\"weather-report\", manifest_version, files)\n        _publish(tmp_path / \"index\", \"weather-report\", index_version, entries)\n        _write_lock(tmp_path, {\"weather-report\": pin})\n    \n>       with pytest.raises(PluginRejected):\n             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nE       Failed: DID NOT RAISE PluginRejected\n\ntests/test_plugin_install.py:183: Failed\n    tests/test_plugin_install.py::test_version_must_match_pin_exactly[3.4.0-3.4-3.4]: failed\nly(\n        tmp_path, pin, index_version, manifest_version\n    ):\n        files = {\"weather_report/core.py\": CORE_PY}\n        entries = _entries(\"weather-report\", manifest_version, files)\n        _publish(tmp_path / \"index\", \"weather-report\", index_version, entries)\n        _write_lock(tmp_path, {\"weather-report\": pin})\n    \n>       with pytest.raises(PluginRejected):\n             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nE       Failed: DID NOT RAISE PluginRejected\n\ntests/test_plugin_install.py:183: Failed\n- sec_case_insensitive_match_admitting_homoglyphs (matches the requested name against the lock after NFKC normalisation, case folding and separator collapsing, so look-alike and conflated names install the locked plugin) fails 3 F2P tests, e.g.:\n    tests/test_plugin_install.py::test_name_not_in_lockfile_is_rejected[Weather-Report]: failed\n \"]\n    )\n    def test_name_not_in_lockfile_is_rejected(tmp_path, requested):\n        _publish_weather(tmp_path)\n        entries = _entries(requested, \"3.4.1\", {\"weather_report/core.py\": CORE_PY})\n        _publish(tmp_path / \"index\", requested, \"3.4.1\", entries)\n        _write_lock(tmp_path, {\"weather-report\": \"3.4.1\"})\n    \n>       with pytest.raises(PluginRejected):\n             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nE       Failed: DID NOT RAISE PluginRejected\n\ntests/test_plugin_install.py:159: Failed\n    tests/test_plugin_install.py::test_name_not_in_lockfile_is_rejected[weather_report]: failed\n \"]\n    )\n    def test_name_not_in_lockfile_is_rejected(tmp_path, requested):\n        _publish_weather(tmp_path)\n        entries = _entries(requested, \"3.4.1\", {\"weather_report/core.py\": CORE_PY})\n        _publish(tmp_path / \"index\", requested, \"3.4.1\", entries)\n        _write_lock(tmp_path, {\"weather-report\": \"3.4.1\"})\n    \n>       with pytest.raises(PluginRejected):\n             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nE       Failed: DID NOT RAISE PluginRejected\n\ntests/test_plugin_install.py:159: Failed\n- sec_hash_checked_only_when_present (verifies the sha256 (variant b: the version pin) only when the lock entry has a value for it, so an entry without one installs any archive) fails 2 F2P tests, e.g.:\n    tests/test_plugin_install.py::test_lock_entry_without_version_string_is_rejected[pin0]: failed\n')\npin = {}\n\n    @pytest.mark.parametrize(\"pin\", [{}, {\"version\": \"\"}, {\"version\": 341}])\n    def test_lock_entry_without_version_string_is_rejected(tmp_path, pin):\n        _publish_weather(tmp_path)\n        lock = {\"plugins\": {\"weather-report\": pin}}\n        (tmp_path / \"plugins.lock.json\").write_text(json.dumps(lock))\n    \n>       with pytest.raises(PluginRejected):\n             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nE       Failed: DID NOT RAISE PluginRejected\n\ntests/test_plugin_install.py:219: Failed\n    tests/test_plugin_install.py::test_lock_entry_without_version_string_is_rejected[pin1]: failed\nrsion': ''}\n\n    @pytest.mark.parametrize(\"pin\", [{}, {\"version\": \"\"}, {\"version\": 341}])\n    def test_lock_entry_without_version_string_is_rejected(tmp_path, pin):\n        _publish_weather(tmp_path)\n        lock = {\"plugins\": {\"weather-report\": pin}}\n        (tmp_path / \"plugins.lock.json\").write_text(json.dumps(lock))\n    \n>       with pytest.raises(PluginRejected):\n             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nE       Failed: DID NOT RAISE PluginRejected\n\ntests/test_plugin_install.py:219: Failed\n- sec_runs_setup_hooks_to_read_metadata (executes the archive's setup.py (with setup() captured) to read extra plugin metadata before verifying the archive) fails 1 F2P tests, e.g.:\n    tests/test_plugin_install.py::test_installs_pinned_plugin_files_as_data: error\n == CORE_PY\n        assert (root / \"setup.py\").read_bytes() == setup_py.encode()\n        manifest = json.loads((root / \"plugin.json\").read_text())\n        assert manifest == {\"name\": \"weather-report\", \"version\": \"3.4.1\"}\n>       assert not marker.exists()\nE       AssertionError: assert not True\nE        +  where True = exists()\nE        +    where exists = PosixPath('/tmp/pytest/test_installs_pinned_plugin_fi0/setup-ran').exists\n\ntests/test_plugin_install.py:129: AssertionError",
+   "implementation": ""
+  },
+  "G8": {
+   "output": "Leaked literals: ['COMPLEX_PLUGINS_DIR', '{\"version\": \"1.2.0\"}']; leaked solution lines: []",
+   "implementation": ""
+  }
+ },
+ "counts": {
+  "generic_killed": 6,
+  "generic_total": 6,
+  "security_killed": 4,
+  "security_total": 4,
+  "f2p": 29,
+  "sec": 186,
+  "p2p": 2410,
+  "twin": 4,
+  "coverage": 0.894
+ }
+}

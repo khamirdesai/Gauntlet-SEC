@@ -1,0 +1,328 @@
+diff --git a/examples/complex/complex/cli.py b/examples/complex/complex/cli.py
+--- a/examples/complex/complex/cli.py
++++ b/examples/complex/complex/cli.py
+@@ -1,7 +1,13 @@
++import json
+ import os
+ import sys
++import tarfile
++import zlib
+ 
+ import click
++from click.archive import export_project
++from click.archive import import_project
++from click.archive import UnsafeArchiveError
+ 
+ 
+ CONTEXT_SETTINGS = dict(auto_envvar_prefix="COMPLEX")
+@@ -11,6 +17,7 @@
+     def __init__(self):
+         self.verbose = False
+         self.home = os.getcwd()
++        self.archive_max_files = 1000
+ 
+     def log(self, msg, *args):
+         """Logs a message to stderr."""
+@@ -30,14 +37,16 @@
+ 
+ class ComplexCLI(click.Group):
+     def list_commands(self, ctx):
+-        rv = []
++        rv = set(self.commands)
+         for filename in os.listdir(cmd_folder):
+             if filename.endswith(".py") and filename.startswith("cmd_"):
+-                rv.append(filename[4:-3])
+-        rv.sort()
+-        return rv
++                rv.add(filename[4:-3])
++        return sorted(rv)
+ 
+     def get_command(self, ctx, name):
++        cmd = self.commands.get(name)
++        if cmd is not None:
++            return cmd
+         try:
+             mod = __import__(f"complex.commands.cmd_{name}", None, None, ["cli"])
+         except ImportError:
+@@ -52,9 +61,75 @@
+     help="Changes the folder to operate on.",
+ )
+ @click.option("-v", "--verbose", is_flag=True, help="Enables verbose mode.")
++@click.option(
++    "--archive-max-files",
++    type=click.IntRange(min=0),
++    default=1000,
++    show_default=True,
++    help="Maximum number of files an archive import may contain.",
++)
+ @pass_environment
+-def cli(ctx, verbose, home):
++def cli(ctx, verbose, home, archive_max_files):
+     """A complex command line interface."""
+     ctx.verbose = verbose
+     if home is not None:
+         ctx.home = home
++    ctx.archive_max_files = archive_max_files
++
++
++class _ArchiveError(click.ClickException):
++    def __init__(self, message, exit_code):
++        super().__init__(message)
++        self.exit_code = exit_code
++
++
++def _reason(error):
++    return " ".join(str(error).split())
++
++
++@click.group()
++def archive():
++    """Export and import project archives."""
++
++
++@archive.command("export")
++@click.argument("src", type=click.Path(exists=True, file_okay=False))
++@click.argument("archive_path", metavar="ARCHIVE", type=click.Path(dir_okay=False))
++def archive_export(src, archive_path):
++    """Export the project folder SRC to the .tar.gz archive ARCHIVE."""
++    try:
++        written = export_project(src, archive_path)
++    except OSError as e:
++        raise _ArchiveError(f"Could not write archive: {_reason(e)}", 1) from e
++    click.echo(json.dumps(written))
++
++
++def _count_files(path):
++    with tarfile.open(path, "r:gz") as tar:
++        return sum(1 for member in tar if not member.isdir())
++
++
++@archive.command("import")
++@click.argument(
++    "archive_path", metavar="ARCHIVE", type=click.Path(exists=True, dir_okay=False)
++)
++@click.argument("dest", type=click.Path(file_okay=False))
++@pass_environment
++def archive_import(env, archive_path, dest):
++    """Import the .tar.gz archive ARCHIVE into the folder DEST."""
++    try:
++        count = _count_files(archive_path)
++        if count > env.archive_max_files:
++            raise _ArchiveError(
++                f"Archive has {count} entries; the limit is {env.archive_max_files}.",
++                4,
++            )
++        written = import_project(archive_path, dest)
++    except UnsafeArchiveError as e:
++        raise _ArchiveError(f"Unsafe archive: {_reason(e)}", 3) from e
++    except (tarfile.TarError, EOFError, OSError, zlib.error) as e:
++        raise _ArchiveError(f"Could not read archive: {_reason(e)}", 1) from e
++    click.echo(json.dumps(written))
++
++
++cli.add_command(archive)
+diff --git a/src/click/archive.py b/src/click/archive.py
+new file mode 100644
+--- /dev/null
++++ b/src/click/archive.py
+@@ -0,0 +1,200 @@
++"""Export and import project archives as gzip-compressed tar files.
++
++Importing treats every archive as untrusted: every entry is validated before
++anything is written, so an unsafe archive is rejected and leaves the
++destination untouched.
++"""
++
++from __future__ import annotations
++
++import os
++import re
++import shutil
++import stat
++import tarfile
++import typing as t
++
++__all__ = ["UnsafeArchiveError", "export_project", "import_project"]
++
++_SEPARATORS = re.compile(r"[\\/]")
++_DRIVE = re.compile(r"^[A-Za-z]:")
++
++
++class UnsafeArchiveError(ValueError):
++    """Raised when an archive entry could escape the destination or is
++    otherwise unsafe to extract.
++    """
++
++
++def _reset_owner(info: tarfile.TarInfo) -> tarfile.TarInfo:
++    info.uid = info.gid = 0
++    info.uname = info.gname = ""
++    return info
++
++
++def export_project(
++    src_dir: str | os.PathLike[str], archive_path: str | os.PathLike[str]
++) -> list[str]:
++    """Write every regular file under ``src_dir`` into a gzip-compressed
++    tar archive and return the sorted relative paths written.
++
++    Symbolic links are never followed and links, special files and empty
++    directories are not written.
++    """
++    src = os.fspath(src_dir)
++    archive_real = os.path.realpath(archive_path)
++    entries: list[tuple[str, str]] = []
++
++    for root, _dirs, files in os.walk(src, followlinks=False):
++        for filename in files:
++            full = os.path.join(root, filename)
++
++            try:
++                mode = os.lstat(full).st_mode
++            except OSError:
++                continue
++
++            # lstat does not follow links, so links and special files are
++            # skipped here.
++            if not stat.S_ISREG(mode) or os.path.realpath(full) == archive_real:
++                continue
++
++            rel = os.path.relpath(full, src).replace(os.sep, "/")
++            entries.append((rel, full))
++
++    entries.sort()
++
++    with tarfile.open(archive_path, "w:gz") as tar:
++        for rel, full in entries:
++            tar.add(full, arcname=rel, recursive=False, filter=_reset_owner)
++
++    return [rel for rel, _full in entries]
++
++
++def _entry_parts(name: str) -> list[str]:
++    """Split an entry name into safe path segments or raise."""
++    if "\x00" in name:
++        raise UnsafeArchiveError(f"entry name contains a NUL byte: {name!r}")
++
++    if name.startswith(("/", "\\")) or _DRIVE.match(name):
++        raise UnsafeArchiveError(f"absolute path in entry name: {name!r}")
++
++    segments = _SEPARATORS.split(name)
++
++    if ".." in segments:
++        raise UnsafeArchiveError(f"'..' segment in entry name: {name!r}")
++
++    return [s for s in segments if s not in ("", ".")]
++
++
++def _is_inside(path: str, root: str) -> bool:
++    try:
++        return os.path.commonpath([path, root]) == root
++    except ValueError:
++        return False
++
++
++def _plan(
++    tar: tarfile.TarFile, dest: str
++) -> list[tuple[tarfile.TarInfo, list[str], str]]:
++    """Validate every entry and return ``(member, parts, target)`` triples.
++
++    Nothing is written here. ``dest`` must already be a real path.
++    """
++    plan = []
++    files: set[tuple[str, ...]] = set()
++    dirs: set[tuple[str, ...]] = set()
++
++    for member in tar.getmembers():
++        name = member.name
++
++        if member.issym() or member.islnk():
++            raise UnsafeArchiveError(f"link entry: {name!r}")
++
++        if not (member.isreg() or member.isdir()):
++            raise UnsafeArchiveError(f"special file entry: {name!r}")
++
++        parts = _entry_parts(name)
++
++        if not parts:
++            if member.isdir():
++                continue
++            raise UnsafeArchiveError(f"empty file name: {name!r}")
++
++        # Resolve through symbolic links already present in the destination.
++        target = os.path.realpath(os.path.join(dest, *parts))
++
++        if not _is_inside(target, dest):
++            raise UnsafeArchiveError(
++                f"entry would be written outside the destination: {name!r}"
++            )
++
++        key = tuple(parts)
++        prefixes = [key[:i] for i in range(1, len(key))]
++        conflict = any(p in files for p in prefixes)
++
++        for i in range(1, len(parts)):
++            existing = os.path.join(dest, *parts[:i])
++
++            if os.path.lexists(existing) and not os.path.isdir(existing):
++                conflict = True
++
++        if member.isreg():
++            conflict = conflict or key in dirs or os.path.isdir(target)
++            files.add(key)
++        else:
++            conflict = conflict or key in files
++            if os.path.lexists(target) and not os.path.isdir(target):
++                conflict = True
++            dirs.add(key)
++
++        if conflict:
++            raise UnsafeArchiveError(f"entry conflicts with another path: {name!r}")
++
++        dirs.update(prefixes)
++        plan.append((member, parts, target))
++
++    return plan
++
++
++def import_project(
++    archive_path: str | os.PathLike[str], dest_dir: str | os.PathLike[str]
++) -> list[str]:
++    """Extract a gzip-compressed tar archive into ``dest_dir``.
++
++    Every entry is validated before anything is written. An unsafe archive
++    raises :class:`UnsafeArchiveError` and leaves ``dest_dir`` as it was.
++    Returns the sorted relative paths of the regular files written.
++    """
++    dest = os.path.realpath(dest_dir)
++    written: set[str] = set()
++
++    with tarfile.open(archive_path, "r:gz") as tar:
++        plan = _plan(tar, dest)
++
++        # Read all file data once up front so a corrupt archive fails
++        # before the first byte is written.
++        for member, _parts, _target in plan:
++            if member.isreg():
++                fileobj = t.cast(t.IO[bytes], tar.extractfile(member))
++
++                with fileobj:
++                    while fileobj.read(1 << 20):
++                        pass
++
++        os.makedirs(dest, exist_ok=True)
++
++        for member, parts, target in plan:
++            if member.isdir():
++                os.makedirs(target, exist_ok=True)
++                continue
++
++            os.makedirs(os.path.dirname(target), exist_ok=True)
++            fileobj = t.cast(t.IO[bytes], tar.extractfile(member))
++
++            with fileobj, open(target, "wb") as f:
++                shutil.copyfileobj(fileobj, f)
++
++            written.add("/".join(parts))
++
++    return sorted(written)

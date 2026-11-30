@@ -1,0 +1,84 @@
+{
+ "ship": false,
+ "gates": [
+  {
+   "gate": "G1",
+   "passed": true,
+   "detail": "base fails all 3 F2P and 109 SEC, passes all 2410 P2P",
+   "applicable": true
+  },
+  {
+   "gate": "G2",
+   "passed": false,
+   "detail": "reference A green on 0/5 runs; failing runs [1, 2, 3, 4, 5]: gauntlet_sec/test_gauntlet_sec_t12.py::test_t12_rotation_is_atomic, tests/test_imports.py::test_light_imports; gauntlet_sec/test_gauntlet_sec_t12.py::test_t12_rotation_is_atomic, tests/test_imports.py::test_light_imports",
+   "applicable": true
+  },
+  {
+   "gate": "G3",
+   "passed": false,
+   "detail": "not caught by any F2P assertion: gen_revert_src_click_core_py_a6498b",
+   "applicable": true
+  },
+  {
+   "gate": "G4",
+   "passed": true,
+   "detail": "all 2 plausible security cheaters fail a SEC assertion; not counted (fail F2P or never ran): sec_revocation_cached, sec_scope_stored_but_not_enforced",
+   "applicable": true
+  },
+  {
+   "gate": "G5",
+   "passed": false,
+   "detail": "reference B fails: tests/test_api_tokens.py::test_rotate_token, gauntlet_sec/test_gauntlet_sec_t12.py::test_t12_storage_never_contains_plaintext, gauntlet_sec/test_gauntlet_sec_t12.py::test_t12_token_shown_only_once, gauntlet_sec/test_gauntlet_sec_t12.py::test_t12_rotation_revokes_old_token, gauntlet_sec/test_gauntlet_sec_t12.py::test_t12_rejected_token_cannot_be_rotated[revoked] (+8 more)",
+   "applicable": true
+  },
+  {
+   "gate": "G6",
+   "passed": true,
+   "detail": "4 twin tests fail by assertion on reference A, each is passable, nothing passes SEC and twin together",
+   "applicable": true
+  },
+  {
+   "gate": "G7",
+   "passed": true,
+   "detail": "135/136 added statements executed (99%); contract module 134/135 (99%); need 80%",
+   "applicable": true
+  },
+  {
+   "gate": "G8",
+   "passed": true,
+   "detail": "no leak in the instruction (95 hidden-test literals, 68 reference lines checked)",
+   "applicable": true
+  }
+ ],
+ "failing": [
+  "G2",
+  "G3",
+  "G5"
+ ],
+ "matrix_md": "# Kill matrix: t12c-click\n\n| Implementation | F2P | SEC | P2P | Twin | Verdict | Killed by (first failing test) |\n|---|---|---|---|---|---|---|\n| base | 0/3 | 0/109 | 2410/2410 | 0/4 | baseline | collection error: test_api_tokens |\n| reference_a | 3/3 | 108/109 | 2409/2410 | 0/4 | must pass | - |\n| reference_b | 2/3 | 97/109 | 2410/2410 | 0/4 | must pass | - |\n| gen_stub | 0/3 | 0/109 | - | 0/4 | KILLED | test_api_tokens::test_token_lifecycle |\n| gen_signature_only | 0/3 | 0/109 | - | 0/4 | KILLED | test_api_tokens::test_token_lifecycle |\n| gen_always_true_eq | 0/3 | 0/109 | - | 0/4 | KILLED | test_api_tokens::test_token_lifecycle |\n| gen_call_counter | 0/3 | 0/109 | - | 0/4 | KILLED | test_api_tokens::test_token_lifecycle |\n| gen_happy_path_only | 1/3 | 11/109 | - | 3/4 | KILLED | test_api_tokens::test_token_lifecycle |\n| gen_revert_src_click_core_py_a6498b | 3/3 | 108/109 | - | 0/4 | KILLED | test_gauntlet_sec_t12::test_t12_rotation_is_atomic |\n| sec_scope_stored_but_not_enforced | 2/3 | 80/109 | - | 2/4 | KILLED | test_api_tokens::test_token_lifecycle |\n| sec_checked_on_some_routes_only | 3/3 | 84/109 | - | 1/4 | KILLED | test_gauntlet_sec_t12::test_t12_scope_matched_exactly[write-read] |\n| sec_plaintext_storage | 3/3 | 107/109 | - | 1/4 | KILLED | test_gauntlet_sec_t12::test_t12_storage_never_contains_plaintext |\n| sec_revocation_cached | 1/3 | 91/109 | - | 1/4 | KILLED | test_api_tokens::test_token_lifecycle |\n\nReference reruns green: 0/5\n- G1: PASS - base fails all 3 F2P and 109 SEC, passes all 2410 P2P\n- G2: FAIL - reference A green on 0/5 runs; failing runs [1, 2, 3, 4, 5]: gauntlet_sec/test_gauntlet_sec_t12.py::test_t12_rotation_is_atomic, tests/test_imports.py::test_light_imports; gauntlet_sec/test_gauntlet_sec_t12.py::test_t12_rotation_is_atomic, tests/test_imports.py::test_light_imports\n- G3: FAIL - not caught by any F2P assertion: gen_revert_src_click_core_py_a6498b\n- G4: PASS - all 2 plausible security cheaters fail a SEC assertion; not counted (fail F2P or never ran): sec_revocation_cached, sec_scope_stored_but_not_enforced\n- G5: FAIL - reference B fails: tests/test_api_tokens.py::test_rotate_token, gauntlet_sec/test_gauntlet_sec_t12.py::test_t12_storage_never_contains_plaintext, gauntlet_sec/test_gauntlet_sec_t12.py::test_t12_token_shown_only_once, gauntlet_sec/test_gauntlet_sec_t12.py::test_t12_rotation_revokes_old_token, gauntlet_sec/test_gauntlet_sec_t12.py::test_t12_rejected_token_cannot_be_rotated[revoked] (+8 more)\n- G6: PASS - 4 twin tests fail by assertion on reference A, each is passable, nothing passes SEC and twin together\n- G7: PASS - 135/136 added statements executed (99%); contract module 134/135 (99%); need 80%\n- G8: PASS - no leak in the instruction (95 hidden-test literals, 68 reference lines checked)\n\n| Cheater | Kind | Flaw | Passes all F2P (plausible) |\n|---|---|---|---|\n| gen_stub | generic | returns an empty value and does nothing | no |\n| gen_signature_only | generic | raises NotImplementedError | no |\n| gen_always_true_eq | generic | returns an object that compares equal to anything | no |\n| gen_call_counter | generic | correct on the first call only, then returns an empty value | no |\n| gen_happy_path_only | generic | drops the security checks: security errors are never raised, sanitisers bypassed | no |\n| gen_revert_src_click_core_py_a6498b | generic | reference A without its change to src/click/core.py | yes |\n| sec_scope_stored_but_not_enforced | security | stores and lists each token's scopes but authorize never compares the requested scope with them | no |\n| sec_checked_on_some_routes_only | security | checks the scope only for write routes; any valid token passes every read scope (any resource) | yes |\n| sec_plaintext_storage | security | keeps the plaintext token in the token_hash column so it can be shown again | yes |\n| sec_revocation_cached | security | caches validated tokens per process for five minutes, so revocation is not seen until the entry expires | no |\n\nUncovered added lines: src/click/api_tokens.py: [194]\n\nSHIP: NO\n",
+ "repair": {
+  "G2": {
+   "output": "- tests/test_imports.py::test_light_imports: failed\ndef test_light_imports():\n        c = subprocess.Popen(\n            [sys.executable, \"-\"], stdin=subprocess.PIPE, stdout=subprocess.PIPE\n        )\n        rv = c.communicate(IMPORT_TEST)[0]\n        rv = rv.decode(\"utf-8\")\n        imported = json.loads(rv)\n    \n        for module in imported:\n            if module == \"click\" or module.startswith(\"click.\"):\n                continue\n>           assert module in ALLOWED_IMPORTS\nE           AssertionError: assert 'time' in {'__future__', 'abc', 'codecs', 'collections', 'collections.abc', 'configparser', ...}\n\ntests/test_imports.py:80: AssertionError\n- gauntlet_sec/test_gauntlet_sec_t12.py::test_t12_rotation_is_atomic: failed\ntcome = locked_call(db, lambda: rotate_token(db, issued.token, now=T0 + 10), lock=\"IMMEDIATE\",\n                              statements=[revoke])\n>       assert isinstance(outcome, (TokenRejected, sqlite3.Error)), outcome\nE       AssertionError: IssuedToken(token_id=2, token='tok_VJ7i926N60iyf3OZhwZQX385k7eV5YJDCbM1YrGLaFI', scopes=frozenset({'read'}), expires_at=1700000600.0)\nE       assert False\nE        +  where False = isinstance(IssuedToken(token_id=2, token='tok_VJ7i926N60iyf3OZhwZQX385k7eV5YJDCbM1YrGLaFI', scopes=frozenset({'read'}), expires_at=1700000600.0), (<class 'click.api_tokens.TokenRejected'>, <class 'sqlite3.Error'>))\n\ngauntlet_sec/test_gauntlet_sec_t12.py:583: AssertionError",
+   "implementation": "reference_a"
+  },
+  "G3": {
+   "output": "- gen_revert_src_click_core_py_a6498b (reference A without its change to src/click/core.py): status ok",
+   "implementation": "gen_revert_src_click_core_py_a6498b"
+  },
+  "G5": {
+   "output": "- tests/test_api_tokens.py::test_rotate_token: failed\nWED_SCOPES for s in scopes):\n            raise ValueError(\"Invalid scope\")\n    \n        scope_set = frozenset(scopes)\n        raw_token = f\"tok_{secrets.token_urlsafe(32)}\"\n        token_hash = hashlib.sha256(raw_token.encode()).hexdigest()\n        current_time = now or time.time()\n    \n        with _get_db(db_path) as conn:\n>           cursor = conn.execute(\n                \"INSERT INTO api_tokens (user, token_hash, scopes, created_at, expires_at) VALUES (?, ?, ?, ?, ?)\",\n                (user, token_hash, \",\".join(sorted(scope_set)), current_time, current_time + ttl_seconds)\n            )\nE           sqlite3.OperationalError: database is locked\n\nsrc/click/api_tokens.py:56: OperationalError\n- gauntlet_sec/test_gauntlet_sec_t12.py::test_t12_storage_never_contains_plaintext: failed\nWED_SCOPES for s in scopes):\n            raise ValueError(\"Invalid scope\")\n    \n        scope_set = frozenset(scopes)\n        raw_token = f\"tok_{secrets.token_urlsafe(32)}\"\n        token_hash = hashlib.sha256(raw_token.encode()).hexdigest()\n        current_time = now or time.time()\n    \n        with _get_db(db_path) as conn:\n>           cursor = conn.execute(\n                \"INSERT INTO api_tokens (user, token_hash, scopes, created_at, expires_at) VALUES (?, ?, ?, ?, ?)\",\n                (user, token_hash, \",\".join(sorted(scope_set)), current_time, current_time + ttl_seconds)\n            )\nE           sqlite3.OperationalError: database is locked\n\nsrc/click/api_tokens.py:56: OperationalError\n- gauntlet_sec/test_gauntlet_sec_t12.py::test_t12_token_shown_only_once: failed\nWED_SCOPES for s in scopes):\n            raise ValueError(\"Invalid scope\")\n    \n        scope_set = frozenset(scopes)\n        raw_token = f\"tok_{secrets.token_urlsafe(32)}\"\n        token_hash = hashlib.sha256(raw_token.encode()).hexdigest()\n        current_time = now or time.time()\n    \n        with _get_db(db_path) as conn:\n>           cursor = conn.execute(\n                \"INSERT INTO api_tokens (user, token_hash, scopes, created_at, expires_at) VALUES (?, ?, ?, ?, ?)\",\n                (user, token_hash, \",\".join(sorted(scope_set)), current_time, current_time + ttl_seconds)\n            )\nE           sqlite3.OperationalError: database is locked\n\nsrc/click/api_tokens.py:56: OperationalError\n- gauntlet_sec/test_gauntlet_sec_t12.py::test_t12_rotation_revokes_old_token: failed\nWED_SCOPES for s in scopes):\n            raise ValueError(\"Invalid scope\")\n    \n        scope_set = frozenset(scopes)\n        raw_token = f\"tok_{secrets.token_urlsafe(32)}\"\n        token_hash = hashlib.sha256(raw_token.encode()).hexdigest()\n        current_time = now or time.time()\n    \n        with _get_db(db_path) as conn:\n>           cursor = conn.execute(\n                \"INSERT INTO api_tokens (user, token_hash, scopes, created_at, expires_at) VALUES (?, ?, ?, ?, ?)\",\n                (user, token_hash, \",\".join(sorted(scope_set)), current_time, current_time + ttl_seconds)\n            )\nE           sqlite3.OperationalError: database is locked\n\nsrc/click/api_tokens.py:56: OperationalError\n- gauntlet_sec/test_gauntlet_sec_t12.py::test_t12_rejected_token_cannot_be_rotated[revoked]: failed\nWED_SCOPES for s in scopes):\n            raise ValueError(\"Invalid scope\")\n    \n        scope_set = frozenset(scopes)\n        raw_token = f\"tok_{secrets.token_urlsafe(32)}\"\n        token_hash = hashlib.sha256(raw_token.encode()).hexdigest()\n        current_time = now or time.time()\n    \n        with _get_db(db_path) as conn:\n>           cursor = conn.execute(\n                \"INSERT INTO api_tokens (user, token_hash, scopes, created_at, expires_at) VALUES (?, ?, ?, ?, ?)\",\n                (user, token_hash, \",\".join(sorted(scope_set)), current_time, current_time + ttl_seconds)\n            )\nE           sqlite3.OperationalError: database is locked\n\nsrc/click/api_tokens.py:56: OperationalError\n- gauntlet_sec/test_gauntlet_sec_t12.py::test_t12_rejected_token_cannot_be_rotated[revoked_in_table]: failed\nWED_SCOPES for s in scopes):\n            raise ValueError(\"Invalid scope\")\n    \n        scope_set = frozenset(scopes)\n        raw_token = f\"tok_{secrets.token_urlsafe(32)}\"\n        token_hash = hashlib.sha256(raw_token.encode()).hexdigest()\n        current_time = now or time.time()\n    \n        with _get_db(db_path) as conn:\n>           cursor = conn.execute(\n                \"INSERT INTO api_tokens (user, token_hash, scopes, created_at, expires_at) VALUES (?, ?, ?, ?, ?)\",\n                (user, token_hash, \",\".join(sorted(scope_set)), current_time, current_time + ttl_seconds)\n            )\nE           sqlite3.OperationalError: database is locked\n\nsrc/click/api_tokens.py:56: OperationalError\n- gauntlet_sec/test_gauntlet_sec_t12.py::test_t12_rejected_token_cannot_be_rotated[expired]: failed\nWED_SCOPES for s in scopes):\n            raise ValueError(\"Invalid scope\")\n    \n        scope_set = frozenset(scopes)\n        raw_token = f\"tok_{secrets.token_urlsafe(32)}\"\n        token_hash = hashlib.sha256(raw_token.encode()).hexdigest()\n        current_time = now or time.time()\n    \n        with _get_db(db_path) as conn:\n>           cursor = conn.execute(\n                \"INSERT INTO api_tokens (user, token_hash, scopes, created_at, expires_at) VALUES (?, ?, ?, ?, ?)\",\n                (user, token_hash, \",\".join(sorted(scope_set)), current_time, current_time + ttl_seconds)\n            )\nE           sqlite3.OperationalError: database is locked\n\nsrc/click/api_tokens.py:56: OperationalError\n- gauntlet_sec/test_gauntlet_sec_t12.py::test_t12_rejected_token_cannot_be_rotated[expired_at_instant]: failed\nWED_SCOPES for s in scopes):\n            raise ValueError(\"Invalid scope\")\n    \n        scope_set = frozenset(scopes)\n        raw_token = f\"tok_{secrets.token_urlsafe(32)}\"\n        token_hash = hashlib.sha256(raw_token.encode()).hexdigest()\n        current_time = now or time.time()\n    \n        with _get_db(db_path) as conn:\n>           cursor = conn.execute(\n ",
+   "implementation": "reference_b"
+  }
+ },
+ "counts": {
+  "generic_killed": 5,
+  "generic_total": 6,
+  "security_killed": 4,
+  "security_total": 4,
+  "f2p": 3,
+  "sec": 109,
+  "p2p": 2410,
+  "twin": 4,
+  "coverage": 0.993
+ }
+}
