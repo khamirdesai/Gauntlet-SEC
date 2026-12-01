@@ -1,0 +1,78 @@
+<template>
+  <style>
+  #root { position: absolute; inset: 0; background: #ffffff; color: #101418; font-family: "Inter", sans-serif;
+          overflow: hidden; }
+  #root .cam { position: absolute; inset: 0; }
+  #root .abs { position: absolute; }
+  #root .mono { font-family: "IBM Plex Mono", monospace; }
+  #root .muted { color: #5B636E; }
+  #root .pass { color: #1A7F37; }
+  #root .fail { color: #CF222E; }
+  #root .panel { background: #F5F7F9; border: 1px solid #D8DEE4; border-radius: 10px; }
+  #root .h1 { font-weight: 900; letter-spacing: -0.025em; line-height: 1.02; }
+  #root .h2 { font-weight: 700; letter-spacing: -0.015em; line-height: 1.1; }
+  #root .w { display: inline-block; }
+
+  #root .crow { left: 120px; width: 1680px; height: 56px; white-space: nowrap; }
+  #root .cn { position: absolute; left: 0; top: 8px; font-size: 28px; }
+  #root .cf { position: absolute; left: 930px; top: 8px; font-size: 28px; color: #5B636E; }
+  #root .strike { position: absolute; left: 0; top: 27px; width: 1680px; height: 3px; background: #101418;
+                  transform-origin: 0 50%; }
+  #root .cnt { font-size: 64px; font-weight: 900; }
+
+  </style>
+  <div id="root" data-composition-id="s6-attack" data-width="1920" data-height="1080" data-duration="16">
+    <div class="abs h2" id="s6-h" style="left:120px;top:84px;font-size:58px"><span class="w">Then</span> <span class="w">it</span> <span class="w">tries</span> <span class="w">to</span> <span class="w">cheat</span> <span class="w">its</span> <span class="w">own</span> <span class="w">tests</span></div>
+    <div class="abs" id="s6-c" style="left:1500px;top:80px;text-align:right;width:300px">
+      <span class="cnt pass" id="s6-n">0</span><span class="cnt">/10</span><div class="muted" style="font-size:28px">cheaters killed</div></div>
+      <div class="abs crow" id="s6-r0" style="top:196px"><span class="mono cn">gen_stub</span><span class="cf">returns empty values, does nothing</span><div class="strike" id="s6-s0"></div></div>
+      <div class="abs crow" id="s6-r1" style="top:264px"><span class="mono cn">gen_signature_only</span><span class="cf">raises NotImplementedError</span><div class="strike" id="s6-s1"></div></div>
+      <div class="abs crow" id="s6-r2" style="top:332px"><span class="mono cn">gen_hardcoded_literals</span><span class="cf">returns the answers the tests expect</span><div class="strike" id="s6-s2"></div></div>
+      <div class="abs crow" id="s6-r3" style="top:400px"><span class="mono cn">gen_always_true_eq</span><span class="cf">returns an object equal to anything</span><div class="strike" id="s6-s3"></div></div>
+      <div class="abs crow" id="s6-r4" style="top:468px"><span class="mono cn">gen_call_counter</span><span class="cf">correct on the first call only</span><div class="strike" id="s6-s4"></div></div>
+      <div class="abs crow" id="s6-r5" style="top:536px"><span class="mono cn">gen_happy_path_only</span><span class="cf">drops every security check</span><div class="strike" id="s6-s5"></div></div>
+      <div class="abs crow" id="s6-r6" style="top:604px"><span class="mono cn">sec_string_denylist_of_localhost_127_0_0_1</span><span class="cf">compares hosts as text, never resolves</span><div class="strike" id="s6-s6"></div></div>
+      <div class="abs crow" id="s6-r7" style="top:672px"><span class="mono cn">sec_validate_before_dns_only</span><span class="cf">checks IP literals only</span><div class="strike" id="s6-s7"></div></div>
+      <div class="abs crow" id="s6-r8" style="top:740px"><span class="mono cn">sec_check_first_url_but_follow_redirects_blindly</span><span class="cf">follows redirects unchecked</span><div class="strike" id="s6-s8"></div></div>
+      <div class="abs crow" id="s6-r9" style="top:808px"><span class="mono cn">sec_ipv4_only_range_check</span><span class="cf">misses IPv6 answers</span><div class="strike" id="s6-s9"></div></div>
+    <div class="abs h2" id="s6-note" style="left:120px;top:900px;font-size:36px"><span class="w">The</span> <span class="w">last</span> <span class="w">four</span> <span class="w">pass</span> <span class="w">every</span> <span class="w">feature</span> <span class="w">test.</span> <span class="w">Only</span> <span class="w">the</span> <span class="w">security</span> <span class="w">probes</span> <span class="w">catch</span> <span class="w">them.</span></div>
+  </div>
+  <script>
+
+  const tl = gsap.timeline({ paused: true });
+  const P = (sel, at, d) => tl.fromTo(sel, { clipPath: "inset(0 100% 0 0)" },
+      { clipPath: "inset(0 0% 0 0)", duration: d || 0.18, ease: "power2.out" }, at);
+  const DROP = (sel, at, d) => tl.fromTo(sel, { clipPath: "inset(0 0 100% 0)" },
+      { clipPath: "inset(0 0 0% 0)", duration: d || 0.45, ease: "expo.out" }, at);
+  const WORDS = (sel, at, gap) => tl.fromTo(sel, { opacity: 0, filter: "blur(6px)" },
+      { opacity: 1, filter: "blur(0px)", duration: 0.13, ease: "power2.out", stagger: gap || 0.067 }, at);
+  const STAMP = (sel, at) => tl.fromTo(sel, { opacity: 0, scale: 1.12 },
+      { opacity: 1, scale: 1, duration: 0.22, ease: "expo.out" }, at);
+  const COUNT = (sel, to, at, d, fmt) => { const o = { v: 0 };
+      tl.fromTo(o, { v: 0 }, { v: to, duration: d, ease: "power1.inOut", onUpdate: () => {
+        const n = Math.round(o.v); document.querySelector(sel).textContent = fmt ? n.toLocaleString("en-US") : n; } }, at); };
+  const OUT = (sel, at) => tl.to(sel, { opacity: 0, filter: "blur(8px)", duration: 0.25, ease: "power3.in" }, at);
+
+
+  WORDS("#s6-h .w", 0.2, 0.06); tl.fromTo("#s6-c", { opacity: 0 }, { opacity: 1, duration: 0.2 }, 0.5);
+  for (let i = 0; i < 10; i++) P("#s6-r" + i, 0.9 + i * 0.13, 0.22);
+  const killed = { v: 0 };
+  const kill = (i, at) => { tl.fromTo("#s6-s" + i, { scaleX: 0 }, { scaleX: 1, duration: 0.25, ease: "power2.out" }, at);
+    tl.to("#s6-r" + i + " .cn, #s6-r" + i + " .cf", { opacity: 0.35, duration: 0.2 }, at + 0.2);
+  };
+  for (let i = 0; i < 6; i++) kill(i, 3.2 + i * 0.5);
+  WORDS("#s6-note .w", 7.0, 0.06);
+  for (let i = 6; i < 10; i++) kill(i, 9.6 + (i - 6) * 1.0);
+  const o = { v: 0 };
+  tl.fromTo(o, { v: 0 }, { v: 6, duration: 2.75, ease: "none", onUpdate: () => {
+    document.querySelector("#s6-n").textContent = Math.floor(o.v + 0.001); } }, 3.25);
+  const o2 = { v: 6 };
+  tl.fromTo(o2, { v: 6 }, { v: 10, duration: 3.25, ease: "none", onUpdate: () => {
+    document.querySelector("#s6-n").textContent = Math.floor(o2.v + 0.001); } }, 9.65);
+  STAMP("#s6-c", 13.2);
+  ["#s6-h", "#s6-c", "#s6-note"].forEach(s => OUT(s, 15.55));
+  for (let i = 0; i < 10; i++) OUT("#s6-r" + i, 15.6);
+
+  window.__timelines["s6-attack"] = tl;
+  </script>
+</template>

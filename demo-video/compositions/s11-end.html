@@ -1,0 +1,46 @@
+<template>
+  <style>
+  #root { position: absolute; inset: 0; background: #ffffff; color: #101418; font-family: "Inter", sans-serif;
+          overflow: hidden; }
+  #root .cam { position: absolute; inset: 0; }
+  #root .abs { position: absolute; }
+  #root .mono { font-family: "IBM Plex Mono", monospace; }
+  #root .muted { color: #5B636E; }
+  #root .pass { color: #1A7F37; }
+  #root .fail { color: #CF222E; }
+  #root .panel { background: #F5F7F9; border: 1px solid #D8DEE4; border-radius: 10px; }
+  #root .h1 { font-weight: 900; letter-spacing: -0.025em; line-height: 1.02; }
+  #root .h2 { font-weight: 700; letter-spacing: -0.015em; line-height: 1.1; }
+  #root .w { display: inline-block; }
+
+  </style>
+  <div id="root" data-composition-id="s11-end" data-width="1920" data-height="1080" data-duration="10">
+    <div class="abs h1" id="s11-a" style="left:120px;top:330px;font-size:120px"><span class="w">Working</span> <span class="w">code</span> <span class="w">isn't</span> <span class="w">safe</span> <span class="w">code.</span></div>
+    <div class="abs h1" id="s11-b" style="left:120px;top:480px;font-size:120px"><span class="w">Now</span> <span class="w">the</span> <span class="w">benchmark</span> <span class="w">knows.</span></div>
+    <div class="abs h1" id="s11-name" style="left:120px;top:390px;font-size:168px">Gauntlet-SEC</div>
+    <div class="abs muted" id="s11-sub" style="left:126px;top:600px;font-size:40px">Innodata AI Hackathon 2026 · Track 1 · pallets/click 8.5.1</div>
+  </div>
+  <script>
+
+  const tl = gsap.timeline({ paused: true });
+  const P = (sel, at, d) => tl.fromTo(sel, { clipPath: "inset(0 100% 0 0)" },
+      { clipPath: "inset(0 0% 0 0)", duration: d || 0.18, ease: "power2.out" }, at);
+  const DROP = (sel, at, d) => tl.fromTo(sel, { clipPath: "inset(0 0 100% 0)" },
+      { clipPath: "inset(0 0 0% 0)", duration: d || 0.45, ease: "expo.out" }, at);
+  const WORDS = (sel, at, gap) => tl.fromTo(sel, { opacity: 0, filter: "blur(6px)" },
+      { opacity: 1, filter: "blur(0px)", duration: 0.13, ease: "power2.out", stagger: gap || 0.067 }, at);
+  const STAMP = (sel, at) => tl.fromTo(sel, { opacity: 0, scale: 1.12 },
+      { opacity: 1, scale: 1, duration: 0.22, ease: "expo.out" }, at);
+  const COUNT = (sel, to, at, d, fmt) => { const o = { v: 0 };
+      tl.fromTo(o, { v: 0 }, { v: to, duration: d, ease: "power1.inOut", onUpdate: () => {
+        const n = Math.round(o.v); document.querySelector(sel).textContent = fmt ? n.toLocaleString("en-US") : n; } }, at); };
+  const OUT = (sel, at) => tl.to(sel, { opacity: 0, filter: "blur(8px)", duration: 0.25, ease: "power3.in" }, at);
+
+
+  WORDS("#s11-a .w", 0.3, 0.09); WORDS("#s11-b .w", 2.2, 0.09);
+  OUT("#s11-a", 5.0); OUT("#s11-b", 5.05);
+  STAMP("#s11-name", 5.6); P("#s11-sub", 6.3, 0.5);
+
+  window.__timelines["s11-end"] = tl;
+  </script>
+</template>

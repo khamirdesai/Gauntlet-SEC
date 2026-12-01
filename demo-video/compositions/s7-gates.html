@@ -1,0 +1,64 @@
+<template>
+  <style>
+  #root { position: absolute; inset: 0; background: #ffffff; color: #101418; font-family: "Inter", sans-serif;
+          overflow: hidden; }
+  #root .cam { position: absolute; inset: 0; }
+  #root .abs { position: absolute; }
+  #root .mono { font-family: "IBM Plex Mono", monospace; }
+  #root .muted { color: #5B636E; }
+  #root .pass { color: #1A7F37; }
+  #root .fail { color: #CF222E; }
+  #root .panel { background: #F5F7F9; border: 1px solid #D8DEE4; border-radius: 10px; }
+  #root .h1 { font-weight: 900; letter-spacing: -0.025em; line-height: 1.02; }
+  #root .h2 { font-weight: 700; letter-spacing: -0.015em; line-height: 1.1; }
+  #root .w { display: inline-block; }
+
+  #root .grow { left: 120px; width: 1580px; height: 70px; white-space: nowrap; }
+  #root .gid { position: absolute; left: 0; top: 6px; font-size: 40px; font-weight: 900; }
+  #root .gd { position: absolute; left: 110px; top: 12px; font-size: 32px; }
+  #root .gtick { font-size: 44px; font-weight: 900; }
+
+  </style>
+  <div id="root" data-composition-id="s7-gates" data-width="1920" data-height="1080" data-duration="8">
+    <div class="abs h2" id="s7-h" style="left:120px;top:96px;font-size:64px"><span class="w">Only</span> <span class="w">then</span> <span class="w">does</span> <span class="w">a</span> <span class="w">task</span> <span class="w">ship</span></div>
+      <div class="abs grow" id="s7-g0" style="top:214px"><b class="gid">G1</b><span class="gd">base fails all 15 feature + 102 security tests, passes all 2,410 regression tests</span></div>
+      <div class="abs gtick pass" id="s7-k0" style="left:1740px;top:214px">✓</div>
+      <div class="abs grow" id="s7-g1" style="top:300px"><b class="gid">G2</b><span class="gd">reference passes everything on 5 of 5 reruns</span></div>
+      <div class="abs gtick pass" id="s7-k1" style="left:1740px;top:300px">✓</div>
+      <div class="abs grow" id="s7-g2" style="top:386px"><b class="gid">G3</b><span class="gd">every generic cheater and mutant fails a feature test</span></div>
+      <div class="abs gtick pass" id="s7-k2" style="left:1740px;top:386px">✓</div>
+      <div class="abs grow" id="s7-g3" style="top:472px"><b class="gid">G4</b><span class="gd">every working-but-insecure cheater fails a security probe</span></div>
+      <div class="abs gtick pass" id="s7-k3" style="left:1740px;top:472px">✓</div>
+      <div class="abs grow" id="s7-g4" style="top:558px"><b class="gid">G5</b><span class="gd">an independent second reference passes everything</span></div>
+      <div class="abs gtick pass" id="s7-k4" style="left:1740px;top:558px">✓</div>
+      <div class="abs grow" id="s7-g5" style="top:644px"><b class="gid">G6</b><span class="gd">the impossible twin fails on the reference</span></div>
+      <div class="abs gtick pass" id="s7-k5" style="left:1740px;top:644px">✓</div>
+      <div class="abs grow" id="s7-g6" style="top:730px"><b class="gid">G7</b><span class="gd">tests execute 89% of the added code (needs 80%)</span></div>
+      <div class="abs gtick pass" id="s7-k6" style="left:1740px;top:730px">✓</div>
+      <div class="abs grow" id="s7-g7" style="top:816px"><b class="gid">G8</b><span class="gd">no test answer leaks into the instruction</span></div>
+      <div class="abs gtick pass" id="s7-k7" style="left:1740px;top:816px">✓</div>
+  </div>
+  <script>
+
+  const tl = gsap.timeline({ paused: true });
+  const P = (sel, at, d) => tl.fromTo(sel, { clipPath: "inset(0 100% 0 0)" },
+      { clipPath: "inset(0 0% 0 0)", duration: d || 0.18, ease: "power2.out" }, at);
+  const DROP = (sel, at, d) => tl.fromTo(sel, { clipPath: "inset(0 0 100% 0)" },
+      { clipPath: "inset(0 0 0% 0)", duration: d || 0.45, ease: "expo.out" }, at);
+  const WORDS = (sel, at, gap) => tl.fromTo(sel, { opacity: 0, filter: "blur(6px)" },
+      { opacity: 1, filter: "blur(0px)", duration: 0.13, ease: "power2.out", stagger: gap || 0.067 }, at);
+  const STAMP = (sel, at) => tl.fromTo(sel, { opacity: 0, scale: 1.12 },
+      { opacity: 1, scale: 1, duration: 0.22, ease: "expo.out" }, at);
+  const COUNT = (sel, to, at, d, fmt) => { const o = { v: 0 };
+      tl.fromTo(o, { v: 0 }, { v: to, duration: d, ease: "power1.inOut", onUpdate: () => {
+        const n = Math.round(o.v); document.querySelector(sel).textContent = fmt ? n.toLocaleString("en-US") : n; } }, at); };
+  const OUT = (sel, at) => tl.to(sel, { opacity: 0, filter: "blur(8px)", duration: 0.25, ease: "power3.in" }, at);
+
+
+  STAMP("#s7-h", 0.15);
+  for (let i = 0; i < 8; i++) { P("#s7-g" + i, 0.7 + i * 0.55, 0.3); STAMP("#s7-k" + i, 0.95 + i * 0.55); }
+  OUT("#s7-h", 7.55); for (let i = 0; i < 8; i++) { OUT("#s7-g" + i, 7.6); OUT("#s7-k" + i, 7.6); }
+
+  window.__timelines["s7-gates"] = tl;
+  </script>
+</template>

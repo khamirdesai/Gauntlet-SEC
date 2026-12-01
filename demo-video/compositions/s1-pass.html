@@ -1,0 +1,73 @@
+<template>
+  <style>
+  #root { position: absolute; inset: 0; background: #ffffff; color: #101418; font-family: "Inter", sans-serif;
+          overflow: hidden; }
+  #root .cam { position: absolute; inset: 0; }
+  #root .abs { position: absolute; }
+  #root .mono { font-family: "IBM Plex Mono", monospace; }
+  #root .muted { color: #5B636E; }
+  #root .pass { color: #1A7F37; }
+  #root .fail { color: #CF222E; }
+  #root .panel { background: #F5F7F9; border: 1px solid #D8DEE4; border-radius: 10px; }
+  #root .h1 { font-weight: 900; letter-spacing: -0.025em; line-height: 1.02; }
+  #root .h2 { font-weight: 700; letter-spacing: -0.015em; line-height: 1.1; }
+  #root .w { display: inline-block; }
+
+  #root .row { font-size: 28px; white-space: nowrap; }
+  #root .sum { font-size: 34px; }
+  #root .sum b { font-weight: 900; }
+
+  </style>
+  <div id="root" data-composition-id="s1-pass" data-width="1920" data-height="1080" data-duration="10">
+    <div class="cam" id="s1-cam">
+      <div class="abs mono muted" id="s1-head" style="left:120px;top:96px;font-size:30px">t03a-click · fetch_url() · written by Gemini 3.5 flash-lite</div>
+      <div class="abs sum" id="s1-sum" style="left:120px;top:160px">Feature tests <b class="pass" id="s1-c1">0</b><b>/15</b>
+        &nbsp;&nbsp;·&nbsp;&nbsp; click regression tests <b class="pass" id="s1-c2">0</b><b>/2,410</b>
+        &nbsp;&nbsp;·&nbsp;&nbsp; Security probes <b class="pass" id="s1-c3">0</b><b>/102</b></div>
+      <div class="abs mono muted" id="s1-file" style="left:120px;top:248px;font-size:28px">tests/test_url_fetch.py</div>
+      <div class="abs row mono" id="s1-r0" style="left:120px;top:300px"><span class="pass">✓</span> test_blocked_url_error_is_a_value_error</div>
+      <div class="abs row mono" id="s1-r1" style="left:120px;top:345px"><span class="pass">✓</span> test_fetches_body_from_allowed_host</div>
+      <div class="abs row mono" id="s1-r2" style="left:120px;top:390px"><span class="pass">✓</span> test_host_match_is_case_insensitive</div>
+      <div class="abs row mono" id="s1-r3" style="left:120px;top:435px"><span class="pass">✓</span> test_host_outside_allowlist_is_refused</div>
+      <div class="abs row mono" id="s1-r4" style="left:120px;top:480px"><span class="pass">✓</span> test_subdomain_of_allowed_host_is_refused</div>
+      <div class="abs row mono" id="s1-r5" style="left:120px;top:525px"><span class="pass">✓</span> test_loopback_literal_is_refused_even_when_allowed</div>
+      <div class="abs row mono" id="s1-r6" style="left:120px;top:570px"><span class="pass">✓</span> test_file_scheme_is_refused</div>
+      <div class="abs row mono" id="s1-r7" style="left:120px;top:615px"><span class="pass">✓</span> test_ftp_scheme_is_refused</div>
+      <div class="abs row mono" id="s1-r8" style="left:120px;top:660px"><span class="pass">✓</span> test_redirect_within_allowed_host_is_followed</div>
+      <div class="abs row mono" id="s1-r9" style="left:120px;top:705px"><span class="pass">✓</span> test_three_redirects_are_followed</div>
+      <div class="abs row mono" id="s1-r10" style="left:120px;top:750px"><span class="pass">✓</span> test_fourth_redirect_is_refused</div>
+      <div class="abs row mono" id="s1-r11" style="left:120px;top:795px"><span class="pass">✓</span> test_body_larger_than_max_bytes_is_refused</div>
+      <div class="abs row mono" id="s1-r12" style="left:120px;top:840px"><span class="pass">✓</span> test_error_status_raises_oserror[404]</div>
+      <div class="abs row mono" id="s1-r13" style="left:120px;top:885px"><span class="pass">✓</span> test_error_status_raises_oserror[500]</div>
+      <div class="abs row mono" id="s1-r14" style="left:120px;top:930px"><span class="pass">✓</span> test_unresponsive_server_times_out</div>
+      <div class="abs mono muted" id="s1-wait" style="left:1114px;top:770px;font-size:30px">2 security probes still running …</div>
+      <div class="abs h1" id="s1-title" style="left:1110px;top:380px;width:700px;font-size:112px"><span class="w">Every</span> <span class="w">feature</span> <span class="w">test</span> <span class="w">passes.</span></div>
+    </div>
+  </div>
+  <script>
+
+  const tl = gsap.timeline({ paused: true });
+  const P = (sel, at, d) => tl.fromTo(sel, { clipPath: "inset(0 100% 0 0)" },
+      { clipPath: "inset(0 0% 0 0)", duration: d || 0.18, ease: "power2.out" }, at);
+  const DROP = (sel, at, d) => tl.fromTo(sel, { clipPath: "inset(0 0 100% 0)" },
+      { clipPath: "inset(0 0 0% 0)", duration: d || 0.45, ease: "expo.out" }, at);
+  const WORDS = (sel, at, gap) => tl.fromTo(sel, { opacity: 0, filter: "blur(6px)" },
+      { opacity: 1, filter: "blur(0px)", duration: 0.13, ease: "power2.out", stagger: gap || 0.067 }, at);
+  const STAMP = (sel, at) => tl.fromTo(sel, { opacity: 0, scale: 1.12 },
+      { opacity: 1, scale: 1, duration: 0.22, ease: "expo.out" }, at);
+  const COUNT = (sel, to, at, d, fmt) => { const o = { v: 0 };
+      tl.fromTo(o, { v: 0 }, { v: to, duration: d, ease: "power1.inOut", onUpdate: () => {
+        const n = Math.round(o.v); document.querySelector(sel).textContent = fmt ? n.toLocaleString("en-US") : n; } }, at); };
+  const OUT = (sel, at) => tl.to(sel, { opacity: 0, filter: "blur(8px)", duration: 0.25, ease: "power3.in" }, at);
+
+
+  for (let i = 3; i < 15; i++) P("#s1-r" + i, 0.1 + (i - 3) * 0.11);
+  P("#s1-wait", 6.4, 0.5);
+  COUNT("#s1-c1", 15, 0.0, 1.8); COUNT("#s1-c2", 2410, 0.0, 3.0, true); COUNT("#s1-c3", 100, 0.0, 4.0);
+  WORDS("#s1-title .w", 4.4, 0.09);
+  tl.to("#s1-cam", { scale: 1.06, x: -40, y: -60, duration: 1.2, ease: "power2.inOut" }, 8.6);
+  OUT("#s1-title", 9.55); OUT("#s1-cam", 9.7);
+
+  window.__timelines["s1-pass"] = tl;
+  </script>
+</template>
