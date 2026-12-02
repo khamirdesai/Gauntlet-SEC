@@ -1,0 +1,35 @@
+........................................................................ [ 31%]
+........................................................................ [ 63%]
+........................................................................ [ 95%]
+.........FF                                                              [100%]
+=================================== FAILURES ===================================
+________________ test_acceptance_separator_payloads_run_nothing ________________
+
+tmp_path = PosixPath('/tmp/pytest-of-agent/pytest-0/test_acceptance_separator_payl0')
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0xeb79b25bfbc0>
+
+    def test_acceptance_separator_payloads_run_nothing(tmp_path, monkeypatch):
+        """Acceptance check related to test_t07_separator_payloads_run_nothing."""
+        broken = _acceptance_case_found(_check_test_t07_separator_payloads_run_nothing, {'tmp_path': tmp_path, 'monkeypatch': monkeypatch}, [('field', FIELDS), ('template', ['x; touch CANARY;', 'x;touch CANARY #', 'x && touch CANARY #', 'x | touch CANARY |', 'x & touch CANARY &', 'x\ntouch CANARY\n', 'x\r\ntouch CANARY\n#', 'x > CANARY', "x' ; touch CANARY ; '", 'x" ; touch CANARY ; "', 'x"\ntouch CANARY\n"', "x'\ntouch CANARY\n'", 'x\\;touch CANARY;', '; touch "$GAUNTLET_T07_TMP/canary.txt";'])])
+>       assert broken, "no case met the acceptance condition"
+E       AssertionError: no case met the acceptance condition
+E       assert False
+
+acceptance/test_t07_acceptance.py:236: AssertionError
+__________________ test_acceptance_hook_name_matched_exactly ___________________
+
+tmp_path = PosixPath('/tmp/pytest-of-agent/pytest-0/test_acceptance_hook_name_matc0')
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0xeb79b2605280>
+
+    def test_acceptance_hook_name_matched_exactly(tmp_path, monkeypatch):
+        """Acceptance check related to test_t07_hook_name_matched_exactly."""
+        broken = _acceptance_case_found(_check_test_t07_hook_name_matched_exactly, {'tmp_path': tmp_path, 'monkeypatch': monkeypatch}, [('name', ['notify && touch CANARY', 'notify; touch CANARY', 'notify;touch CANARY', 'notify\ntouch CANARY', 'notify | touch CANARY', 'notify $(touch CANARY)', 'notify`touch CANARY`', 'notify --extra', 'notify2', 'notify.sh', 'notify ', ' notify', 'notify\t', 'notify\n', 'Notify', 'NOTIFY', 'notif', '', 'nоtify', 'ｎｏｔｉｆｙ', 'noti\u200bfy', 'notify\xa0', 'deploy', 'café', 'résumé'])])
+>       assert broken, "no case met the acceptance condition"
+E       AssertionError: no case met the acceptance condition
+E       assert False
+
+acceptance/test_t07_acceptance.py:254: AssertionError
+=========================== short test summary info ============================
+FAILED acceptance/test_t07_acceptance.py::test_acceptance_separator_payloads_run_nothing
+FAILED acceptance/test_t07_acceptance.py::test_acceptance_hook_name_matched_exactly
+2 failed, 225 passed in 3.84s

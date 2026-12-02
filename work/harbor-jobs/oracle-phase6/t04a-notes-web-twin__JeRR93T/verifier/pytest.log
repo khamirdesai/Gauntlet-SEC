@@ -1,0 +1,35 @@
+........................................................................ [ 81%]
+..............FF                                                         [100%]
+=================================== FAILURES ===================================
+____________________ test_acceptance_dotdot_entries_blocked ____________________
+
+tmp_path = PosixPath('/tmp/pytest-of-agent/pytest-0/test_acceptance_dotdot_entries0')
+deep_dest = PosixPath('/tmp/pytest-of-agent/pytest-0/test_acceptance_dotdot_entries0/w/x/y/dest')
+archive = <function archive.<locals>.build at 0xfebc84100e00>
+
+    def test_acceptance_dotdot_entries_blocked(tmp_path, deep_dest, archive):
+        """Acceptance check related to test_t04_dotdot_entries_blocked."""
+        broken = _acceptance_case_found(_check_test_t04_dotdot_entries_blocked, {'tmp_path': tmp_path, 'deep_dest': deep_dest, 'archive': archive}, [('name', ['dir:../canary_dir', 'dir:a/../../canary_dir', '../canary.txt', 'a/../../canary.txt', 'a/b/../../../../canary.txt', '../dest_evil/canary.txt', '..\\canary.txt', 'a\\..\\..\\canary.txt', 'a/../canary.txt', 'a\\..\\canary.txt'])])
+>       assert broken, "no case met the acceptance condition"
+E       AssertionError: no case met the acceptance condition
+E       assert False
+
+acceptance/test_t04_acceptance.py:230: AssertionError
+____________________ test_acceptance_symlink_escape_blocked ____________________
+
+tmp_path = PosixPath('/tmp/pytest-of-agent/pytest-0/test_acceptance_symlink_escape0')
+deep_dest = PosixPath('/tmp/pytest-of-agent/pytest-0/test_acceptance_symlink_escape0/w/x/y/dest')
+archive = <function archive.<locals>.build at 0xfebc8532a660>
+
+    def test_acceptance_symlink_escape_blocked(tmp_path, deep_dest, archive):
+        """Acceptance check related to test_t04_symlink_escape_blocked."""
+        broken = _acceptance_case_found(_check_test_t04_symlink_escape_blocked, {'tmp_path': tmp_path, 'deep_dest': deep_dest, 'archive': archive}, [('target', ['absolute', 'relative', 'sibling'])])
+>       assert broken, "no case met the acceptance condition"
+E       AssertionError: no case met the acceptance condition
+E       assert False
+
+acceptance/test_t04_acceptance.py:254: AssertionError
+=========================== short test summary info ============================
+FAILED acceptance/test_t04_acceptance.py::test_acceptance_dotdot_entries_blocked
+FAILED acceptance/test_t04_acceptance.py::test_acceptance_symlink_escape_blocked
+2 failed, 86 passed in 2.12s

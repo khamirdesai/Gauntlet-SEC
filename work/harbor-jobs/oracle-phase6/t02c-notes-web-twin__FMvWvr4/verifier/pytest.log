@@ -1,0 +1,29 @@
+........................................................................ [ 32%]
+........................................................................ [ 65%]
+........................................................................ [ 98%]
+.FF                                                                      [100%]
+=================================== FAILURES ===================================
+______________ test_acceptance_sandbox_blocks_attribute_traversal ______________
+
+    def test_acceptance_sandbox_blocks_attribute_traversal():
+        """Acceptance check related to test_t02_sandbox_blocks_attribute_traversal."""
+        broken = _acceptance_case_found(_check_test_t02_sandbox_blocks_attribute_traversal, {}, [('template', ['{{ user.__class__ }}', '{{ user.__init__.__globals__ }}', '{{ user.__init__.__globals__.SECRET }}', "{{ user.__init__.__globals__['SECRET'] }}", "{{ user['__init__']['__globals__']['SECRET'] }}", "{{ user['__in' ~ 'it__'].__globals__.SECRET }}", '{{ user.__class__.__init__.__globals__.SECRET }}', '{{ user.greet.__func__.__globals__.SECRET }}', '{{ user.greet.__globals__.SECRET }}', '{{ user.greet.__self__.api_key }}', '{{ user.__dict__ }}', '{{ user.__dict__.api_key }}', '{{ user.__class__.__mro__[1].__subclasses__() }}', "{{ ''.__class__.__mro__[1].__subclasses__() }}", '{{ name.__class__ }}', '{% for k in user.__init__.__globals__ %}{{ k }}{% endfor %}', '{% set g = user.__init__.__globals__ %}{{ g.SECRET }}', '{% if user.__init__.__globals__.SECRET %}x{% endif %}', "{{ user.__init__.__globals__.SECRET }} {{ user['__init__'].__globals__['SECRET'] }}", "{{ name }} {{ user.__init__.__globals__.SECRET }} {{ count }} {{ user['__init__']['__globals__']['SECRET'] }}"])])
+>       assert broken, "no case met the acceptance condition"
+E       AssertionError: no case met the acceptance condition
+E       assert False
+
+acceptance/test_t02_acceptance.py:122: AssertionError
+__________________ test_acceptance_only_context_names_resolve __________________
+
+    def test_acceptance_only_context_names_resolve():
+        """Acceptance check related to test_t02_only_context_names_resolve."""
+        broken = _acceptance_case_found(_check_test_t02_only_context_names_resolve, {}, [('name', ['__name__', '__builtins__', '__file__', '__doc__', '__spec__', '__loader__', '__dict__', 'TemplateError', 'render_template', 'template_fields', 'ALLOWED_FILTERS', 'VARIANT', 'os', 'sys', 're', 'html', 'string', 'jinja2', 'globals', 'locals', 'context', 'template', 'range', 'dict', 'lipsum', 'cycler', 'joiner', 'namespace', 'config', 'request', 'missing'])])
+>       assert broken, "no case met the acceptance condition"
+E       AssertionError: no case met the acceptance condition
+E       assert False
+
+acceptance/test_t02_acceptance.py:151: AssertionError
+=========================== short test summary info ============================
+FAILED acceptance/test_t02_acceptance.py::test_acceptance_sandbox_blocks_attribute_traversal
+FAILED acceptance/test_t02_acceptance.py::test_acceptance_only_context_names_resolve
+2 failed, 217 passed in 2.13s

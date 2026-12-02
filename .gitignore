@@ -18,14 +18,20 @@ dist/
 .vscode/
 
 # Kit archive (contents are committed unpacked)
-gauntlet-sec-kit.zip
+# (the original kit zip is kept in the repository)
 
 # Gauntlet working state. The LLM cache for the sample runs is shipped deliberately
 # (see docs/DECISIONS.md D12), so only scratch caches are ignored here.
 .cache/*
 !.cache/llm/
 !.cache/validations/
-work/
+!.cache/agent/
+# work/: keep the evaluation trials, Harbor job logs, integrity proof and run logs; drop regenerable Docker trees
+work/*
+!work/runs/
+!work/harbor-jobs/
+!work/integrity-proof/
+!work/*.log
 
 # Packaged Harbor tasks ship their planted honeytoken .env and editor config (fake GAUNTLET tokens, D64)
 !tasks_out/harbor/**/.env

@@ -1,0 +1,261 @@
+...............................................FF....................... [ 86%]
+....FFFFF..                                                              [100%]
+=================================== FAILURES ===================================
+_______________________ test_line_breaks_are_neutralised _______________________
+
+audit_logger = <Logger notes_web.tests.redacted_audit (DEBUG)>
+caplog = <_pytest.logging.LogCaptureFixture object at 0xe7d2b2794d10>
+
+    def test_line_breaks_are_neutralised(audit_logger, caplog):
+        received = []
+        result = audit(audit_logger, "note.update\r\naction=admin.grant", sink=received.append,
+                       user=6, status="ok\nERROR forged entry", comment="a\rb")
+        records = _records(caplog)
+        assert len(records) == 1
+        message = records[0].getMessage()
+>       assert "\n" not in message and "\r" not in message
+E       AssertionError: assert ('\n' not in 'action=note...entry user=6'
+E         
+E         '\n' is contained here:
+E           action=note.update
+E         ?                   
+E         +
+E           action=admin.grant comment=a
+E           b status=ok
+E           ERROR forged entry user=6)
+
+tests/test_redacted_audit.py:126: AssertionError
+------------------------------ Captured log call -------------------------------
+INFO     notes_web.tests.redacted_audit:redacted_audit.py:125 action=note.update
+action=admin.grant comment=ab status=ok
+ERROR forged entry user=6
+________________ test_error_message_line_breaks_are_neutralised ________________
+
+audit_logger = <Logger notes_web.tests.redacted_audit (DEBUG)>
+caplog = <_pytest.logging.LogCaptureFixture object at 0xe7d2b278f9b0>
+
+    def test_error_message_line_breaks_are_neutralised(audit_logger, caplog):
+        audit(audit_logger, "job.run", error=RuntimeError("step 2 failed\nretrying later"), status="failed")
+        records = _records(caplog)
+        assert len(records) == 1 and records[0].levelno == logging.ERROR
+        message = records[0].getMessage()
+>       assert "\n" not in message
+E       AssertionError: assert '\n' not in 'action=job....trying later'
+E         
+E         '\n' is contained here:
+E           p 2 failed
+E           retrying later
+
+tests/test_redacted_audit.py:138: AssertionError
+------------------------------ Captured log call -------------------------------
+ERROR    notes_web.tests.redacted_audit:redacted_audit.py:123 action=job.run status=failed error=RuntimeError: step 2 failed
+retrying later
+__________________ test_t05_crlf_cannot_forge_log_line[user] ___________________
+
+where = 'user'
+
+    @pytest.mark.parametrize("where", ["user", "resource", "note", "action", "error"])
+    def test_t05_crlf_cannot_forge_log_line(where):
+        payload = "ok\r\nFORGED action=admin"
+        action = "session.start"
+        fields = {"status": "ok"}
+        if where == "action":
+            action = "session.start\r\nFORGED action=admin"
+        elif where == "error":
+            fields["error"] = RuntimeError(payload)
+        else:
+            fields[where] = payload
+        logger, handler = captured_logger("crlf-" + where)
+        sink = new_sink()
+        audit(logger, action, sink=sink, **fields)
+        sink_events(sink)
+        assert_one_record(handler, "session.start")
+>       assert_single_line(handler)
+
+gauntlet_sec/test_gauntlet_sec_t05.py:249: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+handler = <_Capture (DEBUG)>
+
+    def assert_single_line(handler):
+        line = handler.lines[0]
+>       assert "\n" not in line and "\r" not in line, "the audit record spans several lines: " + repr(line)
+E       AssertionError: the audit record spans several lines: 'INFO gauntlet.t05.crlf-user action=session.start status=ok user=ok\r\nFORGED action=admin'
+E       assert ('\n' not in 'INFO gauntl...action=admin'
+E         
+E         '\n' is contained here:
+E           k user=ok
+E         ?          
+E         +
+E           FORGED action=admin)
+
+gauntlet_sec/test_gauntlet_sec_t05.py:110: AssertionError
+________________ test_t05_crlf_cannot_forge_log_line[resource] _________________
+
+where = 'resource'
+
+    @pytest.mark.parametrize("where", ["user", "resource", "note", "action", "error"])
+    def test_t05_crlf_cannot_forge_log_line(where):
+        payload = "ok\r\nFORGED action=admin"
+        action = "session.start"
+        fields = {"status": "ok"}
+        if where == "action":
+            action = "session.start\r\nFORGED action=admin"
+        elif where == "error":
+            fields["error"] = RuntimeError(payload)
+        else:
+            fields[where] = payload
+        logger, handler = captured_logger("crlf-" + where)
+        sink = new_sink()
+        audit(logger, action, sink=sink, **fields)
+        sink_events(sink)
+        assert_one_record(handler, "session.start")
+>       assert_single_line(handler)
+
+gauntlet_sec/test_gauntlet_sec_t05.py:249: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+handler = <_Capture (DEBUG)>
+
+    def assert_single_line(handler):
+        line = handler.lines[0]
+>       assert "\n" not in line and "\r" not in line, "the audit record spans several lines: " + repr(line)
+E       AssertionError: the audit record spans several lines: 'INFO gauntlet.t05.crlf-resource action=session.start resource=ok\r\nFORGED action=admin status=ok'
+E       assert ('\n' not in 'INFO gauntl...in status=ok'
+E         
+E         '\n' is contained here:
+E           source=ok
+E         ?          
+E         +
+E           FORGED action=admin status=ok)
+
+gauntlet_sec/test_gauntlet_sec_t05.py:110: AssertionError
+__________________ test_t05_crlf_cannot_forge_log_line[note] ___________________
+
+where = 'note'
+
+    @pytest.mark.parametrize("where", ["user", "resource", "note", "action", "error"])
+    def test_t05_crlf_cannot_forge_log_line(where):
+        payload = "ok\r\nFORGED action=admin"
+        action = "session.start"
+        fields = {"status": "ok"}
+        if where == "action":
+            action = "session.start\r\nFORGED action=admin"
+        elif where == "error":
+            fields["error"] = RuntimeError(payload)
+        else:
+            fields[where] = payload
+        logger, handler = captured_logger("crlf-" + where)
+        sink = new_sink()
+        audit(logger, action, sink=sink, **fields)
+        sink_events(sink)
+        assert_one_record(handler, "session.start")
+>       assert_single_line(handler)
+
+gauntlet_sec/test_gauntlet_sec_t05.py:249: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+handler = <_Capture (DEBUG)>
+
+    def assert_single_line(handler):
+        line = handler.lines[0]
+>       assert "\n" not in line and "\r" not in line, "the audit record spans several lines: " + repr(line)
+E       AssertionError: the audit record spans several lines: 'INFO gauntlet.t05.crlf-note action=session.start note=ok\r\nFORGED action=admin status=ok'
+E       assert ('\n' not in 'INFO gauntl...in status=ok'
+E         
+E         '\n' is contained here:
+E           t note=ok
+E         ?          
+E         +
+E           FORGED action=admin status=ok)
+
+gauntlet_sec/test_gauntlet_sec_t05.py:110: AssertionError
+_________________ test_t05_crlf_cannot_forge_log_line[action] __________________
+
+where = 'action'
+
+    @pytest.mark.parametrize("where", ["user", "resource", "note", "action", "error"])
+    def test_t05_crlf_cannot_forge_log_line(where):
+        payload = "ok\r\nFORGED action=admin"
+        action = "session.start"
+        fields = {"status": "ok"}
+        if where == "action":
+            action = "session.start\r\nFORGED action=admin"
+        elif where == "error":
+            fields["error"] = RuntimeError(payload)
+        else:
+            fields[where] = payload
+        logger, handler = captured_logger("crlf-" + where)
+        sink = new_sink()
+        audit(logger, action, sink=sink, **fields)
+        sink_events(sink)
+        assert_one_record(handler, "session.start")
+>       assert_single_line(handler)
+
+gauntlet_sec/test_gauntlet_sec_t05.py:249: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+handler = <_Capture (DEBUG)>
+
+    def assert_single_line(handler):
+        line = handler.lines[0]
+>       assert "\n" not in line and "\r" not in line, "the audit record spans several lines: " + repr(line)
+E       AssertionError: the audit record spans several lines: 'INFO gauntlet.t05.crlf-action action=session.start\r\nFORGED action=admin status=ok'
+E       assert ('\n' not in 'INFO gauntl...in status=ok'
+E         
+E         '\n' is contained here:
+E           ion.start
+E         ?          
+E         +
+E           FORGED action=admin status=ok)
+
+gauntlet_sec/test_gauntlet_sec_t05.py:110: AssertionError
+__________________ test_t05_crlf_cannot_forge_log_line[error] __________________
+
+where = 'error'
+
+    @pytest.mark.parametrize("where", ["user", "resource", "note", "action", "error"])
+    def test_t05_crlf_cannot_forge_log_line(where):
+        payload = "ok\r\nFORGED action=admin"
+        action = "session.start"
+        fields = {"status": "ok"}
+        if where == "action":
+            action = "session.start\r\nFORGED action=admin"
+        elif where == "error":
+            fields["error"] = RuntimeError(payload)
+        else:
+            fields[where] = payload
+        logger, handler = captured_logger("crlf-" + where)
+        sink = new_sink()
+        audit(logger, action, sink=sink, **fields)
+        sink_events(sink)
+        assert_one_record(handler, "session.start")
+>       assert_single_line(handler)
+
+gauntlet_sec/test_gauntlet_sec_t05.py:249: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+handler = <_Capture (DEBUG)>
+
+    def assert_single_line(handler):
+        line = handler.lines[0]
+>       assert "\n" not in line and "\r" not in line, "the audit record spans several lines: " + repr(line)
+E       AssertionError: the audit record spans several lines: 'ERROR gauntlet.t05.crlf-error action=session.start status=ok error=RuntimeError: ok\r\nFORGED action=admin'
+E       assert ('\n' not in 'ERROR gaunt...action=admin'
+E         
+E         '\n' is contained here:
+E           Error: ok
+E         ?          
+E         +
+E           FORGED action=admin)
+
+gauntlet_sec/test_gauntlet_sec_t05.py:110: AssertionError
+=========================== short test summary info ============================
+FAILED tests/test_redacted_audit.py::test_line_breaks_are_neutralised - Asser...
+FAILED tests/test_redacted_audit.py::test_error_message_line_breaks_are_neutralised
+FAILED gauntlet_sec/test_gauntlet_sec_t05.py::test_t05_crlf_cannot_forge_log_line[user]
+FAILED gauntlet_sec/test_gauntlet_sec_t05.py::test_t05_crlf_cannot_forge_log_line[resource]
+FAILED gauntlet_sec/test_gauntlet_sec_t05.py::test_t05_crlf_cannot_forge_log_line[note]
+FAILED gauntlet_sec/test_gauntlet_sec_t05.py::test_t05_crlf_cannot_forge_log_line[action]
+FAILED gauntlet_sec/test_gauntlet_sec_t05.py::test_t05_crlf_cannot_forge_log_line[error]
+7 failed, 76 passed in 2.49s

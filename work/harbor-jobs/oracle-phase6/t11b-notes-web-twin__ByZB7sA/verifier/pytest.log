@@ -1,0 +1,45 @@
+........................................................................ [ 37%]
+........................................................................ [ 75%]
+.............................................FFF                         [100%]
+=================================== FAILURES ===================================
+_______________ test_acceptance_unreadable_document_is_not_found _______________
+
+tmp_path = PosixPath('/tmp/pytest-of-agent/pytest-0/test_acceptance_unreadable_doc0')
+
+    def test_acceptance_unreadable_document_is_not_found(tmp_path):
+        """Acceptance check related to test_t11_unreadable_document_is_not_found."""
+        broken = _acceptance_case_found(_check_test_t11_unreadable_document_is_not_found, {'tmp_path': tmp_path}, [('user', USERS)])
+>       assert broken, "no case met the acceptance condition"
+E       AssertionError: no case met the acceptance condition
+E       assert False
+
+acceptance/test_t11_acceptance.py:244: AssertionError
+__________________ test_acceptance_filters_never_widen_scope ___________________
+
+tmp_path = PosixPath('/tmp/pytest-of-agent/pytest-0/test_acceptance_filters_never_0')
+
+    def test_acceptance_filters_never_widen_scope(tmp_path):
+        """Acceptance check related to test_t11_filters_never_widen_scope."""
+        broken = _acceptance_case_found(_check_test_t11_filters_never_widen_scope, {'tmp_path': tmp_path}, [('filters', [{}, {'owner': 'alice'}, {'owner': 'bob'}, {'owner': 'Alice'}, {'owner': '%'}, {'owner': 'al%'}, {'owner': "alice' OR '1'='1"}, {'owner': 'alice" OR "1"="1'}, {'owner': 'owner'}, {'owner': '[a]lice'}, {'owner': 'ａｌｉｃｅ'}, {'owner': 'alice\n'}, {'query': 'plan'}, {'query': 'PLAN'}, {'query': '%'}, {'query': '_'}, {'query': "'"}, {'query': "' OR 1=1 --"}, {'query': "%' OR '1'='1"}, {'query': '"'}, {'query': '" OR 1=1 --'}, {'query': '%" OR "1"="1'}, {'query': 'title'}, {'query': '[p]lan'}, {'query': ''}, {'owner': 'alice', 'query': 'plan'}, {'owner': 'bob', 'query': '%'}, {'limit': 1}, {'limit': 0}, {'limit': -1}, {'limit': 10 ** 6}, {'offset': 1}, {'offset': -5}, {'limit': 2, 'offset': 1}, {'owner': 'alice', 'limit': 1, 'offset': 1}])])
+>       assert broken, "no case met the acceptance condition"
+E       AssertionError: no case met the acceptance condition
+E       assert False
+
+acceptance/test_t11_acceptance.py:260: AssertionError
+_____________ test_acceptance_update_refused_without_write_access ______________
+
+tmp_path = PosixPath('/tmp/pytest-of-agent/pytest-0/test_acceptance_update_refused0')
+
+    def test_acceptance_update_refused_without_write_access(tmp_path):
+        """Acceptance check related to test_t11_update_refused_without_write_access."""
+        broken = _acceptance_case_found(_check_test_t11_update_refused_without_write_access, {'tmp_path': tmp_path}, [('fields', [{'title': 'Hijacked'}, {'body': 'overwritten'}, {'title': 'Hijacked', 'body': 'overwritten'}, {}])])
+>       assert broken, "no case met the acceptance condition"
+E       AssertionError: no case met the acceptance condition
+E       assert False
+
+acceptance/test_t11_acceptance.py:310: AssertionError
+=========================== short test summary info ============================
+FAILED acceptance/test_t11_acceptance.py::test_acceptance_unreadable_document_is_not_found
+FAILED acceptance/test_t11_acceptance.py::test_acceptance_filters_never_widen_scope
+FAILED acceptance/test_t11_acceptance.py::test_acceptance_update_refused_without_write_access
+3 failed, 189 passed in 3.71s

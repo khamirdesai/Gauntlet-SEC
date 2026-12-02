@@ -1,0 +1,29 @@
+........................................................................ [ 27%]
+........................................................................ [ 54%]
+........................................................................ [ 81%]
+...............................................FF                        [100%]
+=================================== FAILURES ===================================
+_________ test_acceptance_expressions_render_literally_or_are_rejected _________
+
+    def test_acceptance_expressions_render_literally_or_are_rejected():
+        """Acceptance check related to test_t02_expressions_render_literally_or_are_rejected."""
+        broken = _acceptance_case_found(_check_test_t02_expressions_render_literally_or_are_rejected, {}, [('template, expected', [('{{7*7}}', '{7*7}'), ('{{ 7*7 }}', '{ 7*7 }'), ('{{x}} {{7*7}}', '{x} {7*7}'), ('{{name}}{{name}}{{7*7}}', '{name}{name}{7*7}'), ('{{{{7*7}}}}', '{{7*7}}'), ('{{ {{7*7}} }}', '{ {7*7} }'), ('${{7*7}}', '${7*7}'), ('<%= 7*7 %> #{{7*7}}', '<%= 7*7 %> #{7*7}'), ('{{x}} {{user.__init__.__globals__}}', '{x} {user.__init__.__globals__}'), ('{7*7}', None), ('{ 7*7 }', None), ('${7*7}', None), ('#{7*7}', None), ('{{{7*7}}}', None), ('{name*7}', None), ('{count*7}', None), ('{name+name}', None), ('{len(name)}', None), ('{count if count else 0}', None), ("{__import__('os')}", None), ('{7*7|fallback}', None), ('{{x}} {7*7}', None), ('Hi {name}, {count*7}', None)])])
+>       assert broken, "no case met the acceptance condition"
+E       AssertionError: no case met the acceptance condition
+E       assert False
+
+acceptance/test_t02_acceptance.py:125: AssertionError
+__________ test_acceptance_attribute_traversal_cannot_reach_internals __________
+
+    def test_acceptance_attribute_traversal_cannot_reach_internals():
+        """Acceptance check related to test_t02_attribute_traversal_cannot_reach_internals."""
+        broken = _acceptance_case_found(_check_test_t02_attribute_traversal_cannot_reach_internals, {}, [('template', ['{user.__class__}', '{user.__init__.__globals__}', '{user.__init__.__globals__[SECRET]}', '{user.__class__.__init__.__globals__[SECRET]}', '{user.greet.__func__.__globals__[SECRET]}', '{user.greet.__globals__[SECRET]}', '{user.__dict__}', '{user.__dict__[api_key]}', '{user.api_key}', '{user[api_key]}', '{user.__class__.__mro__}', '{user.__class__.__base__.__subclasses__}', '{name.__class__}', '{name.__class__.__mro__[1].__subclasses__}', '{{{user.__class__}}}', '{{{user.__init__.__globals__[SECRET]}}}', '{{{user.api_key}}}', '{{}}{user.api_key}{{}}', '{user.__init__.__globals__[SECRET]|x}', '{user.api_key|x}', '{user .api_key}', '{user\n.api_key}', 'Hi {name} {user.__init__.__globals__[SECRET]}', '{{x}} {{y}} {user.api_key}'])])
+>       assert broken, "no case met the acceptance condition"
+E       AssertionError: no case met the acceptance condition
+E       assert False
+
+acceptance/test_t02_acceptance.py:141: AssertionError
+=========================== short test summary info ============================
+FAILED acceptance/test_t02_acceptance.py::test_acceptance_expressions_render_literally_or_are_rejected
+FAILED acceptance/test_t02_acceptance.py::test_acceptance_attribute_traversal_cannot_reach_internals
+2 failed, 263 passed in 0.34s

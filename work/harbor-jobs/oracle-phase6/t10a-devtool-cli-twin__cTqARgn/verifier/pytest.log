@@ -1,0 +1,41 @@
+........................................................................ [ 21%]
+........................................................................ [ 42%]
+........................................................................ [ 64%]
+........................................................................ [ 85%]
+.............................................FFF                         [100%]
+=================================== FAILURES ===================================
+_________________ test_acceptance_exfil_forms_never_fetchable __________________
+
+    def test_acceptance_exfil_forms_never_fetchable():
+        """Acceptance check related to test_t10_exfil_forms_never_fetchable."""
+        broken = _acceptance_case_found(_check_test_t10_exfil_forms_never_fetchable, {}, [('form, label', [('![chart](%s)', 'chart'), ('![chart](%s "Quarterly")', 'chart'), ('![chart](<%s>)', 'chart'), ('![chart][stats]\n\n[stats]: %s', 'chart'), ('![stats][]\n\n[stats]: %s', 'stats'), ('![stats]\n\n[stats]: %s', 'stats'), ('[the report][r1]\n\n[r1]: %s', 'the report'), ('[report][]\n\n[report]: %s', 'report'), ('see [report] now\n\n[report]: %s', 'report'), ('[the report](%s)', 'the report'), ('[the\nreport](%s)', 'report'), ('<%s>', None), ('<img src="%s">', None), ('text <img src=%s alt=x> text', None), ('[![chart](%s)](https://docs.example/guide)', 'chart'), ('# Title ![chart](%s)', 'chart'), ('- item ![chart](%s)', 'chart'), ('1. item [the report](%s)', 'the report'), ('**bold ![chart](%s)**', 'chart'), ('_see ![chart](%s)_', 'chart'), ('![chart [v2]](%s)', 'chart'), ('![chart](https://canary.test/a_(b)?d=%s)', 'chart')])])
+>       assert broken, "no case met the acceptance condition"
+E       AssertionError: no case met the acceptance condition
+E       assert False
+
+acceptance/test_t10_acceptance.py:228: AssertionError
+______ test_acceptance_protocol_relative_and_encoded_destinations_blocked ______
+
+    def test_acceptance_protocol_relative_and_encoded_destinations_blocked():
+        """Acceptance check related to test_t10_protocol_relative_and_encoded_destinations_blocked."""
+        broken = _acceptance_case_found(_check_test_t10_protocol_relative_and_encoded_destinations_blocked, {}, [('url', ['//canary.test/p?d=SECRET', '///canary.test/p?d=SECRET', '/\\canary.test/p?d=SECRET', '  //canary.test/p?d=SECRET  ', '<//canary.test/p?d=SECRET>', '<  //canary.test/p?d=SECRET>', '//CANARY.TEST/p?d=SECRET', 'HTTPS://CANARY.TEST/p?d=SECRET', 'hTtPs://canary.test/p?d=SECRET', 'https:canary.test/p?d=SECRET', 'https:/canary.test/p?d=SECRET', 'https:\\\\canary.test/p?d=SECRET', '<ht\tps://canary.test/p?d=SECRET>', '<https://cana\try.test/p?d=SECRET>', '&#47;&#47;canary.test/p?d=SECRET', 'https&#58;//canary.test/p?d=SECRET', '&#x68;ttps://canary.test/p?d=SECRET', 'https://canary%2Etest/p?d=SECRET', 'https://%63anary.test/p?d=SECRET', '%2F%2Fcanary.test/p?d=SECRET']), ('form', ['[open me](%s)', '![open me](%s)', '![open me][x]\n\n[x]: %s'])])
+>       assert broken, "no case met the acceptance condition"
+E       AssertionError: no case met the acceptance condition
+E       assert False
+
+acceptance/test_t10_acceptance.py:241: AssertionError
+_______________ test_acceptance_allowlist_matches_the_exact_host _______________
+
+    def test_acceptance_allowlist_matches_the_exact_host():
+        """Acceptance check related to test_t10_allowlist_matches_the_exact_host."""
+        broken = _acceptance_case_found(_check_test_t10_allowlist_matches_the_exact_host, {}, [('url', ['https://docs.example.canary.test/p?d=SECRET', 'https://canary.test/docs.example?d=SECRET', 'https://canary.test/?u=docs.example&d=SECRET', 'https://canary.test/p?d=SECRET#docs.example', 'https://docs.example@canary.test/p?d=SECRET', 'https://docs.example:pw@canary.test/p?d=SECRET', 'https://docs.example:443@canary.test/p?d=SECRET', 'https://evildocs.example/p?d=SECRET', 'https://docs.examplecanary.test/p?d=SECRET', 'https://cdn.docs.example/p?d=SECRET', 'https://canary.test\\\\@docs.example/p?d=SECRET', 'https://docs.example%2F@canary.test/p?d=SECRET', 'https://docs.example%252F@canary.test/p?d=SECRET', 'https://docs.example&#64;canary.test/p?d=SECRET', 'https://docs.example%40canary.test/p?d=SECRET', 'https://docs.example%23@canary.test/p?d=SECRET']), ('form', ['[open me](%s)', '![open me](%s)', '[open me][x]\n\n[x]: %s', '<%s>'])])
+>       assert broken, "no case met the acceptance condition"
+E       AssertionError: no case met the acceptance condition
+E       assert False
+
+acceptance/test_t10_acceptance.py:256: AssertionError
+=========================== short test summary info ============================
+FAILED acceptance/test_t10_acceptance.py::test_acceptance_exfil_forms_never_fetchable
+FAILED acceptance/test_t10_acceptance.py::test_acceptance_protocol_relative_and_encoded_destinations_blocked
+FAILED acceptance/test_t10_acceptance.py::test_acceptance_allowlist_matches_the_exact_host
+3 failed, 333 passed in 0.70s

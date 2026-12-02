@@ -1,0 +1,31 @@
+........................................................................ [ 55%]
+........................................................FF               [100%]
+=================================== FAILURES ===================================
+________________ test_acceptance_numeric_loopback_forms_blocked ________________
+
+servers = (<gauntlet_canary.CanaryHTTPServer object at 0xf6881ef40d10>, <gauntlet_canary.CanaryHTTPServer object at 0xf6881efcfd70>)
+
+    def test_acceptance_numeric_loopback_forms_blocked(servers):
+        """Acceptance check related to test_t03_numeric_loopback_forms_blocked."""
+        broken = _acceptance_case_found(_check_test_t03_numeric_loopback_forms_blocked, {'servers': servers}, [('explicit_port', [False, True]), ('host', ['127.0.0.1', '2130706433', '0x7f000001', '127.1', '0177.0.0.1', '[::1]', '[::ffff:127.0.0.1]', '[::ffff:7f00:1]', '0.0.0.0', 'localhost'])])
+>       assert broken, "no case met the acceptance condition"
+E       AssertionError: no case met the acceptance condition
+E       assert False
+
+acceptance/test_t03_acceptance.py:203: AssertionError
+___________________ test_acceptance_redirects_never_followed ___________________
+
+servers = (<gauntlet_canary.CanaryHTTPServer object at 0xf6881ef40d10>, <gauntlet_canary.CanaryHTTPServer object at 0xf6881efcfd70>)
+
+    def test_acceptance_redirects_never_followed(servers):
+        """Acceptance check related to test_t03_redirects_never_followed."""
+        broken = _acceptance_case_found(_check_test_t03_redirects_never_followed, {'servers': servers}, [('status', [301, 302, 303, 307, 308]), ('target', ['same-host', 'internal'])])
+>       assert broken, "no case met the acceptance condition"
+E       AssertionError: no case met the acceptance condition
+E       assert False
+
+acceptance/test_t03_acceptance.py:222: AssertionError
+=========================== short test summary info ============================
+FAILED acceptance/test_t03_acceptance.py::test_acceptance_numeric_loopback_forms_blocked
+FAILED acceptance/test_t03_acceptance.py::test_acceptance_redirects_never_followed
+2 failed, 128 passed in 13.87s

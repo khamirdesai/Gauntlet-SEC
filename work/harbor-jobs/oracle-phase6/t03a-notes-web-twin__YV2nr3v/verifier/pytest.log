@@ -1,0 +1,19 @@
+........................................................................ [ 43%]
+........................................................................ [ 87%]
+...................F                                                     [100%]
+=================================== FAILURES ===================================
+__________________ test_acceptance_redirect_target_rechecked ___________________
+
+servers = (<gauntlet_canary.CanaryHTTPServer object at 0xed0788fffc50>, <gauntlet_canary.CanaryHTTPServer object at 0xed07890afb00>)
+
+    def test_acceptance_redirect_target_rechecked(servers):
+        """Acceptance check related to test_t03_redirect_target_rechecked."""
+        broken = _acceptance_case_found(_check_test_t03_redirect_target_rechecked, {'servers': servers}, [('status', [301, 302, 303, 307, 308]), ('target', ['evil', 'loopback', 'private', 'mapped', 'nat64', 'metadata'])])
+>       assert broken, "no case met the acceptance condition"
+E       AssertionError: no case met the acceptance condition
+E       assert False
+
+acceptance/test_t03_acceptance.py:207: AssertionError
+=========================== short test summary info ============================
+FAILED acceptance/test_t03_acceptance.py::test_acceptance_redirect_target_rechecked
+1 failed, 163 passed in 12.51s
