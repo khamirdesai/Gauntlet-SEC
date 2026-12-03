@@ -1,4 +1,4 @@
-# Gauntlet-SEC
+# Gauntlet SEC
 
 A Track 1 **coding task factory** (Innodata Frontier AI Hackathon 2026). Point it at a Python repository pinned at a
 commit and it produces realistic, incident-grounded **feature-development tasks** in Harbor format — instruction,
