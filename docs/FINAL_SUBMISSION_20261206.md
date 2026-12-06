@@ -15,7 +15,7 @@ Track 1 — Coding Task Factory. The submission uses exactly one approved starte
 
 Copy only the paragraph below; it is within the portal's 1,024-character limit.
 
-Gauntlet-SEC is an automated coding-task factory that measures whether AI-generated code works securely. It creates incident-grounded feature tasks from pallets/click 8.5.1 at a verified commit and exports Harbor 0.25.0 packages with instructions, reference patches, hidden feature/security tests and regressions. Nine final packages preserve the exact upstream Git commit, pass 2,434 regressions and have nop=0/oracle=1 calibration. Executed quality gates challenge shortcuts and insecure-but-functional solutions; impossible twins test safe stopping. Six recorded agent configurations span Claude, Gemini and native OpenAI/Codex cohorts, with coverage, exclusions and task revisions reported separately. In one small Gemini cohort, 5/9 solutions worked but only 2/9 were secure, exposing what functional-only scoring misses. A targeted corpus audit supports 64/77 requirement witnesses. Deterministic replay and versioned evidence make the result auditable. Team: Khamir Desai and Daksh Rathod.
+Gauntlet-SEC creates incident-grounded coding tasks that test whether AI-generated code works securely. It uses pallets/click 8.5.1 at a verified commit and exports Harbor 0.25.0 packages with instructions, reference patches, hidden feature/security tests and regressions. The enhanced selection has 10 tasks across 9 families, including a stable-fingerprint logging variant and two clarified contracts. Every package preserves upstream Git identity and has nop=0/oracle=1 controls with 2,434 regressions. Eight admission gates challenge shortcuts, insecure implementations, reference disagreement and leakage. Six historical agent configurations span Claude, Gemini and native OpenAI/Codex; a separate 12-attempt Gemini pilot uses shared settings. Core strict witnesses cover 65/77 clauses; all prospective fault outcomes and failed generation attempts remain visible. Versioned evidence supports reproducible audits. Team Gauntlet-SEC: Khamir Desai (lead), Daksh Rathod.
 
 ## Technology Stack being used
 
@@ -58,15 +58,23 @@ the 11-page organizer-template PDF above.
 
 ## Evidence scope
 
-The final selected dataset is `tasks_out/final-v4/`, backed by `submission/pristine_task_manifest.json`.
-This release preserves the exact upstream Git commit, installs less and restores all 24 excluded pager tests: 2,434 upstream cases pass in three
-fresh baseline runs, and all nine final tasks have fresh Harbor nop=0/oracle=1 controls. The read-only
-`scripts/verify_pristine_release.py` audit checks the parent chain, exact Git object graph, admitted package delta and all raw control proofs. A targeted clause audit supports 64/77; the thirty new witnesses replay on the final packages, with thirteen clauses still unverified.
-Historical Claude/Gemini evaluations use the original task instructions; the final native GPT-6 Sol cohort uses T09v2.
-Their 2,410-regression package versions remain unchanged; no model was reevaluated on the full-regression release.
-The later separate-source verifier is an optional calibrated harness, not a retroactive re-evaluation of those
-models. Deterministic replay, robustness probes and requirement audits are engineering evidence, not extra
-model benchmark samples. Source-review readiness estimates are not official hackathon scores.
+The current selection is `tasks_out/selection-v7/`, bound by `submission/final_enhanced_task_manifest.json`.
+Ten packages across nine families retain the exact upstream commit and 2,434 regressions. Twenty actual
+nop/oracle controls are composed from two local execution cohorts by exact package identity. `make verify-extension`
+checks their raw proofs, source-bound eight-gate admission, unchanged parent release and separate cohorts.
+The preceding nine-package release remains intact and independently auditable with `make verify-release`.
+
+Core strict witness coverage is 65/77, leaving twelve unwitnessed clauses. Supplemental T03/T07 revision 7
+clarifies an exhausted timeout and literal empty/nested braces; the original reference disagreement is retained.
+The 22-edit prospective source-only audit has 17 assertion rejections, five survivors and eighteen passing controls;
+it is not independent external authorship. Fresh model generation attempts admitted no new tasks. The new T05b
+logging variant instead uses deterministic adaptation of recorded reference bodies and passes G1–G8 anew on Click.
+
+Historical six-configuration results retain their 2,410-regression task versions. A separate repeated pilot
+uses two byte-identical v4 tasks with 2,434 regressions, three attempts per task and two Gemini models:
+3.1 functional 3/6, secure 2/6; 3.5 functional 4/6, secure 4/6. All twelve observations are usable; no twins.
+No model has yet evaluated the new T05b or revised T03/T07 packages. Readiness estimates are subjective,
+not official hackathon scores; this extension does not establish a global or competitor ranking.
 
 Only claim completed new validation when its dated evidence has been executed and reviewed. The original
 34/77 plausible-fault witness snapshot and ten surviving post-hoc mutants remain historical evidence even

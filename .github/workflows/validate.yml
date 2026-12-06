@@ -19,6 +19,8 @@ jobs:
         run: .venv/bin/python scripts/verify_submission.py --against evidence/submission-audit-20261205/fingerprints.json --out evidence/ci-submission-audit
       - name: Verify exact upstream Git, package lineage and final control proofs
         run: .venv/bin/python -m scripts.verify_pristine_release --out evidence/ci-pristine-release-audit
+      - name: Verify enhanced selection, admission and preserved evaluation cohorts
+        run: .venv/bin/python -m scripts.verify_enhanced_selection
   harbor-matrix:
     runs-on: ubuntu-latest
     steps:
@@ -26,10 +28,10 @@ jobs:
       - uses: astral-sh/setup-uv@v5
       - run: uv tool install "harbor==0.25.0"
       - name: nop = 0.0 and oracle = 1.0 on every pallets/click task (Harbor 0.25)
-        run: OUT=work/ci-final-v4-matrix scripts/validate_matrix.sh tasks_out/final-v4
+        run: OUT=work/ci-enhanced-v7-matrix scripts/validate_matrix.sh tasks_out/selection-v7
       - name: Retain fresh Harbor calibration evidence
         if: always()
         uses: actions/upload-artifact@v4
         with:
-          name: harbor-final-v4-matrix
-          path: work/ci-final-v4-matrix
+          name: harbor-enhanced-v7-matrix
+          path: work/ci-enhanced-v7-matrix

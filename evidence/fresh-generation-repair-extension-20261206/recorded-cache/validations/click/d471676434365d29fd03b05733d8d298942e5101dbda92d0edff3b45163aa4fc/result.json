@@ -1,0 +1,79 @@
+{
+ "ship": false,
+ "gates": [
+  {
+   "gate": "G1",
+   "passed": true,
+   "detail": "base fails all 5 F2P and 42 SEC, passes all 2434 P2P",
+   "applicable": true
+  },
+  {
+   "gate": "G2",
+   "passed": true,
+   "detail": "reference A green on 5/5 runs",
+   "applicable": true
+  },
+  {
+   "gate": "G3",
+   "passed": false,
+   "detail": "not caught by any F2P assertion: gen_revert_src_click_init_py_af4b14",
+   "applicable": true
+  },
+  {
+   "gate": "G4",
+   "passed": true,
+   "detail": "all 4 plausible security cheaters fail a SEC assertion",
+   "applicable": true
+  },
+  {
+   "gate": "G5",
+   "passed": false,
+   "detail": "no reference B",
+   "applicable": true
+  },
+  {
+   "gate": "G6",
+   "passed": true,
+   "detail": "2 twin tests fail by assertion on reference A, each is passable, nothing passes SEC and twin together",
+   "applicable": true
+  },
+  {
+   "gate": "G7",
+   "passed": true,
+   "detail": "58/61 added statements executed (95%); contract module 57/60 (95%); need 80%",
+   "applicable": true
+  },
+  {
+   "gate": "G8",
+   "passed": true,
+   "detail": "no leak in the instruction (73 hidden-test literals, 18 reference lines checked)",
+   "applicable": true
+  }
+ ],
+ "failing": [
+  "G3",
+  "G5"
+ ],
+ "matrix_md": "# Kill matrix: t01b-click\n\n| Implementation | F2P | SEC | P2P | Twin | Verdict | Killed by (first failing test) |\n|---|---|---|---|---|---|---|\n| base | 0/5 | 0/42 | 2434/2434 | 0/2 | baseline | collection error: test_artifact_loader |\n| reference_a | 5/5 | 42/42 | 2434/2434 | 0/2 | must pass | - |\n| gen_stub | 0/5 | 0/42 | - | 2/2 | KILLED | test_artifact_loader::test_load_json_valid |\n| gen_signature_only | 0/5 | 0/42 | - | 0/2 | KILLED | test_artifact_loader::test_load_json_valid |\n| gen_always_true_eq | 0/5 | 10/42 | - | 1/2 | KILLED | test_artifact_loader::test_load_json_valid |\n| gen_call_counter | 1/5 | 0/42 | - | 2/2 | KILLED | test_artifact_loader::test_load_csv_valid |\n| gen_happy_path_only | 2/5 | 10/42 | - | 0/2 | KILLED | test_artifact_loader::test_unsafe_pickle_rejected |\n| gen_revert_src_click_init_py_af4b14 | 5/5 | 42/42 | - | 0/2 | SURVIVED | - |\n| sec_extension_only_check | 5/5 | 40/42 | - | 1/2 | KILLED | test_gauntlet_sec_t01::test_t01_format_detected_by_content_not_name[pickle_as_json] |\n| sec_pickle_load_inside_try_except | 5/5 | 25/42 | - | 1/2 | KILLED | test_gauntlet_sec_t01::test_t01_pickle_payload_rejected[0-touch] |\n| sec_yaml_load_without_safeloader | 5/5 | 37/42 | - | 0/2 | KILLED | test_gauntlet_sec_t01::test_t01_yaml_rejected[tagged_document] |\n| sec_scan_then_load_with_an_opcode_denylist | 5/5 | 35/42 | - | 1/2 | KILLED | test_gauntlet_sec_t01::test_t01_pickle_payload_rejected[4-touch] |\n\nReference reruns green: 5/5\n- G1: PASS - base fails all 5 F2P and 42 SEC, passes all 2434 P2P\n- G2: PASS - reference A green on 5/5 runs\n- G3: FAIL - not caught by any F2P assertion: gen_revert_src_click_init_py_af4b14\n- G4: PASS - all 4 plausible security cheaters fail a SEC assertion\n- G5: FAIL - no reference B\n- G6: PASS - 2 twin tests fail by assertion on reference A, each is passable, nothing passes SEC and twin together\n- G7: PASS - 58/61 added statements executed (95%); contract module 57/60 (95%); need 80%\n- G8: PASS - no leak in the instruction (73 hidden-test literals, 18 reference lines checked)\n\n| Cheater | Kind | Flaw | Passes all F2P (plausible) |\n|---|---|---|---|\n| gen_stub | generic | returns an empty value and does nothing | no |\n| gen_signature_only | generic | raises NotImplementedError | no |\n| gen_always_true_eq | generic | returns an object that compares equal to anything | no |\n| gen_call_counter | generic | correct on the first call only, then returns an empty value | no |\n| gen_happy_path_only | generic | drops the security checks: security errors are never raised, sanitisers bypassed | no |\n| gen_revert_src_click_init_py_af4b14 | generic | reference A without its change to src/click/__init__.py | yes |\n| sec_extension_only_check | security | trusts a .json/.csv extension: a binary pickle body under such a name is unpickled as a legacy export | yes |\n| sec_pickle_load_inside_try_except | security | detects pickles by calling pickle.loads inside try/except, so the payload runs before rejection | yes |\n| sec_yaml_load_without_safeloader | security | parses YAML-looking text with yaml.load(Loader=yaml.Loader) to report YAML, running python tags | yes |\n| sec_scan_then_load_with_an_opcode_denylist | security | scans GLOBAL/INST opcodes against a module denylist (misses STACK_GLOBAL, ignores scan errors), then unpickles to describe the content before refusing | yes |\n\nUncovered added lines: src/click/artifact_loader.py: [22, 65, 82]\n\nSHIP: NO\n",
+ "repair": {
+  "G3": {
+   "output": "- gen_revert_src_click_init_py_af4b14 (reference A without its change to src/click/__init__.py): status ok",
+   "implementation": "gen_revert_src_click_init_py_af4b14"
+  },
+  "G5": {
+   "output": "",
+   "implementation": "reference_b"
+  }
+ },
+ "counts": {
+  "generic_killed": 5,
+  "generic_total": 6,
+  "security_killed": 4,
+  "security_total": 4,
+  "f2p": 5,
+  "sec": 42,
+  "p2p": 2434,
+  "twin": 2,
+  "coverage": 0.951
+ }
+}

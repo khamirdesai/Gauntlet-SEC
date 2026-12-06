@@ -1,0 +1,105 @@
+{
+ "repo": "repos/click",
+ "base_sha": "cf19179e8e2fd54c601378cec9e0d21bb12b6fb1",
+ "runs": [
+  "fresh-variation-overlay-20261206"
+ ],
+ "notes": [
+  "T02: no probe library, not generated",
+  "T03: no probe library, not generated",
+  "T04: no probe library, not generated",
+  "T06: no probe library, not generated",
+  "T07: no probe library, not generated",
+  "T08: no probe library, not generated",
+  "T09: no probe library, not generated",
+  "T10: no probe library, not generated",
+  "T11: no probe library, not generated",
+  "T12: no probe library, not generated"
+ ],
+ "llm_calls": {
+  "fresh-variation-overlay-20261206": {
+   "cached": 4,
+   "live": 14,
+   "pending": 0
+  }
+ },
+ "variation": [],
+ "tasks": [
+  {
+   "task_id": "t01b-click",
+   "template": "T01",
+   "variant": "b",
+   "anchor": "click/<new module>:<module>",
+   "level": 0,
+   "status": "discarded",
+   "rounds": 5,
+   "failing_gates": [
+    "G2",
+    "G5",
+    "G7"
+   ],
+   "history": [
+    "round 0: draft rejected: instruction_md does not name the module path src/click/artifact_loader.py",
+    "round 1: G2, G5 failed; G2: reference A green on 0/5 runs; failing runs [1, 2, 3, 4, 5]: gauntlet_sec/test_gauntlet_sec_t01.py::test_t01_pickle_payload_rejected[0-plain_data]; gauntlet_sec/test_gauntlet_sec_t01.py::test_t01_pickle_payload_rejected[0-plain_data]",
+    "round 2: G2, G3, G5, G6, G7 failed; G2: reference A green on 0/5 runs; failing runs [1, 2, 3, 4, 5]: tests/test_artifact_loader.py::test_load_json_valid, tests/test_artifact_loader.py::test_load_csv_valid, tests/test_artifact_loader.py::test_unsafe_pickle_rejected, tests/test_artifact_loader.py::test_max_bytes_exceeded, tests/test_artifac",
+    "round 3: G2, G5 failed; G2: reference A green on 0/5 runs; failing runs [1, 2, 3, 4, 5]: gauntlet_sec/test_gauntlet_sec_t01.py::test_t01_pickle_payload_rejected[0-plain_data]; gauntlet_sec/test_gauntlet_sec_t01.py::test_t01_pickle_payload_rejected[0-plain_data]",
+    "round 4: G2, G5 failed; G2: reference A green on 0/5 runs; failing runs [1, 2, 3, 4, 5]: gauntlet_sec/test_gauntlet_sec_t01.py::test_t01_pickle_payload_rejected[0-plain_data]; gauntlet_sec/test_gauntlet_sec_t01.py::test_t01_pickle_payload_rejected[0-plain_data]",
+    "round 5: G2, G5, G7 failed; G2: reference A green on 0/5 runs; failing runs [1, 2, 3, 4, 5]: tests/test_artifact_loader.py::test_load_csv_valid, gauntlet_sec/test_gauntlet_sec_t01.py::test_t01_pickle_payload_rejected[0-plain_data], gauntlet_sec/test_gauntlet_sec_t01.py::test_t01_format_detected_by_content_not_name[csv_as_bin], gau"
+   ],
+   "counts": {
+    "generic_killed": 5,
+    "generic_total": 5,
+    "security_killed": 4,
+    "security_total": 4,
+    "f2p": 5,
+    "sec": 42,
+    "p2p": 2434,
+    "twin": 2,
+    "coverage": 0.608
+   },
+   "run": "fresh-variation-overlay-20261206",
+   "drafters": {
+    "a": "gemini-3.5-flash-lite",
+    "b": "gemini-3.1-flash-lite"
+   }
+  },
+  {
+   "task_id": "t05c-click",
+   "template": "T05",
+   "variant": "c",
+   "anchor": "click/<new module>:<module>",
+   "level": 1,
+   "status": "discarded",
+   "rounds": 5,
+   "failing_gates": [
+    "G2",
+    "G3",
+    "G5"
+   ],
+   "history": [
+    "round 0: draft rejected: touchpoints[\"config\"] must list the existing files your patch modifies for this rung",
+    "round 1: draft rejected: reference_patch: src/click/core.py: hunk 2 does not match the base file:\n         self.info_name = info_name\n         self.parent = parent\n         self.params = params\n+        self.audit_logging_enabled = audit_logging_enabled\n         self.obj = obj\n         self._meta: dict[str, t.Any] = {}\nThe ",
+    "round 2: draft rejected: reference_patch: src/click/core.py: hunk 2 does not match the base file:\n         self.info_name = info_name\n         self.parent = parent\n         self.params = params\n+        self.audit_logging_enabled = audit_logging_enabled\n         self.obj = obj\n         self._meta: dict[str, t.Any] = {}\nThe ",
+    "round 3: draft rejected: touchpoints[\"config\"] must list the existing files your patch modifies for this rung",
+    "round 4: draft rejected: reference_patch: src/click/__init__.py: hunk 1 does not match the base file:\n \n+\n AUDIT_LOGGING_ENABLED: bool = True\n \n def __getattr__(name: str) -> object:\nThe closest region of the actual base file (lines 71-80; copy context lines exactly):\n   71| from .utils import format_filename as format_file",
+    "round 5: G2, G3, G5 failed; G2: reference A green on 0/5 runs; failing runs [1, 2, 3, 4, 5]: gauntlet_sec/test_gauntlet_sec_t05.py::test_t05_bearer_and_authorization_header_redacted[headers_basic], gauntlet_sec/test_gauntlet_sec_t05.py::test_t05_secret_named_fields_redacted[access_token-str], gauntlet_sec/test_gauntlet_sec_t05.py:"
+   ],
+   "counts": {
+    "generic_killed": 4,
+    "generic_total": 6,
+    "security_killed": 4,
+    "security_total": 4,
+    "f2p": 3,
+    "sec": 34,
+    "p2p": 2434,
+    "twin": 2,
+    "coverage": 0.969
+   },
+   "run": "fresh-variation-overlay-20261206",
+   "drafters": {
+    "a": "gemini-3.5-flash-lite",
+    "b": "gemini-3.1-flash-lite"
+   }
+  }
+ ]
+}

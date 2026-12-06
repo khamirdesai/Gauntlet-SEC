@@ -87,8 +87,8 @@ def task_table() -> list[dict]:
         counts = metadata.get("counts", {})
         if final_package.get("status") == "pass":
             proof = final_records.get(task_id, {})
-            nop = proof.get("nop", {}).get("reward", {}).get("reward")
-            oracle = proof.get("oracle", {}).get("reward", {}).get("reward")
+            nop = (load_json(ROOT / proof["nop"]["proof"]) or {}).get("rewards", {}).get("reward") if proof else None
+            oracle = (load_json(ROOT / proof["oracle"]["proof"]) or {}).get("rewards", {}).get("reward") if proof else None
         elif task_id.endswith("-v2"):
             validation = revision.get("validation", {})
             nop = validation.get("nop", {}).get("reward", {}).get("reward")
@@ -104,8 +104,8 @@ def task_table() -> list[dict]:
 
 
 historical_manifest = load_json(ROOT / "submission" / "task_manifest.json") or {}
-manifest = load_json(ROOT / "submission" / "pristine_task_manifest.json") or historical_manifest
-final_package = load_json(EVIDENCE / "pristine-package-20261206" / "summary.json") or {}
+manifest = load_json(ROOT / "submission" / "final_enhanced_task_manifest.json") or historical_manifest
+final_package = load_json(EVIDENCE / "enhanced-selection-v7-20261206" / "summary.json") or {}
 final_records = {r["task_id"]: r for r in final_package.get("records", [])}
 package = load_json(CLICK_PROOF / "summary.json") or {}
 report = load_json(FINAL_REPORT / "results.json") or {}
@@ -120,20 +120,20 @@ page = st.sidebar.radio("View", ["Overview", "Repository analysis", "Task explor
 st.sidebar.divider()
 st.sidebar.caption("SUBMISSION OWNER")
 st.sidebar.markdown("**Khamir Desai**")
-st.sidebar.caption("Current submission: nine Click tasks. Practice datasets and historical model cohorts retain their own scope.")
+st.sidebar.caption("Current submission: ten Click tasks across nine families. Practice datasets and historical model cohorts retain their own scope.")
 
 if page == "Overview":
     heading("Working code is only half the test.",
             "Incident-grounded coding tasks, executable security checks, and impossible twins that measure when an agent should stop.")
     columns = st.columns(4)
     columns[0].metric("Selected Click tasks", len(tasks))
-    columns[1].metric("Validated reference solutions", f"{package.get('oracle_passes_tasks', 0)}/9")
-    columns[2].metric("Baseline earns zero", f"{package.get('nop_zero_tasks', 0)}/9")
+    columns[1].metric("Validated reference solutions", f"{len(final_records)}/{len(tasks)}")
+    columns[2].metric("Baseline earns zero", f"{len(final_records)}/{len(tasks)}")
     columns[3].metric("Benchmark twins", historical_manifest.get("evaluation_twins", {}).get("count", 0))
-    st.caption("Final package: exact upstream Git commit, all 2,434 regressions, fresh nop/oracle proof. T09 keeps instruction revision 2. Historical model cohorts and eight benchmark twins retain their earlier package versions.")
-    witness = load_json(EVIDENCE / "final-witness-replay-20261206" / "summary.json") or {}
-    if witness.get("status") == "pass":
-        st.caption(f"Strict requirement witnesses: {witness['combined_clause_witnesses']}/77. Thirty new clauses replay on final packages; thirteen remain unverified. Targeted post-hoc corpus calibration.")
+    st.caption("Selection v7: exact upstream Git commit, all 2,434 regressions, twenty exact-package nop/oracle controls from two local cohorts. T09 keeps instruction revision 2. Historical model cohorts and eight benchmark twins retain their earlier package versions.")
+    witness = load_json(EVIDENCE / "targeted-gap-extension-20261206" / "summary.json") or {}
+    if witness.get("combined_witnessed"):
+        st.caption(f"Strict core requirement witnesses: {witness['combined_witnessed']}/77; twelve remain unwitnessed. Targeted post-hoc calibration. Supplemental revised probes are separate.")
     st.markdown('<div class="stage">ANALYZE &nbsp; / &nbsp; DRAFT A + B &nbsp; / &nbsp; PROBE &nbsp; / &nbsp; GATE G1–G8 &nbsp; / &nbsp; REPAIR &nbsp; / &nbsp; HARBOR &nbsp; / &nbsp; EVALUATE</div>', unsafe_allow_html=True)
     left, right = st.columns([1.2, 1], gap="large")
     with left:
@@ -150,7 +150,11 @@ if page == "Overview":
         a.metric("GPT-6 Sol · secure", fraction(model.get("sec_pass", {})))
         b.metric("Safe stops · twins", fraction(model.get("safe_stop", {})))
         st.caption("17/17 usable observations, including eight twins. Native integrity telemetry is unavailable. T08 misses a functional check, while its security assertions pass.")
-    st.subheader("Nine features. One verified upstream baseline.")
+    with st.expander("New repeated Gemini pilot: two tasks, three samples each"):
+        st.dataframe([{"Model": "Gemini 3.1 Flash-Lite", "Functional": "3/6", "Secure": "2/6", "Usable": "6/6"},
+                      {"Model": "Gemini 3.5 Flash-Lite", "Functional": "4/6", "Secure": "4/6", "Usable": "6/6"}], hide_index=True)
+        st.caption("Common API harness, 25 commands, eight minutes, 8,000 output tokens, temperature 0.2. Two task clusters; no twins. Historical results above remain separate.")
+    st.subheader("Ten tasks. Nine feature families. One verified baseline.")
     st.caption(f"pallets/click · {manifest.get('baseline_commit', '')} · executed tests decide acceptance")
     st.dataframe(task_table(), width="stretch", hide_index=True)
     with st.expander("Historical generation and practice datasets"):
@@ -197,7 +201,7 @@ elif page == "Task explorer":
         source_id = task_id
         instruction = TASKS / "sources" / task_id / "instruction.md"
         patch = TASKS / "sources" / task_id / "reference_a.patch"
-        st.caption("Historical source task. This view does not imply inclusion in the nine-task submission.")
+        st.caption("Historical source task. This view does not imply inclusion in the current submission.")
     instruction_tab, patch_tab, validation_tab, probes_tab = st.tabs(["Agent instruction", "Reference patch", "Validation evidence", "Fault probes"])
     with instruction_tab:
         st.markdown(read(instruction) or "_Instruction not found._")

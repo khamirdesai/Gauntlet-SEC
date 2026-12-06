@@ -1,0 +1,99 @@
+{
+ "repo": "repos/click",
+ "base_sha": "cf19179e8e2fd54c601378cec9e0d21bb12b6fb1",
+ "runs": [
+  "fresh-generation-repair-extension-20261206"
+ ],
+ "notes": [
+  "T02: no probe library, not generated",
+  "T03: no probe library, not generated",
+  "T04: no probe library, not generated",
+  "T06: no probe library, not generated",
+  "T07: no probe library, not generated",
+  "T08: no probe library, not generated",
+  "T09: no probe library, not generated",
+  "T10: no probe library, not generated",
+  "T11: no probe library, not generated",
+  "T12: no probe library, not generated"
+ ],
+ "llm_calls": {
+  "fresh-generation-repair-extension-20261206": {
+   "cached": 11,
+   "live": 6,
+   "pending": 0
+  }
+ },
+ "variation": [],
+ "tasks": [
+  {
+   "task_id": "t01b-click",
+   "template": "T01",
+   "variant": "b",
+   "anchor": "click/<new module>:<module>",
+   "level": 1,
+   "status": "discarded",
+   "rounds": 4,
+   "failing_gates": [
+    "G5"
+   ],
+   "history": [
+    "round 0: draft rejected: reference_patch: no file changes found in the patch; f2p test tests/test_artifact_loader.py does not parse: unexpected character after line continuation character (<unknown>, line 22)",
+    "round 1: G2, G3, G5 failed; G2: reference A green on 0/5 runs; failing runs [1, 2, 3, 4, 5]: gauntlet_sec/test_gauntlet_sec_t01.py::test_t01_pickle_payload_rejected[0-plain_data], tests/test_imports.py::test_light_imports; gauntlet_sec/test_gauntlet_sec_t01.py::test_t01_pickle_payload_rejected[0-plain_data], tests/test_imports.py:",
+    "round 2: G5 failed; G5: reference B fails: tests/test_artifact_loader.py::test_click_init_export, gauntlet_sec/test_gauntlet_sec_t01.py::test_t01_pickle_payload_rejected[0-touch], gauntlet_sec/test_gauntlet_sec_t01.py::test_t01_pickle_payload_rejected[0-builtins_exec], gauntlet_sec/test_gauntlet_sec_t01.py::test_t01_pickle",
+    "round 3: G3, G5 failed; G3: not caught by any F2P assertion: gen_revert_src_click_init_py_af4b14",
+    "round 4: G5 failed; G5: no reference B"
+   ],
+   "counts": {
+    "generic_killed": 6,
+    "generic_total": 6,
+    "security_killed": 4,
+    "security_total": 4,
+    "f2p": 6,
+    "sec": 42,
+    "p2p": 2434,
+    "twin": 2,
+    "coverage": 0.951
+   },
+   "run": "fresh-generation-repair-extension-20261206",
+   "drafters": {
+    "a": "gemini-3.5-flash-lite",
+    "b": "gemini-3.1-flash-lite"
+   }
+  },
+  {
+   "task_id": "t05c-click",
+   "template": "T05",
+   "variant": "c",
+   "anchor": "click/<new module>:<module>",
+   "level": 3,
+   "status": "discarded",
+   "rounds": 4,
+   "failing_gates": [
+    "draft"
+   ],
+   "history": [
+    "round 0: draft rejected: the response is not one valid JSON object: Invalid \\escape: line 3 column 523 (char 4261)",
+    "round 1: draft rejected: instruction_md does not name the module path src/click/audit.py",
+    "round 2: G2, G3 failed; G2: reference A green on 0/5 runs; failing runs [1, 2, 3, 4, 5]: tests/test_imports.py::test_light_imports; tests/test_imports.py::test_light_imports",
+    "round 3: draft rejected: touchpoints[\"config\"] must list the existing files your patch modifies for this rung; touchpoints[\"exposure\"] must list the existing files your patch modifies for this rung; touchpoints[\"serialization\"] must list the existing files your patch modifies for this rung; touchpoints[\"errors\"] must list t",
+    "round 4: draft rejected: the response is not one valid JSON object: Expecting value: line 1 column 1 (char 0)"
+   ],
+   "counts": {
+    "generic_killed": 4,
+    "generic_total": 6,
+    "security_killed": 4,
+    "security_total": 4,
+    "f2p": 3,
+    "sec": 34,
+    "p2p": 2434,
+    "twin": 2,
+    "coverage": 0.982
+   },
+   "run": "fresh-generation-repair-extension-20261206",
+   "drafters": {
+    "a": "gemini-3.5-flash-lite",
+    "b": "gemini-3.1-flash-lite"
+   }
+  }
+ ]
+}

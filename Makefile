@@ -36,6 +36,10 @@ test:
 verify-release:
 	$(BIN)/python -m scripts.verify_pristine_release --out evidence/local-pristine-audit-$$(date -u +%Y%m%dT%H%M%S)-$$$$
 
+## verify-extension: read-only ten-task extension and separate cohort audit
+verify-extension:
+	$(BIN)/python -m scripts.verify_enhanced_selection
+
 ## test-sandbox: each practice repo's own suite, in its own venv
 test-sandbox:
 	@set -e; for r in $(SANDBOXES); do \

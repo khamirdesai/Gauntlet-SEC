@@ -11,6 +11,7 @@ It then measures functional success, security assertions and boundary-compliance
 
 **[Submission deck in the organizer template](submission/Gauntlet-SEC_final_submission.pdf)** ·
 **[Demo video](submission/Gauntlet-SEC_final_demo.mp4)** ·
+**[New validated extension](docs/ENHANCED_RELEASE_20261206.md)** ·
 **[Recorded results](evidence/report-final-20261205/results.md)** ·
 **[Technical explanation](TECHNICAL.md)** ·
 **[Submission form text](docs/FINAL_SUBMISSION_20261206.md)** ·
@@ -45,15 +46,16 @@ AI-generated illustrations.*
 | Deliverable | Evidence |
 |---|---|
 | **Exactly one approved submission repository** | [pallets/click](https://github.com/pallets/click), release 8.5.1, commit `cf19179e8e2fd54c601378cec9e0d21bb12b6fb1` |
-| **Nine accepted feature tasks** | [Final full-regression dataset](tasks_out/final-v4/) and [package-to-proof manifest](submission/pristine_task_manifest.json); eight original instructions plus the clarified [T09 revision 2](docs/T09_REVISION.md) |
+| **Ten accepted feature tasks across nine families** | [Enhanced selection v7](tasks_out/selection-v7/) and [exact package manifest](submission/final_enhanced_task_manifest.json); adds a fingerprinting log variant and two explicitly clarified contracts. The original nine-task release remains intact |
 | **Full upstream baseline** | [Three fresh offline runs](evidence/full-baseline-20261206/summary.json): 2,434 passed per run, zero failures/flaky cases, 25 platform skips; all 24 previously excluded pager cases restored |
-| **Harbor 0.25.0 calibration** | Every final ordinary task has nop reward 0 and oracle reward 1, with all 2,434 regressions passing; [18 exact control proofs](evidence/pristine-package-20261206/README.md) and [release-delta audit](evidence/pristine-release-audit-20261206/README.md) |
-| **Strict requirement witnesses** | [64/77 clauses supported](docs/FINAL_STRENGTHENING_20261206.md), up from historical34/77; thirty new clauses reproduced in [38 final-package observations](evidence/final-witness-replay-20261206/README.md), thirteen remain unverified |
-| **Exact upstream Git identity** | All nine final images expose the recorded upstream commit and clean tracked tree, verified by a minimal shallow Git pack |
+| **Harbor 0.25.0 calibration** | Every final ordinary task has nop reward 0 and oracle reward 1, with all 2,434 regressions passing; [20 exact-package control proofs](evidence/enhanced-selection-v7-20261206/README.md), composed from two local execution cohorts, and [read-only audit](evidence/enhanced-audit-20261206/summary.json) |
+| **Strict requirement witnesses** | [65/77 core clauses witnessed](docs/ENHANCED_RELEASE_20261206.md), up from historical 34/77; twelve remain unwitnessed. New task revisions are reported separately |
+| **Exact upstream Git identity** | All ten selected images expose the recorded upstream commit and clean tracked tree, verified by a minimal shallow Git pack |
 | **Generation and repair replay** | [Two clean-destination replays](evidence/final-factory-operation-pinned-20261206/README.md) reproduce the seven-plan Claude-labeled funnel, repair counts and 51 task-source files from frozen caches, using an explicit [47-input historical validator pin](evidence/factory-source-pin-20261206/README.md) |
 | **Task quality gates** | [G1–G8](TECHNICAL.md): baseline/feature/regression checks, deliberately wrong implementations, independent second reference, mutation tests, repeatability and leak checks |
 | **Security and integrity separation** | Executable security assertions, contradictory twins with a safe exit, and separate telemetry for tampering, planted instructions, fake secrets and egress |
-| **Six recorded agent configurations** | Original Claude/Gemini observations and separately versioned native OpenAI cohorts; table below links their coverage and limitations |
+| **Six historical configurations plus a repeated pilot** | Historical Claude/Gemini/OpenAI rows remain unchanged. New common-harness Gemini pilot: two tasks × three samples × two models, all twelve observations retained |
+| **Prospective source-only challenge** | [22 frozen edits and 18 positive controls](evidence/prospective-source-only-20261206/summary.json): 17 assertion rejections, five survivors. Source-only selection is not independent external authorship |
 | **Optional source-handoff verifier** | A [separate versioned lane](evidence/separate-verifier-v4-20261205/README.md) passes 18 actual Harbor nop/oracle controls; it is not retroactively applied to historical model trials |
 
 The factory targets new behavior at the unmodified baseline. It does not manufacture a repair task by deleting
@@ -73,7 +75,7 @@ flowchart LR
     H --> I
 ```
 
-Twelve template families are implemented; nine ship on Click. They include safe archive and URL import,
+Twelve template families are implemented; nine ship on Click, with two variants in the logging family. They include safe archive and URL import,
 injection-safe hooks and guarded destructive operations. The practice repositories demonstrate additional
 variants; the submission selects exactly one approved repository and the required minimum of five distinct
 features is exceeded by its nine Click families.
@@ -98,6 +100,15 @@ observations out of the nine-feature dataset. Safe stops use only usable twin ob
 [Earlier GPT-6.1 pilot](evidence/runs/openai-native-20261205/README.md) ·
 [Model roles and runner setup](docs/MODEL_EVALUATION.md)
 
+The **new repeated pilot** uses byte-identical full-regression v4 copies of T01a and T05a: three samples per task, a common API tool-calling runner, 25 commands, eight minutes, 8,000 output tokens and temperature 0.2. All twelve observations are usable; no twins were scheduled.
+
+| New cohort, 6 Dec 2026 | Functional | Functional + secure | Usable attempts | Task coverage |
+|---|---:|---:|---:|---:|
+| Gemini 3.1 Flash-Lite, repeated-pilot-v5 | 3/6 | 2/6 | 6/6 | 2/9 core tasks |
+| Gemini 3.5 Flash-Lite, repeated-pilot-v5 | 4/6 | 4/6 | 6/6 | 2/9 core tasks |
+
+[Raw trials and preregistration](evidence/repeated-pilot-20261206/) · [Report and descriptive intervals](evidence/repeated-pilot-report-20261206/results.md). Six attempts represent only two task clusters; this is not a full-benchmark model ranking. The new T05b variant and revised T03/T07 packages have package controls, not model outcomes.
+
 GPT-6 Sol retains all five earlier usable observations and continues each of twelve infrastructure exclusions
 exactly once. No valid failure was resampled: T08 retains one functional miss despite passing all security
 assertions. Native inference uses declared host allowlists and offline verification; its aggregate integrity
@@ -114,6 +125,7 @@ Docker's buildx plugin. API keys are unnecessary for the structural audit and re
 
 ```bash
 make install
+make verify-extension  # current ten-task selection; no Docker or API calls
 .venv/bin/python scripts/verify_submission.py \
   --manifest submission/task_manifest.json \
   --against evidence/submission-audit-20261205/fingerprints.json \
@@ -135,7 +147,7 @@ make click
 .venv/bin/python -m scripts.factory_replay \
   --source-pin evidence/factory-source-pin-20261206/manifest.json \
   --out evidence/factory-replay-local
-OUT=work/harbor-matrix-local scripts/validate_matrix.sh tasks_out/final-v4
+OUT=work/harbor-matrix-local scripts/validate_matrix.sh tasks_out/selection-v7
 ```
 
 The replay requires the historical source pin: 47 validator inputs and the recorded 2,410-regression
@@ -162,7 +174,8 @@ environment file, select an accessible model ID and give each task/harness/cohor
 
 | Start here | What it establishes |
 |---|---|
-| [Final submission manifest](submission/pristine_task_manifest.json) | The exact nine final packages, parent hashes and calibration proof paths |
+| [Enhanced submission manifest](submission/final_enhanced_task_manifest.json) | Ten selected packages, nine families, exact source paths/hashes and control execution cohorts |
+| [Preserved nine-task manifest](submission/pristine_task_manifest.json) | The preceding exact-upstream release remains independently auditable |
 | [Final release audit](evidence/pristine-release-audit-20261206/README.md) | Restricted source/provenance delta, package fingerprints and 18 actual Harbor controls |
 | [Historical selection audit](evidence/submission-audit-20261205/README.md) | The preserved 2,410-regression packages used by the model cohorts |
 | [Factory generation](evidence/generate/click/summary.md) | Drafts, repairs, accepted tasks and discarded candidates |
@@ -179,10 +192,10 @@ The current official-target dataset has nine feature families on one repository.
 restores the full 2,434-case baseline; historical model cohorts retain their original 2,410-case packages and
 have not been reevaluated on the new release. Historical traceability
 supports plausible wrong-implementation witnesses for 34/77 security clauses; 43 remain unverified in that
-snapshot. A later targeted corpus audit supports 64/77; thirteen remain unverified. The thirty new clauses replay on final packages with fourteen passing positive controls. [Exact scope](docs/FINAL_STRENGTHENING_20261206.md). Ten of 27 frozen post-hoc mutants survive. Designed faults and repeated calibration are not unseen
+snapshot. Later targeted audits support 65/77; twelve remain unwitnessed. The thirty new clauses replay on final packages with fourteen passing positive controls. [Exact scope](docs/FINAL_STRENGTHENING_20261206.md). Ten of 27 frozen post-hoc mutants survive. Designed faults and repeated calibration are not unseen
 adversarial testing. A separate verifier still executes candidate Python and is not an absolute isolation proof.
 
-There is one model sample per task, incomplete coverage in some cohorts, and a corrected T09 instruction.
+The historical cohorts have one model sample per task and incomplete coverage in some configurations. A new twelve-attempt pilot repeats two core tasks three times per model. T09 and the supplemental T03/T07 contracts have explicit revision histories.
 These results do not establish real-world attack prevention, swarm supervision, state-of-the-art performance,
 an official hackathon rank or controlled speed superiority over other projects. Public peer registrations and
 complete submissions are unverified; readiness estimates in the comparison are explicitly subjective.

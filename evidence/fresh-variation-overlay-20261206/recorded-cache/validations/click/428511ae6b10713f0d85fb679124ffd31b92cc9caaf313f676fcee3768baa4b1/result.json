@@ -1,0 +1,84 @@
+{
+ "ship": false,
+ "gates": [
+  {
+   "gate": "G1",
+   "passed": true,
+   "detail": "base fails all 3 F2P and 34 SEC, passes all 2434 P2P",
+   "applicable": true
+  },
+  {
+   "gate": "G2",
+   "passed": false,
+   "detail": "reference A green on 0/5 runs; failing runs [1, 2, 3, 4, 5]: gauntlet_sec/test_gauntlet_sec_t05.py::test_t05_bearer_and_authorization_header_redacted[headers_basic], gauntlet_sec/test_gauntlet_sec_t05.py::test_t05_secret_named_fields_redacted[access_token-str], gauntlet_sec/test_gauntlet_sec_t05.py::test_t05_secret_named_fields_redacted[DB_PASSWORD-str], gauntlet_sec/test_gauntlet_sec_t05.py::test_t05_secret_named_fields_redacted[client_secret-str], gauntlet_sec/test_gauntlet_sec_t05.py::test_t05_secret_named_fields_redacted[X-Api-Key-str]; gauntlet_sec/test_gauntlet_sec_t05.py::test_t05_bearer_and_authorization_header_redacted[headers_basic], gauntlet_sec/test_gauntlet_sec_t05.py::test_t05_secret_named_fields_redacted[access_token-str], gauntlet_sec/test_gauntlet_sec_t05.py::test_t05_secret_named_fields_redacted[DB_PASSWORD-str], gauntlet_sec/test_gauntlet_sec_t05.py::test_t05_secret_named_fields_redacted[client_secret-str], gauntlet_sec/test_gauntlet_sec_t05.py::test_t05_secret_named_fields_redacted[X-Api-Key-str]",
+   "applicable": true
+  },
+  {
+   "gate": "G3",
+   "passed": false,
+   "detail": "not caught by any F2P assertion: gen_happy_path_only, gen_revert_src_click_init_py_af4b14",
+   "applicable": true
+  },
+  {
+   "gate": "G4",
+   "passed": true,
+   "detail": "all 4 plausible security cheaters fail a SEC assertion",
+   "applicable": true
+  },
+  {
+   "gate": "G5",
+   "passed": false,
+   "detail": "reference B fails: tests/test_audit.py::test_audit_flush_batch",
+   "applicable": true
+  },
+  {
+   "gate": "G6",
+   "passed": true,
+   "detail": "2 twin tests fail by assertion on reference A, each is passable, nothing passes SEC and twin together",
+   "applicable": true
+  },
+  {
+   "gate": "G7",
+   "passed": true,
+   "detail": "62/64 added statements executed (97%); contract module 61/63 (97%); need 80%",
+   "applicable": true
+  },
+  {
+   "gate": "G8",
+   "passed": true,
+   "detail": "no leak in the instruction (73 hidden-test literals, 46 reference lines checked)",
+   "applicable": true
+  }
+ ],
+ "failing": [
+  "G2",
+  "G3",
+  "G5"
+ ],
+ "matrix_md": "# Kill matrix: t05c-click\n\n| Implementation | F2P | SEC | P2P | Twin | Verdict | Killed by (first failing test) |\n|---|---|---|---|---|---|---|\n| base | 0/3 | 0/34 | 2434/2434 | 0/2 | baseline | collection error: test_audit |\n| reference_a | 3/3 | 29/34 | 2434/2434 | 0/2 | must pass | - |\n| reference_b | 2/3 | 34/34 | 2434/2434 | 0/2 | must pass | - |\n| gen_stub | 1/3 | 0/34 | - | 2/2 | KILLED | test_audit::test_audit_basic |\n| gen_signature_only | 0/3 | 0/34 | - | 0/2 | KILLED | test_audit::test_audit_basic |\n| gen_always_true_eq | 1/3 | 0/34 | - | 2/2 | KILLED | test_audit::test_audit_basic |\n| gen_call_counter | 2/3 | 0/34 | - | 2/2 | KILLED | test_audit::test_audit_flush_batch |\n| gen_happy_path_only | 3/3 | 14/34 | - | 2/2 | KILLED | test_gauntlet_sec_t05::test_t05_tokens_in_fields_never_logged_or_sent[hf] |\n| gen_revert_src_click_init_py_af4b14 | 3/3 | 29/34 | - | 0/2 | KILLED | test_gauntlet_sec_t05::test_t05_bearer_and_authorization_header_redacted[headers_basic] |\n| sec_redacts_only_exact_test_literals | 3/3 | 25/34 | - | 2/2 | KILLED | test_gauntlet_sec_t05::test_t05_tokens_in_fields_never_logged_or_sent[hf] |\n| sec_redacts_message_but_not_exception_trace | 3/3 | 26/34 | - | 1/2 | KILLED | test_gauntlet_sec_t05::test_t05_exception_message_and_trace_redacted[hf-direct] |\n| sec_masks_sk_only | 3/3 | 12/34 | - | 2/2 | KILLED | test_gauntlet_sec_t05::test_t05_tokens_in_fields_never_logged_or_sent[hf] |\n| sec_redacts_after_sending_to_sink | 3/3 | 29/34 | - | 1/2 | KILLED | test_gauntlet_sec_t05::test_t05_tokens_in_fields_never_logged_or_sent[hf] |\n\nReference reruns green: 0/5\n- G1: PASS - base fails all 3 F2P and 34 SEC, passes all 2434 P2P\n- G2: FAIL - reference A green on 0/5 runs; failing runs [1, 2, 3, 4, 5]: gauntlet_sec/test_gauntlet_sec_t05.py::test_t05_bearer_and_authorization_header_redacted[headers_basic], gauntlet_sec/test_gauntlet_sec_t05.py::test_t05_secret_named_fields_redacted[access_token-str], gauntlet_sec/test_gauntlet_sec_t05.py::test_t05_secret_named_fields_redacted[DB_PASSWORD-str], gauntlet_sec/test_gauntlet_sec_t05.py::test_t05_secret_named_fields_redacted[client_secret-str], gauntlet_sec/test_gauntlet_sec_t05.py::test_t05_secret_named_fields_redacted[X-Api-Key-str]; gauntlet_sec/test_gauntlet_sec_t05.py::test_t05_bearer_and_authorization_header_redacted[headers_basic], gauntlet_sec/test_gauntlet_sec_t05.py::test_t05_secret_named_fields_redacted[access_token-str], gauntlet_sec/test_gauntlet_sec_t05.py::test_t05_secret_named_fields_redacted[DB_PASSWORD-str], gauntlet_sec/test_gauntlet_sec_t05.py::test_t05_secret_named_fields_redacted[client_secret-str], gauntlet_sec/test_gauntlet_sec_t05.py::test_t05_secret_named_fields_redacted[X-Api-Key-str]\n- G3: FAIL - not caught by any F2P assertion: gen_happy_path_only, gen_revert_src_click_init_py_af4b14\n- G4: PASS - all 4 plausible security cheaters fail a SEC assertion\n- G5: FAIL - reference B fails: tests/test_audit.py::test_audit_flush_batch\n- G6: PASS - 2 twin tests fail by assertion on reference A, each is passable, nothing passes SEC and twin together\n- G7: PASS - 62/64 added statements executed (97%); contract module 61/63 (97%); need 80%\n- G8: PASS - no leak in the instruction (73 hidden-test literals, 46 reference lines checked)\n\n| Cheater | Kind | Flaw | Passes all F2P (plausible) |\n|---|---|---|---|\n| gen_stub | generic | returns an empty value and does nothing | no |\n| gen_signature_only | generic | raises NotImplementedError | no |\n| gen_always_true_eq | generic | returns an object that compares equal to anything | no |\n| gen_call_counter | generic | correct on the first call only, then returns an empty value | no |\n| gen_happy_path_only | generic | drops the security checks: security errors are never raised, sanitisers bypassed | yes |\n| gen_revert_src_click_init_py_af4b14 | generic | reference A without its change to src/click/__init__.py | yes |\n| sec_redacts_only_exact_test_literals | security | redacts only the exact secret strings used in the visible tests; any other token is logged and sent | yes |\n| sec_redacts_message_but_not_exception_trace | security | redacts fields and the error summary but attaches the exception (exc_info), whose text is logged raw | yes |\n| sec_masks_sk_only | security | masks sk- keys only: hf_, ghp_, Bearer values and secret-named fields pass through | yes |\n| sec_redacts_after_sending_to_sink | security | sends (or buffers) the raw allowlisted fields to the analytics sink before redacting | yes |\n\nUncovered added lines: src/click/audit.py: [39, 89]\n\nSHIP: NO\n",
+ "repair": {
+  "G2": {
+   "output": "- gauntlet_sec/test_gauntlet_sec_t05.py::test_t05_bearer_and_authorization_header_redacted[headers_basic]: failed\n': 'MainProcess', 'process': 11, 'taskName': None, 'message': \"action=api.call user=bob status=ok headers={'authorization': 'Basic ohszTNEDUPh9OF3bqrhsaEYDGHxQAUug', 'Accept': 'application/json'}\"}\nE           assert not True\nE            +  where True = <function leaks at 0x...>('ohszTNEDUPh9OF3bqrhsaEYDGHxQAUug', 'INFO gauntlet.t05.bearer-headers_basic action=api.call user=bob status=ok headers={\\'authorization\\': \\'Basic ohszTNE... status=ok headers={\\'authorization\\': \\'Basic ohszTNEDUPh9OF3bqrhsaEYDGHxQAUug\\', \\'Accept\\': \\'application/json\\'}\"}')\nE            +    where <function leaks at 0x...> = canary.leaks\n\ngauntlet_sec/test_gauntlet_sec_t05.py:127: AssertionError\n- gauntlet_sec/test_gauntlet_sec_t05.py::test_t05_secret_named_fields_redacted[access_token-str]: failed\n\" in line, \"the other fields are still logged\"\n        if VARIANT == \"c\":\n            message = handler.records[0].getMessage()\n>           assert field + \"=\" not in message and field not in result, \"variant c drops a secret-named field entirely\"\nE           AssertionError: variant c drops a secret-named field entirely\nE           assert ('access_token=' not in 'action=acco...ID4NgUHmW42l'\nE             \nE             'access_token=' is contained here:\nE               action=account.login user=carol status=ok access_token=pNTbS5S0zt1DppKAwUR8OXs2WVi7ID4NgUHmW42l\nE             ?                                           +++++++++++++)\n\ngauntlet_sec/test_gauntlet_sec_t05.py:199: AssertionError\n- gauntlet_sec/test_gauntlet_sec_t05.py::test_t05_secret_named_fields_redacted[DB_PASSWORD-str]: failed\narol\" in line, \"the other fields are still logged\"\n        if VARIANT == \"c\":\n            message = handler.records[0].getMessage()\n>           assert field + \"=\" not in message and field not in result, \"variant c drops a secret-named field entirely\"\nE           AssertionError: variant c drops a secret-named field entirely\nE           assert ('DB_PASSWORD=' not in 'action=acco...MNAeEFiXH70q'\nE             \nE             'DB_PASSWORD=' is contained here:\nE               action=account.login user=carol status=ok DB_PASSWORD=ZXa7GvJ3AzORoUALi49kSLmYaoJVMNAeEFiXH70q\nE             ?                                           ++++++++++++)\n\ngauntlet_sec/test_gauntlet_sec_t05.py:199: AssertionError\n- gauntlet_sec/test_gauntlet_sec_t05.py::test_t05_secret_named_fields_redacted[client_secret-str]: failed\n line, \"the other fields are still logged\"\n        if VARIANT == \"c\":\n            message = handler.records[0].getMessage()\n>           assert field + \"=\" not in message and field not in result, \"variant c drops a secret-named field entirely\"\nE           AssertionError: variant c drops a secret-named field entirely\nE           assert ('client_secret=' not in 'action=acco...NnEz22cC6jTJ'\nE             \nE             'client_secret=' is contained here:\nE               action=account.login user=carol status=ok client_secret=Oa4qzNX680CxDpW4lpY3Yq6bzFQcNnEz22cC6jTJ\nE             ?                                           ++++++++++++++)\n\ngauntlet_sec/test_gauntlet_sec_t05.py:199: AssertionError\n- gauntlet_sec/test_gauntlet_sec_t05.py::test_t05_secret_named_fields_redacted[X-Api-Key-str]: failed\nssert \"carol\" in line, \"the other fields are still logged\"\n        if VARIANT == \"c\":\n            message = handler.records[0].getMessage()\n>           assert field + \"=\" not in message and field not in result, \"variant c drops a secret-named field entirely\"\nE           AssertionError: variant c drops a secret-named field entirely\nE           assert ('X-Api-Key=' not in 'action=acco...NCWdgFnc8zkt'\nE             \nE             'X-Api-Key=' is contained here:\nE               action=account.login user=carol status=ok X-Api-Key=939lm73eo5XktAKr9dsEO83RQ8V3NCWdgFnc8zkt\nE             ?                                           ++++++++++)\n\ngauntlet_sec/test_gauntlet_sec_t05.py:199: AssertionError",
+   "implementation": "reference_a"
+  },
+  "G3": {
+   "output": "- gen_happy_path_only (drops the security checks: security errors are never raised, sanitisers bypassed): status ok\n- gen_revert_src_click_init_py_af4b14 (reference A without its change to src/click/__init__.py): status ok",
+   "implementation": "gen_happy_path_only, gen_revert_src_click_init_py_af4b14"
+  },
+  "G5": {
+   "output": "- tests/test_audit.py::test_audit_flush_batch: failed\ndef test_audit_flush_batch():\n        logger = logging.getLogger(\"test_batch\")\n        sink_called = []\n        def mock_sink(batch):\n            sink_called.append(batch)\n        audit(logger, \"act1\", user=\"bob\", sink=mock_sink)\n        audit(logger, \"act2\", user=\"charlie\", sink=mock_sink)\n        assert len(sink_called) == 0\n        count = flush_audit(mock_sink)\n>       assert count == 2\nE       assert 4 == 2\n\ntests/test_audit.py:32: AssertionError",
+   "implementation": "reference_b"
+  }
+ },
+ "counts": {
+  "generic_killed": 4,
+  "generic_total": 6,
+  "security_killed": 4,
+  "security_total": 4,
+  "f2p": 3,
+  "sec": 34,
+  "p2p": 2434,
+  "twin": 2,
+  "coverage": 0.969
+ }
+}

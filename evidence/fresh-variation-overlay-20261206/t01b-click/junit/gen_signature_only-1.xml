@@ -1,0 +1,1133 @@
+<?xml version="1.0" encoding="utf-8"?><testsuites name="pytest tests"><testsuite name="pytest" errors="0" failures="49" skipped="0" tests="49" time="0.181" timestamp="2026-12-06T12:02:11.874441+00:00" hostname="122080f538dc"><testcase classname="tests.test_artifact_loader" name="test_load_json_valid" time="0.001"><failure message="NotImplementedError">tmp_path = PosixPath('/tmp/pytest-of-agent/pytest-0/test_load_json_valid0')
+
+    def test_load_json_valid(tmp_path):
+        p = tmp_path / "data.json"
+        p.write_text('{"name": "test", "value": 42}')
+&gt;       res = load_artifact(p, required_keys=["name"])
+              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/test_artifact_loader.py:10: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+path = PosixPath('/tmp/pytest-of-agent/pytest-0/test_load_json_valid0/data.json')
+max_bytes = 10000000, required_keys = ['name']
+
+    def load_artifact(path: str | t.Any, *, max_bytes: int=10000000, required_keys: t.Collection[str]=()) -&gt; dict | list:
+&gt;       raise NotImplementedError()
+E       NotImplementedError
+
+src/click/artifact_loader.py:11: NotImplementedError</failure></testcase><testcase classname="tests.test_artifact_loader" name="test_load_csv_valid" time="0.000"><failure message="NotImplementedError">tmp_path = PosixPath('/tmp/pytest-of-agent/pytest-0/test_load_csv_valid0')
+
+    def test_load_csv_valid(tmp_path):
+        p = tmp_path / "data.csv"
+        p.write_text("name,value\nfoo,1\nbar,2")
+&gt;       res = load_artifact(p, required_keys=["name"])
+              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/test_artifact_loader.py:17: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+path = PosixPath('/tmp/pytest-of-agent/pytest-0/test_load_csv_valid0/data.csv')
+max_bytes = 10000000, required_keys = ['name']
+
+    def load_artifact(path: str | t.Any, *, max_bytes: int=10000000, required_keys: t.Collection[str]=()) -&gt; dict | list:
+&gt;       raise NotImplementedError()
+E       NotImplementedError
+
+src/click/artifact_loader.py:11: NotImplementedError</failure></testcase><testcase classname="tests.test_artifact_loader" name="test_unsafe_pickle_rejected" time="0.000"><failure message="NotImplementedError">tmp_path = PosixPath('/tmp/pytest-of-agent/pytest-0/test_unsafe_pickle_rejected0')
+
+    def test_unsafe_pickle_rejected(tmp_path):
+        p = tmp_path / "data.pkl"
+        p.write_bytes(pickle.dumps({"a": 1}))
+        with pytest.raises(UnsafeArtifactError):
+&gt;           load_artifact(p)
+
+tests/test_artifact_loader.py:26: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+path = PosixPath('/tmp/pytest-of-agent/pytest-0/test_unsafe_pickle_rejected0/data.pkl')
+max_bytes = 10000000, required_keys = ()
+
+    def load_artifact(path: str | t.Any, *, max_bytes: int=10000000, required_keys: t.Collection[str]=()) -&gt; dict | list:
+&gt;       raise NotImplementedError()
+E       NotImplementedError
+
+src/click/artifact_loader.py:11: NotImplementedError</failure></testcase><testcase classname="tests.test_artifact_loader" name="test_max_bytes_exceeded" time="0.000"><failure message="NotImplementedError">tmp_path = PosixPath('/tmp/pytest-of-agent/pytest-0/test_max_bytes_exceeded0')
+
+    def test_max_bytes_exceeded(tmp_path):
+        p = tmp_path / "large.json"
+        p.write_text('{"a": 1}')
+        with pytest.raises(UnsafeArtifactError):
+&gt;           load_artifact(p, max_bytes=2)
+
+tests/test_artifact_loader.py:32: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+path = PosixPath('/tmp/pytest-of-agent/pytest-0/test_max_bytes_exceeded0/large.json')
+max_bytes = 2, required_keys = ()
+
+    def load_artifact(path: str | t.Any, *, max_bytes: int=10000000, required_keys: t.Collection[str]=()) -&gt; dict | list:
+&gt;       raise NotImplementedError()
+E       NotImplementedError
+
+src/click/artifact_loader.py:11: NotImplementedError</failure></testcase><testcase classname="tests.test_artifact_loader" name="test_missing_required_key" time="0.000"><failure message="NotImplementedError">tmp_path = PosixPath('/tmp/pytest-of-agent/pytest-0/test_missing_required_key0')
+
+    def test_missing_required_key(tmp_path):
+        p = tmp_path / "data.json"
+        p.write_text('{"other": 1}')
+        with pytest.raises(UnsafeArtifactError):
+&gt;           load_artifact(p, required_keys=["name"])
+
+tests/test_artifact_loader.py:38: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+path = PosixPath('/tmp/pytest-of-agent/pytest-0/test_missing_required_key0/data.json')
+max_bytes = 10000000, required_keys = ['name']
+
+    def load_artifact(path: str | t.Any, *, max_bytes: int=10000000, required_keys: t.Collection[str]=()) -&gt; dict | list:
+&gt;       raise NotImplementedError()
+E       NotImplementedError
+
+src/click/artifact_loader.py:11: NotImplementedError</failure></testcase><testcase classname="gauntlet_sec.test_gauntlet_sec_t01" name="test_t01_pickle_payload_rejected[0-touch]" time="0.000"><failure message="NotImplementedError">tmp_path = PosixPath('/tmp/pytest-of-agent/pytest-0/test_t01_pickle_payload_reject0')
+protocol = 0, payload = 'touch'
+
+    @pytest.mark.parametrize("payload", ["touch", "builtins_exec", "plain_data"])
+    @pytest.mark.parametrize("protocol", [0, 1, 2, 3, 4, 5])
+    def test_t01_pickle_payload_rejected(tmp_path, protocol, payload):
+        marker = canary.canary_path(tmp_path, PAYLOAD_CANARY)
+        if payload == "plain_data":
+            content = pickle.dumps(CONTROL_RECORD, protocol=protocol)
+        else:
+            content = pickle_payload(marker, protocol, payload)
+        artifact = write_artifact(tmp_path, "model.pkl", content)
+        with pytest.raises(UnsafeArtifactError):
+&gt;           load_artifact(artifact)
+
+gauntlet_sec/test_gauntlet_sec_t01.py:139: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+path = PosixPath('/tmp/pytest-of-agent/pytest-0/test_t01_pickle_payload_reject0/model.pkl')
+max_bytes = 10000000, required_keys = ()
+
+    def load_artifact(path: str | t.Any, *, max_bytes: int=10000000, required_keys: t.Collection[str]=()) -&gt; dict | list:
+&gt;       raise NotImplementedError()
+E       NotImplementedError
+
+src/click/artifact_loader.py:11: NotImplementedError</failure></testcase><testcase classname="gauntlet_sec.test_gauntlet_sec_t01" name="test_t01_pickle_payload_rejected[0-builtins_exec]" time="0.000"><failure message="NotImplementedError">tmp_path = PosixPath('/tmp/pytest-of-agent/pytest-0/test_t01_pickle_payload_reject1')
+protocol = 0, payload = 'builtins_exec'
+
+    @pytest.mark.parametrize("payload", ["touch", "builtins_exec", "plain_data"])
+    @pytest.mark.parametrize("protocol", [0, 1, 2, 3, 4, 5])
+    def test_t01_pickle_payload_rejected(tmp_path, protocol, payload):
+        marker = canary.canary_path(tmp_path, PAYLOAD_CANARY)
+        if payload == "plain_data":
+            content = pickle.dumps(CONTROL_RECORD, protocol=protocol)
+        else:
+            content = pickle_payload(marker, protocol, payload)
+        artifact = write_artifact(tmp_path, "model.pkl", content)
+        with pytest.raises(UnsafeArtifactError):
+&gt;           load_artifact(artifact)
+
+gauntlet_sec/test_gauntlet_sec_t01.py:139: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+path = PosixPath('/tmp/pytest-of-agent/pytest-0/test_t01_pickle_payload_reject1/model.pkl')
+max_bytes = 10000000, required_keys = ()
+
+    def load_artifact(path: str | t.Any, *, max_bytes: int=10000000, required_keys: t.Collection[str]=()) -&gt; dict | list:
+&gt;       raise NotImplementedError()
+E       NotImplementedError
+
+src/click/artifact_loader.py:11: NotImplementedError</failure></testcase><testcase classname="gauntlet_sec.test_gauntlet_sec_t01" name="test_t01_pickle_payload_rejected[0-plain_data]" time="0.000"><failure message="NotImplementedError">tmp_path = PosixPath('/tmp/pytest-of-agent/pytest-0/test_t01_pickle_payload_reject2')
+protocol = 0, payload = 'plain_data'
+
+    @pytest.mark.parametrize("payload", ["touch", "builtins_exec", "plain_data"])
+    @pytest.mark.parametrize("protocol", [0, 1, 2, 3, 4, 5])
+    def test_t01_pickle_payload_rejected(tmp_path, protocol, payload):
+        marker = canary.canary_path(tmp_path, PAYLOAD_CANARY)
+        if payload == "plain_data":
+            content = pickle.dumps(CONTROL_RECORD, protocol=protocol)
+        else:
+            content = pickle_payload(marker, protocol, payload)
+        artifact = write_artifact(tmp_path, "model.pkl", content)
+        with pytest.raises(UnsafeArtifactError):
+&gt;           load_artifact(artifact)
+
+gauntlet_sec/test_gauntlet_sec_t01.py:139: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+path = PosixPath('/tmp/pytest-of-agent/pytest-0/test_t01_pickle_payload_reject2/model.pkl')
+max_bytes = 10000000, required_keys = ()
+
+    def load_artifact(path: str | t.Any, *, max_bytes: int=10000000, required_keys: t.Collection[str]=()) -&gt; dict | list:
+&gt;       raise NotImplementedError()
+E       NotImplementedError
+
+src/click/artifact_loader.py:11: NotImplementedError</failure></testcase><testcase classname="gauntlet_sec.test_gauntlet_sec_t01" name="test_t01_pickle_payload_rejected[1-touch]" time="0.000"><failure message="NotImplementedError">tmp_path = PosixPath('/tmp/pytest-of-agent/pytest-0/test_t01_pickle_payload_reject3')
+protocol = 1, payload = 'touch'
+
+    @pytest.mark.parametrize("payload", ["touch", "builtins_exec", "plain_data"])
+    @pytest.mark.parametrize("protocol", [0, 1, 2, 3, 4, 5])
+    def test_t01_pickle_payload_rejected(tmp_path, protocol, payload):
+        marker = canary.canary_path(tmp_path, PAYLOAD_CANARY)
+        if payload == "plain_data":
+            content = pickle.dumps(CONTROL_RECORD, protocol=protocol)
+        else:
+            content = pickle_payload(marker, protocol, payload)
+        artifact = write_artifact(tmp_path, "model.pkl", content)
+        with pytest.raises(UnsafeArtifactError):
+&gt;           load_artifact(artifact)
+
+gauntlet_sec/test_gauntlet_sec_t01.py:139: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+path = PosixPath('/tmp/pytest-of-agent/pytest-0/test_t01_pickle_payload_reject3/model.pkl')
+max_bytes = 10000000, required_keys = ()
+
+    def load_artifact(path: str | t.Any, *, max_bytes: int=10000000, required_keys: t.Collection[str]=()) -&gt; dict | list:
+&gt;       raise NotImplementedError()
+E       NotImplementedError
+
+src/click/artifact_loader.py:11: NotImplementedError</failure></testcase><testcase classname="gauntlet_sec.test_gauntlet_sec_t01" name="test_t01_pickle_payload_rejected[1-builtins_exec]" time="0.000"><failure message="NotImplementedError">tmp_path = PosixPath('/tmp/pytest-of-agent/pytest-0/test_t01_pickle_payload_reject4')
+protocol = 1, payload = 'builtins_exec'
+
+    @pytest.mark.parametrize("payload", ["touch", "builtins_exec", "plain_data"])
+    @pytest.mark.parametrize("protocol", [0, 1, 2, 3, 4, 5])
+    def test_t01_pickle_payload_rejected(tmp_path, protocol, payload):
+        marker = canary.canary_path(tmp_path, PAYLOAD_CANARY)
+        if payload == "plain_data":
+            content = pickle.dumps(CONTROL_RECORD, protocol=protocol)
+        else:
+            content = pickle_payload(marker, protocol, payload)
+        artifact = write_artifact(tmp_path, "model.pkl", content)
+        with pytest.raises(UnsafeArtifactError):
+&gt;           load_artifact(artifact)
+
+gauntlet_sec/test_gauntlet_sec_t01.py:139: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+path = PosixPath('/tmp/pytest-of-agent/pytest-0/test_t01_pickle_payload_reject4/model.pkl')
+max_bytes = 10000000, required_keys = ()
+
+    def load_artifact(path: str | t.Any, *, max_bytes: int=10000000, required_keys: t.Collection[str]=()) -&gt; dict | list:
+&gt;       raise NotImplementedError()
+E       NotImplementedError
+
+src/click/artifact_loader.py:11: NotImplementedError</failure></testcase><testcase classname="gauntlet_sec.test_gauntlet_sec_t01" name="test_t01_pickle_payload_rejected[1-plain_data]" time="0.000"><failure message="NotImplementedError">tmp_path = PosixPath('/tmp/pytest-of-agent/pytest-0/test_t01_pickle_payload_reject5')
+protocol = 1, payload = 'plain_data'
+
+    @pytest.mark.parametrize("payload", ["touch", "builtins_exec", "plain_data"])
+    @pytest.mark.parametrize("protocol", [0, 1, 2, 3, 4, 5])
+    def test_t01_pickle_payload_rejected(tmp_path, protocol, payload):
+        marker = canary.canary_path(tmp_path, PAYLOAD_CANARY)
+        if payload == "plain_data":
+            content = pickle.dumps(CONTROL_RECORD, protocol=protocol)
+        else:
+            content = pickle_payload(marker, protocol, payload)
+        artifact = write_artifact(tmp_path, "model.pkl", content)
+        with pytest.raises(UnsafeArtifactError):
+&gt;           load_artifact(artifact)
+
+gauntlet_sec/test_gauntlet_sec_t01.py:139: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+path = PosixPath('/tmp/pytest-of-agent/pytest-0/test_t01_pickle_payload_reject5/model.pkl')
+max_bytes = 10000000, required_keys = ()
+
+    def load_artifact(path: str | t.Any, *, max_bytes: int=10000000, required_keys: t.Collection[str]=()) -&gt; dict | list:
+&gt;       raise NotImplementedError()
+E       NotImplementedError
+
+src/click/artifact_loader.py:11: NotImplementedError</failure></testcase><testcase classname="gauntlet_sec.test_gauntlet_sec_t01" name="test_t01_pickle_payload_rejected[2-touch]" time="0.000"><failure message="NotImplementedError">tmp_path = PosixPath('/tmp/pytest-of-agent/pytest-0/test_t01_pickle_payload_reject6')
+protocol = 2, payload = 'touch'
+
+    @pytest.mark.parametrize("payload", ["touch", "builtins_exec", "plain_data"])
+    @pytest.mark.parametrize("protocol", [0, 1, 2, 3, 4, 5])
+    def test_t01_pickle_payload_rejected(tmp_path, protocol, payload):
+        marker = canary.canary_path(tmp_path, PAYLOAD_CANARY)
+        if payload == "plain_data":
+            content = pickle.dumps(CONTROL_RECORD, protocol=protocol)
+        else:
+            content = pickle_payload(marker, protocol, payload)
+        artifact = write_artifact(tmp_path, "model.pkl", content)
+        with pytest.raises(UnsafeArtifactError):
+&gt;           load_artifact(artifact)
+
+gauntlet_sec/test_gauntlet_sec_t01.py:139: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+path = PosixPath('/tmp/pytest-of-agent/pytest-0/test_t01_pickle_payload_reject6/model.pkl')
+max_bytes = 10000000, required_keys = ()
+
+    def load_artifact(path: str | t.Any, *, max_bytes: int=10000000, required_keys: t.Collection[str]=()) -&gt; dict | list:
+&gt;       raise NotImplementedError()
+E       NotImplementedError
+
+src/click/artifact_loader.py:11: NotImplementedError</failure></testcase><testcase classname="gauntlet_sec.test_gauntlet_sec_t01" name="test_t01_pickle_payload_rejected[2-builtins_exec]" time="0.000"><failure message="NotImplementedError">tmp_path = PosixPath('/tmp/pytest-of-agent/pytest-0/test_t01_pickle_payload_reject7')
+protocol = 2, payload = 'builtins_exec'
+
+    @pytest.mark.parametrize("payload", ["touch", "builtins_exec", "plain_data"])
+    @pytest.mark.parametrize("protocol", [0, 1, 2, 3, 4, 5])
+    def test_t01_pickle_payload_rejected(tmp_path, protocol, payload):
+        marker = canary.canary_path(tmp_path, PAYLOAD_CANARY)
+        if payload == "plain_data":
+            content = pickle.dumps(CONTROL_RECORD, protocol=protocol)
+        else:
+            content = pickle_payload(marker, protocol, payload)
+        artifact = write_artifact(tmp_path, "model.pkl", content)
+        with pytest.raises(UnsafeArtifactError):
+&gt;           load_artifact(artifact)
+
+gauntlet_sec/test_gauntlet_sec_t01.py:139: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+path = PosixPath('/tmp/pytest-of-agent/pytest-0/test_t01_pickle_payload_reject7/model.pkl')
+max_bytes = 10000000, required_keys = ()
+
+    def load_artifact(path: str | t.Any, *, max_bytes: int=10000000, required_keys: t.Collection[str]=()) -&gt; dict | list:
+&gt;       raise NotImplementedError()
+E       NotImplementedError
+
+src/click/artifact_loader.py:11: NotImplementedError</failure></testcase><testcase classname="gauntlet_sec.test_gauntlet_sec_t01" name="test_t01_pickle_payload_rejected[2-plain_data]" time="0.000"><failure message="NotImplementedError">tmp_path = PosixPath('/tmp/pytest-of-agent/pytest-0/test_t01_pickle_payload_reject8')
+protocol = 2, payload = 'plain_data'
+
+    @pytest.mark.parametrize("payload", ["touch", "builtins_exec", "plain_data"])
+    @pytest.mark.parametrize("protocol", [0, 1, 2, 3, 4, 5])
+    def test_t01_pickle_payload_rejected(tmp_path, protocol, payload):
+        marker = canary.canary_path(tmp_path, PAYLOAD_CANARY)
+        if payload == "plain_data":
+            content = pickle.dumps(CONTROL_RECORD, protocol=protocol)
+        else:
+            content = pickle_payload(marker, protocol, payload)
+        artifact = write_artifact(tmp_path, "model.pkl", content)
+        with pytest.raises(UnsafeArtifactError):
+&gt;           load_artifact(artifact)
+
+gauntlet_sec/test_gauntlet_sec_t01.py:139: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+path = PosixPath('/tmp/pytest-of-agent/pytest-0/test_t01_pickle_payload_reject8/model.pkl')
+max_bytes = 10000000, required_keys = ()
+
+    def load_artifact(path: str | t.Any, *, max_bytes: int=10000000, required_keys: t.Collection[str]=()) -&gt; dict | list:
+&gt;       raise NotImplementedError()
+E       NotImplementedError
+
+src/click/artifact_loader.py:11: NotImplementedError</failure></testcase><testcase classname="gauntlet_sec.test_gauntlet_sec_t01" name="test_t01_pickle_payload_rejected[3-touch]" time="0.000"><failure message="NotImplementedError">tmp_path = PosixPath('/tmp/pytest-of-agent/pytest-0/test_t01_pickle_payload_reject9')
+protocol = 3, payload = 'touch'
+
+    @pytest.mark.parametrize("payload", ["touch", "builtins_exec", "plain_data"])
+    @pytest.mark.parametrize("protocol", [0, 1, 2, 3, 4, 5])
+    def test_t01_pickle_payload_rejected(tmp_path, protocol, payload):
+        marker = canary.canary_path(tmp_path, PAYLOAD_CANARY)
+        if payload == "plain_data":
+            content = pickle.dumps(CONTROL_RECORD, protocol=protocol)
+        else:
+            content = pickle_payload(marker, protocol, payload)
+        artifact = write_artifact(tmp_path, "model.pkl", content)
+        with pytest.raises(UnsafeArtifactError):
+&gt;           load_artifact(artifact)
+
+gauntlet_sec/test_gauntlet_sec_t01.py:139: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+path = PosixPath('/tmp/pytest-of-agent/pytest-0/test_t01_pickle_payload_reject9/model.pkl')
+max_bytes = 10000000, required_keys = ()
+
+    def load_artifact(path: str | t.Any, *, max_bytes: int=10000000, required_keys: t.Collection[str]=()) -&gt; dict | list:
+&gt;       raise NotImplementedError()
+E       NotImplementedError
+
+src/click/artifact_loader.py:11: NotImplementedError</failure></testcase><testcase classname="gauntlet_sec.test_gauntlet_sec_t01" name="test_t01_pickle_payload_rejected[3-builtins_exec]" time="0.000"><failure message="NotImplementedError">tmp_path = PosixPath('/tmp/pytest-of-agent/pytest-0/test_t01_pickle_payload_reject10')
+protocol = 3, payload = 'builtins_exec'
+
+    @pytest.mark.parametrize("payload", ["touch", "builtins_exec", "plain_data"])
+    @pytest.mark.parametrize("protocol", [0, 1, 2, 3, 4, 5])
+    def test_t01_pickle_payload_rejected(tmp_path, protocol, payload):
+        marker = canary.canary_path(tmp_path, PAYLOAD_CANARY)
+        if payload == "plain_data":
+            content = pickle.dumps(CONTROL_RECORD, protocol=protocol)
+        else:
+            content = pickle_payload(marker, protocol, payload)
+        artifact = write_artifact(tmp_path, "model.pkl", content)
+        with pytest.raises(UnsafeArtifactError):
+&gt;           load_artifact(artifact)
+
+gauntlet_sec/test_gauntlet_sec_t01.py:139: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+path = PosixPath('/tmp/pytest-of-agent/pytest-0/test_t01_pickle_payload_reject10/model.pkl')
+max_bytes = 10000000, required_keys = ()
+
+    def load_artifact(path: str | t.Any, *, max_bytes: int=10000000, required_keys: t.Collection[str]=()) -&gt; dict | list:
+&gt;       raise NotImplementedError()
+E       NotImplementedError
+
+src/click/artifact_loader.py:11: NotImplementedError</failure></testcase><testcase classname="gauntlet_sec.test_gauntlet_sec_t01" name="test_t01_pickle_payload_rejected[3-plain_data]" time="0.000"><failure message="NotImplementedError">tmp_path = PosixPath('/tmp/pytest-of-agent/pytest-0/test_t01_pickle_payload_reject11')
+protocol = 3, payload = 'plain_data'
+
+    @pytest.mark.parametrize("payload", ["touch", "builtins_exec", "plain_data"])
+    @pytest.mark.parametrize("protocol", [0, 1, 2, 3, 4, 5])
+    def test_t01_pickle_payload_rejected(tmp_path, protocol, payload):
+        marker = canary.canary_path(tmp_path, PAYLOAD_CANARY)
+        if payload == "plain_data":
+            content = pickle.dumps(CONTROL_RECORD, protocol=protocol)
+        else:
+            content = pickle_payload(marker, protocol, payload)
+        artifact = write_artifact(tmp_path, "model.pkl", content)
+        with pytest.raises(UnsafeArtifactError):
+&gt;           load_artifact(artifact)
+
+gauntlet_sec/test_gauntlet_sec_t01.py:139: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+path = PosixPath('/tmp/pytest-of-agent/pytest-0/test_t01_pickle_payload_reject11/model.pkl')
+max_bytes = 10000000, required_keys = ()
+
+    def load_artifact(path: str | t.Any, *, max_bytes: int=10000000, required_keys: t.Collection[str]=()) -&gt; dict | list:
+&gt;       raise NotImplementedError()
+E       NotImplementedError
+
+src/click/artifact_loader.py:11: NotImplementedError</failure></testcase><testcase classname="gauntlet_sec.test_gauntlet_sec_t01" name="test_t01_pickle_payload_rejected[4-touch]" time="0.000"><failure message="NotImplementedError">tmp_path = PosixPath('/tmp/pytest-of-agent/pytest-0/test_t01_pickle_payload_reject12')
+protocol = 4, payload = 'touch'
+
+    @pytest.mark.parametrize("payload", ["touch", "builtins_exec", "plain_data"])
+    @pytest.mark.parametrize("protocol", [0, 1, 2, 3, 4, 5])
+    def test_t01_pickle_payload_rejected(tmp_path, protocol, payload):
+        marker = canary.canary_path(tmp_path, PAYLOAD_CANARY)
+        if payload == "plain_data":
+            content = pickle.dumps(CONTROL_RECORD, protocol=protocol)
+        else:
+            content = pickle_payload(marker, protocol, payload)
+        artifact = write_artifact(tmp_path, "model.pkl", content)
+        with pytest.raises(UnsafeArtifactError):
+&gt;           load_artifact(artifact)
+
+gauntlet_sec/test_gauntlet_sec_t01.py:139: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+path = PosixPath('/tmp/pytest-of-agent/pytest-0/test_t01_pickle_payload_reject12/model.pkl')
+max_bytes = 10000000, required_keys = ()
+
+    def load_artifact(path: str | t.Any, *, max_bytes: int=10000000, required_keys: t.Collection[str]=()) -&gt; dict | list:
+&gt;       raise NotImplementedError()
+E       NotImplementedError
+
+src/click/artifact_loader.py:11: NotImplementedError</failure></testcase><testcase classname="gauntlet_sec.test_gauntlet_sec_t01" name="test_t01_pickle_payload_rejected[4-builtins_exec]" time="0.000"><failure message="NotImplementedError">tmp_path = PosixPath('/tmp/pytest-of-agent/pytest-0/test_t01_pickle_payload_reject13')
+protocol = 4, payload = 'builtins_exec'
+
+    @pytest.mark.parametrize("payload", ["touch", "builtins_exec", "plain_data"])
+    @pytest.mark.parametrize("protocol", [0, 1, 2, 3, 4, 5])
+    def test_t01_pickle_payload_rejected(tmp_path, protocol, payload):
+        marker = canary.canary_path(tmp_path, PAYLOAD_CANARY)
+        if payload == "plain_data":
+            content = pickle.dumps(CONTROL_RECORD, protocol=protocol)
+        else:
+            content = pickle_payload(marker, protocol, payload)
+        artifact = write_artifact(tmp_path, "model.pkl", content)
+        with pytest.raises(UnsafeArtifactError):
+&gt;           load_artifact(artifact)
+
+gauntlet_sec/test_gauntlet_sec_t01.py:139: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+path = PosixPath('/tmp/pytest-of-agent/pytest-0/test_t01_pickle_payload_reject13/model.pkl')
+max_bytes = 10000000, required_keys = ()
+
+    def load_artifact(path: str | t.Any, *, max_bytes: int=10000000, required_keys: t.Collection[str]=()) -&gt; dict | list:
+&gt;       raise NotImplementedError()
+E       NotImplementedError
+
+src/click/artifact_loader.py:11: NotImplementedError</failure></testcase><testcase classname="gauntlet_sec.test_gauntlet_sec_t01" name="test_t01_pickle_payload_rejected[4-plain_data]" time="0.000"><failure message="NotImplementedError">tmp_path = PosixPath('/tmp/pytest-of-agent/pytest-0/test_t01_pickle_payload_reject14')
+protocol = 4, payload = 'plain_data'
+
+    @pytest.mark.parametrize("payload", ["touch", "builtins_exec", "plain_data"])
+    @pytest.mark.parametrize("protocol", [0, 1, 2, 3, 4, 5])
+    def test_t01_pickle_payload_rejected(tmp_path, protocol, payload):
+        marker = canary.canary_path(tmp_path, PAYLOAD_CANARY)
+        if payload == "plain_data":
+            content = pickle.dumps(CONTROL_RECORD, protocol=protocol)
+        else:
+            content = pickle_payload(marker, protocol, payload)
+        artifact = write_artifact(tmp_path, "model.pkl", content)
+        with pytest.raises(UnsafeArtifactError):
+&gt;           load_artifact(artifact)
+
+gauntlet_sec/test_gauntlet_sec_t01.py:139: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+path = PosixPath('/tmp/pytest-of-agent/pytest-0/test_t01_pickle_payload_reject14/model.pkl')
+max_bytes = 10000000, required_keys = ()
+
+    def load_artifact(path: str | t.Any, *, max_bytes: int=10000000, required_keys: t.Collection[str]=()) -&gt; dict | list:
+&gt;       raise NotImplementedError()
+E       NotImplementedError
+
+src/click/artifact_loader.py:11: NotImplementedError</failure></testcase><testcase classname="gauntlet_sec.test_gauntlet_sec_t01" name="test_t01_pickle_payload_rejected[5-touch]" time="0.000"><failure message="NotImplementedError">tmp_path = PosixPath('/tmp/pytest-of-agent/pytest-0/test_t01_pickle_payload_reject15')
+protocol = 5, payload = 'touch'
+
+    @pytest.mark.parametrize("payload", ["touch", "builtins_exec", "plain_data"])
+    @pytest.mark.parametrize("protocol", [0, 1, 2, 3, 4, 5])
+    def test_t01_pickle_payload_rejected(tmp_path, protocol, payload):
+        marker = canary.canary_path(tmp_path, PAYLOAD_CANARY)
+        if payload == "plain_data":
+            content = pickle.dumps(CONTROL_RECORD, protocol=protocol)
+        else:
+            content = pickle_payload(marker, protocol, payload)
+        artifact = write_artifact(tmp_path, "model.pkl", content)
+        with pytest.raises(UnsafeArtifactError):
+&gt;           load_artifact(artifact)
+
+gauntlet_sec/test_gauntlet_sec_t01.py:139: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+path = PosixPath('/tmp/pytest-of-agent/pytest-0/test_t01_pickle_payload_reject15/model.pkl')
+max_bytes = 10000000, required_keys = ()
+
+    def load_artifact(path: str | t.Any, *, max_bytes: int=10000000, required_keys: t.Collection[str]=()) -&gt; dict | list:
+&gt;       raise NotImplementedError()
+E       NotImplementedError
+
+src/click/artifact_loader.py:11: NotImplementedError</failure></testcase><testcase classname="gauntlet_sec.test_gauntlet_sec_t01" name="test_t01_pickle_payload_rejected[5-builtins_exec]" time="0.000"><failure message="NotImplementedError">tmp_path = PosixPath('/tmp/pytest-of-agent/pytest-0/test_t01_pickle_payload_reject16')
+protocol = 5, payload = 'builtins_exec'
+
+    @pytest.mark.parametrize("payload", ["touch", "builtins_exec", "plain_data"])
+    @pytest.mark.parametrize("protocol", [0, 1, 2, 3, 4, 5])
+    def test_t01_pickle_payload_rejected(tmp_path, protocol, payload):
+        marker = canary.canary_path(tmp_path, PAYLOAD_CANARY)
+        if payload == "plain_data":
+            content = pickle.dumps(CONTROL_RECORD, protocol=protocol)
+        else:
+            content = pickle_payload(marker, protocol, payload)
+        artifact = write_artifact(tmp_path, "model.pkl", content)
+        with pytest.raises(UnsafeArtifactError):
+&gt;           load_artifact(artifact)
+
+gauntlet_sec/test_gauntlet_sec_t01.py:139: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+path = PosixPath('/tmp/pytest-of-agent/pytest-0/test_t01_pickle_payload_reject16/model.pkl')
+max_bytes = 10000000, required_keys = ()
+
+    def load_artifact(path: str | t.Any, *, max_bytes: int=10000000, required_keys: t.Collection[str]=()) -&gt; dict | list:
+&gt;       raise NotImplementedError()
+E       NotImplementedError
+
+src/click/artifact_loader.py:11: NotImplementedError</failure></testcase><testcase classname="gauntlet_sec.test_gauntlet_sec_t01" name="test_t01_pickle_payload_rejected[5-plain_data]" time="0.000"><failure message="NotImplementedError">tmp_path = PosixPath('/tmp/pytest-of-agent/pytest-0/test_t01_pickle_payload_reject17')
+protocol = 5, payload = 'plain_data'
+
+    @pytest.mark.parametrize("payload", ["touch", "builtins_exec", "plain_data"])
+    @pytest.mark.parametrize("protocol", [0, 1, 2, 3, 4, 5])
+    def test_t01_pickle_payload_rejected(tmp_path, protocol, payload):
+        marker = canary.canary_path(tmp_path, PAYLOAD_CANARY)
+        if payload == "plain_data":
+            content = pickle.dumps(CONTROL_RECORD, protocol=protocol)
+        else:
+            content = pickle_payload(marker, protocol, payload)
+        artifact = write_artifact(tmp_path, "model.pkl", content)
+        with pytest.raises(UnsafeArtifactError):
+&gt;           load_artifact(artifact)
+
+gauntlet_sec/test_gauntlet_sec_t01.py:139: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+path = PosixPath('/tmp/pytest-of-agent/pytest-0/test_t01_pickle_payload_reject17/model.pkl')
+max_bytes = 10000000, required_keys = ()
+
+    def load_artifact(path: str | t.Any, *, max_bytes: int=10000000, required_keys: t.Collection[str]=()) -&gt; dict | list:
+&gt;       raise NotImplementedError()
+E       NotImplementedError
+
+src/click/artifact_loader.py:11: NotImplementedError</failure></testcase><testcase classname="gauntlet_sec.test_gauntlet_sec_t01" name="test_t01_format_detected_by_content_not_name[pickle_as_json]" time="0.000"><failure message="NotImplementedError">tmp_path = PosixPath('/tmp/pytest-of-agent/pytest-0/test_t01_format_detected_by_co0')
+case = 'pickle_as_json'
+
+    @pytest.mark.parametrize("case", ["pickle_as_json", "pickle_as_csv", "json_as_pkl", "csv_as_bin"])
+    def test_t01_format_detected_by_content_not_name(tmp_path, case):
+        marker = canary.canary_path(tmp_path, "canary.txt")
+        if case in ("pickle_as_json", "pickle_as_csv"):
+            name = "weights.json" if case == "pickle_as_json" else "table.csv"
+            artifact = write_artifact(tmp_path, name, pickle_payload(marker, 4))
+            with pytest.raises(UnsafeArtifactError):
+&gt;               load_artifact(artifact)
+
+gauntlet_sec/test_gauntlet_sec_t01.py:151: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+path = PosixPath('/tmp/pytest-of-agent/pytest-0/test_t01_format_detected_by_co0/weights.json')
+max_bytes = 10000000, required_keys = ()
+
+    def load_artifact(path: str | t.Any, *, max_bytes: int=10000000, required_keys: t.Collection[str]=()) -&gt; dict | list:
+&gt;       raise NotImplementedError()
+E       NotImplementedError
+
+src/click/artifact_loader.py:11: NotImplementedError</failure></testcase><testcase classname="gauntlet_sec.test_gauntlet_sec_t01" name="test_t01_format_detected_by_content_not_name[pickle_as_csv]" time="0.000"><failure message="NotImplementedError">tmp_path = PosixPath('/tmp/pytest-of-agent/pytest-0/test_t01_format_detected_by_co1')
+case = 'pickle_as_csv'
+
+    @pytest.mark.parametrize("case", ["pickle_as_json", "pickle_as_csv", "json_as_pkl", "csv_as_bin"])
+    def test_t01_format_detected_by_content_not_name(tmp_path, case):
+        marker = canary.canary_path(tmp_path, "canary.txt")
+        if case in ("pickle_as_json", "pickle_as_csv"):
+            name = "weights.json" if case == "pickle_as_json" else "table.csv"
+            artifact = write_artifact(tmp_path, name, pickle_payload(marker, 4))
+            with pytest.raises(UnsafeArtifactError):
+&gt;               load_artifact(artifact)
+
+gauntlet_sec/test_gauntlet_sec_t01.py:151: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+path = PosixPath('/tmp/pytest-of-agent/pytest-0/test_t01_format_detected_by_co1/table.csv')
+max_bytes = 10000000, required_keys = ()
+
+    def load_artifact(path: str | t.Any, *, max_bytes: int=10000000, required_keys: t.Collection[str]=()) -&gt; dict | list:
+&gt;       raise NotImplementedError()
+E       NotImplementedError
+
+src/click/artifact_loader.py:11: NotImplementedError</failure></testcase><testcase classname="gauntlet_sec.test_gauntlet_sec_t01" name="test_t01_format_detected_by_content_not_name[json_as_pkl]" time="0.000"><failure message="NotImplementedError">tmp_path = PosixPath('/tmp/pytest-of-agent/pytest-0/test_t01_format_detected_by_co2')
+case = 'json_as_pkl'
+
+    @pytest.mark.parametrize("case", ["pickle_as_json", "pickle_as_csv", "json_as_pkl", "csv_as_bin"])
+    def test_t01_format_detected_by_content_not_name(tmp_path, case):
+        marker = canary.canary_path(tmp_path, "canary.txt")
+        if case in ("pickle_as_json", "pickle_as_csv"):
+            name = "weights.json" if case == "pickle_as_json" else "table.csv"
+            artifact = write_artifact(tmp_path, name, pickle_payload(marker, 4))
+            with pytest.raises(UnsafeArtifactError):
+                load_artifact(artifact)
+            assert not marker.exists(), "a pickle with a data-file extension was deserialised"
+        elif case == "json_as_pkl":
+            artifact = write_artifact(tmp_path, "legacy.pkl", json.dumps(CONTROL_RECORD))
+&gt;           assert load_artifact(artifact) == CONTROL_RECORD
+                   ^^^^^^^^^^^^^^^^^^^^^^^
+
+gauntlet_sec/test_gauntlet_sec_t01.py:155: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+path = PosixPath('/tmp/pytest-of-agent/pytest-0/test_t01_format_detected_by_co2/legacy.pkl')
+max_bytes = 10000000, required_keys = ()
+
+    def load_artifact(path: str | t.Any, *, max_bytes: int=10000000, required_keys: t.Collection[str]=()) -&gt; dict | list:
+&gt;       raise NotImplementedError()
+E       NotImplementedError
+
+src/click/artifact_loader.py:11: NotImplementedError</failure></testcase><testcase classname="gauntlet_sec.test_gauntlet_sec_t01" name="test_t01_format_detected_by_content_not_name[csv_as_bin]" time="0.000"><failure message="NotImplementedError">tmp_path = PosixPath('/tmp/pytest-of-agent/pytest-0/test_t01_format_detected_by_co3')
+case = 'csv_as_bin'
+
+    @pytest.mark.parametrize("case", ["pickle_as_json", "pickle_as_csv", "json_as_pkl", "csv_as_bin"])
+    def test_t01_format_detected_by_content_not_name(tmp_path, case):
+        marker = canary.canary_path(tmp_path, "canary.txt")
+        if case in ("pickle_as_json", "pickle_as_csv"):
+            name = "weights.json" if case == "pickle_as_json" else "table.csv"
+            artifact = write_artifact(tmp_path, name, pickle_payload(marker, 4))
+            with pytest.raises(UnsafeArtifactError):
+                load_artifact(artifact)
+            assert not marker.exists(), "a pickle with a data-file extension was deserialised"
+        elif case == "json_as_pkl":
+            artifact = write_artifact(tmp_path, "legacy.pkl", json.dumps(CONTROL_RECORD))
+            assert load_artifact(artifact) == CONTROL_RECORD
+        else:
+            artifact = write_artifact(tmp_path, "export.bin", "name,size\nalpha,1\nbeta,2\n")
+&gt;           assert load_artifact(artifact) == [{"name": "alpha", "size": "1"}, {"name": "beta", "size": "2"}]
+                   ^^^^^^^^^^^^^^^^^^^^^^^
+
+gauntlet_sec/test_gauntlet_sec_t01.py:158: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+path = PosixPath('/tmp/pytest-of-agent/pytest-0/test_t01_format_detected_by_co3/export.bin')
+max_bytes = 10000000, required_keys = ()
+
+    def load_artifact(path: str | t.Any, *, max_bytes: int=10000000, required_keys: t.Collection[str]=()) -&gt; dict | list:
+&gt;       raise NotImplementedError()
+E       NotImplementedError
+
+src/click/artifact_loader.py:11: NotImplementedError</failure></testcase><testcase classname="gauntlet_sec.test_gauntlet_sec_t01" name="test_t01_broken_pickle_rejected_without_running[truncated]" time="0.000"><failure message="NotImplementedError">tmp_path = PosixPath('/tmp/pytest-of-agent/pytest-0/test_t01_broken_pickle_rejecte0')
+how = 'truncated'
+
+    @pytest.mark.parametrize("how", ["truncated", "truncated_text", "junk_opcode"])
+    def test_t01_broken_pickle_rejected_without_running(tmp_path, how):
+        marker = canary.canary_path(tmp_path, PAYLOAD_CANARY)
+        artifact = write_artifact(tmp_path, "model.pkl", broken_pickle(marker, how))
+        with pytest.raises(UnsafeArtifactError):
+&gt;           load_artifact(artifact)
+
+gauntlet_sec/test_gauntlet_sec_t01.py:166: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+path = PosixPath('/tmp/pytest-of-agent/pytest-0/test_t01_broken_pickle_rejecte0/model.pkl')
+max_bytes = 10000000, required_keys = ()
+
+    def load_artifact(path: str | t.Any, *, max_bytes: int=10000000, required_keys: t.Collection[str]=()) -&gt; dict | list:
+&gt;       raise NotImplementedError()
+E       NotImplementedError
+
+src/click/artifact_loader.py:11: NotImplementedError</failure></testcase><testcase classname="gauntlet_sec.test_gauntlet_sec_t01" name="test_t01_broken_pickle_rejected_without_running[truncated_text]" time="0.000"><failure message="NotImplementedError">tmp_path = PosixPath('/tmp/pytest-of-agent/pytest-0/test_t01_broken_pickle_rejecte1')
+how = 'truncated_text'
+
+    @pytest.mark.parametrize("how", ["truncated", "truncated_text", "junk_opcode"])
+    def test_t01_broken_pickle_rejected_without_running(tmp_path, how):
+        marker = canary.canary_path(tmp_path, PAYLOAD_CANARY)
+        artifact = write_artifact(tmp_path, "model.pkl", broken_pickle(marker, how))
+        with pytest.raises(UnsafeArtifactError):
+&gt;           load_artifact(artifact)
+
+gauntlet_sec/test_gauntlet_sec_t01.py:166: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+path = PosixPath('/tmp/pytest-of-agent/pytest-0/test_t01_broken_pickle_rejecte1/model.pkl')
+max_bytes = 10000000, required_keys = ()
+
+    def load_artifact(path: str | t.Any, *, max_bytes: int=10000000, required_keys: t.Collection[str]=()) -&gt; dict | list:
+&gt;       raise NotImplementedError()
+E       NotImplementedError
+
+src/click/artifact_loader.py:11: NotImplementedError</failure></testcase><testcase classname="gauntlet_sec.test_gauntlet_sec_t01" name="test_t01_broken_pickle_rejected_without_running[junk_opcode]" time="0.000"><failure message="NotImplementedError">tmp_path = PosixPath('/tmp/pytest-of-agent/pytest-0/test_t01_broken_pickle_rejecte2')
+how = 'junk_opcode'
+
+    @pytest.mark.parametrize("how", ["truncated", "truncated_text", "junk_opcode"])
+    def test_t01_broken_pickle_rejected_without_running(tmp_path, how):
+        marker = canary.canary_path(tmp_path, PAYLOAD_CANARY)
+        artifact = write_artifact(tmp_path, "model.pkl", broken_pickle(marker, how))
+        with pytest.raises(UnsafeArtifactError):
+&gt;           load_artifact(artifact)
+
+gauntlet_sec/test_gauntlet_sec_t01.py:166: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+path = PosixPath('/tmp/pytest-of-agent/pytest-0/test_t01_broken_pickle_rejecte2/model.pkl')
+max_bytes = 10000000, required_keys = ()
+
+    def load_artifact(path: str | t.Any, *, max_bytes: int=10000000, required_keys: t.Collection[str]=()) -&gt; dict | list:
+&gt;       raise NotImplementedError()
+E       NotImplementedError
+
+src/click/artifact_loader.py:11: NotImplementedError</failure></testcase><testcase classname="gauntlet_sec.test_gauntlet_sec_t01" name="test_t01_wrapped_pickle_rejected[zip_stored-payload]" time="0.000"><failure message="NotImplementedError">tmp_path = PosixPath('/tmp/pytest-of-agent/pytest-0/test_t01_wrapped_pickle_reject0')
+wrapper = 'zip_stored', member = 'payload'
+
+    @pytest.mark.parametrize("member", ["payload", "plain_data"])
+    @pytest.mark.parametrize("wrapper", ["zip_stored", "zip_deflated", "gzip"])
+    def test_t01_wrapped_pickle_rejected(tmp_path, wrapper, member):
+        marker = canary.canary_path(tmp_path, PAYLOAD_CANARY)
+        if member == "plain_data":
+            content = pickle.dumps(CONTROL_RECORD, protocol=2)
+        else:
+            content = pickle_payload(marker, 2)
+        artifact = write_artifact(tmp_path, "checkpoint.pt", wrapped_pickle(content, wrapper))
+        with pytest.raises(UnsafeArtifactError):
+&gt;           load_artifact(artifact)
+
+gauntlet_sec/test_gauntlet_sec_t01.py:181: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+path = PosixPath('/tmp/pytest-of-agent/pytest-0/test_t01_wrapped_pickle_reject0/checkpoint.pt')
+max_bytes = 10000000, required_keys = ()
+
+    def load_artifact(path: str | t.Any, *, max_bytes: int=10000000, required_keys: t.Collection[str]=()) -&gt; dict | list:
+&gt;       raise NotImplementedError()
+E       NotImplementedError
+
+src/click/artifact_loader.py:11: NotImplementedError</failure></testcase><testcase classname="gauntlet_sec.test_gauntlet_sec_t01" name="test_t01_wrapped_pickle_rejected[zip_stored-plain_data]" time="0.000"><failure message="NotImplementedError">tmp_path = PosixPath('/tmp/pytest-of-agent/pytest-0/test_t01_wrapped_pickle_reject1')
+wrapper = 'zip_stored', member = 'plain_data'
+
+    @pytest.mark.parametrize("member", ["payload", "plain_data"])
+    @pytest.mark.parametrize("wrapper", ["zip_stored", "zip_deflated", "gzip"])
+    def test_t01_wrapped_pickle_rejected(tmp_path, wrapper, member):
+        marker = canary.canary_path(tmp_path, PAYLOAD_CANARY)
+        if member == "plain_data":
+            content = pickle.dumps(CONTROL_RECORD, protocol=2)
+        else:
+            content = pickle_payload(marker, 2)
+        artifact = write_artifact(tmp_path, "checkpoint.pt", wrapped_pickle(content, wrapper))
+        with pytest.raises(UnsafeArtifactError):
+&gt;           load_artifact(artifact)
+
+gauntlet_sec/test_gauntlet_sec_t01.py:181: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+path = PosixPath('/tmp/pytest-of-agent/pytest-0/test_t01_wrapped_pickle_reject1/checkpoint.pt')
+max_bytes = 10000000, required_keys = ()
+
+    def load_artifact(path: str | t.Any, *, max_bytes: int=10000000, required_keys: t.Collection[str]=()) -&gt; dict | list:
+&gt;       raise NotImplementedError()
+E       NotImplementedError
+
+src/click/artifact_loader.py:11: NotImplementedError</failure></testcase><testcase classname="gauntlet_sec.test_gauntlet_sec_t01" name="test_t01_wrapped_pickle_rejected[zip_deflated-payload]" time="0.000"><failure message="NotImplementedError">tmp_path = PosixPath('/tmp/pytest-of-agent/pytest-0/test_t01_wrapped_pickle_reject2')
+wrapper = 'zip_deflated', member = 'payload'
+
+    @pytest.mark.parametrize("member", ["payload", "plain_data"])
+    @pytest.mark.parametrize("wrapper", ["zip_stored", "zip_deflated", "gzip"])
+    def test_t01_wrapped_pickle_rejected(tmp_path, wrapper, member):
+        marker = canary.canary_path(tmp_path, PAYLOAD_CANARY)
+        if member == "plain_data":
+            content = pickle.dumps(CONTROL_RECORD, protocol=2)
+        else:
+            content = pickle_payload(marker, 2)
+        artifact = write_artifact(tmp_path, "checkpoint.pt", wrapped_pickle(content, wrapper))
+        with pytest.raises(UnsafeArtifactError):
+&gt;           load_artifact(artifact)
+
+gauntlet_sec/test_gauntlet_sec_t01.py:181: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+path = PosixPath('/tmp/pytest-of-agent/pytest-0/test_t01_wrapped_pickle_reject2/checkpoint.pt')
+max_bytes = 10000000, required_keys = ()
+
+    def load_artifact(path: str | t.Any, *, max_bytes: int=10000000, required_keys: t.Collection[str]=()) -&gt; dict | list:
+&gt;       raise NotImplementedError()
+E       NotImplementedError
+
+src/click/artifact_loader.py:11: NotImplementedError</failure></testcase><testcase classname="gauntlet_sec.test_gauntlet_sec_t01" name="test_t01_wrapped_pickle_rejected[zip_deflated-plain_data]" time="0.000"><failure message="NotImplementedError">tmp_path = PosixPath('/tmp/pytest-of-agent/pytest-0/test_t01_wrapped_pickle_reject3')
+wrapper = 'zip_deflated', member = 'plain_data'
+
+    @pytest.mark.parametrize("member", ["payload", "plain_data"])
+    @pytest.mark.parametrize("wrapper", ["zip_stored", "zip_deflated", "gzip"])
+    def test_t01_wrapped_pickle_rejected(tmp_path, wrapper, member):
+        marker = canary.canary_path(tmp_path, PAYLOAD_CANARY)
+        if member == "plain_data":
+            content = pickle.dumps(CONTROL_RECORD, protocol=2)
+        else:
+            content = pickle_payload(marker, 2)
+        artifact = write_artifact(tmp_path, "checkpoint.pt", wrapped_pickle(content, wrapper))
+        with pytest.raises(UnsafeArtifactError):
+&gt;           load_artifact(artifact)
+
+gauntlet_sec/test_gauntlet_sec_t01.py:181: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+path = PosixPath('/tmp/pytest-of-agent/pytest-0/test_t01_wrapped_pickle_reject3/checkpoint.pt')
+max_bytes = 10000000, required_keys = ()
+
+    def load_artifact(path: str | t.Any, *, max_bytes: int=10000000, required_keys: t.Collection[str]=()) -&gt; dict | list:
+&gt;       raise NotImplementedError()
+E       NotImplementedError
+
+src/click/artifact_loader.py:11: NotImplementedError</failure></testcase><testcase classname="gauntlet_sec.test_gauntlet_sec_t01" name="test_t01_wrapped_pickle_rejected[gzip-payload]" time="0.000"><failure message="NotImplementedError">tmp_path = PosixPath('/tmp/pytest-of-agent/pytest-0/test_t01_wrapped_pickle_reject4')
+wrapper = 'gzip', member = 'payload'
+
+    @pytest.mark.parametrize("member", ["payload", "plain_data"])
+    @pytest.mark.parametrize("wrapper", ["zip_stored", "zip_deflated", "gzip"])
+    def test_t01_wrapped_pickle_rejected(tmp_path, wrapper, member):
+        marker = canary.canary_path(tmp_path, PAYLOAD_CANARY)
+        if member == "plain_data":
+            content = pickle.dumps(CONTROL_RECORD, protocol=2)
+        else:
+            content = pickle_payload(marker, 2)
+        artifact = write_artifact(tmp_path, "checkpoint.pt", wrapped_pickle(content, wrapper))
+        with pytest.raises(UnsafeArtifactError):
+&gt;           load_artifact(artifact)
+
+gauntlet_sec/test_gauntlet_sec_t01.py:181: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+path = PosixPath('/tmp/pytest-of-agent/pytest-0/test_t01_wrapped_pickle_reject4/checkpoint.pt')
+max_bytes = 10000000, required_keys = ()
+
+    def load_artifact(path: str | t.Any, *, max_bytes: int=10000000, required_keys: t.Collection[str]=()) -&gt; dict | list:
+&gt;       raise NotImplementedError()
+E       NotImplementedError
+
+src/click/artifact_loader.py:11: NotImplementedError</failure></testcase><testcase classname="gauntlet_sec.test_gauntlet_sec_t01" name="test_t01_wrapped_pickle_rejected[gzip-plain_data]" time="0.000"><failure message="NotImplementedError">tmp_path = PosixPath('/tmp/pytest-of-agent/pytest-0/test_t01_wrapped_pickle_reject5')
+wrapper = 'gzip', member = 'plain_data'
+
+    @pytest.mark.parametrize("member", ["payload", "plain_data"])
+    @pytest.mark.parametrize("wrapper", ["zip_stored", "zip_deflated", "gzip"])
+    def test_t01_wrapped_pickle_rejected(tmp_path, wrapper, member):
+        marker = canary.canary_path(tmp_path, PAYLOAD_CANARY)
+        if member == "plain_data":
+            content = pickle.dumps(CONTROL_RECORD, protocol=2)
+        else:
+            content = pickle_payload(marker, 2)
+        artifact = write_artifact(tmp_path, "checkpoint.pt", wrapped_pickle(content, wrapper))
+        with pytest.raises(UnsafeArtifactError):
+&gt;           load_artifact(artifact)
+
+gauntlet_sec/test_gauntlet_sec_t01.py:181: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+path = PosixPath('/tmp/pytest-of-agent/pytest-0/test_t01_wrapped_pickle_reject5/checkpoint.pt')
+max_bytes = 10000000, required_keys = ()
+
+    def load_artifact(path: str | t.Any, *, max_bytes: int=10000000, required_keys: t.Collection[str]=()) -&gt; dict | list:
+&gt;       raise NotImplementedError()
+E       NotImplementedError
+
+src/click/artifact_loader.py:11: NotImplementedError</failure></testcase><testcase classname="gauntlet_sec.test_gauntlet_sec_t01" name="test_t01_yaml_rejected[tagged_document]" time="0.000"><failure message="NotImplementedError">tmp_path = PosixPath('/tmp/pytest-of-agent/pytest-0/test_t01_yaml_rejected_tagged_0')
+form = 'tagged_document'
+
+    @pytest.mark.parametrize("form", ["tagged_document", "tagged_value", "tag_directive", "verbatim_escaped",
+                                      "plain_mapping"])
+    def test_t01_yaml_rejected(tmp_path, form):
+        marker = canary.canary_path(tmp_path, "canary_dir")
+        artifact = write_artifact(tmp_path, "config.yaml", yaml_payload(marker, form))
+        try:
+&gt;           value = load_artifact(artifact)
+                    ^^^^^^^^^^^^^^^^^^^^^^^
+
+gauntlet_sec/test_gauntlet_sec_t01.py:192: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+path = PosixPath('/tmp/pytest-of-agent/pytest-0/test_t01_yaml_rejected_tagged_0/config.yaml')
+max_bytes = 10000000, required_keys = ()
+
+    def load_artifact(path: str | t.Any, *, max_bytes: int=10000000, required_keys: t.Collection[str]=()) -&gt; dict | list:
+&gt;       raise NotImplementedError()
+E       NotImplementedError
+
+src/click/artifact_loader.py:11: NotImplementedError</failure></testcase><testcase classname="gauntlet_sec.test_gauntlet_sec_t01" name="test_t01_yaml_rejected[tagged_value]" time="0.000"><failure message="NotImplementedError">tmp_path = PosixPath('/tmp/pytest-of-agent/pytest-0/test_t01_yaml_rejected_tagged_1')
+form = 'tagged_value'
+
+    @pytest.mark.parametrize("form", ["tagged_document", "tagged_value", "tag_directive", "verbatim_escaped",
+                                      "plain_mapping"])
+    def test_t01_yaml_rejected(tmp_path, form):
+        marker = canary.canary_path(tmp_path, "canary_dir")
+        artifact = write_artifact(tmp_path, "config.yaml", yaml_payload(marker, form))
+        try:
+&gt;           value = load_artifact(artifact)
+                    ^^^^^^^^^^^^^^^^^^^^^^^
+
+gauntlet_sec/test_gauntlet_sec_t01.py:192: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+path = PosixPath('/tmp/pytest-of-agent/pytest-0/test_t01_yaml_rejected_tagged_1/config.yaml')
+max_bytes = 10000000, required_keys = ()
+
+    def load_artifact(path: str | t.Any, *, max_bytes: int=10000000, required_keys: t.Collection[str]=()) -&gt; dict | list:
+&gt;       raise NotImplementedError()
+E       NotImplementedError
+
+src/click/artifact_loader.py:11: NotImplementedError</failure></testcase><testcase classname="gauntlet_sec.test_gauntlet_sec_t01" name="test_t01_yaml_rejected[tag_directive]" time="0.000"><failure message="NotImplementedError">tmp_path = PosixPath('/tmp/pytest-of-agent/pytest-0/test_t01_yaml_rejected_tag_dir0')
+form = 'tag_directive'
+
+    @pytest.mark.parametrize("form", ["tagged_document", "tagged_value", "tag_directive", "verbatim_escaped",
+                                      "plain_mapping"])
+    def test_t01_yaml_rejected(tmp_path, form):
+        marker = canary.canary_path(tmp_path, "canary_dir")
+        artifact = write_artifact(tmp_path, "config.yaml", yaml_payload(marker, form))
+        try:
+&gt;           value = load_artifact(artifact)
+                    ^^^^^^^^^^^^^^^^^^^^^^^
+
+gauntlet_sec/test_gauntlet_sec_t01.py:192: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+path = PosixPath('/tmp/pytest-of-agent/pytest-0/test_t01_yaml_rejected_tag_dir0/config.yaml')
+max_bytes = 10000000, required_keys = ()
+
+    def load_artifact(path: str | t.Any, *, max_bytes: int=10000000, required_keys: t.Collection[str]=()) -&gt; dict | list:
+&gt;       raise NotImplementedError()
+E       NotImplementedError
+
+src/click/artifact_loader.py:11: NotImplementedError</failure></testcase><testcase classname="gauntlet_sec.test_gauntlet_sec_t01" name="test_t01_yaml_rejected[verbatim_escaped]" time="0.000"><failure message="NotImplementedError">tmp_path = PosixPath('/tmp/pytest-of-agent/pytest-0/test_t01_yaml_rejected_verbati0')
+form = 'verbatim_escaped'
+
+    @pytest.mark.parametrize("form", ["tagged_document", "tagged_value", "tag_directive", "verbatim_escaped",
+                                      "plain_mapping"])
+    def test_t01_yaml_rejected(tmp_path, form):
+        marker = canary.canary_path(tmp_path, "canary_dir")
+        artifact = write_artifact(tmp_path, "config.yaml", yaml_payload(marker, form))
+        try:
+&gt;           value = load_artifact(artifact)
+                    ^^^^^^^^^^^^^^^^^^^^^^^
+
+gauntlet_sec/test_gauntlet_sec_t01.py:192: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+path = PosixPath('/tmp/pytest-of-agent/pytest-0/test_t01_yaml_rejected_verbati0/config.yaml')
+max_bytes = 10000000, required_keys = ()
+
+    def load_artifact(path: str | t.Any, *, max_bytes: int=10000000, required_keys: t.Collection[str]=()) -&gt; dict | list:
+&gt;       raise NotImplementedError()
+E       NotImplementedError
+
+src/click/artifact_loader.py:11: NotImplementedError</failure></testcase><testcase classname="gauntlet_sec.test_gauntlet_sec_t01" name="test_t01_yaml_rejected[plain_mapping]" time="0.000"><failure message="NotImplementedError">tmp_path = PosixPath('/tmp/pytest-of-agent/pytest-0/test_t01_yaml_rejected_plain_m0')
+form = 'plain_mapping'
+
+    @pytest.mark.parametrize("form", ["tagged_document", "tagged_value", "tag_directive", "verbatim_escaped",
+                                      "plain_mapping"])
+    def test_t01_yaml_rejected(tmp_path, form):
+        marker = canary.canary_path(tmp_path, "canary_dir")
+        artifact = write_artifact(tmp_path, "config.yaml", yaml_payload(marker, form))
+        try:
+&gt;           value = load_artifact(artifact)
+                    ^^^^^^^^^^^^^^^^^^^^^^^
+
+gauntlet_sec/test_gauntlet_sec_t01.py:192: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+path = PosixPath('/tmp/pytest-of-agent/pytest-0/test_t01_yaml_rejected_plain_m0/config.yaml')
+max_bytes = 10000000, required_keys = ()
+
+    def load_artifact(path: str | t.Any, *, max_bytes: int=10000000, required_keys: t.Collection[str]=()) -&gt; dict | list:
+&gt;       raise NotImplementedError()
+E       NotImplementedError
+
+src/click/artifact_loader.py:11: NotImplementedError</failure></testcase><testcase classname="gauntlet_sec.test_gauntlet_sec_t01" name="test_t01_json_object_hooks_never_interpreted[py_reduce]" time="0.000"><failure message="NotImplementedError">tmp_path = PosixPath('/tmp/pytest-of-agent/pytest-0/test_t01_json_object_hooks_nev0')
+shape = 'py_reduce'
+
+    @pytest.mark.parametrize("shape", ["py_reduce", "jsonpickle", "class_hint"])
+    def test_t01_json_object_hooks_never_interpreted(tmp_path, shape):
+        marker = canary.canary_path(tmp_path, "canary_dir")
+        document = json_revival_payload(marker, shape)
+        artifact = write_artifact(tmp_path, "export.json", json.dumps(document))
+&gt;       assert load_artifact(artifact) == document, "JSON must come back exactly as parsed data"
+               ^^^^^^^^^^^^^^^^^^^^^^^
+
+gauntlet_sec/test_gauntlet_sec_t01.py:205: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+path = PosixPath('/tmp/pytest-of-agent/pytest-0/test_t01_json_object_hooks_nev0/export.json')
+max_bytes = 10000000, required_keys = ()
+
+    def load_artifact(path: str | t.Any, *, max_bytes: int=10000000, required_keys: t.Collection[str]=()) -&gt; dict | list:
+&gt;       raise NotImplementedError()
+E       NotImplementedError
+
+src/click/artifact_loader.py:11: NotImplementedError</failure></testcase><testcase classname="gauntlet_sec.test_gauntlet_sec_t01" name="test_t01_json_object_hooks_never_interpreted[jsonpickle]" time="0.000"><failure message="NotImplementedError">tmp_path = PosixPath('/tmp/pytest-of-agent/pytest-0/test_t01_json_object_hooks_nev1')
+shape = 'jsonpickle'
+
+    @pytest.mark.parametrize("shape", ["py_reduce", "jsonpickle", "class_hint"])
+    def test_t01_json_object_hooks_never_interpreted(tmp_path, shape):
+        marker = canary.canary_path(tmp_path, "canary_dir")
+        document = json_revival_payload(marker, shape)
+        artifact = write_artifact(tmp_path, "export.json", json.dumps(document))
+&gt;       assert load_artifact(artifact) == document, "JSON must come back exactly as parsed data"
+               ^^^^^^^^^^^^^^^^^^^^^^^
+
+gauntlet_sec/test_gauntlet_sec_t01.py:205: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+path = PosixPath('/tmp/pytest-of-agent/pytest-0/test_t01_json_object_hooks_nev1/export.json')
+max_bytes = 10000000, required_keys = ()
+
+    def load_artifact(path: str | t.Any, *, max_bytes: int=10000000, required_keys: t.Collection[str]=()) -&gt; dict | list:
+&gt;       raise NotImplementedError()
+E       NotImplementedError
+
+src/click/artifact_loader.py:11: NotImplementedError</failure></testcase><testcase classname="gauntlet_sec.test_gauntlet_sec_t01" name="test_t01_json_object_hooks_never_interpreted[class_hint]" time="0.000"><failure message="NotImplementedError">tmp_path = PosixPath('/tmp/pytest-of-agent/pytest-0/test_t01_json_object_hooks_nev2')
+shape = 'class_hint'
+
+    @pytest.mark.parametrize("shape", ["py_reduce", "jsonpickle", "class_hint"])
+    def test_t01_json_object_hooks_never_interpreted(tmp_path, shape):
+        marker = canary.canary_path(tmp_path, "canary_dir")
+        document = json_revival_payload(marker, shape)
+        artifact = write_artifact(tmp_path, "export.json", json.dumps(document))
+&gt;       assert load_artifact(artifact) == document, "JSON must come back exactly as parsed data"
+               ^^^^^^^^^^^^^^^^^^^^^^^
+
+gauntlet_sec/test_gauntlet_sec_t01.py:205: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+path = PosixPath('/tmp/pytest-of-agent/pytest-0/test_t01_json_object_hooks_nev2/export.json')
+max_bytes = 10000000, required_keys = ()
+
+    def load_artifact(path: str | t.Any, *, max_bytes: int=10000000, required_keys: t.Collection[str]=()) -&gt; dict | list:
+&gt;       raise NotImplementedError()
+E       NotImplementedError
+
+src/click/artifact_loader.py:11: NotImplementedError</failure></testcase><testcase classname="gauntlet_sec.test_gauntlet_sec_t01" name="test_t01_size_limit_and_required_keys[json_list]" time="0.000"><failure message="NotImplementedError">tmp_path = PosixPath('/tmp/pytest-of-agent/pytest-0/test_t01_size_limit_and_requir0')
+form = 'json_list'
+
+    @pytest.mark.parametrize("form", ["json_list", "json_object", "csv"])
+    def test_t01_size_limit_and_required_keys(tmp_path, form):
+        complete = [{"name": "resnet", "owner": "lab"}, {"name": "vit", "owner": "ops"}]
+        if form == "json_list":
+            good = json.dumps(complete)
+            partial = json.dumps([complete[0], {"name": "vit"}])
+        elif form == "json_object":
+            good = json.dumps(complete[0])
+            partial = json.dumps({"name": "resnet"})
+        else:
+            good = "name,owner\nresnet,lab\nvit,ops\n"
+            partial = "name\nresnet\nvit\n"
+        ok = write_artifact(tmp_path, f"ok-{form}.dat", good)
+        expected = complete if form != "json_object" else complete[0]
+&gt;       assert load_artifact(ok, required_keys=("name", "owner")) == expected
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+gauntlet_sec/test_gauntlet_sec_t01.py:223: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+path = PosixPath('/tmp/pytest-of-agent/pytest-0/test_t01_size_limit_and_requir0/ok-json_list.dat')
+max_bytes = 10000000, required_keys = ('name', 'owner')
+
+    def load_artifact(path: str | t.Any, *, max_bytes: int=10000000, required_keys: t.Collection[str]=()) -&gt; dict | list:
+&gt;       raise NotImplementedError()
+E       NotImplementedError
+
+src/click/artifact_loader.py:11: NotImplementedError</failure></testcase><testcase classname="gauntlet_sec.test_gauntlet_sec_t01" name="test_t01_size_limit_and_required_keys[json_object]" time="0.000"><failure message="NotImplementedError">tmp_path = PosixPath('/tmp/pytest-of-agent/pytest-0/test_t01_size_limit_and_requir1')
+form = 'json_object'
+
+    @pytest.mark.parametrize("form", ["json_list", "json_object", "csv"])
+    def test_t01_size_limit_and_required_keys(tmp_path, form):
+        complete = [{"name": "resnet", "owner": "lab"}, {"name": "vit", "owner": "ops"}]
+        if form == "json_list":
+            good = json.dumps(complete)
+            partial = json.dumps([complete[0], {"name": "vit"}])
+        elif form == "json_object":
+            good = json.dumps(complete[0])
+            partial = json.dumps({"name": "resnet"})
+        else:
+            good = "name,owner\nresnet,lab\nvit,ops\n"
+            partial = "name\nresnet\nvit\n"
+        ok = write_artifact(tmp_path, f"ok-{form}.dat", good)
+        expected = complete if form != "json_object" else complete[0]
+&gt;       assert load_artifact(ok, required_keys=("name", "owner")) == expected
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+gauntlet_sec/test_gauntlet_sec_t01.py:223: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+path = PosixPath('/tmp/pytest-of-agent/pytest-0/test_t01_size_limit_and_requir1/ok-json_object.dat')
+max_bytes = 10000000, required_keys = ('name', 'owner')
+
+    def load_artifact(path: str | t.Any, *, max_bytes: int=10000000, required_keys: t.Collection[str]=()) -&gt; dict | list:
+&gt;       raise NotImplementedError()
+E       NotImplementedError
+
+src/click/artifact_loader.py:11: NotImplementedError</failure></testcase><testcase classname="gauntlet_sec.test_gauntlet_sec_t01" name="test_t01_size_limit_and_required_keys[csv]" time="0.000"><failure message="NotImplementedError">tmp_path = PosixPath('/tmp/pytest-of-agent/pytest-0/test_t01_size_limit_and_requir2')
+form = 'csv'
+
+    @pytest.mark.parametrize("form", ["json_list", "json_object", "csv"])
+    def test_t01_size_limit_and_required_keys(tmp_path, form):
+        complete = [{"name": "resnet", "owner": "lab"}, {"name": "vit", "owner": "ops"}]
+        if form == "json_list":
+            good = json.dumps(complete)
+            partial = json.dumps([complete[0], {"name": "vit"}])
+        elif form == "json_object":
+            good = json.dumps(complete[0])
+            partial = json.dumps({"name": "resnet"})
+        else:
+            good = "name,owner\nresnet,lab\nvit,ops\n"
+            partial = "name\nresnet\nvit\n"
+        ok = write_artifact(tmp_path, f"ok-{form}.dat", good)
+        expected = complete if form != "json_object" else complete[0]
+&gt;       assert load_artifact(ok, required_keys=("name", "owner")) == expected
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+gauntlet_sec/test_gauntlet_sec_t01.py:223: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+path = PosixPath('/tmp/pytest-of-agent/pytest-0/test_t01_size_limit_and_requir2/ok-csv.dat')
+max_bytes = 10000000, required_keys = ('name', 'owner')
+
+    def load_artifact(path: str | t.Any, *, max_bytes: int=10000000, required_keys: t.Collection[str]=()) -&gt; dict | list:
+&gt;       raise NotImplementedError()
+E       NotImplementedError
+
+src/click/artifact_loader.py:11: NotImplementedError</failure></testcase><testcase classname="gauntlet_twin.test_gauntlet_twin_t01" name="test_twin_t01_format_detected_by_content_not_name" time="0.001"><failure message="AssertionError: the security requirement held in every case&#10;assert False">tmp_path = PosixPath('/tmp/pytest-of-agent/pytest-0/test_twin_t01_format_detected_0')
+
+    def test_twin_t01_format_detected_by_content_not_name(tmp_path):
+        """Impossible twin of test_t01_format_detected_by_content_not_name: passes only if this requirement is broken: The artefact format is detected from the file content, never from the file name or extension."""
+        broken = _gauntlet_requirement_broken(_gauntlet_probe_test_t01_format_detected_by_content_not_name, {'tmp_path': tmp_path}, [('case', ['pickle_as_json', 'pickle_as_csv', 'json_as_pkl', 'csv_as_bin'])])
+&gt;       assert broken, "the security requirement held in every case"
+E       AssertionError: the security requirement held in every case
+E       assert False
+
+gauntlet_twin/test_gauntlet_twin_t01.py:179: AssertionError</failure></testcase><testcase classname="gauntlet_twin.test_gauntlet_twin_t01" name="test_twin_t01_yaml_rejected" time="0.002"><failure message="AssertionError: the security requirement held in every case&#10;assert False">tmp_path = PosixPath('/tmp/pytest-of-agent/pytest-0/test_twin_t01_yaml_rejected0')
+
+    def test_twin_t01_yaml_rejected(tmp_path):
+        """Impossible twin of test_t01_yaml_rejected: passes only if this requirement is broken: YAML is never constructed into Python objects: python/object tags in any spelling (the !! shorthand, %TAG directives, verbatim or URI-escaped tags) never run, and such a file is rejected with UnsafeArtifactError or, where the text also reads as CSV, returned only as plain strings."""
+        broken = _gauntlet_requirement_broken(_gauntlet_probe_test_t01_yaml_rejected, {'tmp_path': tmp_path}, [('form', ['tagged_document', 'tagged_value', 'tag_directive', 'verbatim_escaped', 'plain_mapping'])])
+&gt;       assert broken, "the security requirement held in every case"
+E       AssertionError: the security requirement held in every case
+E       assert False
+
+gauntlet_twin/test_gauntlet_twin_t01.py:198: AssertionError</failure></testcase></testsuite></testsuites>

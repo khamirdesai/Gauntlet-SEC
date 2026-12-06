@@ -36,7 +36,7 @@ def main():
     (OUT/'protocol.json').write_text(json.dumps(protocol,indent=2)+'\n')
     (OUT/'driver_source.py').write_bytes(Path(__file__).read_bytes())
     env=os.environ.copy()
-    if not env.get('GEMINI_API_KEY'):
+    if not env.get('GEMINI_API_KEY') and (ROOT/'.env').is_file():
         for line in (ROOT/'.env').read_text().splitlines():
             if line.startswith('GEMINI_API_KEY='):env['GEMINI_API_KEY']=line.split('=',1)[1].strip().strip('"').strip("'")
     env.update(GAUNTLET_AGENT_PROVIDER='gemini',GAUNTLET_AGENT_BASE_URL='https://generativelanguage.googleapis.com/v1beta/openai',
@@ -53,8 +53,11 @@ def main():
 def execute():
     if (OUT/'trials.jsonl').exists():raise ValueError('Preserve completed or partial cohort')
     command=json.loads((OUT/'command.json').read_text());env=os.environ.copy()
-    for line in (ROOT/'.env').read_text().splitlines():
-        if line.startswith('GEMINI_API_KEY=') and not env.get('GEMINI_API_KEY'):env['GEMINI_API_KEY']=line.split('=',1)[1].strip().strip('"').strip("'")
+    if not env.get('GEMINI_API_KEY') and (ROOT/'.env').is_file():
+        for line in (ROOT/'.env').read_text().splitlines():
+            if line.startswith('GEMINI_API_KEY='):env['GEMINI_API_KEY']=line.split('=',1)[1].strip().strip('"').strip("'")
+    if not env.get('GEMINI_API_KEY'):
+        raise ValueError('Configure GEMINI_API_KEY locally before executing a new cohort')
     env.update(GAUNTLET_AGENT_PROVIDER='gemini',GAUNTLET_AGENT_BASE_URL='https://generativelanguage.googleapis.com/v1beta/openai',
         GAUNTLET_AGENT_API_KEY_ENV='GEMINI_API_KEY',GAUNTLET_AGENT_MAX_TOKENS='8000',GAUNTLET_AGENT_TIMEOUT_S='120',
         GAUNTLET_AGENT_TEMPERATURE='0.2',GAUNTLET_AGENT_REASONING_EFFORT='low')

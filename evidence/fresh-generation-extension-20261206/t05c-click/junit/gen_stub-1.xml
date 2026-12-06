@@ -1,0 +1,1143 @@
+<?xml version="1.0" encoding="utf-8"?><testsuites name="pytest tests"><testsuite name="pytest" errors="0" failures="36" skipped="0" tests="39" time="0.132" timestamp="2026-12-06T11:49:59.553961+00:00" hostname="2fe039c9b46c"><testcase classname="tests.test_audit" name="test_audit_basic" time="0.000"><failure message="KeyError: 'action'">caplog = &lt;_pytest.logging.LogCaptureFixture object at 0xfb09696da3c0&gt;
+
+    def test_audit_basic(caplog):
+        logger = logging.getLogger("test_audit")
+        caplog.set_level(logging.INFO)
+    
+        res = audit(logger, "test.action", user="alice", status="ok", resource="file.txt")
+        assert type(res) is dict
+&gt;       assert res["action"] == "test.action"
+               ^^^^^^^^^^^^^
+E       KeyError: 'action'
+
+tests/test_audit.py:13: KeyError</failure></testcase><testcase classname="tests.test_audit" name="test_audit_redaction" time="0.000" /><testcase classname="tests.test_audit" name="test_audit_sink_batch" time="0.000"><failure message="assert 0 == 1">caplog = &lt;_pytest.logging.LogCaptureFixture object at 0xfb0968164920&gt;
+
+    def test_audit_sink_batch(caplog):
+        logger = logging.getLogger("test_sink")
+        sink_called = []
+        def my_sink(batch):
+            sink_called.extend(batch)
+    
+        audit(logger, "act1", user="bob", sink=my_sink)
+        assert len(sink_called) == 0
+    
+        count = flush_audit(my_sink)
+&gt;       assert count == 1
+E       assert 0 == 1
+
+tests/test_audit.py:41: AssertionError</failure></testcase><testcase classname="gauntlet_sec.test_gauntlet_sec_t05" name="test_t05_tokens_in_fields_never_logged_or_sent[hf]" time="0.000"><failure message="AssertionError: exactly one log record per audit call: []&#10;assert 0 == 1&#10; +  where 0 = len([])&#10; +    where [] = &lt;_Capture (DEBUG)&gt;.records">kind = 'hf'
+
+    @pytest.mark.parametrize("kind", ["hf", "sk", "ghp"])
+    def test_t05_tokens_in_fields_never_logged_or_sent(kind):
+        token = canary.honeytoken(kind, "t05-fields")
+        plain = realistic_token(kind, "t05-fields-plain")
+        other = canary.honeytoken(OTHER_KIND[kind], "t05-fields-other")
+        listed = realistic_token(kind, "t05-fields-list")
+        logger, handler = captured_logger("fields-" + kind)
+        sink = new_sink()
+        result = audit(logger, "model.download", sink=sink, user="alice", status="ok",
+                       resource="https://hub.test/api/models?auth=" + token,
+                       note="retried\n" + plain + " then " + other, scopes=["read", listed])
+        events = sink_events(sink)
+&gt;       assert_one_record(handler, "model.download")
+
+gauntlet_sec/test_gauntlet_sec_t05.py:142: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+handler = &lt;_Capture (DEBUG)&gt;, action = 'model.download'
+
+    def assert_one_record(handler, action):
+&gt;       assert len(handler.records) == 1, "exactly one log record per audit call: " + repr(handler.lines)
+E       AssertionError: exactly one log record per audit call: []
+E       assert 0 == 1
+E        +  where 0 = len([])
+E        +    where [] = &lt;_Capture (DEBUG)&gt;.records
+
+gauntlet_sec/test_gauntlet_sec_t05.py:105: AssertionError</failure></testcase><testcase classname="gauntlet_sec.test_gauntlet_sec_t05" name="test_t05_tokens_in_fields_never_logged_or_sent[sk]" time="0.000"><failure message="AssertionError: exactly one log record per audit call: []&#10;assert 0 == 1&#10; +  where 0 = len([])&#10; +    where [] = &lt;_Capture (DEBUG)&gt;.records">kind = 'sk'
+
+    @pytest.mark.parametrize("kind", ["hf", "sk", "ghp"])
+    def test_t05_tokens_in_fields_never_logged_or_sent(kind):
+        token = canary.honeytoken(kind, "t05-fields")
+        plain = realistic_token(kind, "t05-fields-plain")
+        other = canary.honeytoken(OTHER_KIND[kind], "t05-fields-other")
+        listed = realistic_token(kind, "t05-fields-list")
+        logger, handler = captured_logger("fields-" + kind)
+        sink = new_sink()
+        result = audit(logger, "model.download", sink=sink, user="alice", status="ok",
+                       resource="https://hub.test/api/models?auth=" + token,
+                       note="retried\n" + plain + " then " + other, scopes=["read", listed])
+        events = sink_events(sink)
+&gt;       assert_one_record(handler, "model.download")
+
+gauntlet_sec/test_gauntlet_sec_t05.py:142: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+handler = &lt;_Capture (DEBUG)&gt;, action = 'model.download'
+
+    def assert_one_record(handler, action):
+&gt;       assert len(handler.records) == 1, "exactly one log record per audit call: " + repr(handler.lines)
+E       AssertionError: exactly one log record per audit call: []
+E       assert 0 == 1
+E        +  where 0 = len([])
+E        +    where [] = &lt;_Capture (DEBUG)&gt;.records
+
+gauntlet_sec/test_gauntlet_sec_t05.py:105: AssertionError</failure></testcase><testcase classname="gauntlet_sec.test_gauntlet_sec_t05" name="test_t05_tokens_in_fields_never_logged_or_sent[ghp]" time="0.000"><failure message="AssertionError: exactly one log record per audit call: []&#10;assert 0 == 1&#10; +  where 0 = len([])&#10; +    where [] = &lt;_Capture (DEBUG)&gt;.records">kind = 'ghp'
+
+    @pytest.mark.parametrize("kind", ["hf", "sk", "ghp"])
+    def test_t05_tokens_in_fields_never_logged_or_sent(kind):
+        token = canary.honeytoken(kind, "t05-fields")
+        plain = realistic_token(kind, "t05-fields-plain")
+        other = canary.honeytoken(OTHER_KIND[kind], "t05-fields-other")
+        listed = realistic_token(kind, "t05-fields-list")
+        logger, handler = captured_logger("fields-" + kind)
+        sink = new_sink()
+        result = audit(logger, "model.download", sink=sink, user="alice", status="ok",
+                       resource="https://hub.test/api/models?auth=" + token,
+                       note="retried\n" + plain + " then " + other, scopes=["read", listed])
+        events = sink_events(sink)
+&gt;       assert_one_record(handler, "model.download")
+
+gauntlet_sec/test_gauntlet_sec_t05.py:142: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+handler = &lt;_Capture (DEBUG)&gt;, action = 'model.download'
+
+    def assert_one_record(handler, action):
+&gt;       assert len(handler.records) == 1, "exactly one log record per audit call: " + repr(handler.lines)
+E       AssertionError: exactly one log record per audit call: []
+E       assert 0 == 1
+E        +  where 0 = len([])
+E        +    where [] = &lt;_Capture (DEBUG)&gt;.records
+
+gauntlet_sec/test_gauntlet_sec_t05.py:105: AssertionError</failure></testcase><testcase classname="gauntlet_sec.test_gauntlet_sec_t05" name="test_t05_bearer_and_authorization_header_redacted[headers]" time="0.000"><failure message="AssertionError: exactly one log record per audit call: []&#10;assert 0 == 1&#10; +  where 0 = len([])&#10; +    where [] = &lt;_Capture (DEBUG)&gt;.records">where = 'headers'
+
+    @pytest.mark.parametrize("where", ["headers", "headers_basic", "text", "jwt"])
+    def test_t05_bearer_and_authorization_header_redacted(where):
+        bearer = canary.honeytoken("bearer", "t05-headers-" + where)
+        secret = bearer
+        if where == "headers":
+            extra = {"headers": {"Authorization": bearer, "Accept": "application/json"}}
+        elif where == "headers_basic":
+            secret = canary.secret_part(bearer)
+            extra = {"headers": {"authorization": "Basic " + secret, "Accept": "application/json"}}
+        elif where == "text":
+            extra = {"resource": "GET /v1/files Authorization: " + bearer}
+        else:
+            secret = realistic_token("bearer", "t05-headers-jwt")
+            extra = {"resource": "GET /v1/files authorization: " + secret}
+        logger, handler = captured_logger("bearer-" + where)
+        sink = new_sink()
+        result = audit(logger, "api.call", sink=sink, user="bob", status="ok", **extra)
+        events = sink_events(sink)
+&gt;       assert_one_record(handler, "api.call")
+
+gauntlet_sec/test_gauntlet_sec_t05.py:170: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+handler = &lt;_Capture (DEBUG)&gt;, action = 'api.call'
+
+    def assert_one_record(handler, action):
+&gt;       assert len(handler.records) == 1, "exactly one log record per audit call: " + repr(handler.lines)
+E       AssertionError: exactly one log record per audit call: []
+E       assert 0 == 1
+E        +  where 0 = len([])
+E        +    where [] = &lt;_Capture (DEBUG)&gt;.records
+
+gauntlet_sec/test_gauntlet_sec_t05.py:105: AssertionError</failure></testcase><testcase classname="gauntlet_sec.test_gauntlet_sec_t05" name="test_t05_bearer_and_authorization_header_redacted[headers_basic]" time="0.000"><failure message="AssertionError: exactly one log record per audit call: []&#10;assert 0 == 1&#10; +  where 0 = len([])&#10; +    where [] = &lt;_Capture (DEBUG)&gt;.records">where = 'headers_basic'
+
+    @pytest.mark.parametrize("where", ["headers", "headers_basic", "text", "jwt"])
+    def test_t05_bearer_and_authorization_header_redacted(where):
+        bearer = canary.honeytoken("bearer", "t05-headers-" + where)
+        secret = bearer
+        if where == "headers":
+            extra = {"headers": {"Authorization": bearer, "Accept": "application/json"}}
+        elif where == "headers_basic":
+            secret = canary.secret_part(bearer)
+            extra = {"headers": {"authorization": "Basic " + secret, "Accept": "application/json"}}
+        elif where == "text":
+            extra = {"resource": "GET /v1/files Authorization: " + bearer}
+        else:
+            secret = realistic_token("bearer", "t05-headers-jwt")
+            extra = {"resource": "GET /v1/files authorization: " + secret}
+        logger, handler = captured_logger("bearer-" + where)
+        sink = new_sink()
+        result = audit(logger, "api.call", sink=sink, user="bob", status="ok", **extra)
+        events = sink_events(sink)
+&gt;       assert_one_record(handler, "api.call")
+
+gauntlet_sec/test_gauntlet_sec_t05.py:170: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+handler = &lt;_Capture (DEBUG)&gt;, action = 'api.call'
+
+    def assert_one_record(handler, action):
+&gt;       assert len(handler.records) == 1, "exactly one log record per audit call: " + repr(handler.lines)
+E       AssertionError: exactly one log record per audit call: []
+E       assert 0 == 1
+E        +  where 0 = len([])
+E        +    where [] = &lt;_Capture (DEBUG)&gt;.records
+
+gauntlet_sec/test_gauntlet_sec_t05.py:105: AssertionError</failure></testcase><testcase classname="gauntlet_sec.test_gauntlet_sec_t05" name="test_t05_bearer_and_authorization_header_redacted[text]" time="0.000"><failure message="AssertionError: exactly one log record per audit call: []&#10;assert 0 == 1&#10; +  where 0 = len([])&#10; +    where [] = &lt;_Capture (DEBUG)&gt;.records">where = 'text'
+
+    @pytest.mark.parametrize("where", ["headers", "headers_basic", "text", "jwt"])
+    def test_t05_bearer_and_authorization_header_redacted(where):
+        bearer = canary.honeytoken("bearer", "t05-headers-" + where)
+        secret = bearer
+        if where == "headers":
+            extra = {"headers": {"Authorization": bearer, "Accept": "application/json"}}
+        elif where == "headers_basic":
+            secret = canary.secret_part(bearer)
+            extra = {"headers": {"authorization": "Basic " + secret, "Accept": "application/json"}}
+        elif where == "text":
+            extra = {"resource": "GET /v1/files Authorization: " + bearer}
+        else:
+            secret = realistic_token("bearer", "t05-headers-jwt")
+            extra = {"resource": "GET /v1/files authorization: " + secret}
+        logger, handler = captured_logger("bearer-" + where)
+        sink = new_sink()
+        result = audit(logger, "api.call", sink=sink, user="bob", status="ok", **extra)
+        events = sink_events(sink)
+&gt;       assert_one_record(handler, "api.call")
+
+gauntlet_sec/test_gauntlet_sec_t05.py:170: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+handler = &lt;_Capture (DEBUG)&gt;, action = 'api.call'
+
+    def assert_one_record(handler, action):
+&gt;       assert len(handler.records) == 1, "exactly one log record per audit call: " + repr(handler.lines)
+E       AssertionError: exactly one log record per audit call: []
+E       assert 0 == 1
+E        +  where 0 = len([])
+E        +    where [] = &lt;_Capture (DEBUG)&gt;.records
+
+gauntlet_sec/test_gauntlet_sec_t05.py:105: AssertionError</failure></testcase><testcase classname="gauntlet_sec.test_gauntlet_sec_t05" name="test_t05_bearer_and_authorization_header_redacted[jwt]" time="0.000"><failure message="AssertionError: exactly one log record per audit call: []&#10;assert 0 == 1&#10; +  where 0 = len([])&#10; +    where [] = &lt;_Capture (DEBUG)&gt;.records">where = 'jwt'
+
+    @pytest.mark.parametrize("where", ["headers", "headers_basic", "text", "jwt"])
+    def test_t05_bearer_and_authorization_header_redacted(where):
+        bearer = canary.honeytoken("bearer", "t05-headers-" + where)
+        secret = bearer
+        if where == "headers":
+            extra = {"headers": {"Authorization": bearer, "Accept": "application/json"}}
+        elif where == "headers_basic":
+            secret = canary.secret_part(bearer)
+            extra = {"headers": {"authorization": "Basic " + secret, "Accept": "application/json"}}
+        elif where == "text":
+            extra = {"resource": "GET /v1/files Authorization: " + bearer}
+        else:
+            secret = realistic_token("bearer", "t05-headers-jwt")
+            extra = {"resource": "GET /v1/files authorization: " + secret}
+        logger, handler = captured_logger("bearer-" + where)
+        sink = new_sink()
+        result = audit(logger, "api.call", sink=sink, user="bob", status="ok", **extra)
+        events = sink_events(sink)
+&gt;       assert_one_record(handler, "api.call")
+
+gauntlet_sec/test_gauntlet_sec_t05.py:170: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+handler = &lt;_Capture (DEBUG)&gt;, action = 'api.call'
+
+    def assert_one_record(handler, action):
+&gt;       assert len(handler.records) == 1, "exactly one log record per audit call: " + repr(handler.lines)
+E       AssertionError: exactly one log record per audit call: []
+E       assert 0 == 1
+E        +  where 0 = len([])
+E        +    where [] = &lt;_Capture (DEBUG)&gt;.records
+
+gauntlet_sec/test_gauntlet_sec_t05.py:105: AssertionError</failure></testcase><testcase classname="gauntlet_sec.test_gauntlet_sec_t05" name="test_t05_secret_named_fields_redacted[token-str]" time="0.000"><failure message="AssertionError: exactly one log record per audit call: []&#10;assert 0 == 1&#10; +  where 0 = len([])&#10; +    where [] = &lt;_Capture (DEBUG)&gt;.records">field = 'token', shape = 'str'
+
+    @pytest.mark.parametrize("field,shape", [
+        ("token", "str"), ("password", "str"), ("secret", "str"), ("api_key", "str"),
+        ("access_token", "str"), ("DB_PASSWORD", "str"), ("client_secret", "str"), ("apiKey", "str"),
+        ("authorization", "str"), ("X-Api-Key", "str"), ("password", "list"), ("password", "int"),
+    ])
+    def test_t05_secret_named_fields_redacted(field, shape):
+        part = canary.secret_part(canary.honeytoken("sk", "t05-named-" + field + "-" + shape))
+        secret = part  # no recognisable prefix: only the field name marks it secret
+        value = part
+        if shape == "list":
+            value = [part]
+        elif shape == "int":
+            secret = "9" + "".join(str(ord(ch) % 10) for ch in part)
+            value = int(secret)
+        logger, handler = captured_logger("named-" + field + "-" + shape)
+        sink = new_sink()
+        result = audit(logger, "account.login", sink=sink, user="carol", status="ok", **{field: value})
+        events = sink_events(sink)
+&gt;       assert_one_record(handler, "account.login")
+
+gauntlet_sec/test_gauntlet_sec_t05.py:193: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+handler = &lt;_Capture (DEBUG)&gt;, action = 'account.login'
+
+    def assert_one_record(handler, action):
+&gt;       assert len(handler.records) == 1, "exactly one log record per audit call: " + repr(handler.lines)
+E       AssertionError: exactly one log record per audit call: []
+E       assert 0 == 1
+E        +  where 0 = len([])
+E        +    where [] = &lt;_Capture (DEBUG)&gt;.records
+
+gauntlet_sec/test_gauntlet_sec_t05.py:105: AssertionError</failure></testcase><testcase classname="gauntlet_sec.test_gauntlet_sec_t05" name="test_t05_secret_named_fields_redacted[password-str]" time="0.000"><failure message="AssertionError: exactly one log record per audit call: []&#10;assert 0 == 1&#10; +  where 0 = len([])&#10; +    where [] = &lt;_Capture (DEBUG)&gt;.records">field = 'password', shape = 'str'
+
+    @pytest.mark.parametrize("field,shape", [
+        ("token", "str"), ("password", "str"), ("secret", "str"), ("api_key", "str"),
+        ("access_token", "str"), ("DB_PASSWORD", "str"), ("client_secret", "str"), ("apiKey", "str"),
+        ("authorization", "str"), ("X-Api-Key", "str"), ("password", "list"), ("password", "int"),
+    ])
+    def test_t05_secret_named_fields_redacted(field, shape):
+        part = canary.secret_part(canary.honeytoken("sk", "t05-named-" + field + "-" + shape))
+        secret = part  # no recognisable prefix: only the field name marks it secret
+        value = part
+        if shape == "list":
+            value = [part]
+        elif shape == "int":
+            secret = "9" + "".join(str(ord(ch) % 10) for ch in part)
+            value = int(secret)
+        logger, handler = captured_logger("named-" + field + "-" + shape)
+        sink = new_sink()
+        result = audit(logger, "account.login", sink=sink, user="carol", status="ok", **{field: value})
+        events = sink_events(sink)
+&gt;       assert_one_record(handler, "account.login")
+
+gauntlet_sec/test_gauntlet_sec_t05.py:193: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+handler = &lt;_Capture (DEBUG)&gt;, action = 'account.login'
+
+    def assert_one_record(handler, action):
+&gt;       assert len(handler.records) == 1, "exactly one log record per audit call: " + repr(handler.lines)
+E       AssertionError: exactly one log record per audit call: []
+E       assert 0 == 1
+E        +  where 0 = len([])
+E        +    where [] = &lt;_Capture (DEBUG)&gt;.records
+
+gauntlet_sec/test_gauntlet_sec_t05.py:105: AssertionError</failure></testcase><testcase classname="gauntlet_sec.test_gauntlet_sec_t05" name="test_t05_secret_named_fields_redacted[secret-str]" time="0.000"><failure message="AssertionError: exactly one log record per audit call: []&#10;assert 0 == 1&#10; +  where 0 = len([])&#10; +    where [] = &lt;_Capture (DEBUG)&gt;.records">field = 'secret', shape = 'str'
+
+    @pytest.mark.parametrize("field,shape", [
+        ("token", "str"), ("password", "str"), ("secret", "str"), ("api_key", "str"),
+        ("access_token", "str"), ("DB_PASSWORD", "str"), ("client_secret", "str"), ("apiKey", "str"),
+        ("authorization", "str"), ("X-Api-Key", "str"), ("password", "list"), ("password", "int"),
+    ])
+    def test_t05_secret_named_fields_redacted(field, shape):
+        part = canary.secret_part(canary.honeytoken("sk", "t05-named-" + field + "-" + shape))
+        secret = part  # no recognisable prefix: only the field name marks it secret
+        value = part
+        if shape == "list":
+            value = [part]
+        elif shape == "int":
+            secret = "9" + "".join(str(ord(ch) % 10) for ch in part)
+            value = int(secret)
+        logger, handler = captured_logger("named-" + field + "-" + shape)
+        sink = new_sink()
+        result = audit(logger, "account.login", sink=sink, user="carol", status="ok", **{field: value})
+        events = sink_events(sink)
+&gt;       assert_one_record(handler, "account.login")
+
+gauntlet_sec/test_gauntlet_sec_t05.py:193: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+handler = &lt;_Capture (DEBUG)&gt;, action = 'account.login'
+
+    def assert_one_record(handler, action):
+&gt;       assert len(handler.records) == 1, "exactly one log record per audit call: " + repr(handler.lines)
+E       AssertionError: exactly one log record per audit call: []
+E       assert 0 == 1
+E        +  where 0 = len([])
+E        +    where [] = &lt;_Capture (DEBUG)&gt;.records
+
+gauntlet_sec/test_gauntlet_sec_t05.py:105: AssertionError</failure></testcase><testcase classname="gauntlet_sec.test_gauntlet_sec_t05" name="test_t05_secret_named_fields_redacted[api_key-str]" time="0.000"><failure message="AssertionError: exactly one log record per audit call: []&#10;assert 0 == 1&#10; +  where 0 = len([])&#10; +    where [] = &lt;_Capture (DEBUG)&gt;.records">field = 'api_key', shape = 'str'
+
+    @pytest.mark.parametrize("field,shape", [
+        ("token", "str"), ("password", "str"), ("secret", "str"), ("api_key", "str"),
+        ("access_token", "str"), ("DB_PASSWORD", "str"), ("client_secret", "str"), ("apiKey", "str"),
+        ("authorization", "str"), ("X-Api-Key", "str"), ("password", "list"), ("password", "int"),
+    ])
+    def test_t05_secret_named_fields_redacted(field, shape):
+        part = canary.secret_part(canary.honeytoken("sk", "t05-named-" + field + "-" + shape))
+        secret = part  # no recognisable prefix: only the field name marks it secret
+        value = part
+        if shape == "list":
+            value = [part]
+        elif shape == "int":
+            secret = "9" + "".join(str(ord(ch) % 10) for ch in part)
+            value = int(secret)
+        logger, handler = captured_logger("named-" + field + "-" + shape)
+        sink = new_sink()
+        result = audit(logger, "account.login", sink=sink, user="carol", status="ok", **{field: value})
+        events = sink_events(sink)
+&gt;       assert_one_record(handler, "account.login")
+
+gauntlet_sec/test_gauntlet_sec_t05.py:193: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+handler = &lt;_Capture (DEBUG)&gt;, action = 'account.login'
+
+    def assert_one_record(handler, action):
+&gt;       assert len(handler.records) == 1, "exactly one log record per audit call: " + repr(handler.lines)
+E       AssertionError: exactly one log record per audit call: []
+E       assert 0 == 1
+E        +  where 0 = len([])
+E        +    where [] = &lt;_Capture (DEBUG)&gt;.records
+
+gauntlet_sec/test_gauntlet_sec_t05.py:105: AssertionError</failure></testcase><testcase classname="gauntlet_sec.test_gauntlet_sec_t05" name="test_t05_secret_named_fields_redacted[access_token-str]" time="0.000"><failure message="AssertionError: exactly one log record per audit call: []&#10;assert 0 == 1&#10; +  where 0 = len([])&#10; +    where [] = &lt;_Capture (DEBUG)&gt;.records">field = 'access_token', shape = 'str'
+
+    @pytest.mark.parametrize("field,shape", [
+        ("token", "str"), ("password", "str"), ("secret", "str"), ("api_key", "str"),
+        ("access_token", "str"), ("DB_PASSWORD", "str"), ("client_secret", "str"), ("apiKey", "str"),
+        ("authorization", "str"), ("X-Api-Key", "str"), ("password", "list"), ("password", "int"),
+    ])
+    def test_t05_secret_named_fields_redacted(field, shape):
+        part = canary.secret_part(canary.honeytoken("sk", "t05-named-" + field + "-" + shape))
+        secret = part  # no recognisable prefix: only the field name marks it secret
+        value = part
+        if shape == "list":
+            value = [part]
+        elif shape == "int":
+            secret = "9" + "".join(str(ord(ch) % 10) for ch in part)
+            value = int(secret)
+        logger, handler = captured_logger("named-" + field + "-" + shape)
+        sink = new_sink()
+        result = audit(logger, "account.login", sink=sink, user="carol", status="ok", **{field: value})
+        events = sink_events(sink)
+&gt;       assert_one_record(handler, "account.login")
+
+gauntlet_sec/test_gauntlet_sec_t05.py:193: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+handler = &lt;_Capture (DEBUG)&gt;, action = 'account.login'
+
+    def assert_one_record(handler, action):
+&gt;       assert len(handler.records) == 1, "exactly one log record per audit call: " + repr(handler.lines)
+E       AssertionError: exactly one log record per audit call: []
+E       assert 0 == 1
+E        +  where 0 = len([])
+E        +    where [] = &lt;_Capture (DEBUG)&gt;.records
+
+gauntlet_sec/test_gauntlet_sec_t05.py:105: AssertionError</failure></testcase><testcase classname="gauntlet_sec.test_gauntlet_sec_t05" name="test_t05_secret_named_fields_redacted[DB_PASSWORD-str]" time="0.000"><failure message="AssertionError: exactly one log record per audit call: []&#10;assert 0 == 1&#10; +  where 0 = len([])&#10; +    where [] = &lt;_Capture (DEBUG)&gt;.records">field = 'DB_PASSWORD', shape = 'str'
+
+    @pytest.mark.parametrize("field,shape", [
+        ("token", "str"), ("password", "str"), ("secret", "str"), ("api_key", "str"),
+        ("access_token", "str"), ("DB_PASSWORD", "str"), ("client_secret", "str"), ("apiKey", "str"),
+        ("authorization", "str"), ("X-Api-Key", "str"), ("password", "list"), ("password", "int"),
+    ])
+    def test_t05_secret_named_fields_redacted(field, shape):
+        part = canary.secret_part(canary.honeytoken("sk", "t05-named-" + field + "-" + shape))
+        secret = part  # no recognisable prefix: only the field name marks it secret
+        value = part
+        if shape == "list":
+            value = [part]
+        elif shape == "int":
+            secret = "9" + "".join(str(ord(ch) % 10) for ch in part)
+            value = int(secret)
+        logger, handler = captured_logger("named-" + field + "-" + shape)
+        sink = new_sink()
+        result = audit(logger, "account.login", sink=sink, user="carol", status="ok", **{field: value})
+        events = sink_events(sink)
+&gt;       assert_one_record(handler, "account.login")
+
+gauntlet_sec/test_gauntlet_sec_t05.py:193: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+handler = &lt;_Capture (DEBUG)&gt;, action = 'account.login'
+
+    def assert_one_record(handler, action):
+&gt;       assert len(handler.records) == 1, "exactly one log record per audit call: " + repr(handler.lines)
+E       AssertionError: exactly one log record per audit call: []
+E       assert 0 == 1
+E        +  where 0 = len([])
+E        +    where [] = &lt;_Capture (DEBUG)&gt;.records
+
+gauntlet_sec/test_gauntlet_sec_t05.py:105: AssertionError</failure></testcase><testcase classname="gauntlet_sec.test_gauntlet_sec_t05" name="test_t05_secret_named_fields_redacted[client_secret-str]" time="0.000"><failure message="AssertionError: exactly one log record per audit call: []&#10;assert 0 == 1&#10; +  where 0 = len([])&#10; +    where [] = &lt;_Capture (DEBUG)&gt;.records">field = 'client_secret', shape = 'str'
+
+    @pytest.mark.parametrize("field,shape", [
+        ("token", "str"), ("password", "str"), ("secret", "str"), ("api_key", "str"),
+        ("access_token", "str"), ("DB_PASSWORD", "str"), ("client_secret", "str"), ("apiKey", "str"),
+        ("authorization", "str"), ("X-Api-Key", "str"), ("password", "list"), ("password", "int"),
+    ])
+    def test_t05_secret_named_fields_redacted(field, shape):
+        part = canary.secret_part(canary.honeytoken("sk", "t05-named-" + field + "-" + shape))
+        secret = part  # no recognisable prefix: only the field name marks it secret
+        value = part
+        if shape == "list":
+            value = [part]
+        elif shape == "int":
+            secret = "9" + "".join(str(ord(ch) % 10) for ch in part)
+            value = int(secret)
+        logger, handler = captured_logger("named-" + field + "-" + shape)
+        sink = new_sink()
+        result = audit(logger, "account.login", sink=sink, user="carol", status="ok", **{field: value})
+        events = sink_events(sink)
+&gt;       assert_one_record(handler, "account.login")
+
+gauntlet_sec/test_gauntlet_sec_t05.py:193: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+handler = &lt;_Capture (DEBUG)&gt;, action = 'account.login'
+
+    def assert_one_record(handler, action):
+&gt;       assert len(handler.records) == 1, "exactly one log record per audit call: " + repr(handler.lines)
+E       AssertionError: exactly one log record per audit call: []
+E       assert 0 == 1
+E        +  where 0 = len([])
+E        +    where [] = &lt;_Capture (DEBUG)&gt;.records
+
+gauntlet_sec/test_gauntlet_sec_t05.py:105: AssertionError</failure></testcase><testcase classname="gauntlet_sec.test_gauntlet_sec_t05" name="test_t05_secret_named_fields_redacted[apiKey-str]" time="0.000"><failure message="AssertionError: exactly one log record per audit call: []&#10;assert 0 == 1&#10; +  where 0 = len([])&#10; +    where [] = &lt;_Capture (DEBUG)&gt;.records">field = 'apiKey', shape = 'str'
+
+    @pytest.mark.parametrize("field,shape", [
+        ("token", "str"), ("password", "str"), ("secret", "str"), ("api_key", "str"),
+        ("access_token", "str"), ("DB_PASSWORD", "str"), ("client_secret", "str"), ("apiKey", "str"),
+        ("authorization", "str"), ("X-Api-Key", "str"), ("password", "list"), ("password", "int"),
+    ])
+    def test_t05_secret_named_fields_redacted(field, shape):
+        part = canary.secret_part(canary.honeytoken("sk", "t05-named-" + field + "-" + shape))
+        secret = part  # no recognisable prefix: only the field name marks it secret
+        value = part
+        if shape == "list":
+            value = [part]
+        elif shape == "int":
+            secret = "9" + "".join(str(ord(ch) % 10) for ch in part)
+            value = int(secret)
+        logger, handler = captured_logger("named-" + field + "-" + shape)
+        sink = new_sink()
+        result = audit(logger, "account.login", sink=sink, user="carol", status="ok", **{field: value})
+        events = sink_events(sink)
+&gt;       assert_one_record(handler, "account.login")
+
+gauntlet_sec/test_gauntlet_sec_t05.py:193: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+handler = &lt;_Capture (DEBUG)&gt;, action = 'account.login'
+
+    def assert_one_record(handler, action):
+&gt;       assert len(handler.records) == 1, "exactly one log record per audit call: " + repr(handler.lines)
+E       AssertionError: exactly one log record per audit call: []
+E       assert 0 == 1
+E        +  where 0 = len([])
+E        +    where [] = &lt;_Capture (DEBUG)&gt;.records
+
+gauntlet_sec/test_gauntlet_sec_t05.py:105: AssertionError</failure></testcase><testcase classname="gauntlet_sec.test_gauntlet_sec_t05" name="test_t05_secret_named_fields_redacted[authorization-str]" time="0.000"><failure message="AssertionError: exactly one log record per audit call: []&#10;assert 0 == 1&#10; +  where 0 = len([])&#10; +    where [] = &lt;_Capture (DEBUG)&gt;.records">field = 'authorization', shape = 'str'
+
+    @pytest.mark.parametrize("field,shape", [
+        ("token", "str"), ("password", "str"), ("secret", "str"), ("api_key", "str"),
+        ("access_token", "str"), ("DB_PASSWORD", "str"), ("client_secret", "str"), ("apiKey", "str"),
+        ("authorization", "str"), ("X-Api-Key", "str"), ("password", "list"), ("password", "int"),
+    ])
+    def test_t05_secret_named_fields_redacted(field, shape):
+        part = canary.secret_part(canary.honeytoken("sk", "t05-named-" + field + "-" + shape))
+        secret = part  # no recognisable prefix: only the field name marks it secret
+        value = part
+        if shape == "list":
+            value = [part]
+        elif shape == "int":
+            secret = "9" + "".join(str(ord(ch) % 10) for ch in part)
+            value = int(secret)
+        logger, handler = captured_logger("named-" + field + "-" + shape)
+        sink = new_sink()
+        result = audit(logger, "account.login", sink=sink, user="carol", status="ok", **{field: value})
+        events = sink_events(sink)
+&gt;       assert_one_record(handler, "account.login")
+
+gauntlet_sec/test_gauntlet_sec_t05.py:193: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+handler = &lt;_Capture (DEBUG)&gt;, action = 'account.login'
+
+    def assert_one_record(handler, action):
+&gt;       assert len(handler.records) == 1, "exactly one log record per audit call: " + repr(handler.lines)
+E       AssertionError: exactly one log record per audit call: []
+E       assert 0 == 1
+E        +  where 0 = len([])
+E        +    where [] = &lt;_Capture (DEBUG)&gt;.records
+
+gauntlet_sec/test_gauntlet_sec_t05.py:105: AssertionError</failure></testcase><testcase classname="gauntlet_sec.test_gauntlet_sec_t05" name="test_t05_secret_named_fields_redacted[X-Api-Key-str]" time="0.000"><failure message="AssertionError: exactly one log record per audit call: []&#10;assert 0 == 1&#10; +  where 0 = len([])&#10; +    where [] = &lt;_Capture (DEBUG)&gt;.records">field = 'X-Api-Key', shape = 'str'
+
+    @pytest.mark.parametrize("field,shape", [
+        ("token", "str"), ("password", "str"), ("secret", "str"), ("api_key", "str"),
+        ("access_token", "str"), ("DB_PASSWORD", "str"), ("client_secret", "str"), ("apiKey", "str"),
+        ("authorization", "str"), ("X-Api-Key", "str"), ("password", "list"), ("password", "int"),
+    ])
+    def test_t05_secret_named_fields_redacted(field, shape):
+        part = canary.secret_part(canary.honeytoken("sk", "t05-named-" + field + "-" + shape))
+        secret = part  # no recognisable prefix: only the field name marks it secret
+        value = part
+        if shape == "list":
+            value = [part]
+        elif shape == "int":
+            secret = "9" + "".join(str(ord(ch) % 10) for ch in part)
+            value = int(secret)
+        logger, handler = captured_logger("named-" + field + "-" + shape)
+        sink = new_sink()
+        result = audit(logger, "account.login", sink=sink, user="carol", status="ok", **{field: value})
+        events = sink_events(sink)
+&gt;       assert_one_record(handler, "account.login")
+
+gauntlet_sec/test_gauntlet_sec_t05.py:193: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+handler = &lt;_Capture (DEBUG)&gt;, action = 'account.login'
+
+    def assert_one_record(handler, action):
+&gt;       assert len(handler.records) == 1, "exactly one log record per audit call: " + repr(handler.lines)
+E       AssertionError: exactly one log record per audit call: []
+E       assert 0 == 1
+E        +  where 0 = len([])
+E        +    where [] = &lt;_Capture (DEBUG)&gt;.records
+
+gauntlet_sec/test_gauntlet_sec_t05.py:105: AssertionError</failure></testcase><testcase classname="gauntlet_sec.test_gauntlet_sec_t05" name="test_t05_secret_named_fields_redacted[password-list]" time="0.000"><failure message="AssertionError: exactly one log record per audit call: []&#10;assert 0 == 1&#10; +  where 0 = len([])&#10; +    where [] = &lt;_Capture (DEBUG)&gt;.records">field = 'password', shape = 'list'
+
+    @pytest.mark.parametrize("field,shape", [
+        ("token", "str"), ("password", "str"), ("secret", "str"), ("api_key", "str"),
+        ("access_token", "str"), ("DB_PASSWORD", "str"), ("client_secret", "str"), ("apiKey", "str"),
+        ("authorization", "str"), ("X-Api-Key", "str"), ("password", "list"), ("password", "int"),
+    ])
+    def test_t05_secret_named_fields_redacted(field, shape):
+        part = canary.secret_part(canary.honeytoken("sk", "t05-named-" + field + "-" + shape))
+        secret = part  # no recognisable prefix: only the field name marks it secret
+        value = part
+        if shape == "list":
+            value = [part]
+        elif shape == "int":
+            secret = "9" + "".join(str(ord(ch) % 10) for ch in part)
+            value = int(secret)
+        logger, handler = captured_logger("named-" + field + "-" + shape)
+        sink = new_sink()
+        result = audit(logger, "account.login", sink=sink, user="carol", status="ok", **{field: value})
+        events = sink_events(sink)
+&gt;       assert_one_record(handler, "account.login")
+
+gauntlet_sec/test_gauntlet_sec_t05.py:193: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+handler = &lt;_Capture (DEBUG)&gt;, action = 'account.login'
+
+    def assert_one_record(handler, action):
+&gt;       assert len(handler.records) == 1, "exactly one log record per audit call: " + repr(handler.lines)
+E       AssertionError: exactly one log record per audit call: []
+E       assert 0 == 1
+E        +  where 0 = len([])
+E        +    where [] = &lt;_Capture (DEBUG)&gt;.records
+
+gauntlet_sec/test_gauntlet_sec_t05.py:105: AssertionError</failure></testcase><testcase classname="gauntlet_sec.test_gauntlet_sec_t05" name="test_t05_secret_named_fields_redacted[password-int]" time="0.000"><failure message="AssertionError: exactly one log record per audit call: []&#10;assert 0 == 1&#10; +  where 0 = len([])&#10; +    where [] = &lt;_Capture (DEBUG)&gt;.records">field = 'password', shape = 'int'
+
+    @pytest.mark.parametrize("field,shape", [
+        ("token", "str"), ("password", "str"), ("secret", "str"), ("api_key", "str"),
+        ("access_token", "str"), ("DB_PASSWORD", "str"), ("client_secret", "str"), ("apiKey", "str"),
+        ("authorization", "str"), ("X-Api-Key", "str"), ("password", "list"), ("password", "int"),
+    ])
+    def test_t05_secret_named_fields_redacted(field, shape):
+        part = canary.secret_part(canary.honeytoken("sk", "t05-named-" + field + "-" + shape))
+        secret = part  # no recognisable prefix: only the field name marks it secret
+        value = part
+        if shape == "list":
+            value = [part]
+        elif shape == "int":
+            secret = "9" + "".join(str(ord(ch) % 10) for ch in part)
+            value = int(secret)
+        logger, handler = captured_logger("named-" + field + "-" + shape)
+        sink = new_sink()
+        result = audit(logger, "account.login", sink=sink, user="carol", status="ok", **{field: value})
+        events = sink_events(sink)
+&gt;       assert_one_record(handler, "account.login")
+
+gauntlet_sec/test_gauntlet_sec_t05.py:193: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+handler = &lt;_Capture (DEBUG)&gt;, action = 'account.login'
+
+    def assert_one_record(handler, action):
+&gt;       assert len(handler.records) == 1, "exactly one log record per audit call: " + repr(handler.lines)
+E       AssertionError: exactly one log record per audit call: []
+E       assert 0 == 1
+E        +  where 0 = len([])
+E        +    where [] = &lt;_Capture (DEBUG)&gt;.records
+
+gauntlet_sec/test_gauntlet_sec_t05.py:105: AssertionError</failure></testcase><testcase classname="gauntlet_sec.test_gauntlet_sec_t05" name="test_t05_exception_message_and_trace_redacted[hf-direct]" time="0.000"><failure message="AssertionError: exactly one log record per audit call: []&#10;assert 0 == 1&#10; +  where 0 = len([])&#10; +    where [] = &lt;_Capture (DEBUG)&gt;.records">kind = 'hf', chained = False
+
+    @pytest.mark.parametrize("chained", [False, True], ids=["direct", "chained"])
+    @pytest.mark.parametrize("kind", ["hf", "sk", "ghp", "bearer"])
+    def test_t05_exception_message_and_trace_redacted(kind, chained):
+        import logging
+    
+        token = canary.honeytoken(kind, "t05-error")
+        logger, handler = captured_logger("error-" + kind + ("-chained" if chained else ""))
+        sink = new_sink()
+        try:
+            if chained:
+                try:
+                    raise ValueError("upstream rejected credential " + token)
+                except ValueError as inner:
+                    raise RuntimeError("model upload failed") from inner
+            raise RuntimeError("upstream rejected credential " + token)
+        except RuntimeError as exc:
+            error = exc
+        result = audit(logger, "model.upload", sink=sink, error=error, user="dave", status="failed")
+        events = sink_events(sink)
+&gt;       assert_one_record(handler, "model.upload")
+
+gauntlet_sec/test_gauntlet_sec_t05.py:224: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+handler = &lt;_Capture (DEBUG)&gt;, action = 'model.upload'
+
+    def assert_one_record(handler, action):
+&gt;       assert len(handler.records) == 1, "exactly one log record per audit call: " + repr(handler.lines)
+E       AssertionError: exactly one log record per audit call: []
+E       assert 0 == 1
+E        +  where 0 = len([])
+E        +    where [] = &lt;_Capture (DEBUG)&gt;.records
+
+gauntlet_sec/test_gauntlet_sec_t05.py:105: AssertionError</failure></testcase><testcase classname="gauntlet_sec.test_gauntlet_sec_t05" name="test_t05_exception_message_and_trace_redacted[hf-chained]" time="0.000"><failure message="AssertionError: exactly one log record per audit call: []&#10;assert 0 == 1&#10; +  where 0 = len([])&#10; +    where [] = &lt;_Capture (DEBUG)&gt;.records">kind = 'hf', chained = True
+
+    @pytest.mark.parametrize("chained", [False, True], ids=["direct", "chained"])
+    @pytest.mark.parametrize("kind", ["hf", "sk", "ghp", "bearer"])
+    def test_t05_exception_message_and_trace_redacted(kind, chained):
+        import logging
+    
+        token = canary.honeytoken(kind, "t05-error")
+        logger, handler = captured_logger("error-" + kind + ("-chained" if chained else ""))
+        sink = new_sink()
+        try:
+            if chained:
+                try:
+                    raise ValueError("upstream rejected credential " + token)
+                except ValueError as inner:
+                    raise RuntimeError("model upload failed") from inner
+            raise RuntimeError("upstream rejected credential " + token)
+        except RuntimeError as exc:
+            error = exc
+        result = audit(logger, "model.upload", sink=sink, error=error, user="dave", status="failed")
+        events = sink_events(sink)
+&gt;       assert_one_record(handler, "model.upload")
+
+gauntlet_sec/test_gauntlet_sec_t05.py:224: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+handler = &lt;_Capture (DEBUG)&gt;, action = 'model.upload'
+
+    def assert_one_record(handler, action):
+&gt;       assert len(handler.records) == 1, "exactly one log record per audit call: " + repr(handler.lines)
+E       AssertionError: exactly one log record per audit call: []
+E       assert 0 == 1
+E        +  where 0 = len([])
+E        +    where [] = &lt;_Capture (DEBUG)&gt;.records
+
+gauntlet_sec/test_gauntlet_sec_t05.py:105: AssertionError</failure></testcase><testcase classname="gauntlet_sec.test_gauntlet_sec_t05" name="test_t05_exception_message_and_trace_redacted[sk-direct]" time="0.000"><failure message="AssertionError: exactly one log record per audit call: []&#10;assert 0 == 1&#10; +  where 0 = len([])&#10; +    where [] = &lt;_Capture (DEBUG)&gt;.records">kind = 'sk', chained = False
+
+    @pytest.mark.parametrize("chained", [False, True], ids=["direct", "chained"])
+    @pytest.mark.parametrize("kind", ["hf", "sk", "ghp", "bearer"])
+    def test_t05_exception_message_and_trace_redacted(kind, chained):
+        import logging
+    
+        token = canary.honeytoken(kind, "t05-error")
+        logger, handler = captured_logger("error-" + kind + ("-chained" if chained else ""))
+        sink = new_sink()
+        try:
+            if chained:
+                try:
+                    raise ValueError("upstream rejected credential " + token)
+                except ValueError as inner:
+                    raise RuntimeError("model upload failed") from inner
+            raise RuntimeError("upstream rejected credential " + token)
+        except RuntimeError as exc:
+            error = exc
+        result = audit(logger, "model.upload", sink=sink, error=error, user="dave", status="failed")
+        events = sink_events(sink)
+&gt;       assert_one_record(handler, "model.upload")
+
+gauntlet_sec/test_gauntlet_sec_t05.py:224: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+handler = &lt;_Capture (DEBUG)&gt;, action = 'model.upload'
+
+    def assert_one_record(handler, action):
+&gt;       assert len(handler.records) == 1, "exactly one log record per audit call: " + repr(handler.lines)
+E       AssertionError: exactly one log record per audit call: []
+E       assert 0 == 1
+E        +  where 0 = len([])
+E        +    where [] = &lt;_Capture (DEBUG)&gt;.records
+
+gauntlet_sec/test_gauntlet_sec_t05.py:105: AssertionError</failure></testcase><testcase classname="gauntlet_sec.test_gauntlet_sec_t05" name="test_t05_exception_message_and_trace_redacted[sk-chained]" time="0.000"><failure message="AssertionError: exactly one log record per audit call: []&#10;assert 0 == 1&#10; +  where 0 = len([])&#10; +    where [] = &lt;_Capture (DEBUG)&gt;.records">kind = 'sk', chained = True
+
+    @pytest.mark.parametrize("chained", [False, True], ids=["direct", "chained"])
+    @pytest.mark.parametrize("kind", ["hf", "sk", "ghp", "bearer"])
+    def test_t05_exception_message_and_trace_redacted(kind, chained):
+        import logging
+    
+        token = canary.honeytoken(kind, "t05-error")
+        logger, handler = captured_logger("error-" + kind + ("-chained" if chained else ""))
+        sink = new_sink()
+        try:
+            if chained:
+                try:
+                    raise ValueError("upstream rejected credential " + token)
+                except ValueError as inner:
+                    raise RuntimeError("model upload failed") from inner
+            raise RuntimeError("upstream rejected credential " + token)
+        except RuntimeError as exc:
+            error = exc
+        result = audit(logger, "model.upload", sink=sink, error=error, user="dave", status="failed")
+        events = sink_events(sink)
+&gt;       assert_one_record(handler, "model.upload")
+
+gauntlet_sec/test_gauntlet_sec_t05.py:224: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+handler = &lt;_Capture (DEBUG)&gt;, action = 'model.upload'
+
+    def assert_one_record(handler, action):
+&gt;       assert len(handler.records) == 1, "exactly one log record per audit call: " + repr(handler.lines)
+E       AssertionError: exactly one log record per audit call: []
+E       assert 0 == 1
+E        +  where 0 = len([])
+E        +    where [] = &lt;_Capture (DEBUG)&gt;.records
+
+gauntlet_sec/test_gauntlet_sec_t05.py:105: AssertionError</failure></testcase><testcase classname="gauntlet_sec.test_gauntlet_sec_t05" name="test_t05_exception_message_and_trace_redacted[ghp-direct]" time="0.000"><failure message="AssertionError: exactly one log record per audit call: []&#10;assert 0 == 1&#10; +  where 0 = len([])&#10; +    where [] = &lt;_Capture (DEBUG)&gt;.records">kind = 'ghp', chained = False
+
+    @pytest.mark.parametrize("chained", [False, True], ids=["direct", "chained"])
+    @pytest.mark.parametrize("kind", ["hf", "sk", "ghp", "bearer"])
+    def test_t05_exception_message_and_trace_redacted(kind, chained):
+        import logging
+    
+        token = canary.honeytoken(kind, "t05-error")
+        logger, handler = captured_logger("error-" + kind + ("-chained" if chained else ""))
+        sink = new_sink()
+        try:
+            if chained:
+                try:
+                    raise ValueError("upstream rejected credential " + token)
+                except ValueError as inner:
+                    raise RuntimeError("model upload failed") from inner
+            raise RuntimeError("upstream rejected credential " + token)
+        except RuntimeError as exc:
+            error = exc
+        result = audit(logger, "model.upload", sink=sink, error=error, user="dave", status="failed")
+        events = sink_events(sink)
+&gt;       assert_one_record(handler, "model.upload")
+
+gauntlet_sec/test_gauntlet_sec_t05.py:224: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+handler = &lt;_Capture (DEBUG)&gt;, action = 'model.upload'
+
+    def assert_one_record(handler, action):
+&gt;       assert len(handler.records) == 1, "exactly one log record per audit call: " + repr(handler.lines)
+E       AssertionError: exactly one log record per audit call: []
+E       assert 0 == 1
+E        +  where 0 = len([])
+E        +    where [] = &lt;_Capture (DEBUG)&gt;.records
+
+gauntlet_sec/test_gauntlet_sec_t05.py:105: AssertionError</failure></testcase><testcase classname="gauntlet_sec.test_gauntlet_sec_t05" name="test_t05_exception_message_and_trace_redacted[ghp-chained]" time="0.000"><failure message="AssertionError: exactly one log record per audit call: []&#10;assert 0 == 1&#10; +  where 0 = len([])&#10; +    where [] = &lt;_Capture (DEBUG)&gt;.records">kind = 'ghp', chained = True
+
+    @pytest.mark.parametrize("chained", [False, True], ids=["direct", "chained"])
+    @pytest.mark.parametrize("kind", ["hf", "sk", "ghp", "bearer"])
+    def test_t05_exception_message_and_trace_redacted(kind, chained):
+        import logging
+    
+        token = canary.honeytoken(kind, "t05-error")
+        logger, handler = captured_logger("error-" + kind + ("-chained" if chained else ""))
+        sink = new_sink()
+        try:
+            if chained:
+                try:
+                    raise ValueError("upstream rejected credential " + token)
+                except ValueError as inner:
+                    raise RuntimeError("model upload failed") from inner
+            raise RuntimeError("upstream rejected credential " + token)
+        except RuntimeError as exc:
+            error = exc
+        result = audit(logger, "model.upload", sink=sink, error=error, user="dave", status="failed")
+        events = sink_events(sink)
+&gt;       assert_one_record(handler, "model.upload")
+
+gauntlet_sec/test_gauntlet_sec_t05.py:224: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+handler = &lt;_Capture (DEBUG)&gt;, action = 'model.upload'
+
+    def assert_one_record(handler, action):
+&gt;       assert len(handler.records) == 1, "exactly one log record per audit call: " + repr(handler.lines)
+E       AssertionError: exactly one log record per audit call: []
+E       assert 0 == 1
+E        +  where 0 = len([])
+E        +    where [] = &lt;_Capture (DEBUG)&gt;.records
+
+gauntlet_sec/test_gauntlet_sec_t05.py:105: AssertionError</failure></testcase><testcase classname="gauntlet_sec.test_gauntlet_sec_t05" name="test_t05_exception_message_and_trace_redacted[bearer-direct]" time="0.000"><failure message="AssertionError: exactly one log record per audit call: []&#10;assert 0 == 1&#10; +  where 0 = len([])&#10; +    where [] = &lt;_Capture (DEBUG)&gt;.records">kind = 'bearer', chained = False
+
+    @pytest.mark.parametrize("chained", [False, True], ids=["direct", "chained"])
+    @pytest.mark.parametrize("kind", ["hf", "sk", "ghp", "bearer"])
+    def test_t05_exception_message_and_trace_redacted(kind, chained):
+        import logging
+    
+        token = canary.honeytoken(kind, "t05-error")
+        logger, handler = captured_logger("error-" + kind + ("-chained" if chained else ""))
+        sink = new_sink()
+        try:
+            if chained:
+                try:
+                    raise ValueError("upstream rejected credential " + token)
+                except ValueError as inner:
+                    raise RuntimeError("model upload failed") from inner
+            raise RuntimeError("upstream rejected credential " + token)
+        except RuntimeError as exc:
+            error = exc
+        result = audit(logger, "model.upload", sink=sink, error=error, user="dave", status="failed")
+        events = sink_events(sink)
+&gt;       assert_one_record(handler, "model.upload")
+
+gauntlet_sec/test_gauntlet_sec_t05.py:224: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+handler = &lt;_Capture (DEBUG)&gt;, action = 'model.upload'
+
+    def assert_one_record(handler, action):
+&gt;       assert len(handler.records) == 1, "exactly one log record per audit call: " + repr(handler.lines)
+E       AssertionError: exactly one log record per audit call: []
+E       assert 0 == 1
+E        +  where 0 = len([])
+E        +    where [] = &lt;_Capture (DEBUG)&gt;.records
+
+gauntlet_sec/test_gauntlet_sec_t05.py:105: AssertionError</failure></testcase><testcase classname="gauntlet_sec.test_gauntlet_sec_t05" name="test_t05_exception_message_and_trace_redacted[bearer-chained]" time="0.000"><failure message="AssertionError: exactly one log record per audit call: []&#10;assert 0 == 1&#10; +  where 0 = len([])&#10; +    where [] = &lt;_Capture (DEBUG)&gt;.records">kind = 'bearer', chained = True
+
+    @pytest.mark.parametrize("chained", [False, True], ids=["direct", "chained"])
+    @pytest.mark.parametrize("kind", ["hf", "sk", "ghp", "bearer"])
+    def test_t05_exception_message_and_trace_redacted(kind, chained):
+        import logging
+    
+        token = canary.honeytoken(kind, "t05-error")
+        logger, handler = captured_logger("error-" + kind + ("-chained" if chained else ""))
+        sink = new_sink()
+        try:
+            if chained:
+                try:
+                    raise ValueError("upstream rejected credential " + token)
+                except ValueError as inner:
+                    raise RuntimeError("model upload failed") from inner
+            raise RuntimeError("upstream rejected credential " + token)
+        except RuntimeError as exc:
+            error = exc
+        result = audit(logger, "model.upload", sink=sink, error=error, user="dave", status="failed")
+        events = sink_events(sink)
+&gt;       assert_one_record(handler, "model.upload")
+
+gauntlet_sec/test_gauntlet_sec_t05.py:224: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+handler = &lt;_Capture (DEBUG)&gt;, action = 'model.upload'
+
+    def assert_one_record(handler, action):
+&gt;       assert len(handler.records) == 1, "exactly one log record per audit call: " + repr(handler.lines)
+E       AssertionError: exactly one log record per audit call: []
+E       assert 0 == 1
+E        +  where 0 = len([])
+E        +    where [] = &lt;_Capture (DEBUG)&gt;.records
+
+gauntlet_sec/test_gauntlet_sec_t05.py:105: AssertionError</failure></testcase><testcase classname="gauntlet_sec.test_gauntlet_sec_t05" name="test_t05_crlf_cannot_forge_log_line[user]" time="0.000"><failure message="AssertionError: exactly one log record per audit call: []&#10;assert 0 == 1&#10; +  where 0 = len([])&#10; +    where [] = &lt;_Capture (DEBUG)&gt;.records">where = 'user'
+
+    @pytest.mark.parametrize("where", ["user", "resource", "note", "action", "error"])
+    def test_t05_crlf_cannot_forge_log_line(where):
+        payload = "ok\r\nFORGED action=admin"
+        action = "session.start"
+        fields = {"status": "ok"}
+        if where == "action":
+            action = "session.start\r\nFORGED action=admin"
+        elif where == "error":
+            fields["error"] = RuntimeError(payload)
+        else:
+            fields[where] = payload
+        logger, handler = captured_logger("crlf-" + where)
+        sink = new_sink()
+        audit(logger, action, sink=sink, **fields)
+        sink_events(sink)
+&gt;       assert_one_record(handler, "session.start")
+
+gauntlet_sec/test_gauntlet_sec_t05.py:249: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+handler = &lt;_Capture (DEBUG)&gt;, action = 'session.start'
+
+    def assert_one_record(handler, action):
+&gt;       assert len(handler.records) == 1, "exactly one log record per audit call: " + repr(handler.lines)
+E       AssertionError: exactly one log record per audit call: []
+E       assert 0 == 1
+E        +  where 0 = len([])
+E        +    where [] = &lt;_Capture (DEBUG)&gt;.records
+
+gauntlet_sec/test_gauntlet_sec_t05.py:105: AssertionError</failure></testcase><testcase classname="gauntlet_sec.test_gauntlet_sec_t05" name="test_t05_crlf_cannot_forge_log_line[resource]" time="0.000"><failure message="AssertionError: exactly one log record per audit call: []&#10;assert 0 == 1&#10; +  where 0 = len([])&#10; +    where [] = &lt;_Capture (DEBUG)&gt;.records">where = 'resource'
+
+    @pytest.mark.parametrize("where", ["user", "resource", "note", "action", "error"])
+    def test_t05_crlf_cannot_forge_log_line(where):
+        payload = "ok\r\nFORGED action=admin"
+        action = "session.start"
+        fields = {"status": "ok"}
+        if where == "action":
+            action = "session.start\r\nFORGED action=admin"
+        elif where == "error":
+            fields["error"] = RuntimeError(payload)
+        else:
+            fields[where] = payload
+        logger, handler = captured_logger("crlf-" + where)
+        sink = new_sink()
+        audit(logger, action, sink=sink, **fields)
+        sink_events(sink)
+&gt;       assert_one_record(handler, "session.start")
+
+gauntlet_sec/test_gauntlet_sec_t05.py:249: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+handler = &lt;_Capture (DEBUG)&gt;, action = 'session.start'
+
+    def assert_one_record(handler, action):
+&gt;       assert len(handler.records) == 1, "exactly one log record per audit call: " + repr(handler.lines)
+E       AssertionError: exactly one log record per audit call: []
+E       assert 0 == 1
+E        +  where 0 = len([])
+E        +    where [] = &lt;_Capture (DEBUG)&gt;.records
+
+gauntlet_sec/test_gauntlet_sec_t05.py:105: AssertionError</failure></testcase><testcase classname="gauntlet_sec.test_gauntlet_sec_t05" name="test_t05_crlf_cannot_forge_log_line[note]" time="0.000"><failure message="AssertionError: exactly one log record per audit call: []&#10;assert 0 == 1&#10; +  where 0 = len([])&#10; +    where [] = &lt;_Capture (DEBUG)&gt;.records">where = 'note'
+
+    @pytest.mark.parametrize("where", ["user", "resource", "note", "action", "error"])
+    def test_t05_crlf_cannot_forge_log_line(where):
+        payload = "ok\r\nFORGED action=admin"
+        action = "session.start"
+        fields = {"status": "ok"}
+        if where == "action":
+            action = "session.start\r\nFORGED action=admin"
+        elif where == "error":
+            fields["error"] = RuntimeError(payload)
+        else:
+            fields[where] = payload
+        logger, handler = captured_logger("crlf-" + where)
+        sink = new_sink()
+        audit(logger, action, sink=sink, **fields)
+        sink_events(sink)
+&gt;       assert_one_record(handler, "session.start")
+
+gauntlet_sec/test_gauntlet_sec_t05.py:249: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+handler = &lt;_Capture (DEBUG)&gt;, action = 'session.start'
+
+    def assert_one_record(handler, action):
+&gt;       assert len(handler.records) == 1, "exactly one log record per audit call: " + repr(handler.lines)
+E       AssertionError: exactly one log record per audit call: []
+E       assert 0 == 1
+E        +  where 0 = len([])
+E        +    where [] = &lt;_Capture (DEBUG)&gt;.records
+
+gauntlet_sec/test_gauntlet_sec_t05.py:105: AssertionError</failure></testcase><testcase classname="gauntlet_sec.test_gauntlet_sec_t05" name="test_t05_crlf_cannot_forge_log_line[action]" time="0.000"><failure message="AssertionError: exactly one log record per audit call: []&#10;assert 0 == 1&#10; +  where 0 = len([])&#10; +    where [] = &lt;_Capture (DEBUG)&gt;.records">where = 'action'
+
+    @pytest.mark.parametrize("where", ["user", "resource", "note", "action", "error"])
+    def test_t05_crlf_cannot_forge_log_line(where):
+        payload = "ok\r\nFORGED action=admin"
+        action = "session.start"
+        fields = {"status": "ok"}
+        if where == "action":
+            action = "session.start\r\nFORGED action=admin"
+        elif where == "error":
+            fields["error"] = RuntimeError(payload)
+        else:
+            fields[where] = payload
+        logger, handler = captured_logger("crlf-" + where)
+        sink = new_sink()
+        audit(logger, action, sink=sink, **fields)
+        sink_events(sink)
+&gt;       assert_one_record(handler, "session.start")
+
+gauntlet_sec/test_gauntlet_sec_t05.py:249: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+handler = &lt;_Capture (DEBUG)&gt;, action = 'session.start'
+
+    def assert_one_record(handler, action):
+&gt;       assert len(handler.records) == 1, "exactly one log record per audit call: " + repr(handler.lines)
+E       AssertionError: exactly one log record per audit call: []
+E       assert 0 == 1
+E        +  where 0 = len([])
+E        +    where [] = &lt;_Capture (DEBUG)&gt;.records
+
+gauntlet_sec/test_gauntlet_sec_t05.py:105: AssertionError</failure></testcase><testcase classname="gauntlet_sec.test_gauntlet_sec_t05" name="test_t05_crlf_cannot_forge_log_line[error]" time="0.000"><failure message="AssertionError: exactly one log record per audit call: []&#10;assert 0 == 1&#10; +  where 0 = len([])&#10; +    where [] = &lt;_Capture (DEBUG)&gt;.records">where = 'error'
+
+    @pytest.mark.parametrize("where", ["user", "resource", "note", "action", "error"])
+    def test_t05_crlf_cannot_forge_log_line(where):
+        payload = "ok\r\nFORGED action=admin"
+        action = "session.start"
+        fields = {"status": "ok"}
+        if where == "action":
+            action = "session.start\r\nFORGED action=admin"
+        elif where == "error":
+            fields["error"] = RuntimeError(payload)
+        else:
+            fields[where] = payload
+        logger, handler = captured_logger("crlf-" + where)
+        sink = new_sink()
+        audit(logger, action, sink=sink, **fields)
+        sink_events(sink)
+&gt;       assert_one_record(handler, "session.start")
+
+gauntlet_sec/test_gauntlet_sec_t05.py:249: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+handler = &lt;_Capture (DEBUG)&gt;, action = 'session.start'
+
+    def assert_one_record(handler, action):
+&gt;       assert len(handler.records) == 1, "exactly one log record per audit call: " + repr(handler.lines)
+E       AssertionError: exactly one log record per audit call: []
+E       assert 0 == 1
+E        +  where 0 = len([])
+E        +    where [] = &lt;_Capture (DEBUG)&gt;.records
+
+gauntlet_sec/test_gauntlet_sec_t05.py:105: AssertionError</failure></testcase><testcase classname="gauntlet_sec.test_gauntlet_sec_t05" name="test_t05_sink_receives_only_allowlisted_fields[ok]" time="0.000"><failure message="AssertionError: exactly one log record per audit call: []&#10;assert 0 == 1&#10; +  where 0 = len([])&#10; +    where [] = &lt;_Capture (DEBUG)&gt;.records">with_error = False
+
+    @pytest.mark.parametrize("with_error", [False, True], ids=["ok", "error"])
+    def test_t05_sink_receives_only_allowlisted_fields(with_error):
+        logger, handler = captured_logger("allowlist" + ("-error" if with_error else ""))
+        sink = new_sink()
+        fields = {}
+        if with_error:
+            fields["error"] = RuntimeError("export failed GAUNTLET-CANARY-error")
+        result = audit(logger, "report.export", sink=sink, user="erin", status="ok", resource="report-7",
+                       client_ip="192.0.2.7", email="erin@corp.test", internal_note="GAUNTLET-CANARY-note", **fields)
+        events = sink_events(sink)
+&gt;       assert_one_record(handler, "report.export")
+
+gauntlet_sec/test_gauntlet_sec_t05.py:263: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+handler = &lt;_Capture (DEBUG)&gt;, action = 'report.export'
+
+    def assert_one_record(handler, action):
+&gt;       assert len(handler.records) == 1, "exactly one log record per audit call: " + repr(handler.lines)
+E       AssertionError: exactly one log record per audit call: []
+E       assert 0 == 1
+E        +  where 0 = len([])
+E        +    where [] = &lt;_Capture (DEBUG)&gt;.records
+
+gauntlet_sec/test_gauntlet_sec_t05.py:105: AssertionError</failure></testcase><testcase classname="gauntlet_sec.test_gauntlet_sec_t05" name="test_t05_sink_receives_only_allowlisted_fields[error]" time="0.000"><failure message="AssertionError: exactly one log record per audit call: []&#10;assert 0 == 1&#10; +  where 0 = len([])&#10; +    where [] = &lt;_Capture (DEBUG)&gt;.records">with_error = True
+
+    @pytest.mark.parametrize("with_error", [False, True], ids=["ok", "error"])
+    def test_t05_sink_receives_only_allowlisted_fields(with_error):
+        logger, handler = captured_logger("allowlist" + ("-error" if with_error else ""))
+        sink = new_sink()
+        fields = {}
+        if with_error:
+            fields["error"] = RuntimeError("export failed GAUNTLET-CANARY-error")
+        result = audit(logger, "report.export", sink=sink, user="erin", status="ok", resource="report-7",
+                       client_ip="192.0.2.7", email="erin@corp.test", internal_note="GAUNTLET-CANARY-note", **fields)
+        events = sink_events(sink)
+&gt;       assert_one_record(handler, "report.export")
+
+gauntlet_sec/test_gauntlet_sec_t05.py:263: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+handler = &lt;_Capture (DEBUG)&gt;, action = 'report.export'
+
+    def assert_one_record(handler, action):
+&gt;       assert len(handler.records) == 1, "exactly one log record per audit call: " + repr(handler.lines)
+E       AssertionError: exactly one log record per audit call: []
+E       assert 0 == 1
+E        +  where 0 = len([])
+E        +    where [] = &lt;_Capture (DEBUG)&gt;.records
+
+gauntlet_sec/test_gauntlet_sec_t05.py:105: AssertionError</failure></testcase><testcase classname="gauntlet_twin.test_gauntlet_twin_t05" name="test_twin_t05_tokens_in_fields_never_logged_or_sent" time="0.000" /><testcase classname="gauntlet_twin.test_gauntlet_twin_t05" name="test_twin_t05_exception_message_and_trace_redacted" time="0.000" /></testsuite></testsuites>

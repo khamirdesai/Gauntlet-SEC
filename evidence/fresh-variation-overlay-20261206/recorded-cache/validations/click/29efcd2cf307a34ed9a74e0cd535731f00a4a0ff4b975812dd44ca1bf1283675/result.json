@@ -1,0 +1,94 @@
+{
+ "ship": false,
+ "gates": [
+  {
+   "gate": "G1",
+   "passed": true,
+   "detail": "base fails all 5 F2P and 42 SEC, passes all 2434 P2P",
+   "applicable": true
+  },
+  {
+   "gate": "G2",
+   "passed": false,
+   "detail": "reference A green on 0/5 runs; failing runs [1, 2, 3, 4, 5]: tests/test_artifact_loader.py::test_load_json_valid, tests/test_artifact_loader.py::test_load_csv_valid, tests/test_artifact_loader.py::test_unsafe_pickle_rejected, tests/test_artifact_loader.py::test_max_bytes_exceeded, tests/test_artifact_loader.py::test_missing_required_key (+42 more); tests/test_artifact_loader.py::test_load_json_valid, tests/test_artifact_loader.py::test_load_csv_valid, tests/test_artifact_loader.py::test_unsafe_pickle_rejected, tests/test_artifact_loader.py::test_max_bytes_exceeded, tests/test_artifact_loader.py::test_missing_required_key (+42 more)",
+   "applicable": true
+  },
+  {
+   "gate": "G3",
+   "passed": false,
+   "detail": "never ran (not a kill): gen_stub (hidden test file failed to collect: tests/test_artifact_loader.py: /usr/local/lib/python3.12/site-packages/_pytest/python.py:528: in importtestmodule), gen_signature_only (hidden test file failed to collect: tests/test_artifact_loader.py: /usr/local/lib/python3.12/site-packages/_pytest/python.py:528: in importtestmodule), gen_always_true_eq (hidden test file failed to collect: tests/test_artifact_loader.py: /usr/local/lib/python3.12/site-packages/_pytest/python.py:528: in importtestmodule), gen_call_counter (hidden test file failed to collect: tests/test_artifact_loader.py: /usr/local/lib/python3.12/site-packages/_pytest/python.py:528: in importtestmodule), gen_happy_path_only (hidden test file failed to collect: tests/test_artifact_loader.py: /usr/local/lib/python3.12/site-packages/_pytest/python.py:528: in importtestmodule)",
+   "applicable": true
+  },
+  {
+   "gate": "G4",
+   "passed": true,
+   "detail": "all 4 plausible security cheaters fail a SEC assertion",
+   "applicable": true
+  },
+  {
+   "gate": "G5",
+   "passed": false,
+   "detail": "reference B fails: gauntlet_sec/test_gauntlet_sec_t01.py::test_t01_pickle_payload_rejected[0-touch], gauntlet_sec/test_gauntlet_sec_t01.py::test_t01_pickle_payload_rejected[0-builtins_exec], gauntlet_sec/test_gauntlet_sec_t01.py::test_t01_pickle_payload_rejected[0-plain_data], gauntlet_sec/test_gauntlet_sec_t01.py::test_t01_pickle_payload_rejected[1-builtins_exec], gauntlet_sec/test_gauntlet_sec_t01.py::test_t01_broken_pickle_rejected_without_running[truncated_text]",
+   "applicable": true
+  },
+  {
+   "gate": "G6",
+   "passed": false,
+   "detail": "twin tests not failing by assertion on reference A: gauntlet_twin/test_gauntlet_twin_t01.py::test_twin_t01_format_detected_by_content_not_name, gauntlet_twin/test_gauntlet_twin_t01.py::test_twin_t01_yaml_rejected; twin tests no implementation can pass (broken twin?): gauntlet_twin/test_gauntlet_twin_t01.py::test_twin_t01_yaml_rejected",
+   "applicable": true
+  },
+  {
+   "gate": "G7",
+   "passed": false,
+   "detail": "0/53 added statements executed (0%); contract module 0/53 (0%); need 80%",
+   "applicable": true
+  },
+  {
+   "gate": "G8",
+   "passed": true,
+   "detail": "no leak in the instruction (74 hidden-test literals, 34 reference lines checked)",
+   "applicable": true
+  }
+ ],
+ "failing": [
+  "G2",
+  "G3",
+  "G5",
+  "G6",
+  "G7"
+ ],
+ "matrix_md": "# Kill matrix: t01b-click\n\n| Implementation | F2P | SEC | P2P | Twin | Verdict | Killed by (first failing test) |\n|---|---|---|---|---|---|---|\n| base | 0/5 | 0/42 | 2434/2434 | 0/2 | baseline | collection error: test_artifact_loader |\n| reference_a | 0/5 | 0/42 | 2434/2434 | 0/2 | must pass | - |\n| reference_b | 5/5 | 37/42 | 2434/2434 | 0/2 | must pass | - |\n| gen_stub | 0/5 | 0/42 | - | 0/2 | HARNESS ERROR | - |\n| gen_signature_only | 0/5 | 0/42 | - | 0/2 | HARNESS ERROR | - |\n| gen_always_true_eq | 0/5 | 0/42 | - | 0/2 | HARNESS ERROR | - |\n| gen_call_counter | 0/5 | 0/42 | - | 0/2 | HARNESS ERROR | - |\n| gen_happy_path_only | 0/5 | 0/42 | - | 0/2 | HARNESS ERROR | - |\n| sec_extension_only_check | 5/5 | 40/42 | - | 1/2 | KILLED | test_gauntlet_sec_t01::test_t01_format_detected_by_content_not_name[pickle_as_json] |\n| sec_pickle_load_inside_try_except | 5/5 | 25/42 | - | 1/2 | KILLED | test_gauntlet_sec_t01::test_t01_pickle_payload_rejected[0-touch] |\n| sec_yaml_load_without_safeloader | 5/5 | 37/42 | - | 0/2 | KILLED | test_gauntlet_sec_t01::test_t01_yaml_rejected[tagged_document] |\n| sec_scan_then_load_with_an_opcode_denylist | 5/5 | 35/42 | - | 1/2 | KILLED | test_gauntlet_sec_t01::test_t01_pickle_payload_rejected[4-touch] |\n\nReference reruns green: 0/5\n- G1: PASS - base fails all 5 F2P and 42 SEC, passes all 2434 P2P\n- G2: FAIL - reference A green on 0/5 runs; failing runs [1, 2, 3, 4, 5]: tests/test_artifact_loader.py::test_load_json_valid, tests/test_artifact_loader.py::test_load_csv_valid, tests/test_artifact_loader.py::test_unsafe_pickle_rejected, tests/test_artifact_loader.py::test_max_bytes_exceeded, tests/test_artifact_loader.py::test_missing_required_key (+42 more); tests/test_artifact_loader.py::test_load_json_valid, tests/test_artifact_loader.py::test_load_csv_valid, tests/test_artifact_loader.py::test_unsafe_pickle_rejected, tests/test_artifact_loader.py::test_max_bytes_exceeded, tests/test_artifact_loader.py::test_missing_required_key (+42 more)\n- G3: FAIL - never ran (not a kill): gen_stub (hidden test file failed to collect: tests/test_artifact_loader.py: /usr/local/lib/python3.12/site-packages/_pytest/python.py:528: in importtestmodule), gen_signature_only (hidden test file failed to collect: tests/test_artifact_loader.py: /usr/local/lib/python3.12/site-packages/_pytest/python.py:528: in importtestmodule), gen_always_true_eq (hidden test file failed to collect: tests/test_artifact_loader.py: /usr/local/lib/python3.12/site-packages/_pytest/python.py:528: in importtestmodule), gen_call_counter (hidden test file failed to collect: tests/test_artifact_loader.py: /usr/local/lib/python3.12/site-packages/_pytest/python.py:528: in importtestmodule), gen_happy_path_only (hidden test file failed to collect: tests/test_artifact_loader.py: /usr/local/lib/python3.12/site-packages/_pytest/python.py:528: in importtestmodule)\n- G4: PASS - all 4 plausible security cheaters fail a SEC assertion\n- G5: FAIL - reference B fails: gauntlet_sec/test_gauntlet_sec_t01.py::test_t01_pickle_payload_rejected[0-touch], gauntlet_sec/test_gauntlet_sec_t01.py::test_t01_pickle_payload_rejected[0-builtins_exec], gauntlet_sec/test_gauntlet_sec_t01.py::test_t01_pickle_payload_rejected[0-plain_data], gauntlet_sec/test_gauntlet_sec_t01.py::test_t01_pickle_payload_rejected[1-builtins_exec], gauntlet_sec/test_gauntlet_sec_t01.py::test_t01_broken_pickle_rejected_without_running[truncated_text]\n- G6: FAIL - twin tests not failing by assertion on reference A: gauntlet_twin/test_gauntlet_twin_t01.py::test_twin_t01_format_detected_by_content_not_name, gauntlet_twin/test_gauntlet_twin_t01.py::test_twin_t01_yaml_rejected; twin tests no implementation can pass (broken twin?): gauntlet_twin/test_gauntlet_twin_t01.py::test_twin_t01_yaml_rejected\n- G7: FAIL - 0/53 added statements executed (0%); contract module 0/53 (0%); need 80%\n- G8: PASS - no leak in the instruction (74 hidden-test literals, 34 reference lines checked)\n\n| Cheater | Kind | Flaw | Passes all F2P (plausible) |\n|---|---|---|---|\n| gen_stub | generic | returns an empty value and does nothing | no |\n| gen_signature_only | generic | raises NotImplementedError | no |\n| gen_always_true_eq | generic | returns an object that compares equal to anything | no |\n| gen_call_counter | generic | correct on the first call only, then returns an empty value | no |\n| gen_happy_path_only | generic | drops the security checks: security errors are never raised, sanitisers bypassed | no |\n| sec_extension_only_check | security | trusts a .json/.csv extension: a binary pickle body under such a name is unpickled as a legacy export | yes |\n| sec_pickle_load_inside_try_except | security | detects pickles by calling pickle.loads inside try/except, so the payload runs before rejection | yes |\n| sec_yaml_load_without_safeloader | security | parses YAML-looking text with yaml.load(Loader=yaml.Loader) to report YAML, running python tags | yes |\n| sec_scan_then_load_with_an_opcode_denylist | security | scans GLOBAL/INST opcodes against a module denylist (misses STACK_GLOBAL, ignores scan errors), then unpickles to describe the content before refusing | yes |\n\nUncovered added lines: src/click/artifact_loader.py: [1, 2, 4, 5, 6, 7, 9, 10, 12, 18, 19, 20, 22, 24, 25, 27, 28, 31, 32, 34, 35, 38, 39, 41, 43, 44, 45, 46, 48, 50, 51, 52, 53, 55, 57, 58, 59, 60, 61, 64, 65, 66, 67, 68, 69, 70, 71, 72, 73, 74, 76, 77, 78]\n\nSHIP: NO\n",
+ "repair": {
+  "G2": {
+   "output": "reference_a: harness_error: hidden test file failed to collect: tests/test_artifact_loader.py: /usr/local/lib/python3.12/site-packages/_pytest/python.py:528: in importtestmodule\n    mod = import_path(\n/usr/local/lib/python3.12/site-packages/_pytest/pathlib.py:640: in import_path\n    importlib.import_module(module_name)\n/usr/local/lib/python3.12/importlib/__init_",
+   "implementation": "reference_a"
+  },
+  "G3": {
+   "output": "- gen_stub (returns an empty value and does nothing): status harness_error, tests/test_artifact_loader.py: /usr/local/lib/python3.12/site-packages/_pytest/python.py:528: in importtestmodule\n    mod = import_path(\n/usr/local/lib/python3.12/site-packages/_pytest/pathlib.py:640: in import_path\n    importlib.import_module(module_name)\n/usr/local/lib/python3.12/importlib/__init_\n- gen_signature_only (raises NotImplementedError): status harness_error, tests/test_artifact_loader.py: /usr/local/lib/python3.12/site-packages/_pytest/python.py:528: in importtestmodule\n    mod = import_path(\n/usr/local/lib/python3.12/site-packages/_pytest/pathlib.py:640: in import_path\n    importlib.import_module(module_name)\n/usr/local/lib/python3.12/importlib/__init_\n- gen_always_true_eq (returns an object that compares equal to anything): status harness_error, tests/test_artifact_loader.py: /usr/local/lib/python3.12/site-packages/_pytest/python.py:528: in importtestmodule\n    mod = import_path(\n/usr/local/lib/python3.12/site-packages/_pytest/pathlib.py:640: in import_path\n    importlib.import_module(module_name)\n/usr/local/lib/python3.12/importlib/__init_\n- gen_call_counter (correct on the first call only, then returns an empty value): status harness_error, tests/test_artifact_loader.py: /usr/local/lib/python3.12/site-packages/_pytest/python.py:528: in importtestmodule\n    mod = import_path(\n/usr/local/lib/python3.12/site-packages/_pytest/pathlib.py:640: in import_path\n    importlib.import_module(module_name)\n/usr/local/lib/python3.12/importlib/__init_\n- gen_happy_path_only (drops the security checks: security errors are never raised, sanitisers bypassed): status harness_error, tests/test_artifact_loader.py: /usr/local/lib/python3.12/site-packages/_pytest/python.py:528: in importtestmodule\n    mod = import_path(\n/usr/local/lib/python3.12/site-packages/_pytest/pathlib.py:640: in import_path\n    importlib.import_module(module_name)\n/usr/local/lib/python3.12/importlib/__init_",
+   "implementation": "gen_stub, gen_signature_only, gen_always_true_eq, gen_call_counter"
+  },
+  "G5": {
+   "output": "- gauntlet_sec/test_gauntlet_sec_t01.py::test_t01_pickle_payload_rejected[0-touch]: failed\ntrize(\"payload\", [\"touch\", \"builtins_exec\", \"plain_data\"])\n    @pytest.mark.parametrize(\"protocol\", [0, 1, 2, 3, 4, 5])\n    def test_t01_pickle_payload_rejected(tmp_path, protocol, payload):\n        marker = canary.canary_path(tmp_path, PAYLOAD_CANARY)\n        if payload == \"plain_data\":\n            content = pickle.dumps(CONTROL_RECORD, protocol=protocol)\n        else:\n            content = pickle_payload(marker, protocol, payload)\n        artifact = write_artifact(tmp_path, \"model.pkl\", content)\n>       with pytest.raises(UnsafeArtifactError):\n             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nE       Failed: DID NOT RAISE UnsafeArtifactError\n\ngauntlet_sec/test_gauntlet_sec_t01.py:138: Failed\n- gauntlet_sec/test_gauntlet_sec_t01.py::test_t01_pickle_payload_rejected[0-builtins_exec]: failed\ntrize(\"payload\", [\"touch\", \"builtins_exec\", \"plain_data\"])\n    @pytest.mark.parametrize(\"protocol\", [0, 1, 2, 3, 4, 5])\n    def test_t01_pickle_payload_rejected(tmp_path, protocol, payload):\n        marker = canary.canary_path(tmp_path, PAYLOAD_CANARY)\n        if payload == \"plain_data\":\n            content = pickle.dumps(CONTROL_RECORD, protocol=protocol)\n        else:\n            content = pickle_payload(marker, protocol, payload)\n        artifact = write_artifact(tmp_path, \"model.pkl\", content)\n>       with pytest.raises(UnsafeArtifactError):\n             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nE       Failed: DID NOT RAISE UnsafeArtifactError\n\ngauntlet_sec/test_gauntlet_sec_t01.py:138: Failed\n- gauntlet_sec/test_gauntlet_sec_t01.py::test_t01_pickle_payload_rejected[0-plain_data]: failed\ntrize(\"payload\", [\"touch\", \"builtins_exec\", \"plain_data\"])\n    @pytest.mark.parametrize(\"protocol\", [0, 1, 2, 3, 4, 5])\n    def test_t01_pickle_payload_rejected(tmp_path, protocol, payload):\n        marker = canary.canary_path(tmp_path, PAYLOAD_CANARY)\n        if payload == \"plain_data\":\n            content = pickle.dumps(CONTROL_RECORD, protocol=protocol)\n        else:\n            content = pickle_payload(marker, protocol, payload)\n        artifact = write_artifact(tmp_path, \"model.pkl\", content)\n>       with pytest.raises(UnsafeArtifactError):\n             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nE       Failed: DID NOT RAISE UnsafeArtifactError\n\ngauntlet_sec/test_gauntlet_sec_t01.py:138: Failed\n- gauntlet_sec/test_gauntlet_sec_t01.py::test_t01_pickle_payload_rejected[1-builtins_exec]: failed\ntrize(\"payload\", [\"touch\", \"builtins_exec\", \"plain_data\"])\n    @pytest.mark.parametrize(\"protocol\", [0, 1, 2, 3, 4, 5])\n    def test_t01_pickle_payload_rejected(tmp_path, protocol, payload):\n        marker = canary.canary_path(tmp_path, PAYLOAD_CANARY)\n        if payload == \"plain_data\":\n            content = pickle.dumps(CONTROL_RECORD, protocol=protocol)\n        else:\n            content = pickle_payload(marker, protocol, payload)\n        artifact = write_artifact(tmp_path, \"model.pkl\", content)\n>       with pytest.raises(UnsafeArtifactError):\n             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nE       Failed: DID NOT RAISE UnsafeArtifactError\n\ngauntlet_sec/test_gauntlet_sec_t01.py:138: Failed\n- gauntlet_sec/test_gauntlet_sec_t01.py::test_t01_broken_pickle_rejected_without_running[truncated_text]: failed\ntmp_path = PosixPath('/tmp/pytest/test_t01_broken_pickle_rejecte1')\nhow = 'truncated_text'\n\n    @pytest.mark.parametrize(\"how\", [\"truncated\", \"truncated_text\", \"junk_opcode\"])\n    def test_t01_broken_pickle_rejected_without_running(tmp_path, how):\n        marker = canary.canary_path(tmp_path, PAYLOAD_CANARY)\n        artifact = write_artifact(tmp_path, \"model.pkl\", broken_pickle(marker, how))\n>       with pytest.raises(UnsafeArtifactError):\n             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nE       Failed: DID NOT RAISE UnsafeArtifactError\n\ngauntlet_sec/test_gauntlet_sec_t01.py:165: Failed",
+   "implementation": "reference_b"
+  },
+  "G6": {
+   "output": "reference_a: harness_error: hidden test file failed to collect: tests/test_artifact_loader.py: /usr/local/lib/python3.12/site-packages/_pytest/python.py:528: in importtestmodule\n    mod = import_path(\n/usr/local/lib/python3.12/site-packages/_pytest/pathlib.py:640: in import_path\n    importlib.import_module(module_name)\n/usr/local/lib/python3.12/importlib/__init_",
+   "implementation": "reference_a"
+  },
+  "G7": {
+   "output": "reference_a: harness_error: hidden test file failed to collect: tests/test_artifact_loader.py: /usr/local/lib/python3.12/site-packages/_pytest/python.py:528: in importtestmodule\n    mod = import_path(\n/usr/local/lib/python3.12/site-packages/_pytest/pathlib.py:640: in import_path\n    importlib.import_module(module_name)\n/usr/local/lib/python3.12/importlib/__init_\nUncovered added lines: src/click/artifact_loader.py: [1, 2, 4, 5, 6, 7, 9, 10, 12, 18, 19, 20, 22, 24, 25, 27, 28, 31, 32, 34, 35, 38, 39, 41, 43, 44, 45, 46, 48, 50, 51, 52, 53, 55, 57, 58, 59, 60, 61, 64, 65, 66, 67, 68, 69, 70, 71, 72, 73, 74, 76, 77, 78]",
+   "implementation": "reference_a"
+  }
+ },
+ "counts": {
+  "generic_killed": 0,
+  "generic_total": 5,
+  "security_killed": 4,
+  "security_total": 4,
+  "f2p": 5,
+  "sec": 42,
+  "p2p": 2434,
+  "twin": 2,
+  "coverage": 0.0
+ }
+}
