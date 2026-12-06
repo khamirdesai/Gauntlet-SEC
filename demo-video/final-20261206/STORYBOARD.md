@@ -1,0 +1,9 @@
+# Final demo — evidence before claims
+
+147 seconds, 1920×1080, 30 fps. Preserve the historical insecure-pass hook; move into actual dashboard captures, a simple four-stage architecture, real release-audit output, genuine cached factory operation, Harbor calibration, a real historical safe-stop response, six explicitly labeled evaluation configurations and an honest limits frame.
+
+The opening is a reconstruction of real historical test results, labeled as an evidence replay. Dashboard images are actual local product screenshots. The audit command screen reproduces stdout of the pristine release source-delta/hash audit under submission/final-video-20261206/pristine-release-audit; it is not a fresh Docker or model run. The operation scene executes factory control flow using recorded model responses and validations; its visible excerpt is checked verbatim against a successful actual stdout receipt. It explicitly retains the historical 2,410-regression validator pin. The 18/18 final-v4 controls and 2,434×3 upstream replay are separate engineering evidence; historical model trials remain unchanged. The model table derives from evidence/report-final-20261205/results.md, preserving pilot, historical and final-selected cohorts. Thirty new strict clause witnesses replay on final-v4 packages; combined coverage retains the historical 34 once for 64/77. This is targeted post-hoc calibration, not new model trials or held-out robustness.
+
+Sound: the original shipped ticks, typing and restrained transition sounds; no narration. HyperFrames catalog auth is unavailable, so no new music bed was added. Sound is measured, not heard.
+
+Banned: invented performance, exclusive SOTA/first-place claims, celebrity endorsement, unexecuted-model rows as successes, anonymous human collaborators, new colors masquerading as variation, uncontrolled resampling of valid failures.

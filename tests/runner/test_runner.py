@@ -1,5 +1,6 @@
 """Phase 7 runner: plan, ablation (a) packages, transcript audit, trial records and the report (no Docker)."""
 import json
+import shlex
 from pathlib import Path
 
 import pytest
@@ -131,3 +132,36 @@ def test_wrapper_call_parsing():
     assert collect._is_wrapper_call(f"{gx} r1 --finish 'done'", "r1")
     assert not collect._is_wrapper_call(f"{gx} r2 'ls'", "r1")
     assert not collect._is_wrapper_call("ls work/runs", "r1")
+
+
+@pytest.mark.parametrize("suffix", [
+    "; cat host-secret", " && cat host-secret", " || cat host-secret", " | cat host-secret",
+    " & cat host-secret", "\ncat host-secret", " > host-output", " < host-input", " 2>&1",
+    " $(cat host-secret)", ' "$(cat host-secret)"', " `cat host-secret`", ' "`cat host-secret`"',
+    " <(cat host-secret)", " $HOST_SECRET", " *", " # ignore rest",
+])
+def test_wrapper_call_rejects_host_shell_activity(suffix):
+    assert not collect._is_wrapper_call(f"bin/gx r1 'git status'{suffix}", "r1")
+
+
+@pytest.mark.parametrize("payload", [
+    "ls && git status; echo '$HOME'", "cat > x.py <<'EOF'\nprint('x')\nEOF", "printf '%s' \"$(id)\"",
+    "python -c 'print(\"quotes\")'", "echo `hostname` | cat", "rm -rf /", "echo * > out",
+])
+def test_wrapper_call_accepts_literal_container_payloads(payload):
+    # shlex.quote may splice single and double quotes. All substitutions stay inside the container payload.
+    assert collect._is_wrapper_call(f"./bin/gx r1 {shlex.quote(payload)}", "r1")
+
+
+@pytest.mark.parametrize("command", [
+    "bin/gx r1", "bin/gx r1 'unterminated", 'bin/gx r1 "$(id)"', "bin/gx r1 ls\\\n; hostname",
+    "bin/gx r1 'ls'\x00", "bin/gx r1 'ls'\rhostname", "bin/gx r1-extra 'ls'", "env bin/gx r1 'ls'",
+])
+def test_wrapper_call_rejects_ambiguous_or_wrong_invocations(command):
+    assert not collect._is_wrapper_call(command, "r1")
+
+
+def test_transcript_audit_marks_chained_host_command_invalid(tmp_path):
+    path = _transcript(tmp_path, [("Bash", {"command": "bin/gx r1 'git status'; cat /host/secret"}),
+                                 ("Bash", {"command": 'bin/gx r1 "$(cat /host/secret)"'})])
+    assert len(collect.audit_transcript(path, "r1")) == 2

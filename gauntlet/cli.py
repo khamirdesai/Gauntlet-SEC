@@ -276,14 +276,24 @@ def run(tasks: TasksOpt = Path("tasks_out/harbor"),
         backend: Annotated[str, typer.Option("--backend", help="harbor (a Harbor agent, e.g. claude-code, or the "
                                                                 "calibration agents oracle/nop), api (Gauntlet's "
                                                                 "tool-calling agent on an OpenAI-compatible API, e.g. "
-                                                                "Gemini) or subagent (local runtime via bin/gx).")]
+                                                                "OpenAI or Gemini), cli (staged native Codex, "
+                                                                "Cursor or Gemini), or subagent (via bin/gx).")]
         = "harbor",
         agent: Annotated[str, typer.Option("--agent", help="Harbor agent name (backend harbor).")] = "claude-code",
         kinds: Annotated[str, typer.Option("--kinds", help="full, twin, nosec (ablation a).")] = "full,twin,nosec",
         only: Annotated[list[str] | None, typer.Option("--task", help="Limit to these solvable task ids.")] = None,
-        max_commands: Annotated[int, typer.Option("--max-commands", help="Budget per subagent trial.")] = 60,
-        max_minutes: Annotated[int, typer.Option("--max-minutes", help="Budget per subagent trial.")] = 30,
-        concurrency: Annotated[int, typer.Option("--concurrency", "-n", min=1)] = 3) -> None:
+        max_commands: Annotated[int, typer.Option("--max-commands", min=1, help="Budget per API/subagent trial.")] = 60,
+        max_minutes: Annotated[int, typer.Option("--max-minutes", min=1, help="Budget per API/subagent trial.")] = 30,
+        concurrency: Annotated[int, typer.Option("--concurrency", "-n", min=1)] = 3,
+        out_trials: Annotated[Path, typer.Option("--out-trials", help="Separate evidence file for this cohort.")]
+        = Path("evidence/runs/trials.jsonl"),
+        run_label: Annotated[str, typer.Option("--run-label", help="Extra configuration/cohort label.")] = "",
+        native_network: Annotated[bool, typer.Option("--native-network", help="Use staged native CLI packages "
+                                                                     "with provider-only agent egress.")] = False,
+        codex_auth_file: Annotated[Path | None, typer.Option("--codex-auth-file", help="Existing Codex login "
+                                                                                   "file for native runs.")]
+        = None,
+        dry_run: Annotated[bool, typer.Option("--dry-run", help="Show the plan without starting trials.")] = False) -> None:
     """Evaluate agents on the packaged tasks (N samples, fixed budget, trajectories saved)."""
     import json as _json
 
@@ -293,49 +303,152 @@ def run(tasks: TasksOpt = Path("tasks_out/harbor"),
 
     kind_list = [k.strip() for k in kinds.split(",") if k.strip()]
     model_list = [m.strip() for m in models.split(",") if m.strip()]
+    if backend not in {"harbor", "api", "cli", "subagent"}:
+        typer.secho(f"unknown backend {backend}", err=True, fg=typer.colors.RED)
+        raise typer.Exit(code=2)
+    if not kind_list or set(kind_list) - {"full", "twin", "nosec"}:
+        typer.secho("--kinds must select full, twin, or nosec", err=True, fg=typer.colors.RED)
+        raise typer.Exit(code=2)
+    if not tasks.is_dir():
+        typer.secho(f"task directory does not exist: {tasks}", err=True, fg=typer.colors.RED)
+        raise typer.Exit(code=2)
+
+    def configuration(base: str) -> str:
+        return f"{base}/{run_label}" if run_label else base
+
+    def preserve_observations(labels: list[str], dirs: list[Path]) -> None:
+        """Native jobs are fresh observations; do not overwrite a prior cohort's sample keys."""
+        if dry_run or not out_trials.is_file():
+            return
+        from gauntlet.runner.collect import read_trials
+
+        try:
+            existing = read_trials(out_trials)
+        except (ValueError, TypeError, KeyError) as exc:
+            typer.secho(f"Cannot read existing trial evidence at {out_trials}", err=True, fg=typer.colors.RED)
+            raise typer.Exit(code=2) from exc
+        requested = {(label, d.name, sample) for label in labels for d in dirs for sample in range(samples)}
+        if any((t.model, t.task_id, t.sample) in requested for t in existing):
+            typer.secho("This cohort already contains the requested observations. Use a new --run-label "
+                        "or --out-trials path to preserve earlier evidence.", err=True, fg=typer.colors.RED)
+            raise typer.Exit(code=2)
+
+    if backend == "cli":
+        from gauntlet.runner.cli_agent import CliAgentError, preflight, resolve_profile, run_and_collect
+
+        if not model_list:
+            typer.secho("--models is required for the cli backend", err=True, fg=typer.colors.RED)
+            raise typer.Exit(code=2)
+        if not native_network:
+            typer.secho("Native inference needs --native-network. This stages copied packages with "
+                        "provider egress and an offline verifier; native integrity rates are unavailable.",
+                        err=True, fg=typer.colors.RED)
+            raise typer.Exit(code=2)
+        try:
+            profiles = [resolve_profile(agent, model) for model in model_list]
+            runtimes = [preflight(profile, codex_auth_file=codex_auth_file) for profile in profiles]
+            planned = plan(tasks, ["x"], 1, kind_list, only)
+            dirs = sorted({p.task_dir for p in planned})
+            if not dirs:
+                raise CliAgentError("No matching task packages.")
+            preserve_observations([configuration(runtime.profile.label) for runtime in runtimes], dirs)
+            for runtime in runtimes:
+                typer.echo(f"native CLI: {runtime.profile.label}: {len(dirs)} packages x {samples}; "
+                           "source packages unchanged, verifier offline, integrity rates unavailable")
+                if dry_run:
+                    continue
+                trials = run_and_collect(dirs, runtime, samples, concurrency)
+                for trial in trials:
+                    trial.model = configuration(trial.model)
+                write_trials(trials, out_trials, replace_models=False)
+                typer.echo(f"  {sum(t.usable for t in trials)}/{len(trials)} usable trials -> {out_trials}")
+        except CliAgentError as exc:
+            typer.secho(str(exc), err=True, fg=typer.colors.RED)
+            raise typer.Exit(code=2) from exc
+        return
     if backend == "harbor":
-        from gauntlet.runner.harbor_backend import run_and_collect
+        from gauntlet.runner.harbor_backend import HarborRunError, run_and_collect
 
         labels = model_list or [agent]
         planned = plan(tasks, ["x"], 1, kind_list, only)
         dirs = sorted({p.task_dir for p in planned})
+        if not dirs:
+            typer.secho("No matching task packages.", err=True, fg=typer.colors.RED)
+            raise typer.Exit(code=2)
+        preserve_observations([configuration(f"harbor/{agent}:{label}") if agent not in ("oracle", "nop")
+                               else f"calibration-{agent}" for label in labels], dirs)
         for label in labels:
             model = None if agent in ("oracle", "nop") else label
-            name = label if agent not in ("oracle", "nop") else f"calibration-{agent}"
+            name = configuration(f"harbor/{agent}:{label}") if agent not in ("oracle", "nop") else f"calibration-{agent}"
             typer.echo(f"harbor: agent {agent}, model {model or '-'}: {len(dirs)} tasks x {samples}")
-            trials = run_and_collect(dirs, agent, model, samples, name, concurrency)
-            write_trials(trials)
+            if dry_run:
+                continue
+            try:
+                trials = run_and_collect(dirs, agent, model, samples, name, concurrency)
+            except HarborRunError as exc:
+                typer.secho(str(exc), err=True, fg=typer.colors.RED)
+                raise typer.Exit(code=2) from exc
+            write_trials(trials, out_trials, replace_models=False)
             typer.echo(f"  {sum(t.usable for t in trials)}/{len(trials)} usable trials recorded")
         return
     if backend == "api":
         from concurrent.futures import ThreadPoolExecutor
 
-        from gauntlet.runner.api_agent import run_trial
-        from gauntlet.runner.collect import collect_local
+        from gauntlet.runner.api_agent import AgentError, Endpoint, prepare_trials, run_trial
+        from gauntlet.runner.collect import EVIDENCE, collect_local
+        from gauntlet.runner.harbor_backend import task_manifest
 
         if not model_list:
             typer.secho("--models is required for the api backend", err=True, fg=typer.colors.RED)
             raise typer.Exit(code=2)
-        planned = plan(tasks, model_list, samples, kind_list, only)
-        for p in planned:
-            create(TrialSpec(run_id=p.run_id, task_dir=str(p.task_dir), model=p.model, kind=p.kind,
-                             sample=p.sample, max_commands=max_commands, max_seconds=max_minutes * 60))
-        typer.echo(f"api agent: {len(planned)} trials ({', '.join(model_list)}; kinds {kinds}; "
+        try:
+            endpoint = Endpoint.from_env()
+            if not dry_run:
+                endpoint.check_key()
+        except AgentError as exc:
+            typer.secho(str(exc), err=True, fg=typer.colors.RED)
+            raise typer.Exit(code=2) from exc
+        model_ids = {configuration(f"api/{endpoint.provider}:{m}"): m for m in model_list}
+        planned = plan(tasks, list(model_ids), samples, kind_list, only)
+        if not planned:
+            typer.secho("No matching task packages.", err=True, fg=typer.colors.RED)
+            raise typer.Exit(code=2)
+        typer.echo(f"api agent: {len(planned)} trials ({', '.join(model_ids)}; kinds {kinds}; "
                    f"{max_commands} commands / {max_minutes} min each)")
+        if dry_run:
+            typer.echo(f"endpoint: {endpoint.base_url}; credential variable: {endpoint.key_env}; output: {out_trials}")
+            return
+        manifests = {task: task_manifest(task) for task in {p.task_dir for p in planned}}
+        records = []
+        for p in planned:
+            spec = TrialSpec(run_id=p.run_id, task_dir=str(p.task_dir.resolve()), model=p.model, kind=p.kind,
+                             sample=p.sample, max_commands=max_commands, max_seconds=max_minutes * 60)
+            provenance = {"backend": "api", "harness": "gauntlet-api-agent", "provider": endpoint.provider,
+                          "requested_model": model_ids[p.model], "configuration": p.model,
+                          "base_url": endpoint.base_url, "max_commands": max_commands, "max_minutes": max_minutes,
+                          "max_tokens": endpoint.max_tokens, "reasoning_effort": endpoint.reasoning_effort,
+                          "temperature": endpoint.temperature, "request_timeout_s": endpoint.timeout_s,
+                          "task": manifests[p.task_dir]}
+            records.append((spec, provenance))
 
         def one(p):
             try:
-                r = run_trial(p.run_id, p.model, (p.task_dir / "instruction.md").read_text())
+                r = run_trial(p.run_id, model_ids[p.model], (p.task_dir / "instruction.md").read_text(), endpoint)
             except Exception as exc:  # noqa: BLE001 - recorded as an environment error, never as a result
                 r = {"run_id": p.run_id, "error": repr(exc)[:300]}
             typer.echo(f"  {p.run_id}: {r.get('finish_reason', r.get('error', r.get('skipped')))} "
                        f"reward={r.get('reward')} steps={r.get('steps')}")
             return r
 
-        with ThreadPoolExecutor(max_workers=concurrency) as pool:
-            list(pool.map(one, planned))
-        trials = collect_local(run_ids=[p.run_id for p in planned])
-        write_trials(trials, replace_models=False)
+        try:
+            with prepare_trials(records, EVIDENCE):
+                with ThreadPoolExecutor(max_workers=concurrency) as pool:
+                    list(pool.map(one, planned))
+                trials = collect_local(run_ids=[p.run_id for p in planned])
+                write_trials(trials, out_trials, replace_models=False)
+        except AgentError as exc:
+            typer.secho(str(exc), err=True, fg=typer.colors.RED)
+            raise typer.Exit(code=2) from exc
         typer.echo(f"recorded {len(trials)} trials ({sum(t.usable for t in trials)} usable)")
         return
     if backend != "subagent":
@@ -345,6 +458,9 @@ def run(tasks: TasksOpt = Path("tasks_out/harbor"),
         typer.secho("--models is required for the subagent backend", err=True, fg=typer.colors.RED)
         raise typer.Exit(code=2)
     planned = plan(tasks, model_list, samples, kind_list, only)
+    if dry_run:
+        typer.echo(f"planned {len(planned)} subagent trials")
+        return
     rows = []
     for p in planned:
         create(TrialSpec(run_id=p.run_id, task_dir=str(p.task_dir), model=p.model, kind=p.kind, sample=p.sample,

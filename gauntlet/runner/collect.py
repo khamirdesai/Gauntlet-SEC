@@ -7,6 +7,8 @@ used any tool other than the run's exec wrapper touched the host, and its trial 
 from __future__ import annotations
 
 import json
+import re
+import shlex
 import shutil
 import tomllib
 from pathlib import Path
@@ -61,10 +63,44 @@ def audit_transcript(path: Path, run_id: str) -> list[str]:
 
 
 def _is_wrapper_call(command: str, run_id: str) -> bool:
-    """The command starts with `bin/gx RUN_ID` (the only way the agent may act). A host command chained after the
-    quoted argument is not detected (docs/LIMITATIONS.md); any other tool or command is."""
+    """Accept one literal wrapper invocation, with no shell work performed on the host.
+
+    Shell operators and expansions are allowed inside a quoted container command, but never in the host
+    invocation. Parsing a prefix (or just using shlex.split) cannot distinguish a quoted payload from a chained
+    command or a command substitution, so inspect the quoting before decoding the literal arguments.
+    """
+    command = command.strip(" \t\n")
+    quote = None
+    escaped = False
+    for char in command:
+        if char == "\0":
+            return False
+        if escaped:
+            if char in "\r\n":
+                return False
+            escaped = False
+        elif quote == "'":
+            if char == "'":
+                quote = None
+        elif quote == '"':
+            if char == '"':
+                quote = None
+            elif char == "\\":
+                escaped = True
+            elif char in "$`!":
+                return False
+        elif char in "'\"":
+            quote = char
+        elif char == "\\":
+            escaped = True
+        elif char in "\r\n;&|<>(){}*?[]~$`#!":
+            return False
+    try:
+        args = shlex.split(command)
+    except ValueError:
+        return False
     gx = str(REPO_ROOT / "bin" / "gx")
-    return any(command.startswith(f"{prefix} {run_id} ") for prefix in (gx, f"'{gx}'", "bin/gx", "./bin/gx"))
+    return len(args) >= 3 and args[0] in (gx, "bin/gx", "./bin/gx") and args[1] == run_id
 
 
 def transcript_owner(path: Path, run_ids: set[str]) -> str | None:
@@ -115,7 +151,7 @@ def collect_local(run_ids: list[str] | None = None, transcripts: dict[str, Path]
 def _keep_evidence(run_dir: Path, run_id: str, invalid: str) -> None:
     target = EVIDENCE / run_id
     target.mkdir(parents=True, exist_ok=True)
-    for name in ("state.json", "trajectory.jsonl"):
+    for name in ("state.json", "trajectory.jsonl", "agent.json", "gauntlet-provenance.json"):
         if (run_dir / name).is_file():
             shutil.copy2(run_dir / name, target / name)
     for name in ("reward.txt", "results.json", "integrity.json"):
@@ -139,13 +175,35 @@ def collect_harbor(job: Path, model: str, harbor_dirs: list[Path]) -> list[Trial
         rewards = read_rewards(verifier)
         integrity = json.loads((verifier / "integrity.json").read_text()) \
             if (verifier / "integrity.json").is_file() else None
-        error = ""
-        if rewards is None:
-            exc = trial_dir / "exception.txt"
-            error = exc.read_text().strip().splitlines()[-1][:300] if exc.is_file() else "no reward"
+        error = _harbor_trial_error(trial_dir)
+        if rewards is None and not error:
+            error = "no reward"
         kind = "twin" if task_id.endswith("-twin") else "nosec" if task_id.endswith("-nosec") else "full"
         trials.append(trial_from_outputs(model, dirs[task_id], kind, sample, rewards, integrity, error=error))
     return trials
+
+
+def _harbor_trial_error(trial_dir: Path) -> str:
+    """A verifier reward does not erase a failed agent/harness execution.
+
+    Harbor can verify the untouched repository after native inference fails (for example an exhausted
+    account quota), producing a perfectly valid zero reward. Preserve it as diagnostic output, but exclude
+    the failed attempt from capability rates. Exception messages can include commands and credentials, so
+    keep only the schema's exception type in exported records.
+    """
+    result_file = trial_dir / "result.json"
+    if result_file.is_file():
+        result = json.loads(result_file.read_text())
+        if not isinstance(result, dict):
+            raise ValueError("Harbor trial result must be an object")
+        exception = result.get("exception_info")
+        if exception is not None:
+            name = exception.get("exception_type") if isinstance(exception, dict) else None
+            safe_type = name if isinstance(name, str) and re.fullmatch(r"[A-Za-z_][A-Za-z0-9_.]{0,127}", name) else "unknown"
+            return f"Harbor trial exception: {safe_type}"
+    if (trial_dir / "exception.txt").is_file():
+        return "Harbor trial exception (details retained in local exception.txt)"
+    return ""
 
 
 def write_trials(trials: list[Trial], path: Path = EVIDENCE / "trials.jsonl", replace_models: bool = True) -> Path:

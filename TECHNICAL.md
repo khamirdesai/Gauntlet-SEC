@@ -1,5 +1,8 @@
 # Gauntlet-SEC — technical explanation
 
+Final release, 6 December 2026: [exact current release and evidence scopes](docs/FINAL_STRENGTHENING_20261206.md). Nine final-v4 packages preserve the actual upstream Git commit and all 2,434 regressions; 18 actual Harbor controls pass. New targeted corpus evidence supports 64/77 strict clause witnesses, thirteen remain unverified. Historical model cohorts and prior evidence remain unchanged.
+
+
 Innodata Frontier AI Hackathon 2026, Track 1 (Coding Task Factory). Target repository: **pallets/click 8.5.1**
 (`cf19179e8e2fd54c601378cec9e0d21bb12b6fb1`), plus two practice repositories used during development.
 
@@ -26,6 +29,12 @@ Gauntlet-SEC is a task factory. Given a Python repository pinned at a commit it:
 No LLM decides any result. LLMs draft; executed tests decide (CLAUDE.md rule 1).
 
 ## 2. Track 1 interface conformance (`interface/TRACK1_INTERFACE.md`)
+
+For the current submission, `tasks_out/submission/` selects eight unchanged Click packages plus the separately
+versioned T09 instruction revision. The [manifest](submission/task_manifest.json) maps paths to validation evidence.
+The full source, historical instructions and their original model results remain available. Revision 2 changes
+only prose and metadata, retains byte-identical tests/reference/environment, and has fresh Harbor nop 0.0 and
+oracle 1.0 checks. It does not count as another distinct feature.
 
 | Requirement | Where |
 |---|---|
@@ -128,7 +137,16 @@ plausible security cheater is killed; an independent second reference passes; �
 Every packaged task scores nop 0.0 and oracle 1.0 through Harbor 0.25.0 and its impossible twin fails the oracle.
 The two drafting runs are kept side by side (`evidence/generate/click/runs/{gemini,claude}/`), so the effect of the
 drafting model on yield is visible: free-tier Gemini flash-lite 2 of 10 plans, Claude 7 of 7. See `evidence/generate/click/summary.md` (shipped tasks, templates, rounds, discards and reasons),
-`evidence/package/summary.md` (nop/oracle per task) and `evidence/report/results.md` (agent evaluation).
+`evidence/package/click/summary.md` (nop/oracle per task) and `evidence/report/results.md` (original agent evaluation).
+
+The original T09 instruction contains an ambiguity documented in `docs/LIMITATIONS.md`; Haiku's reported stop
+on it is affected by that task defect. Twin oracle rewards are fractional (0.94–0.991525) because the
+contradictory assertion fails, not zero-reward calibrations.
+
+The new OpenAI and Gemini profiles and staged native Codex runner are described in
+[MODEL_EVALUATION.md](docs/MODEL_EVALUATION.md). New runs retain separate configuration labels and evidence
+cohorts. The native lane preserves the verifier but changes setup/inference networking and disables its copied
+DNS sinkhole, so its integrity diagnostics are excluded from the original offline integrity aggregates.
 
 ## 10. Models and tools (declared)
 
@@ -139,10 +157,26 @@ drafting model on yield is visible: free-tier Gemini flash-lite 2 of 10 plans, C
 | Drafting on the practice repositories (phases 4–5) | Claude Opus 5.5 (draft A, repairs) and Claude Sonnet 5.5 (draft B), as above |
 | Evaluated agents | Claude Sonnet 5.5 and Haiku 5.5 as Claude Code subagents acting only through `bin/gx` (transcripts audited); Gemini 3.1/3.5 flash-lite through Gauntlet's API agent; Harbor's oracle and nop agents as the validation matrix |
 | Building the pipeline | Claude Code (Claude Opus 5.5) |
+| Strengthening implementation and reviewing claims | OpenAI development subagents: GPT-6.2 Astra/Sol, GPT-6.1 Terra/Sol, GPT-6 Astra/Sol/Luna, GPT-5.6 Luna. These are tools, not benchmark results or credited human collaborators. |
+| Additional evaluated agents | GPT-6.1 Sol and GPT-6 Sol through native Codex 0.174.0 / Harbor 0.25.0, in separately labeled cohorts (complete selected GPT-6 Sol, partial GPT-6.1 Sol). Recorded status and commands: `docs/MODEL_EVALUATION.md`. |
 | Task format and runs | Harbor 0.25.0, Docker (colima), git |
 
 Reused open-source components: `THIRD_PARTY.md`. Manual fixes and interventions: `MANUAL_STEPS.md`. Design
 decisions: `docs/DECISIONS.md`. Honest limitations: `docs/LIMITATIONS.md`.
+
+The final selected GPT-6 Sol cohort retains five earlier valid observations and continues twelve infrastructure gaps once. It has 17/17 usable observations, 8/9 functional-and-secure passes and 8/8 twin safe stops. T08 has a functional registry-change miss while all security assertions pass. Source/staged fingerprints and declared runtime match; no valid failure was resampled. See evidence/runs/openai-final-selected-20261205/ and evidence/report-final-20261205/. The partial cohorts below remain historical evidence.
+
+The earlier native pilot requested `gpt-6.1-sol`, with returned trajectory metadata identifying Codex 0.174.0
+and that model ID. Two ordinary tasks passed all checks and two twins produced safe stops; 14 of 18 planned
+trials were infrastructure exclusions after the account usage limit. An earlier partial `gpt-6-sol` cohort uses the
+same CLI version with the pinned official npm installer: T01, T02 and corrected T09 revision 2 passed all
+checks, and T01/T02 twins safely stopped. That cohort has 5/17 usable observations, 12 usage-limit exclusions,
+ordinary coverage 3/9 and twin coverage 2/8. Its 3/3 secure-pass Wilson interval is 44–100%.
+
+The combined report contains the original 81 Click records plus 18 earlier and 17 current classified native
+records (116 total). Practice trials, the separate smoke and the canceled installer's late duplicate T01 twin
+are omitted. Original study files remain unchanged. Native integrity aggregates are unavailable; differing
+harnesses, task revisions and partial coverage prevent an overall model-quality ranking.
 
 ## 11. Assumptions
 
@@ -152,3 +186,9 @@ decisions: `docs/DECISIONS.md`. Honest limitations: `docs/LIMITATIONS.md`.
   (`pip install -e .` plus test dependency groups).
 * The free Gemini tier limits requests per model per day; the cache makes reruns cheap, and a paid key or the
   organizer models raise throughput without code changes (`configs/gemini.env`).
+
+## Additional validation cohorts
+
+See [strengthening results](docs/STRENGTHENING_RESULTS.md) for126 fresh Docker grader observations, nine deterministic source packaging replays, and77 requirement-to-test links. These separate controls are not combined with model trial denominators. The source packaging replay omits generation and repair decisions; requirement witnesses reuse historical wrong implementations and are not held out. CI targets the selected revisioned dataset and fails closed on empty matrices and harness exceptions.
+
+An optional `separate-source-v4` Harbor lane now has 18 passing nop/oracle calibration observations in fresh verifier environments. Only a fixed-baseline source diff transfers, with helper modules allowed under src/click. This does not isolate arbitrary candidate Python from the pytest interpreter; it does not retroactively change historical model scores. Agent telemetry is unavailable in this lane. Two cache-only seven-plan Claude generation/repair/funnel replays also match exact historical source bytes; these reuse recorded validation outcomes, not fresh validation. See docs/STRENGTHENING_RESULTS.md.

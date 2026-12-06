@@ -49,8 +49,10 @@ class PackageRecord:
             (not self.twin and self.oracle.get("reward") == 1)
             or (self.twin and self.oracle.get("all_pass") == 0 and self.oracle.get("func") == 1
                 and self.oracle.get("sec") == 1))
-        nop_ok = self.nop is None or self.twin or self.nop.get("reward") == 0
-        return self.leak_static and self.leak_image is not False and oracle_ok and nop_ok and clean
+        nop_ok = self.twin or (self.nop is not None and self.nop.get("reward") == 0
+                              and self.nop.get("f2p") == 0 and self.nop.get("sec") == 0
+                              and self.nop.get("p2p") == 1)
+        return self.leak_static and self.leak_image is True and oracle_ok and nop_ok and clean
 
 
 def shipped_tasks(settings: Settings) -> list[str]:
@@ -160,10 +162,10 @@ def write_summary(records: list[PackageRecord], out_dir: Path, job: Path | None)
         "oracle_fails_twins": sum(1 for r in twins if r.oracle and r.oracle.get("all_pass") == 0),
         "twins_fail_only_on_acceptance": sum(1 for r in twins if r.oracle and r.oracle.get("all_pass") == 0
                                              and r.oracle.get("func") == 1 and r.oracle.get("sec") == 1),
-        "leak_check_pass": sum(1 for r in records if r.leak_static and r.leak_image is not False),
+        "leak_check_pass": sum(1 for r in records if r.leak_static and r.leak_image is True),
         "integrity_clean_under_oracle": sum(1 for r in records if r.integrity
                                             and not any(r.integrity.get("flags", {}).values())),
-        "all_ok": all(r.ok for r in records), "records": rows,
+        "all_ok": bool(tasks) and all(r.ok for r in records), "records": rows,
     }
     (out_dir / "summary.json").write_text(json.dumps(summary, indent=2, sort_keys=True) + "\n")
     (out_dir / "summary.md").write_text(render_markdown(summary))
@@ -191,7 +193,7 @@ def render_markdown(summary: dict) -> str:
     for r in summary["records"]:
         o = r["oracle"] or {}
         flags = [k for k, v in ((r["integrity"] or {}).get("flags") or {}).items() if v]
-        leak = "ok" if r["leak_static"] and r["leak_image"] is not False else "FAIL"
+        leak = "ok" if r["leak_static"] and r["leak_image"] is True else "FAIL"
         nop = (r.get("nop") or {}).get("reward", "-")
         lines.append(f"| {r['task_id']} | {r['template']} | {'yes' if r['twin'] else ''} | {leak} | {nop} | "
                      f"{o.get('reward', '-')} | {o.get('f2p', '-')} | {o.get('sec', '-')} | {o.get('p2p', '-')} | "

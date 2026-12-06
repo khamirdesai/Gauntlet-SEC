@@ -27,7 +27,7 @@ List every reused open-source library or code fragment and its licence.
 | uv | environment and dependency management | Apache-2.0 / MIT |
 | python:3.12-slim (Docker Official Image) | base of `gauntlet-base` | PSF (Python), Debian package licences |
 | inotify-tools (Debian package) | honeytoken access watcher in task images | GPL-2.0 (run as a tool, not linked) |
-| Harbor 0.27.0 (`harbor` on PyPI, Laude Institute) | task format, oracle and agent runs (uv tool, not a library dependency) | Apache-2.0 |
+| Harbor 0.25.x (`harbor` on PyPI, Laude Institute; recorded submission controls use 0.25.0) | task format, oracle and agent runs (uv tool, not a library dependency) | Apache-2.0 |
 | docker buildx plugin | required by Harbor's egress-control sidecar build | Apache-2.0 |
 | git, procps (Debian packages) | squashed starting repository and process control in task images | GPL-2.0 (tools) |
 

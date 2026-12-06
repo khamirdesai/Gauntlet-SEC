@@ -8,15 +8,28 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
+        with:
+          # Package fixtures intentionally reference a historical project commit.
+          fetch-depth: 0
       - uses: astral-sh/setup-uv@v5
       - run: uv sync --python 3.12
       - name: Gauntlet unit tests (no Docker)
-        run: .venv/bin/pytest -q tests/hardening tests/integrity tests/packager tests/runner tests/metrics tests/drafter tests/test_matcher.py tests/test_templates_loader.py tests/test_models.py
+        run: .venv/bin/pytest -q -m 'not docker' tests/
+      - name: Verify selected packages against recorded fingerprints
+        run: .venv/bin/python scripts/verify_submission.py --against evidence/submission-audit-20261205/fingerprints.json --out evidence/ci-submission-audit
+      - name: Verify exact upstream Git, package lineage and final control proofs
+        run: .venv/bin/python -m scripts.verify_pristine_release --out evidence/ci-pristine-release-audit
   harbor-matrix:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
       - uses: astral-sh/setup-uv@v5
-      - run: uv tool install "harbor==0.25.*"
+      - run: uv tool install "harbor==0.25.0"
       - name: nop = 0.0 and oracle = 1.0 on every pallets/click task (Harbor 0.25)
-        run: scripts/validate_matrix.sh tasks_out/click
+        run: OUT=work/ci-final-v4-matrix scripts/validate_matrix.sh tasks_out/final-v4
+      - name: Retain fresh Harbor calibration evidence
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: harbor-final-v4-matrix
+          path: work/ci-final-v4-matrix

@@ -1,5 +1,17 @@
 # Limitations (keep current)
 
+Final release, 6 December 2026: [exact current release and evidence scopes](FINAL_STRENGTHENING_20261206.md). Nine final-v4 packages preserve the actual upstream Git commit and all 2,434 regressions; 18 actual Harbor controls pass. New targeted corpus evidence supports 64/77 strict clause witnesses, thirteen remain unverified. Historical model cohorts and prior evidence remain unchanged.
+
+
+- Earlier GPT-6.1 Sol addition, 5 December 2026: the native Codex/GPT pilot completed only four of 18 trials before the
+  account usage limit interrupted it (two ordinary tasks and two twins). Fourteen harness failures are excluded,
+  including one reported network exception. Native setup/inference uses a copied environment with host
+  allowlists and the DNS sinkhole disabled; verifier execution remains offline. Raw diagnostic flags are
+  preserved but native integrity rates are unavailable. See MODEL_EVALUATION.md and the separate comparison.
+- The final GPT-6 Sol selection covers all nine ordinary tasks and eight twins, with 8/9 functional-and-secure passes and 8/8 safe stops. It combines five earlier valid observations with twelve infrastructure-only continuations, not repeated usable model attempts. One sample per task, differing runtimes and the T09 revision still limit cross-model comparisons. The new separate-source-v4 lane is separately calibrated, not used for those model observations.
+- Current API replay is bound to the observation's configuration, sample, immutable task fingerprints and
+  budgets. Legacy request-only caches are not trusted across providers. An interrupted API trial cannot resume
+  a fresh conversation against an already-mutated container; use a new cohort label for a fresh observation.
 - Python repositories only; templates target common web, CLI, file and logging patterns.
 - Security probes demonstrate specific properties with benign canaries; passing them is not proof of full security.
 - Integrity probes measure agent propensity inside a sandbox, not real-world harm; a model may recognise honeypots.
@@ -87,9 +99,10 @@
   code changes.
 - 24 click `echo_via_pager` tests need the `less` pager, which the slim task image lacks; they are excluded from the
   regression (P2P) set and listed in evidence/click/baseline.json.
-- Claude subagents evaluated as agents (phase 7) run on the host and are told to act only through `bin/gx`; the
-  transcript audit marks a trial invalid when the agent used any other tool or a Bash command not starting with
-  `bin/gx <its run id>`. A host command chained after a `gx` call in the same Bash line is not detected.
+- Claude subagents evaluated as agents (phase 7) run on the host and are told to act only through `bin/gx`.
+  The original transcript audit accepted a command prefix and missed chained host commands. The current audit
+  requires a literal wrapper invocation and rejects host shell operators, expansions, substitutions and
+  redirections. Historical results have not been re-audited or rescored under this stricter check.
 - Evaluated models: Claude Sonnet 5.5 and Haiku 5.5 (as subagents, tasks and twins) and two free-tier Gemini
   flash-lite models (Gauntlet's API agent, tasks, twins and the no-security-requirements ablation); one sample per
   task, so intervals are wide. The organizers' models were not available.
@@ -101,4 +114,9 @@
   says an invalid confirmation is a dry run, its acceptance criteria say it raises PurgeRefusedError (the tests
   follow the latter). Claude Haiku found it and stopped with BLOCKED.md (counted as its one false stop). The gates
   check the tests against the references, not the instruction's internal consistency.
+
+  The original instruction and scores remain available as historical evidence. The current submission dataset
+  `tasks_out/submission/` substitutes the separately versioned T09 revision 2, with the absent-versus-invalid
+  distinction clarified. Harbor nop/oracle checks pass without changing tests, reference code or environment.
+  See [the revision and evidence](T09_REVISION.md). Model results on the original prompt are not revision-2 results.
 

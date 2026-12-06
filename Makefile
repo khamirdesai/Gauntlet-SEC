@@ -6,7 +6,7 @@ UV             := $(shell command -v uv 2>/dev/null)
 VENV           := .venv
 BIN            := $(VENV)/bin
 
-.PHONY: setup install docker-base harbor click test test-sandbox golden package dashboard demo clean
+.PHONY: setup install docker-base harbor click test test-sandbox golden package dashboard demo verify-release clean
 
 ## setup: install Gauntlet and Harbor, build the Docker base image
 setup: install docker-base harbor
@@ -31,6 +31,10 @@ docker-base:
 ## test: Gauntlet's own test suite (includes the golden kill matrix)
 test:
 	$(BIN)/pytest tests/
+
+## verify-release: read-only final-package, upstream Git and recorded Harbor proof audit (no model calls)
+verify-release:
+	$(BIN)/python -m scripts.verify_pristine_release --out evidence/local-pristine-audit-$$(date -u +%Y%m%dT%H%M%S)-$$$$
 
 ## test-sandbox: each practice repo's own suite, in its own venv
 test-sandbox:

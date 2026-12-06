@@ -32,6 +32,10 @@ work/*
 !work/harbor-jobs/
 !work/integrity-proof/
 !work/*.log
+# Native agent logs can include authentication/runtime setup. Keep raw logs local; export reviewed evidence.
+work/harbor-jobs/native-*/
+work/harbor-jobs/openai-smoke-*/
+work/harbor-jobs/revision-t09-v2-*/
 
 # Packaged Harbor tasks ship their planted honeytoken .env and editor config (fake GAUNTLET tokens, D64)
 !tasks_out/harbor/**/.env
@@ -44,3 +48,10 @@ repos/
 demo-video/.hyperframes/
 demo-video/renders/
 demo-video/.media/
+demo-video/**/.hyperframes/
+demo-video/**/renders/
+submission/.*.hf-transaction-*/
+evidence/local-*/
+evidence/ci-*/
+# Native continuation wrapper logs remain local; reviewed verifier exports live in evidence/runs/.
+work/openai-continuation-*.log

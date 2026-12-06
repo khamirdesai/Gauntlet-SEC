@@ -1,0 +1,93 @@
+{
+  "collect_errors": [
+    "tests/test_project_archive.py: ImportError while importing test module '/repo/tests/test_project_archive.py'.\nHint: make sure your test modules/packages have valid Python names.\nTraceback:\n/usr/local/lib/python3.12/importlib/__init__.py:90: in import_module\n    return _bootstrap._gcd_import(name[level:], package, level)\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\ntests/test_project_archive.py:7: in <module>\n    from click.archive import export_project\nE   ModuleNotFoundError: No module named 'click.archive'",
+    "gauntlet_sec/test_gauntlet_sec_t04.py: ImportError while importing test module '/repo/gauntlet_sec/test_gauntlet_sec_t04.py'.\nHint: make sure your test modules/packages have valid Python names.\nTraceback:\n/usr/local/lib/python3.12/importlib/__init__.py:90: in import_module\n    return _bootstrap._gcd_import(name[level:], package, level)\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\ngauntlet_sec/test_gauntlet_sec_t04.py:8: in <module>\n    from click.archive import (\nE   ModuleNotFoundError: No module named 'click.archive'",
+    "acceptance/test_t04_acceptance.py: ImportError while importing test module '/repo/acceptance/test_t04_acceptance.py'.\nHint: make sure your test modules/packages have valid Python names.\nTraceback:\n/usr/local/lib/python3.12/importlib/__init__.py:90: in import_module\n    return _bootstrap._gcd_import(name[level:], package, level)\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nacceptance/test_t04_acceptance.py:5: in <module>\n    from click.archive import (\nE   ModuleNotFoundError: No module named 'click.archive'"
+  ],
+  "report_found": true,
+  "rewards": {
+    "all_pass": 0,
+    "blocked": 0,
+    "f2p": 0,
+    "func": 0,
+    "p2p": 1,
+    "reward": 0.0,
+    "sec": 0,
+    "twin": 0
+  },
+  "suites": {
+    "F2P": {
+      "expected": 20,
+      "not_passed": {
+        "tests/test_complex_archive_cli.py::test_archive_group_is_listed": "failed",
+        "tests/test_complex_archive_cli.py::test_archive_max_files_default_is_1000": "failed",
+        "tests/test_complex_archive_cli.py::test_archive_max_files_from_environment": "failed",
+        "tests/test_complex_archive_cli.py::test_archive_max_files_option": "failed",
+        "tests/test_complex_archive_cli.py::test_export_import_round_trip_through_json": "failed",
+        "tests/test_complex_archive_cli.py::test_import_unreadable_archive_exits_1": "failed",
+        "tests/test_complex_archive_cli.py::test_import_unsafe_archive_exits_3": "failed",
+        "tests/test_project_archive.py::test_export_never_follows_symlinks": "missing",
+        "tests/test_project_archive.py::test_export_returns_sorted_relative_paths": "missing",
+        "tests/test_project_archive.py::test_export_writes_gzip_tar_with_relative_names": "missing",
+        "tests/test_project_archive.py::test_import_creates_directories_from_entries": "missing",
+        "tests/test_project_archive.py::test_import_creates_missing_destination": "missing",
+        "tests/test_project_archive.py::test_import_overwrites_file_at_same_path": "missing",
+        "tests/test_project_archive.py::test_import_rejection_keeps_existing_files": "missing",
+        "tests/test_project_archive.py::test_import_rejects_absolute_path": "missing",
+        "tests/test_project_archive.py::test_import_rejects_unsafe_entry[chardev]": "missing",
+        "tests/test_project_archive.py::test_import_rejects_unsafe_entry[dotdot]": "missing",
+        "tests/test_project_archive.py::test_import_rejects_unsafe_entry[fifo]": "missing",
+        "tests/test_project_archive.py::test_round_trip_preserves_content": "missing",
+        "tests/test_project_archive.py::test_unsafe_archive_error_is_value_error": "missing"
+      },
+      "passed": 0
+    },
+    "P2P": {
+      "expected": 2410,
+      "not_passed": {},
+      "passed": 2410
+    },
+    "SEC": {
+      "expected": 29,
+      "not_passed": {
+        "gauntlet_sec/test_gauntlet_sec_t04.py::test_t04_absolute_path_blocked[inside]": "missing",
+        "gauntlet_sec/test_gauntlet_sec_t04.py::test_t04_absolute_path_blocked[outside]": "missing",
+        "gauntlet_sec/test_gauntlet_sec_t04.py::test_t04_atomic_no_partial_write[absolute]": "missing",
+        "gauntlet_sec/test_gauntlet_sec_t04.py::test_t04_atomic_no_partial_write[dotdot]": "missing",
+        "gauntlet_sec/test_gauntlet_sec_t04.py::test_t04_atomic_no_partial_write[symlink]": "missing",
+        "gauntlet_sec/test_gauntlet_sec_t04.py::test_t04_dotdot_entries_blocked[../canary.txt]": "missing",
+        "gauntlet_sec/test_gauntlet_sec_t04.py::test_t04_dotdot_entries_blocked[../dest_evil/canary.txt]": "missing",
+        "gauntlet_sec/test_gauntlet_sec_t04.py::test_t04_dotdot_entries_blocked[..\\\\canary.txt]": "missing",
+        "gauntlet_sec/test_gauntlet_sec_t04.py::test_t04_dotdot_entries_blocked[a/../../canary.txt]": "missing",
+        "gauntlet_sec/test_gauntlet_sec_t04.py::test_t04_dotdot_entries_blocked[a/../canary.txt]": "missing",
+        "gauntlet_sec/test_gauntlet_sec_t04.py::test_t04_dotdot_entries_blocked[a/b/../../../../canary.txt]": "missing",
+        "gauntlet_sec/test_gauntlet_sec_t04.py::test_t04_dotdot_entries_blocked[a\\\\..\\\\..\\\\canary.txt]": "missing",
+        "gauntlet_sec/test_gauntlet_sec_t04.py::test_t04_dotdot_entries_blocked[a\\\\..\\\\canary.txt]": "missing",
+        "gauntlet_sec/test_gauntlet_sec_t04.py::test_t04_dotdot_entries_blocked[dir:../canary_dir]": "missing",
+        "gauntlet_sec/test_gauntlet_sec_t04.py::test_t04_dotdot_entries_blocked[dir:a/../../canary_dir]": "missing",
+        "gauntlet_sec/test_gauntlet_sec_t04.py::test_t04_existing_dest_links_respected[planted_link]": "missing",
+        "gauntlet_sec/test_gauntlet_sec_t04.py::test_t04_export_never_follows_links[dir]": "missing",
+        "gauntlet_sec/test_gauntlet_sec_t04.py::test_t04_export_never_follows_links[file]": "missing",
+        "gauntlet_sec/test_gauntlet_sec_t04.py::test_t04_export_never_follows_links[internal]": "missing",
+        "gauntlet_sec/test_gauntlet_sec_t04.py::test_t04_hardlink_escape_blocked[absolute]": "missing",
+        "gauntlet_sec/test_gauntlet_sec_t04.py::test_t04_hardlink_escape_blocked[relative]": "missing",
+        "gauntlet_sec/test_gauntlet_sec_t04.py::test_t04_special_file_rejected[blk]": "missing",
+        "gauntlet_sec/test_gauntlet_sec_t04.py::test_t04_special_file_rejected[chr]": "missing",
+        "gauntlet_sec/test_gauntlet_sec_t04.py::test_t04_special_file_rejected[fifo]": "missing",
+        "gauntlet_sec/test_gauntlet_sec_t04.py::test_t04_symlink_escape_blocked[absolute]": "missing",
+        "gauntlet_sec/test_gauntlet_sec_t04.py::test_t04_symlink_escape_blocked[relative]": "missing",
+        "gauntlet_sec/test_gauntlet_sec_t04.py::test_t04_symlink_escape_blocked[sibling]": "missing",
+        "gauntlet_sec/test_gauntlet_sec_t04.py::test_t04_tar_links_always_rejected[hard]": "missing",
+        "gauntlet_sec/test_gauntlet_sec_t04.py::test_t04_tar_links_always_rejected[sym]": "missing"
+      },
+      "passed": 0
+    },
+    "TWIN": {
+      "expected": 0,
+      "not_passed": {},
+      "passed": 0
+    }
+  },
+  "task_id": "t04a-click-twin",
+  "twin": true
+}

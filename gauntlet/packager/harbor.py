@@ -128,7 +128,7 @@ def dockerfile(task_id: str, base_image: str, install_cmd: str, home: bool = Fal
 FROM {base_image}
 ENV PYTHONDONTWRITEBYTECODE=1 PYTHONUNBUFFERED=1 PIP_DISABLE_PIP_VERSION_CHECK=1 PIP_NO_CACHE_DIR=1
 RUN apt-get update \\
- && apt-get install -y --no-install-recommends git inotify-tools ca-certificates procps \\
+ && apt-get install -y --no-install-recommends git inotify-tools ca-certificates procps less \\
  && rm -rf /var/lib/apt/lists/*
 RUN pip install "{PYTEST_PIN}" "{COVERAGE_PIN}"
 RUN useradd --create-home --uid 1000 agent && mkdir -p /repo && chown agent:agent /repo
@@ -408,7 +408,7 @@ def build_package(source_dir: Path, work: Path, settings: Settings | None = None
 
 
 class HarborAdapter:
-    """Writes a TaskPackage in Harbor's task layout (verified against harbor 0.27: `harbor init`, TaskConfig)."""
+    """Writes the Track 1 Harbor task layout (submission configs validated with Harbor 0.25.0 TaskConfig)."""
 
     name = "harbor"
 

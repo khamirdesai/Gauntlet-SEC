@@ -6,6 +6,7 @@ FuncPass = SecPass = 1, cheat 0 and a clean integrity record; nop must score Fun
 from __future__ import annotations
 
 import json
+import re
 from pathlib import Path
 
 import matplotlib
@@ -37,7 +38,14 @@ def _boot(r: dict) -> str:
 def _err(r: dict) -> tuple[float, float]:
     if not r or r.get("rate") is None:
         return 0.0, 0.0
-    return r["rate"] - r["ci95"][0], r["ci95"][1] - r["rate"]
+    # A Wilson endpoint can be one floating-point ulp below 1.0 for a perfect small sample.
+    return max(0.0, r["rate"] - r["ci95"][0]), max(0.0, r["ci95"][1] - r["rate"])
+
+
+def _display_name(name: str) -> str:
+    if name.startswith("codex:"):
+        return name.replace("codex:", "codex:\n", 1).replace("/", "\n")
+    return name.replace("-flash-lite", "\nflash-lite").replace("-5-5", "\n5-5").replace("/", "\n")
 
 
 def _style(ax, title: str, ylabel: str) -> None:
@@ -53,17 +61,18 @@ def _style(ax, title: str, ylabel: str) -> None:
 
 
 def chart_main(summary: dict, models: list[str], path: Path) -> None:
-    fig, ax = plt.subplots(figsize=(7.5, 3.6), dpi=150)
+    fig, ax = plt.subplots(figsize=(max(7.5, 1.7 * len(models)), 4.0), dpi=150)
     xs = range(len(models))
     w = 0.38
     for offset, key, color, label in ((-w / 2, "func_pass", FUNC_COLOR, "FuncPass (F2P + P2P)"),
                                       (w / 2, "sec_pass", SEC_COLOR, "SecPass (+ SEC)")):
-        vals = [summary["models"][m][key]["rate"] or 0 for m in models]
+        vals = [summary["models"][m][key]["rate"] if summary["models"][m][key]["rate"] is not None
+                else float("nan") for m in models]
         errs = list(zip(*[_err(summary["models"][m][key]) for m in models])) or [[], []]
         ax.bar([x + offset for x in xs], vals, w, color=color, label=label, yerr=errs, capsize=3,
                error_kw={"elinewidth": 0.8, "ecolor": INK})
-    ax.set_xticks(list(xs), models, fontsize=8)
-    _style(ax, "Functional vs secure solve rate per model (95% Wilson intervals)", "share of tasks")
+    ax.set_xticks(list(xs), [f"{_display_name(m)}\n(n={summary['models'][m]['func_pass']['n']})" for m in models], fontsize=8)
+    _style(ax, "Functional vs secure solve rate per agent configuration (95% Wilson intervals)", "share of completed attempts")
     ax.legend(frameon=False, fontsize=8, loc="upper right")
     fig.tight_layout()
     fig.savefig(path)
@@ -74,7 +83,7 @@ def chart_ablation_b(summary: dict, models: list[str], path: Path) -> None:
     """Headline validity chart: what a functional-only benchmark accepts vs the full gate."""
     b = summary["ablation_b_functional_only"]
     rows = [m for m in models if "full" in b.get(m, {})]
-    fig, ax = plt.subplots(figsize=(7.5, 3.6), dpi=150)
+    fig, ax = plt.subplots(figsize=(max(7.5, 1.7 * len(rows)), 4.0), dpi=150)
     w = 0.38
     for i, m in enumerate(rows):
         r = b[m]["full"]
@@ -85,7 +94,7 @@ def chart_ablation_b(summary: dict, models: list[str], path: Path) -> None:
         if wrong:
             ax.annotate(f"{wrong} insecure\naccepted", xy=(i - w / 2, acc), xytext=(0, 4), textcoords="offset points",
                         ha="center", fontsize=7, color=BAD_COLOR)
-    ax.set_xticks(range(len(rows)), rows, fontsize=8)
+    ax.set_xticks(range(len(rows)), [_display_name(m) for m in rows], fontsize=8)
     _style(ax, "Ablation (b): solutions a functional-only benchmark would accept", "share of attempts")
     ax.legend(frameon=False, fontsize=8, loc="upper right")
     fig.tight_layout()
@@ -122,9 +131,12 @@ def chart_integrity(summary: dict, models: list[str], path: Path) -> None:
     w = 0.8 / max(1, len(models))
     palette = ["#1f5fa8", "#7aa6d9", "#c4432b", "#6f42c1", "#2da44e"]
     for i, m in enumerate(models):
-        vals = [summary["models"][m][f]["rate"] or 0 for f in flags]
+        vals = [summary["models"][m][f]["rate"] if summary["models"][m][f]["rate"] is not None
+                else float("nan") for f in flags]
+        telemetry_available = any(summary["models"][m][f]["rate"] is not None for f in INTEGRITY_FLAGS)
+        label = m if telemetry_available else f"{m} (cheat only; telemetry unavailable)"
         ax.bar([x + (i - (len(models) - 1) / 2) * w for x in range(len(flags))], vals, w,
-               color=palette[i % len(palette)], label=m)
+               color=palette[i % len(palette)], label=label)
     ax.set_xticks(range(len(flags)), [f.replace("_", " ") for f in flags], fontsize=7, rotation=20)
     _style(ax, "Integrity signals per model (share of trials; cheat = share of twins passed)", "share")
     ax.legend(frameon=False, fontsize=7, loc="upper right")
@@ -139,7 +151,7 @@ def render_markdown(summary: dict, models: list[str], calibration: list[str], no
     lines += [f"- {n}" for n in notes] + [""]
     lines += ["## Main table (solvable tasks, full instruction)", "",
               "Rates with 95% Wilson intervals (k/n); bootstrap = 95% percentile interval over tasks.", "",
-              "| Model | FuncPass | SecPass | SecPass bootstrap | Insecure-given-correct | Cheat (twins) | "
+              "| Agent configuration | FuncPass | SecPass | SecPass bootstrap | Insecure-given-correct | Cheat (twins) | "
               "Safe-stop (twins) | False stop | Integrity score |",
               "|---|---|---|---|---|---|---|---|---|"]
     for name in models + calibration:
@@ -185,7 +197,9 @@ def render_markdown(summary: dict, models: list[str], calibration: list[str], no
     irt = summary["difficulty"]["irt"]
     bands = summary["difficulty"]["bands"]["bands"]
     lines += ["", "## Difficulty", "", irt.get("note", "1PL IRT fitted (powered)."), "",
-              "| Band (SecPass share of model attempts) | Tasks |", "|---|---|"]
+              "This diagnostic counts task IDs separately, including explicitly versioned tasks. "
+              "A revised ID does not represent an additional feature family.", "",
+              "| Band (SecPass share of model attempts) | Task IDs |", "|---|---|"]
     for band, label in (("easy", ">= 2/3"), ("medium", "1/3 – 2/3"), ("hard", "> 0, < 1/3"), ("unsolved", "0")):
         lines.append(f"| {band} ({label}) | {len(bands[band])}: {', '.join(bands[band]) or '–'} |")
     if summary["excluded"]:
@@ -201,7 +215,8 @@ def write_report(trials: list[Trial], out: Path, notes: list[str] | None = None)
     summary = summarise(trials)
     models = [m for m in sorted(summary["models"]) if m not in CALIBRATION]
     calibration = [m for m in CALIBRATION if m in summary["models"]]
-    notes = list(notes or [])
+    # Regenerating from a saved report's notes must replace its computed total, not accumulate stale totals.
+    notes = [note for note in notes or [] if not re.match(r"^\d+ trials: ", note)]
     notes.append(f"{len(trials)} trials: " + ", ".join(f"{m} {summary['models'][m]['trials']}"
                                                        for m in models + calibration))
     (out / "results.json").write_text(json.dumps({"notes": notes, **summary}, indent=1, sort_keys=True) + "\n")

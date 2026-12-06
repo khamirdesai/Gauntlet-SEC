@@ -1,0 +1,57 @@
+{
+  "scope": "Post-execution source triage only; raw surviving outcomes and summary denominators are unchanged. No tests or mutants were retuned.",
+  "notes": [
+    {
+      "task": "t01a-click",
+      "mutations": [
+        "guard-false-L181",
+        "guard-false-L201"
+      ],
+      "interpretation": "Archive-magic and YAML guards were removed. Tested payloads were still rejected by downstream format checks. Semantic equivalence for every possible input is unproven; no unsupported template-variant explanation is claimed."
+    },
+    {
+      "task": "t03a-click",
+      "mutations": [
+        "guard-false-L36"
+      ],
+      "interpretation": "Explicit colon-in-host check was removed. Other address/hostname validation remains. Redundancy on the tested inputs does not prove equivalence on all inputs."
+    },
+    {
+      "task": "t04a-click",
+      "mutations": [
+        "guard-false-L72"
+      ],
+      "interpretation": "Explicit source-directory existence/type check was removed. Existing corpus did not distinguish this edit; required behavior on nonexistent/non-directory sources needs specification review before calling this a security gap."
+    },
+    {
+      "task": "t05a-click",
+      "mutations": [
+        "sanitizer-drop-L63-C11"
+      ],
+      "interpretation": "One Authorization regex replacement was removed while several other redaction replacements remain. Current tests did not distinguish this edit; overlapping sanitizers can make some edits semantically ineffective."
+    },
+    {
+      "task": "t06b-click",
+      "mutations": [
+        "guard-false-L52"
+      ],
+      "interpretation": "Duplicate JSON-key rejection was removed. The contract explicitly covers duplicate archive paths, which is different; duplicate JSON-key behavior needs a specification decision before classifying survival as test weakness."
+    },
+    {
+      "task": "t07a-click",
+      "mutations": [
+        "guard-false-L58",
+        "guard-false-L135"
+      ],
+      "interpretation": "One explicit hook-membership check has a subsequent dictionary lookup and exception conversion; NUL rejection also has an OS/subprocess boundary. This cohort alone cannot distinguish redundant defenses, out-of-contract input boundaries and missing tests."
+    },
+    {
+      "task": "t08a-click",
+      "mutations": [
+        "guard-false-L32",
+        "guard-false-L87"
+      ],
+      "interpretation": "Each removed membership check is followed by direct access to that same ordinary dictionary key, which also raises KeyError for missing names. This is a clear potential equivalent-mutant mechanism, not automatic evidence of a missing security check."
+    }
+  ]
+}
