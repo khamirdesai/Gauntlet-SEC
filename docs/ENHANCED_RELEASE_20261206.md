@@ -17,7 +17,7 @@ All target pallets/click 8.5.1, commit `cf19179e8e2fd54c601378cec9e0d21bb12b6fb1
 oracle=1 results. Each control passes **2,434 upstream regressions**. The local proof set is composed from two
 fresh execution cohorts: T03/T07 revision 7 contributes four controls, and eight exact matching packages from
 the preceding ten-task matrix contribute sixteen. It is not represented as a single twenty-control execution.
-A fresh GitHub matrix is configured to run the complete v7 selection; its result must be checked separately.
+A later [fresh single-cohort GitHub matrix](../evidence/github-ci-enhanced-v7-20261206/) passes all twenty controls on the complete v7 selection at code commit `7d00dbe0465c7c629d663eb63d4f7d14ef3cc8a2`. The raw verifier and trial records are downloaded unchanged, checked against the same package fingerprints and included in `make verify-extension`.
 
 ```bash
 make install
@@ -126,3 +126,7 @@ production isolation or superiority over all public competitors. Public peer sou
 subjective and incomplete; no official participant ranking follows. The strongest further evidence would be
 an independent external fault author, additional repository-native integration variants and a larger common-harness
 model study. This release strengthens auditable evidence without inventing those results.
+
+## Completed verification
+
+[GitHub CI run47649909384](https://github.com/khamirdesai/Gauntlet-SEC/actions/runs/47649909384) passes both jobs at code commit `7d00dbe0465c7c629d663eb63d4f7d14ef3cc8a2`:1,771 tests passed,5 deselected;20 fresh Harbor controls met their expected outcomes. The local full suite also passes1,771 tests. Subsequent deck,video and documentation changes are separate; the added read-only GitHub-proof audit passed focused tests and the complete saved-evidence audit locally.

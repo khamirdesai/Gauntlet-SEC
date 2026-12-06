@@ -61,7 +61,7 @@ the 11-page organizer-template PDF above.
 The current selection is `tasks_out/selection-v7/`, bound by `submission/final_enhanced_task_manifest.json`.
 Ten packages across nine families retain the exact upstream commit and 2,434 regressions. Twenty actual
 nop/oracle controls are composed from two local execution cohorts by exact package identity. `make verify-extension`
-checks their raw proofs, source-bound eight-gate admission, unchanged parent release and separate cohorts.
+checks their raw proofs, source-bound eight-gate admission, unchanged parent release and separate cohorts. A later single GitHub execution cohort also passes all twenty controls; its raw proofs are included in the audit.
 The preceding nine-package release remains intact and independently auditable with `make verify-release`.
 
 Core strict witness coverage is 65/77, leaving twelve unwitnessed clauses. Supplemental T03/T07 revision 7

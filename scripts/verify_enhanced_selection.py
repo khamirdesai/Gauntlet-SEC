@@ -106,7 +106,18 @@ def audit(root=ROOT):
         b.require(len(rows)==6 and not any(r['error'] or r['invalid'] for r in rows),'Pilot exclusion or missing result')
         rate=tuple(sum(r['rewards'][k]==1 for r in rows) for k in ['func','sec'])
         b.require(rate==expected,'Repeated pilot rates differ');rates[model]=dict(functional=rate[0],secure=rate[1],attempts=6)
-    return dict(status='pass',tasks=10,families=9,controls=20,p2p=2434,strict_core_clauses='65/77',prospective_faults=22,prospective_survivors=5,repeated_pilot=rates,
+    ci_path=root/'evidence/github-ci-enhanced-v7-20261206/summary.json'
+    fresh_controls=0
+    if ci_path.exists():
+        ci=b.load_json(ci_path)
+        b.require(ci['status']=='pass' and ci['execution_cohorts']==1 and ci['controls']==20 and ci['manifest_sha256']==b.digest(root/MANIFEST),'Stale GitHub calibration')
+        ci_records={r['task_id']:r for r in ci['records']}
+        b.require(len(ci_records)==10 and set(ci_records)==set(records),'Missing GitHub control pair')
+        for item in m['tasks']:
+            g=tomllib.loads((root/item['package']/'task.toml').read_text())['metadata']['gauntlet']
+            verify_control(root,item,ci_records[item['task_id']],g)
+        fresh_controls=20
+    return dict(status='pass',tasks=10,families=9,controls=20,fresh_single_cohort_github_controls=fresh_controls,p2p=2434,strict_core_clauses='65/77',prospective_faults=22,prospective_survivors=5,repeated_pilot=rates,
         scope='Read-only source, admission, recorded calibration and cohort consistency audit. No new Docker execution or model inference.')
 
 
