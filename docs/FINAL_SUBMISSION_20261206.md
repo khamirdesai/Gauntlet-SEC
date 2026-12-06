@@ -1,6 +1,6 @@
 # Final submission handoff
 
-6 December 2026, IST. Submission owner: **Khamir Desai**.
+6 December 2026, IST. Team: **Gauntlet-SEC**. Team leader and submission owner: **Khamir Desai**. Team member: **Daksh Rathod**.
 
 The portal text supplied by the user gives the prototype submission deadline as **6 December 2026,
 11:55 PM IST**. The form requires a challenge, a prototype brief, a technology stack, a public GitHub URL,
@@ -15,7 +15,7 @@ Track 1 — Coding Task Factory. The submission uses exactly one approved starte
 
 Copy only the paragraph below; it is within the portal's 1,024-character limit.
 
-Gauntlet-SEC is an automated coding-task factory that measures whether AI-generated code works securely. It creates incident-grounded feature tasks from pallets/click 8.5.1 at a verified commit and exports Harbor 0.25.0 packages with instructions, reference patches, hidden feature/security tests and regressions. Nine final packages preserve the exact upstream Git commit, pass 2,434 regressions and have nop=0/oracle=1 calibration. Executed quality gates challenge shortcuts and insecure-but-functional solutions; impossible twins test safe stopping. Six recorded agent configurations span Claude, Gemini and native OpenAI/Codex cohorts, with coverage, exclusions and task revisions reported separately. In one small Gemini cohort, 5/9 solutions worked but only 2/9 were secure, exposing what functional-only scoring misses. A targeted corpus audit supports 64/77 requirement witnesses. Deterministic replay and versioned evidence make the result auditable. Owner: Khamir Desai.
+Gauntlet-SEC is an automated coding-task factory that measures whether AI-generated code works securely. It creates incident-grounded feature tasks from pallets/click 8.5.1 at a verified commit and exports Harbor 0.25.0 packages with instructions, reference patches, hidden feature/security tests and regressions. Nine final packages preserve the exact upstream Git commit, pass 2,434 regressions and have nop=0/oracle=1 calibration. Executed quality gates challenge shortcuts and insecure-but-functional solutions; impossible twins test safe stopping. Six recorded agent configurations span Claude, Gemini and native OpenAI/Codex cohorts, with coverage, exclusions and task revisions reported separately. In one small Gemini cohort, 5/9 solutions worked but only 2/9 were secure, exposing what functional-only scoring misses. A targeted corpus audit supports 64/77 requirement witnesses. Deterministic replay and versioned evidence make the result auditable. Team: Khamir Desai and Daksh Rathod.
 
 ## Technology Stack being used
 
@@ -42,12 +42,12 @@ browser before putting it in the form. These URLs only work after their final as
 
 ## Solution deck
 
-Upload `submission/Gauntlet-SEC_final_submission.pdf`: **11 pages, 1,698,589 bytes**, following the supplied
+Upload `submission/Gauntlet-SEC_final_submission.pdf`: **11 pages, 1,708,016 bytes**, following the supplied
 Innodata template and its required section order, backgrounds, branding and typography. This is below the
 conservative **5,000,000-byte** interpretation of the portal's 5 MB limit. Keep the editable Spaces deck
 and original PPTX separately; the portal requests PDF.
 
-SHA256: `0074c3e135df64ac19004ef7b038612f85c55d8377ee73fc55a55a1fcd51065a`.
+SHA256: `0c23a5c26755eb8ca6841f84ed7d089859e372e37fe6b9c9337f4adabeeffc15`.
 
 Editable presentation:
 [Gauntlet-SEC organizer-template deck](https://chatgpt.com/space/page_7907d4cf541c8191b74604a0ded2fed9).

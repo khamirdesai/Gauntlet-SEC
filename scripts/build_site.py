@@ -154,7 +154,7 @@ code{{font-size:12px}}
 <h1>Gauntlet-SEC</h1>
 <p class="lead">A Track 1 coding task factory whose tests reject shortcut and insecure-but-functional implementations.
 Target <a href="{REPO_URL}">pallets/click</a> 8.5.1 (<code>{SHA}</code>). Innodata AI Hackathon 2026.
-Submission owner Khamir Desai.</p>
+Team Gauntlet-SEC: Khamir Desai (team leader and submission owner), Daksh Rathod (team member).</p>
 <p>On nine Click tasks, Gemini 3.1 flash-lite passed functional checks on <strong>5 of 9</strong> tasks and the full
 security gate on <strong>2 of 9</strong>. Functional-only scoring would have accepted three insecure solutions in
 this pilot. <a href="{PROJECT_DOCS}/evidence/report/results.md">Original evaluation results</a>.</p>

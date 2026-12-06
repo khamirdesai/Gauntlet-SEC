@@ -28,7 +28,8 @@ export async function build({presentation:p,input}){
   if(n===1){
    const fields=[['Google Shape;56;p14','Team Name : Gauntlet-SEC'],['Google Shape;59;p14','Team Leader Name : Khamir Desai'],['Google Shape;57;p14','Problem Statement : Coding Task Factory (Track 1)']];
    for(const [name,value] of fields){const q=s.shapes.items.find(x=>x.name===name);if(!q)throw Error(name);q.text=value;q.text.style={typeface:FONT,fontSize:24,color:C.ink,bold:false};q.text.autoFit='none';}
-   note(s,['Khamir Desai is the sole submission owner. The supplied organizer cover, logos, artwork and footer are preserved.','Submission: Track 1, Coding Task Factory, using exactly one approved repository, pallets/click.'],[repo,R+'/submission/pristine_task_manifest.json']);
+   tx(s,'Team member','Team Member : Daksh Rathod',47,488,875,32,24);
+   note(s,['Team: Gauntlet-SEC. Khamir Desai is the submission owner and team leader; Daksh Rathod is a team member. The supplied organizer cover, logos, artwork and footer are preserved.','Submission: Track 1, Coding Task Factory, using exactly one approved repository, pallets/click.'],[repo,R+'/submission/pristine_task_manifest.json']);
    continue;
   }
   if(n===11)continue;
@@ -89,7 +90,7 @@ export async function build({presentation:p,input}){
   }
   if(n===8){
    table(s,[['Layer / role','Implemented tools','Evidence scope'],['Factory + contracts','Python, Typer, Pydantic','Repository analysis, plans, bounded repairs'],['Execution + validation','Docker, Harbor 0.25.0, pytest,\nHypothesis, coverage.py, Git','F2P / SEC / P2P + package controls'],['Evidence console','Streamlit, DuckDB, Matplotlib','Task, cohort, result and lineage inspection'],['Drafting / references','Claude Opus / Sonnet 5.5;\nGemini 3.5 / 3.1 Flash-Lite','Recorded generation roles'],['Scored coding agents','Claude, Gemini, native OpenAI / Codex','Six recorded configurations on slide 10']],[210,334,331],40,152,300,18.667);
-   tx(s,'Ownership','Submission owner: Khamir Desai',40,463,875,29,22.667,C.blue,true);
+   tx(s,'Ownership','Team: Khamir Desai (lead) and Daksh Rathod',40,463,875,29,22.667,C.blue,true);
    foot(s,'Development reviews and presentation tools are disclosed in technical documentation; they are not extra completed model benchmarks.');
    note(s,['Project supportsPython3.11+, testedPython3.12. Dependencies are pinned byuv. Exactly one starterrepo:pallets/click8.5.1.','ClaudeOpus5.5/Gemini3.5Flash-Lite draftA+repair;ClaudeSonnet5.5/Gemini3.1Flash-Lite referenceB. SixClickconfigurations are scored. Gemma practice and eightOpenAIdevelopmentreview variants are separate from benchmark rows.','No coding assistant or model subagent is a human collaborator, author or git coauthor.'],[R+'/pyproject.toml',R+'/docs/MODEL_EVALUATION.md',R+'/submission/redesign/evidence.json']);
   }

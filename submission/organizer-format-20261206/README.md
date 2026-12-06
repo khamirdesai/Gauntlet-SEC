@@ -1,6 +1,6 @@
 # Organizer-format submission deck
 
-Submission owner: **Khamir Desai**. Prepared 6 December 2026.
+Submission owner / team leader: **Khamir Desai**. Team: **Gauntlet-SEC**. Team member: **Daksh Rathod**. Prepared 6 December 2026.
 
 The canonical portal file is [Gauntlet-SEC_final_submission.pdf](../Gauntlet-SEC_final_submission.pdf): exactly 11 slides in the supplied Innodata template, 960 × 540 CSS pixels (10 × 5.625 inches). The editable deck is [saved in Spaces](https://chatgpt.com/space/page_7907d4cf541c8191b74604a0ded2fed9); export PowerPoint from that deck.
 

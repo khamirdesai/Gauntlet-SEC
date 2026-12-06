@@ -3,7 +3,7 @@
 **A coding task factory that checks whether a working solution is also secure.**
 
 Innodata AI Hackathon 2026 · Track 1: Coding Task Factory<br>
-Submission owner: **Khamir Desai**
+Team: **Gauntlet-SEC** · Team leader / submission owner: **Khamir Desai** · Team member: **Daksh Rathod**
 
 Gauntlet-SEC turns a repository at a pinned commit into incident-grounded feature-development tasks, tests the
 tasks against correct and deliberately wrong implementations, and exports containerized Harbor packages.
@@ -13,7 +13,8 @@ It then measures functional success, security assertions and boundary-compliance
 **[Demo video](submission/Gauntlet-SEC_final_demo.mp4)** ·
 **[Recorded results](evidence/report-final-20261205/results.md)** ·
 **[Technical explanation](TECHNICAL.md)** ·
-**[Submission form text](docs/FINAL_SUBMISSION_20261206.md)**
+**[Submission form text](docs/FINAL_SUBMISSION_20261206.md)** ·
+**[Final pinned-snapshot scorecard](docs/FINAL_PUBLIC_SCORECARD_20261206.md)**
 
 The portal deck follows the supplied **11-slide Innodata template**, preserving its sections, backgrounds,
 branding and typography. Its [editable source](https://chatgpt.com/space/page_7907d4cf541c8191b74604a0ded2fed9)
