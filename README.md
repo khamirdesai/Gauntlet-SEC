@@ -1,4 +1,4 @@
-# Gauntlet-SEC
+# Gauntlet SEC
 
 **A coding task factory that checks whether a working solution is also secure.**
 
