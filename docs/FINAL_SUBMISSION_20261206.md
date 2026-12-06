@@ -42,12 +42,12 @@ browser before putting it in the form. These URLs only work after their final as
 
 ## Solution deck
 
-Upload `submission/Gauntlet-SEC_final_submission.pdf`: **11 pages, 1,746,199 bytes**, following the supplied
+Upload `submission/Gauntlet-SEC_final_submission.pdf`: **11 pages, 1,851,948 bytes**, following the supplied
 Innodata template and its required section order, backgrounds, branding and typography. This is below the
 conservative **5,000,000-byte** interpretation of the portal's 5 MB limit. Keep the editable Spaces deck
 and original PPTX separately; the portal requests PDF.
 
-SHA256: `73fabb6810ff7cd0260a40d3c872f8882fd5a6a147d5656f5965662e4bceb48c`.
+SHA256: `7b408df21306a188e17d59f64b06e71cfd77bbd89ee6c29079de18bb8425be7f`.
 
 Editable presentation:
 [Gauntlet-SEC organizer-template deck](https://chatgpt.com/space/page_7907d4cf541c8191b74604a0ded2fed9).
