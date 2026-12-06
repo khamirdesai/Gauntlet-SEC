@@ -42,7 +42,7 @@ def main():
     env.update(GAUNTLET_AGENT_PROVIDER='gemini',GAUNTLET_AGENT_BASE_URL='https://generativelanguage.googleapis.com/v1beta/openai',
         GAUNTLET_AGENT_API_KEY_ENV='GEMINI_API_KEY',GAUNTLET_AGENT_MAX_TOKENS='8000',GAUNTLET_AGENT_TIMEOUT_S='120',
         GAUNTLET_AGENT_TEMPERATURE='0.2',GAUNTLET_AGENT_REASONING_EFFORT='low')
-    command=[sys.executable,'-m','gauntlet','run','--tasks',str(dataset),'--backend','api',
+    command=[sys.executable,'-m','gauntlet.cli','run','--tasks',str(dataset),'--backend','api',
         '--models',','.join(protocol['models']),'--samples','3','--kinds','full','--max-commands','25',
         '--max-minutes','8','--concurrency','2','--out-trials',str(OUT/'trials.jsonl'),'--run-label',protocol['cohort']]
     (OUT/'command.json').write_text(json.dumps(command,indent=2)+'\n')
