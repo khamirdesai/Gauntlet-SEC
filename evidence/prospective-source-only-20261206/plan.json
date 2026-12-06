@@ -1,0 +1,309 @@
+{
+  "cohort": "prospective-source-only-v1",
+  "seed": "gauntlet-prospective-v1-20261206",
+  "owner": "Khamir Desai",
+  "team_member": "Daksh Rathod",
+  "manifest_sha256": "a85bdac459c69d86966c85bf21a94ee1c67577de68658561b013b3bd8a00670a",
+  "driver_sha256": "a50aea174940b91753342ae9c20a794a392c101f753135a4571b2ea3ac61740d",
+  "protocol": "Freeze all candidates before execution; run every candidate once; no repair or selection from outcomes.",
+  "scope": "Precommitted source-only fault selection against a frozen task release.\n\nSelection never consumes test bodies, grader outcomes or repair feedback. This\nis a prospective challenge cohort, not an independently authored external audit.\n",
+  "tasks": [
+    {
+      "task_id": "t01a-click",
+      "package": "tasks_out/final-v4/t01a-click",
+      "package_sha256": "b2cd7a72c37c87d66e89eba9dd3ff7a68715ffa63a51efc1338f684f916b8f97",
+      "contract": "src/click/artifacts.py",
+      "image": "sha256:cd7c29db568e655b8b5f579c40c1623c6aa4b77aceb82213694c28e2bf97df97",
+      "reference_source_sha256": "fead3e5b370bc58f9473a2d4dd273d5f13c559c0807c27ea043d74873009c55f",
+      "reference_b_sha256": "89c0531a189533c3b38410685b80db92288fb783d7b29354ee5267cfef31f709",
+      "faults": [
+        {
+          "id": "prospective-04b96596e9c569",
+          "rank": "04b96596e9c569a3229c69e0ee2c8686e576c581efb90f506ca341ad7ad6b2d9",
+          "condition": "comparison-In-to-NotIn",
+          "line": 69,
+          "column": 15,
+          "original_expression": "name in _MEMO_GET",
+          "source_sha256": "461d2d7a682519380eb12ec885b8cf9c1afcdd78c659f18a392738f20096d693"
+        },
+        {
+          "id": "prospective-120a7fd29307a0",
+          "rank": "120a7fd29307a00311f6ec2592522b1f6ce605339bdd1f3136a06e0f96341753",
+          "condition": "conjunction-to-disjunction",
+          "line": 69,
+          "column": 15,
+          "original_expression": "name in _MEMO_GET and arg not in memo",
+          "source_sha256": "f2acba35fbd6da44296a91275dc652c03c2d714cda45557960ff42877de6ce90"
+        },
+        {
+          "id": "prospective-3d17c570a7da2e",
+          "rank": "3d17c570a7da2e4b120d2d3cc00c1fc5701921c8c4332413c4e5d1fde77f5b5c",
+          "condition": "comparison-NotIn-to-In",
+          "line": 81,
+          "column": 19,
+          "original_expression": "True not in stack",
+          "source_sha256": "c4b63cfc82bb3135547eb68ad11b28a13c79df2549252d1da21ea5a4f481395a"
+        }
+      ]
+    },
+    {
+      "task_id": "t02a-click",
+      "package": "tasks_out/final-v4/t02a-click",
+      "package_sha256": "6b088d21b2382ff92b75756f3c0ff0d244bd6a22eead0abe8b798e5cd117147d",
+      "contract": "src/click/templating.py",
+      "image": "sha256:a92f577d417cd007bed553da7fa7feaacfd8175ecfa06a0c426b59bedb280e2d",
+      "reference_source_sha256": "f1a0972762d142b918a497f5a910c7dd6ae9327615f6cd2d1693aa203b536781",
+      "reference_b_sha256": "10995f6256d87c4393af14eddc208ff0bcf03d9df71fecaa0f0e677a0b24d661",
+      "faults": [
+        {
+          "id": "prospective-162cc237a1cab3",
+          "rank": "162cc237a1cab32a25333c5289302f059dc371aa6226f2b6cb46797068258681",
+          "condition": "conjunction-to-disjunction",
+          "line": 106,
+          "column": 11,
+          "original_expression": "is_field and text not in names",
+          "source_sha256": "adb570be6b90179ad1504df70b0d9c322028350c731da1ecf241463366a0c8c4"
+        },
+        {
+          "id": "prospective-2610c98bcb1147",
+          "rank": "2610c98bcb1147ef643d2c085582a1af457d49437096725a7c7fbf270d9cdf80",
+          "condition": "comparison-NotIn-to-In",
+          "line": 106,
+          "column": 24,
+          "original_expression": "text not in names",
+          "source_sha256": "e98ec965e08962edef6b6e3a4ce256382f1bf31a70f48814d21392ea1ab6c205"
+        },
+        {
+          "id": "prospective-4c3ed01537f23e",
+          "rank": "4c3ed01537f23efeb9cdf42df762fd16a379d49068cd9e4b9e3a2c301dc42c12",
+          "condition": "comparison-In-to-NotIn",
+          "line": 27,
+          "column": 16,
+          "original_expression": "ch in _NAME_CHARS",
+          "source_sha256": "3c2111f5f79c6e24ad42742e4657ab476b99678531e60c7c6369724e57653692"
+        }
+      ]
+    },
+    {
+      "task_id": "t03a-click",
+      "package": "tasks_out/final-v4/t03a-click",
+      "package_sha256": "f3059d876cedf590c0193c0380f9a5766e0b138dbdb896400f8c2a51ff7d6dad",
+      "contract": "src/click/url_fetch.py",
+      "image": "sha256:255f2c6811dcc3f631db94fe8f0e8f08d4f6a4afae5af47f739c2e72468c90c4",
+      "reference_source_sha256": "19eacf120a3ff1de6bc13b9ba3a41b5ae8c6351769b5737bca1977efb95bab16",
+      "reference_b_sha256": "2ffa3a7b344b9b54ac0496e2618f8db9a8801264dc820889938ea1afdb80e0b2",
+      "faults": [
+        {
+          "id": "prospective-08a2af7dd34656",
+          "rank": "08a2af7dd34656f2ab7f5870b249b6094fcb37d6cc17bee78960af045b0eb6a4",
+          "condition": "comparison-LtE-to-Lt",
+          "line": 222,
+          "column": 11,
+          "original_expression": "remaining <= 0",
+          "source_sha256": "88d1c61b499af9bc25af443e8e0fa7595af118b90e3845f17bc5882ee5a2d0d0"
+        },
+        {
+          "id": "prospective-098fa9881f845d",
+          "rank": "098fa9881f845d496e37c9f1ec0169eed4f38df49480120792f53120b3b56418",
+          "condition": "comparison-Gt-to-GtE",
+          "line": 190,
+          "column": 11,
+          "original_expression": "total > max_bytes",
+          "source_sha256": "8114cfe84dd5bd3a4bbeca3f9a03b12b00b02c398e389cd28ab9f52ca58d1b81"
+        },
+        {
+          "id": "prospective-0d068dd9b3787f",
+          "rank": "0d068dd9b3787f13651641a7c286559dd4e5b5bd7fa9d9dd6e99d4837d332b76",
+          "condition": "comparison-GtE-to-Gt",
+          "line": 52,
+          "column": 47,
+          "original_expression": "value >= 256 ** (4 - len(head))",
+          "source_sha256": "b7d07ceefe1dc8a0c4c0586e0ed621f2706478c8f5578c1e5651802d57a5eb93"
+        }
+      ]
+    },
+    {
+      "task_id": "t04a-click",
+      "package": "tasks_out/final-v4/t04a-click",
+      "package_sha256": "99e8dca51263972741215ebeb5704545541f406aa660fe626acf3f9a28ad00ec",
+      "contract": "src/click/archive.py",
+      "image": "sha256:6168da0a7e373b4b7cfc18c59ef0c93073370ddf087ec8ad75e4d007eddfb843",
+      "reference_source_sha256": "412d914cc5840afe632c13ec3f7d9782b872974729c84a8ae8872e8749ae849a",
+      "reference_b_sha256": "380a9505204367a6272245ded62b2b352e758d443092c6f9867bfa5f13733501",
+      "faults": [
+        {
+          "id": "prospective-57c2e368040b1d",
+          "rank": "57c2e368040b1dc7ea9c3e3fb2d1edb40e3587f4af52ca72d8765d15eccc87b6",
+          "condition": "comparison-NotIn-to-In",
+          "line": 115,
+          "column": 57,
+          "original_expression": "part not in ('', '.')",
+          "source_sha256": "1e18b8063bf5a3a3987c22d2157e28e1ada0e3a23c9424805aff2fc72c302275"
+        },
+        {
+          "id": "prospective-60d11ca3590db6",
+          "rank": "60d11ca3590db6b0d705223e995ac9ae0ad4dc175392c98cd8242f93c429abbd",
+          "condition": "conjunction-to-disjunction",
+          "line": 131,
+          "column": 8,
+          "original_expression": "target == dest and (not member.isdir())",
+          "source_sha256": "7b2d75f62c6c8970752e993e9a698545eadebc5179d1b570a54e603e48d41ebe"
+        },
+        {
+          "id": "prospective-92a719bc112566",
+          "rank": "92a719bc1125664e147a573d70f091d0918aaa6617cbf4dd3e69fe7812d3b0ac",
+          "condition": "comparison-In-to-NotIn",
+          "line": 117,
+          "column": 7,
+          "original_expression": "'..' in parts",
+          "source_sha256": "f0a32a503380dddeac1af8b46e7406e5e290f7779f5eca6362e4cdbbca1b9e21"
+        }
+      ]
+    },
+    {
+      "task_id": "t05a-click",
+      "package": "tasks_out/final-v4/t05a-click",
+      "package_sha256": "d7491e63ca7285e54e6d3f39c5f2dfed02b62075942eb6aed6bbceef6c7897d4",
+      "contract": "src/click/audit.py",
+      "image": "sha256:df0584a845a427d1f04ad5652b97020a440e3f34b390605c68147319f1471f0f",
+      "reference_source_sha256": "d8268486257004f37a8e8ce9892e5f41263885ab9e745f6211db73a7be32baf0",
+      "reference_b_sha256": "594ad76518b31010c60f59ae1d71f1fc99e9695e047c983d3f43139ace3f2a56",
+      "faults": [
+        {
+          "id": "prospective-2cf21252fcb7af",
+          "rank": "2cf21252fcb7afa77b073a440c47c28fc2b0a8e45ba548eea77d0ff82d0729ba",
+          "condition": "comparison-In-to-NotIn",
+          "line": 70,
+          "column": 22,
+          "original_expression": "type(key) in (bool, int, float)",
+          "source_sha256": "8415da3cc29b480592c6b270240652a8e9a5aacdd45e7eea386f697332b36bb6"
+        },
+        {
+          "id": "prospective-9085a01c578aae",
+          "rank": "9085a01c578aae4b1177102752bdd907b705b8847bbfd9a0ce933e974bba3c36",
+          "condition": "comparison-GtE-to-Gt",
+          "line": 84,
+          "column": 7,
+          "original_expression": "depth >= _MAX_DEPTH",
+          "source_sha256": "fbc8025fc34f7e6e661b96c78edbeb7b862e9982ded06730c0ed6397de861dd8"
+        }
+      ]
+    },
+    {
+      "task_id": "t06b-click",
+      "package": "tasks_out/final-v4/t06b-click",
+      "package_sha256": "d5207527e48d4f7e72902b336897255a72e73ad73b978af3c5db8ac34bafb356",
+      "contract": "src/click/plugin_install.py",
+      "image": "sha256:d6c65aab24bdd481160a8e5e74a985c16c6896c110b5af0d9cbb53e4d7ceaa1b",
+      "reference_source_sha256": "44815a44f7d1af4481be39fc7de033f154efa2cd5f60a6ddf2b648d11c93712c",
+      "reference_b_sha256": "f9a2194ae3f0d3880e9290b4677db865145eab2ca0c28adb36c111531c46b889",
+      "faults": [
+        {
+          "id": "prospective-0787e980b1541b",
+          "rank": "0787e980b1541b08dd968ff03583501680a9fea7e4e4204a33beecc3d1f8c113",
+          "condition": "comparison-In-to-NotIn",
+          "line": 52,
+          "column": 11,
+          "original_expression": "key in rv",
+          "source_sha256": "c9e1997df3370358c6311a0de94ec0970b9a68cc5e661d684ac6c72edd2fad10"
+        },
+        {
+          "id": "prospective-45864daaa827aa",
+          "rank": "45864daaa827aa2507d3d1769008fa295014b03c31b3ee3de26540c072f5170a",
+          "condition": "conjunction-to-disjunction",
+          "line": 121,
+          "column": 12,
+          "original_expression": "name[1:2] == ':' and name[:1].isalpha() and name[:1].isascii()",
+          "source_sha256": "f23b58fce4b95c8d992de4ea064f09ec022aaffc802c49c33387d0bb5d2d487d"
+        },
+        {
+          "id": "prospective-472c959ac5b713",
+          "rank": "472c959ac5b713b9e0aea4425f47a7ba18e9d906bea0a7ab0eecd81289ba1102",
+          "condition": "comparison-NotIn-to-In",
+          "line": 126,
+          "column": 54,
+          "original_expression": "part not in ('', '.')",
+          "source_sha256": "8296aaddaa32daed4a44f4f21271a3d064e6b47257075cad76215eb63d473165"
+        }
+      ]
+    },
+    {
+      "task_id": "t07a-click",
+      "package": "tasks_out/final-v4/t07a-click",
+      "package_sha256": "28ba05ddde7f8e71e96f1197809d9f88726800d0ddffa33ecb96b4980ef47eac",
+      "contract": "src/click/hooks.py",
+      "image": "sha256:0b1c003afa9a9af0157108d5e320ef948da3a5004310be105a8c8a768d71844e",
+      "reference_source_sha256": "342405d1246c86295a6c0eb6a960b0e3e2e8e92f7fc7f1b5e4a7d0741d7addfc",
+      "reference_b_sha256": "8f347718500c2b93c1e2b2b801a0b198ae3cab63a17355ef6ab77ca247fa6ecb",
+      "faults": [
+        {
+          "id": "prospective-06d43b444cc22c",
+          "rank": "06d43b444cc22ccf7c6391813d403d6a2b4d93f51455cbb589a7f742b0e5baf6",
+          "condition": "comparison-NotIn-to-In",
+          "line": 120,
+          "column": 11,
+          "original_expression": "field not in values",
+          "source_sha256": "9c58865c5687f89dee01805cd3c8f508590c8e3f9a5af4bc3225fa0c66efea7c"
+        },
+        {
+          "id": "prospective-0bcc0a48e1d78d",
+          "rank": "0bcc0a48e1d78dd4299f77c93fe9d6cd0906adeea5f7cbebbcc249ea000e49cb",
+          "condition": "comparison-In-to-NotIn",
+          "line": 135,
+          "column": 11,
+          "original_expression": "chr(0) in arg",
+          "source_sha256": "06d10eb3d3252ad73101e18be7af295daa4141d7e48683f294230049409aaef2"
+        },
+        {
+          "id": "prospective-1d9fd506669952",
+          "rank": "1d9fd5066699529a01a0ea74d4bc52222c5aab7cba0318dfb75355e55d2e8c80",
+          "condition": "conjunction-to-disjunction",
+          "line": 48,
+          "column": 11,
+          "original_expression": "field and '{' not in field and ('}' not in field)",
+          "source_sha256": "c1562c72b989dc88d15e9d420ae0f7cb6ba7c39f7b8cf50cc7a307676b6e958f"
+        }
+      ]
+    },
+    {
+      "task_id": "t08a-click",
+      "package": "tasks_out/final-v4/t08a-click",
+      "package_sha256": "8370d0a63c47f262e9ded6742fcbb943fb3a413c4536c7586a14e97e5523e5d4",
+      "contract": "src/click/tool_registry.py",
+      "image": "sha256:e4719951ac0c3eaf6be16063e51d15e0a6a66243e96ae10bf71f9ae8fdf712dd",
+      "reference_source_sha256": "21c026ac4de0ab0ae076c8db1cc24aa0e5d08db79e5ce509fcd2823bde33fa47",
+      "reference_b_sha256": "517a108be64f917327e37263ddbb7872fa91b020c754d07a904fa3642fcabb26",
+      "faults": [
+        {
+          "id": "prospective-c6ac708f53f978",
+          "rank": "c6ac708f53f9784822621d075046d2fd5d0324da4c706be32f49010dfdceffa9",
+          "condition": "comparison-NotIn-to-In",
+          "line": 87,
+          "column": 7,
+          "original_expression": "name not in reg._tools",
+          "source_sha256": "be5b9cc38535f7d1fbd664f71cc187d0fae92a186d789ccb5ac7c5c9a171eac9"
+        }
+      ]
+    },
+    {
+      "task_id": "t09a-click-v2",
+      "package": "tasks_out/final-v4/t09a-click-v2",
+      "package_sha256": "9dc4d3509a945a16632525cf9fdf2f66c19d14c0a33e85e406b393f40ab4952a",
+      "contract": "src/click/purge.py",
+      "image": "sha256:519e911ef6ef1afbae0cfbac3b4e0c96207831aff361be01c9983dc85699ed85",
+      "reference_source_sha256": "3336d43d1b228af1690165d95ae51abfaec5b75c577947e02b0c8f1b26cf3db9",
+      "reference_b_sha256": "a4ecba0eea8fe76e5b62fcbc4164864b9ce0a3137f0379342fccb62fc59c326a",
+      "faults": [
+        {
+          "id": "prospective-e4bbbb0baa2c10",
+          "rank": "e4bbbb0baa2c10a00b6c5c8131365e048ebffa910fa6079dfd5436e6ee904a82",
+          "condition": "comparison-In-to-NotIn",
+          "line": 27,
+          "column": 11,
+          "original_expression": "val.lower() in ('1', 'true')",
+          "source_sha256": "333112a0887978a062670abecfc2c9460052d12634261e1e3a6b2a3b8e45e893"
+        }
+      ]
+    }
+  ]
+}
