@@ -54,7 +54,7 @@ To reproduce the recorded seven-plan generation/repair/funnel operation, use a n
 ```
 
 The [successful dated receipt](../evidence/final-factory-operation-pinned-20261206/summary.json) and
-[operation log](../work/final-factory-operation-pinned-20261206.log) distinguish cached reproduction from
+[operation log](../evidence/final-factory-operation-pinned-20261206/operation.log) distinguish cached reproduction from
 fresh task generation, current-validator execution and model benchmarking.
 
 Start with `make install`, then **`make verify-release`** for a read-only audit requiring no API
