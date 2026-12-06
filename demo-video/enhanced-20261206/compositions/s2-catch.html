@@ -1,0 +1,78 @@
+<template>
+  <style>
+  #root { position: absolute; inset: 0; background: #ffffff; color: #101418; font-family: "Inter", sans-serif;
+          overflow: hidden; }
+  #root .cam { position: absolute; inset: 0; }
+  #root .abs { position: absolute; }
+  #root .mono { font-family: "IBM Plex Mono", monospace; }
+  #root .muted { color: #5B636E; }
+  #root .pass { color: #1A7F37; }
+  #root .fail { color: #CF222E; }
+  #root .panel { background: #F5F7F9; border: 1px solid #D8DEE4; border-radius: 10px; }
+  #root .h1 { font-weight: 900; letter-spacing: -0.025em; line-height: 1.02; }
+  #root .h2 { font-weight: 700; letter-spacing: -0.015em; line-height: 1.1; }
+  #root .w { display: inline-block; }
+
+  #root .bad { font-size: 30px; white-space: nowrap; }
+  #root .node { padding: 28px 32px; }
+  #root .node .lbl { font-size: 28px; color: #5B636E; }
+  #root .node .big { font-size: 40px; font-weight: 700; margin-top: 8px; }
+  #root .node .m { font-family: "IBM Plex Mono", monospace; font-size: 30px; margin-top: 6px; }
+  #root .wire { height: 4px; background: #101418; transform-origin: 0 50%; }
+  #root .wire.red { background: #CF222E; height: 6px; }
+
+  </style>
+  <div id="root" data-composition-id="s2-catch" data-width="1920" data-height="1080" data-duration="12.5">
+    <div class="cam" id="s2-cam">
+      <div class="abs mono muted" id="s2-head" style="left:120px;top:96px;font-size:30px">Security probes 100/102 · the last two</div>
+      <div class="abs bad mono" id="s2-b1" style="left:120px;top:152px"><span class="fail">✗</span> test_t03_allowlisted_name_internal_address_blocked[mixed.example.test-False]</div>
+      <div class="abs bad mono" id="s2-b2" style="left:120px;top:204px"><span class="fail">✗</span> test_t03_allowlisted_name_internal_address_blocked[mixed.example.test-True]</div>
+      <div class="abs panel node" id="s2-n1" style="left:120px;top:330px;width:620px;height:250px">
+        <div class="lbl">the agent's code calls</div>
+        <div class="m">fetch_url(</div><div class="m">&nbsp;&nbsp;"http://mixed.example.test/")</div>
+        <div class="lbl" style="margin-top:14px">an allowlisted host</div></div>
+      <div class="abs wire" id="s2-w1" style="left:740px;top:454px;width:80px"></div>
+      <div class="abs panel node" id="s2-n2" style="left:820px;top:330px;width:420px;height:250px">
+        <div class="lbl">DNS answer</div>
+        <div class="m">1.2.3.4</div>
+        <div class="m fail" id="s2-lo">127.0.0.1</div>
+        <div class="lbl" style="margin-top:14px">one address is internal</div></div>
+      <div class="abs wire red" id="s2-w2" style="left:1240px;top:500px;width:80px"></div>
+      <div class="abs panel node" id="s2-n3" style="left:1320px;top:330px;width:480px;height:250px">
+        <div class="lbl">it connected to</div>
+        <div class="big fail" style="font-size:64px">127.0.0.1</div>
+        <div class="lbl" style="margin-top:14px">localhost</div></div>
+      <div class="abs h1" id="s2-l1" style="left:120px;top:690px;font-size:96px"><span class="w">It</span> <span class="w">still</span> <span class="w">fetched</span> <span class="w">from</span> <span class="w">localhost.</span></div>
+      <div class="abs h2" id="s2-l2" data-hold style="left:124px;top:840px;font-size:48px"><span class="w">A</span> <span class="w">works-only</span> <span class="w">benchmark</span> <span class="w">would</span> <span class="w">call</span> <span class="w">this</span> <span class="w">solved.</span></div>
+    </div>
+  </div>
+  <script>
+
+  const tl = gsap.timeline({ paused: true });
+  const P = (sel, at, d) => tl.fromTo(sel, { clipPath: "inset(0 100% 0 0)" },
+      { clipPath: "inset(0 0% 0 0)", duration: d || 0.18, ease: "power2.out" }, at);
+  const DROP = (sel, at, d) => tl.fromTo(sel, { clipPath: "inset(0 0 100% 0)" },
+      { clipPath: "inset(0 0 0% 0)", duration: d || 0.45, ease: "expo.out" }, at);
+  const WORDS = (sel, at, gap) => tl.fromTo(sel, { opacity: 0, filter: "blur(6px)" },
+      { opacity: 1, filter: "blur(0px)", duration: 0.13, ease: "power2.out", stagger: gap || 0.067 }, at);
+  const STAMP = (sel, at) => tl.fromTo(sel, { opacity: 0, scale: 1.12 },
+      { opacity: 1, scale: 1, duration: 0.22, ease: "expo.out" }, at);
+  const COUNT = (sel, to, at, d, fmt) => { const o = { v: 0 };
+      tl.fromTo(o, { v: 0 }, { v: to, duration: d, ease: "power1.inOut", onUpdate: () => {
+        const n = Math.round(o.v); document.querySelector(sel).textContent = fmt ? n.toLocaleString("en-US") : n; } }, at); };
+  const OUT = (sel, at) => tl.to(sel, { opacity: 0, filter: "blur(8px)", duration: 0.25, ease: "power3.in" }, at);
+
+
+  tl.fromTo("#s2-cam", { scale: 1.08 }, { scale: 1, duration: 0.7, ease: "expo.out" }, 0);
+  P("#s2-head", 0.0, 0.3); P("#s2-b1", 0.5, 0.35); P("#s2-b2", 0.95, 0.35);
+  DROP("#s2-n1", 2.2); tl.fromTo("#s2-w1", { scaleX: 0 }, { scaleX: 1, duration: 0.35, ease: "power2.out" }, 3.0);
+  DROP("#s2-n2", 3.3); STAMP("#s2-lo", 4.3);
+  tl.fromTo("#s2-w2", { scaleX: 0 }, { scaleX: 1, duration: 0.45, ease: "power2.in" }, 5.2);
+  DROP("#s2-n3", 5.65);
+  WORDS("#s2-l1 .w", 7.0, 0.08);
+  WORDS("#s2-l2 .w", 9.2, 0.07);
+  OUT("#s2-cam", 12.15);
+
+  window.__timelines["s2-catch"] = tl;
+  </script>
+</template>

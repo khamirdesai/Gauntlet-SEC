@@ -66,3 +66,7 @@ W=Working Implementation; V=Accuracy & Validation; M=Meaningful Variation; E=Ori
 | [bananadonn/InnnodataHack2026](https://github.com/bananadonn/InnnodataHack2026/tree/37f25d1a0015c71b29df80aacb397932f8a15415) | 1 | 10 | 10 | 9 | 9 | 7 | **45** |
 
 Source lineage: [prior detailed comparison](HACKATHON_COMPARISON_20261206.md), [all weighted values and pins](FINAL_PUBLIC_SCORES_20261206.csv), [fresh HEAD receipts](../evidence/final-score-team-update-20261206/heads.json). Peer code was not run here. Nominally, Gauntlet ties the highest retained Coding Track 1 estimate (94); SightLine has the highest retained overall estimate (95). Changed or unassessed repositories can be stronger; the point differences do not establish an actual rank.
+
+## Later technical extension
+
+The [enhanced release](ENHANCED_RELEASE_20261206.md) adds a tenth task, two clarified contracts, a prospective fault challenge and a twelve-attempt common-harness pilot. The readiness estimate above remains pinned to its assessed snapshot; no peer was re-run and no new official or global rank is inferred from this extension.

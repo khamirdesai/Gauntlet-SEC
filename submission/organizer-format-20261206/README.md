@@ -4,7 +4,7 @@ Submission owner / team leader: **Khamir Desai**. Team: **Gauntlet-SEC**. Team m
 
 The canonical portal file is [Gauntlet-SEC_final_submission.pdf](../Gauntlet-SEC_final_submission.pdf): exactly 11 slides in the supplied Innodata template, 960 × 540 CSS pixels (10 × 5.625 inches). The editable deck is [saved in Spaces](https://chatgpt.com/space/page_7907d4cf541c8191b74604a0ded2fed9); export PowerPoint from that deck.
 
-The exported PDF is 1,698,589 bytes, below the conservative 5,000,000-byte upload limit. SHA256: `0074c3e135df64ac19004ef7b038612f85c55d8377ee73fc55a55a1fcd51065a`. The public-site copy is `docs/site/deck.pdf`, with identical bytes. PDF rendering and final visual review are recorded separately; this handoff does not create new model results.
+The exported PDF is 1,699,198 bytes, below the conservative 5,000,000-byte upload limit. SHA256: `b150b34c40e6e8ebfc1cfcf220dc6415045fcc1be2f47339d360a1f44c1f8b7f`. The public-site copy is `docs/site/deck.pdf`, with identical bytes. PDF rendering and final visual review are recorded separately; this handoff does not create new model results.
 
 The source template was imported from `Innodata | IDEA SUBMISSION-2.pptx` (source file ID `file_000000005a0c8208a5de757c4898c83b`). Original cover/closing artwork, all eleven background-image elements, canvas dimensions and the required section order are preserved. `template-fidelity.json` records exact native background equality. Generic template examples were replaced with Track 1 content.
 
@@ -14,4 +14,4 @@ The slide bodies contain four native tables, one native chart and editable flow/
 
 The prior 23-slide evidence deck is preserved separately as `../Gauntlet-SEC_extended_evidence.pdf` and at its [original Spaces Page](https://chatgpt.com/space/page_524e29986a448191aa4cd5ec1bf433dc). It provides Wilson intervals, full cohort details, primary research context and the bounded competitor review. It is supplemental, not the portal-format deck.
 
-Model observations retain their historical 2,410-regression task versions. The exact-upstream final-v4 packages, 18 Harbor controls, 2,434 × 3 baseline and targeted 64/77 clause witness calibration are explicitly separate evidence. Thirteen clauses remain unverified. No first-place, state-of-the-art, peer speed or external endorsement claim is made.
+Historical model observations retain their 2,410-regression task versions. The new common-harness pilot uses two unchanged v4 tasks with 2,434 regressions, three attempts per model/task, all twelve outcomes usable. The current ten-task, nine-family selection has twenty exact-package controls composed from two local cohorts; the new T05b and clarified T03/T07 packages have no model results yet. Core strict witness coverage is65/77, with twelve unwitnessed clauses. No first-place, SOTA or endorsement claim is made. See `docs/ENHANCED_RELEASE_20261206.md`.

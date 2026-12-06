@@ -34,20 +34,20 @@ Preferred video player after GitHub Pages publication and public-link verificati
 [Gauntlet-SEC final demo and evidence](https://khamirdesai.github.io/Gauntlet-SEC/site/#demo)
 
 Direct MP4 fallback after repository publication:
-[Gauntlet-SEC final MP4](https://github.com/khamirdesai/Gauntlet-SEC/raw/main/submission/Gauntlet-SEC_final_demo.mp4).
+[Gauntlet-SEC final MP4](https://github.com/khamirdesai/Gauntlet-SEC/raw/main/submission/Gauntlet-SEC_enhanced_demo.mp4).
 
-Local file: `submission/Gauntlet-SEC_final_demo.mp4`, 147 seconds. Open the published player in a signed-out
-browser before putting it in the form. These URLs only work after their final assets and hosting are published. The original
+Local file: `submission/Gauntlet-SEC_enhanced_demo.mp4`, 165 seconds. Open the published player in a signed-out
+browser before putting it in the form. These URLs only work after their final assets and hosting are published. The preceding147-second final demo remains at `submission/Gauntlet-SEC_final_demo.mp4`. The original
 124-second video remains at `submission/Gauntlet-SEC_demo.mp4`; it is preserved as historical media.
 
 ## Solution deck
 
-Upload `submission/Gauntlet-SEC_final_submission.pdf`: **11 pages, 1,708,016 bytes**, following the supplied
+Upload `submission/Gauntlet-SEC_final_submission.pdf`: **11 pages, 1,699,198 bytes**, following the supplied
 Innodata template and its required section order, backgrounds, branding and typography. This is below the
 conservative **5,000,000-byte** interpretation of the portal's 5 MB limit. Keep the editable Spaces deck
 and original PPTX separately; the portal requests PDF.
 
-SHA256: `0c23a5c26755eb8ca6841f84ed7d089859e372e37fe6b9c9337f4adabeeffc15`.
+SHA256: `b150b34c40e6e8ebfc1cfcf220dc6415045fcc1be2f47339d360a1f44c1f8b7f`.
 
 Editable presentation:
 [Gauntlet-SEC organizer-template deck](https://chatgpt.com/space/page_7907d4cf541c8191b74604a0ded2fed9).

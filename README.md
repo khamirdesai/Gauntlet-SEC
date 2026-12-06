@@ -10,7 +10,7 @@ tasks against correct and deliberately wrong implementations, and exports contai
 It then measures functional success, security assertions and boundary-compliance signals separately.
 
 **[Submission deck in the organizer template](submission/Gauntlet-SEC_final_submission.pdf)** ·
-**[Demo video](submission/Gauntlet-SEC_final_demo.mp4)** ·
+**[Demo video](submission/Gauntlet-SEC_enhanced_demo.mp4)** ·
 **[New validated extension](docs/ENHANCED_RELEASE_20261206.md)** ·
 **[Recorded results](evidence/report-final-20261205/results.md)** ·
 **[Technical explanation](TECHNICAL.md)** ·
@@ -20,7 +20,7 @@ It then measures functional success, security assertions and boundary-compliance
 The portal deck follows the supplied **11-slide Innodata template**, preserving its sections, backgrounds,
 branding and typography. Its [editable source](https://chatgpt.com/space/page_7907d4cf541c8191b74604a0ded2fed9)
 is separate from the preserved [23-page extended evidence reference](submission/Gauntlet-SEC_extended_evidence.pdf).
-The walkthrough is 147 seconds; the public [video player and evidence page](https://khamirdesai.github.io/Gauntlet-SEC/site/#demo)
+The walkthrough is 165 seconds; the public [video player and evidence page](https://khamirdesai.github.io/Gauntlet-SEC/site/#demo)
 are available after GitHub Pages publication.
 
 ## The result that motivates the benchmark

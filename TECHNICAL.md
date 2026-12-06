@@ -192,3 +192,12 @@ harnesses, task revisions and partial coverage prevent an overall model-quality 
 See [strengthening results](docs/STRENGTHENING_RESULTS.md) for126 fresh Docker grader observations, nine deterministic source packaging replays, and77 requirement-to-test links. These separate controls are not combined with model trial denominators. The source packaging replay omits generation and repair decisions; requirement witnesses reuse historical wrong implementations and are not held out. CI targets the selected revisioned dataset and fails closed on empty matrices and harness exceptions.
 
 An optional `separate-source-v4` Harbor lane now has 18 passing nop/oracle calibration observations in fresh verifier environments. Only a fixed-baseline source diff transfers, with helper modules allowed under src/click. This does not isolate arbitrary candidate Python from the pytest interpreter; it does not retroactively change historical model scores. Agent telemetry is unavailable in this lane. Two cache-only seven-plan Claude generation/repair/funnel replays also match exact historical source bytes; these reuse recorded validation outcomes, not fresh validation. See docs/STRENGTHENING_RESULTS.md.
+
+## Enhanced selection v7 (6 December 2026)
+
+The [extension report](docs/ENHANCED_RELEASE_20261206.md) documents the current ten-task, nine-family
+selection, source-bound T05b admission, two contract clarifications, prospective source-only faults, targeted
+65/77 core clause witnesses and twelve repeated Gemini attempts. `make verify-extension` audits the new
+selection without Docker/API calls; `make verify-release` preserves the prior nine-task audit. New model
+results use unchanged v4 core task copies, not the new T05b or revised T03/T07 packages. Fresh generator
+attempts admitted no tasks; the deterministic adaptation lane and its eight-gate admission are separate.

@@ -120,3 +120,15 @@ Final release, 6 December 2026: [exact current release and evidence scopes](FINA
   distinction clarified. Harbor nop/oracle checks pass without changing tests, reference code or environment.
   See [the revision and evidence](T09_REVISION.md). Model results on the original prompt are not revision-2 results.
 
+
+## Enhanced selection v7 scope
+
+The later [extension](ENHANCED_RELEASE_20261206.md) selects ten tasks across the same nine families, adds
+one deterministic fingerprinting-log variant and clarifies T03/T07 contracts. Twenty controls from two local
+execution cohorts are composed by exact package identity. No model has evaluated the new variant or clarified
+packages. Core clause witnesses are 65/77; twelve remain unwitnessed. A prospective 22-edit source-only
+challenge retains five survivors and is not independently authored external validation. The new common-harness
+pilot has twelve attempts but only two task clusters; its repeated samples do not remove small-task uncertainty.
+The T07 empty-brace reference disagreement exposed an underspecified historical edge, not an established old
+security vulnerability. Raw failed controls and rejected live drafts are retained. Stable truncated secret hashes
+permit correlation and guessing; they are an evaluation contract, not a guarantee of anonymous logging.
