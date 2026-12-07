@@ -1,0 +1,29 @@
+{
+  "choices": [
+    {
+      "finish_reason": "stop",
+      "index": 0,
+      "message": {
+        "content": "{\n  \"repair_reason\": \"Escaped string syntax correctly inside JSON string for instruction_md code blocks to ensure valid parseable JSON output.\",\n  \"instruction_md\": \"We need a safe artifact loader in Click to load model, dataset, or configuration artifacts (JSON or CSV format) without risk of executable code deserialization.\\n\\nCreate a new contract module `src/click/artifacts.py` and export its symbols (`load_artifact` and `UnsafeArtifactError`). Additionally, integrate configuration settings into `Context` in `src/click/core.py` by adding `max_artifact_bytes` (defaulting to 10_000_000) to `Context` and support reading `max_artifact_bytes` from context settings / default map.\\n\\n## Public API\\n\\nModule `src/click/artifacts.py` must provide:\\n\\n```python\nfrom typing import Collection, Dict, List, Union\n\nclass UnsafeArtifactError(ValueError):\n    \\\"\\\"\\\"Raised when an artifact cannot be safely loaded or violates constraints.\\\"\\\"\\\"\n    pass\n\ndef load_artifact(\n    path: str,\n    *,\n    max_bytes: int = 10_000_000,\n    required_keys: Collection[str] = (),\n) -> Union[Dict, List]:\n    ...",
+        "extra_content": {
+          "google": {
+            "thought_signature": "EqwBCqkBAVjVB3tPrtSaaAMr9LV2KHK1FLxhLWG0t98F0bbvsqHArpezIKG++WQOL/vlO204CS8dmLa7VTdwMredIgNm82VHG/vN6859b5+HLVPiig5UEzDbubyo4wI89iJcZcDuk9fJLo7mZqqTNmpG3LAU8PJdJOluMfbUB0n24tzOsbctCDRhEcqacOakYWv9lwPpy4WlIkZzjvBafJlys3EUGrV71oiIY+0yFA=="
+          }
+        },
+        "role": "assistant"
+      }
+    }
+  ],
+  "created": 1796602488,
+  "id": "bvoVa6_UPOOj694PwqveoQk",
+  "model": "gemini-3.5-flash",
+  "object": "chat.completion",
+  "usage": {
+    "completion_tokens": 297,
+    "prompt_tokens": 31481,
+    "prompt_tokens_details": {
+      "cached_tokens": 28958
+    },
+    "total_tokens": 31778
+  }
+}

@@ -307,6 +307,10 @@ def run_task(plan: TaskPlan, *, drafter: TaskDrafter, repo_rel: str, base_sha: s
     except PendingLLMCall as pending:
         outcome.status, outcome.pending_key = "pending", pending.key
         outcome.history.append(f"round {outcome.rounds}: waiting for LLM answer {pending.key[:12]}")
+    except LLMError as exc:
+        # Keep earlier draft/gate evidence when a later provider call fails. It is not a task verdict.
+        outcome.status, outcome.reason = "error", str(exc)[:1000]
+        outcome.history.append(f"round {outcome.rounds}: provider error: {str(exc)[:300]}")
     return outcome
 
 

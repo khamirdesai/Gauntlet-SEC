@@ -157,3 +157,13 @@ def test_v2_json_transport_preserves_literal_newlines_and_invalid_regex_escape()
         parse_json_object('{"source":"unfinished', allow_string_repair=True)
     with pytest.raises(ValueError):
         parse_json_object('{"source":"ok"} extra prose', allow_string_repair=True)
+
+
+def test_failed_edit_reports_real_source_without_automatically_guessing_replacement(repo):
+    source = 'def existing(value: int = 1):\n    return value\n'
+    (repo / 'pkg/existing.py').write_text(source)
+    with pytest.raises(PatchError) as failure:
+        complete_files_patch(repo, {}, {'pkg/existing.py': [{'old': 'def existing(value=1):', 'new': 'def new():'}]})
+    assert 'Actual source context' in str(failure.value)
+    assert '1: def existing(value: int = 1):' in str(failure.value)
+    assert (repo / 'pkg/existing.py').read_text() == source

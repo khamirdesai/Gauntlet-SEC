@@ -44,6 +44,7 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--label", default="generator-v2-live-20261207")
     parser.add_argument("--key-env", default="GEMINI_API_KEY")
+    parser.add_argument("--parent-cache", type=Path, help="Explicit continuation: reuse only a named prior response cache")
     args = parser.parse_args()
     if not args.label.replace("-", "").isalnum() or not args.key_env.startswith("GEMINI_API_KEY"):
         parser.error("Use a simple new run label and an existing Gemini credential variable")
@@ -65,6 +66,14 @@ def main():
         second_drafter_model="gemini-3.1-flash-lite", llm_max_tokens=16000,
         llm_reasoning_effort="low", llm_send_seed=False, llm_timeout_s=120, llm_max_attempts=2,
         prompt_context_chars=60000, repair_rounds=3, reference_reruns=5)
+    parent_hashes = {}
+    if args.parent_cache:
+        if not args.parent_cache.is_dir():
+            raise ValueError("The declared parent response cache does not exist")
+        settings.cache_dir.mkdir(parents=True)
+        for path in sorted(args.parent_cache.glob("*.json")):
+            parent_hashes[path.name] = hashlib.sha256(path.read_bytes()).hexdigest()
+            shutil.copy2(path, settings.cache_dir / path.name)
     profile = json.loads((ROOT / "evidence/click/profile.json").read_text())
     baseline = json.loads((ROOT / "evidence/full-baseline-20261206/baseline.json").read_text())
     proof = json.loads((ROOT / "evidence/full-baseline-20261206/summary.json").read_text())
@@ -83,13 +92,16 @@ def main():
         "run": args.label, "started_at_utc": now, "code_commit": commit,
         "scope": "Post-submission improvement; not evidence available at the December 6 cutoff",
         "generator_contract_version": 2, "seed": settings.seed, "plans": 2,
-        "authoring_format_revision": "v2.1: exact existing-file edits; lossless JSON string normalization",
+        "authoring_format_revision": "v2.2: exact edits with actual-source diagnostic context",
         "templates": ["T01", "T05"], "selection": "Original extension seed/selection retained, not chosen by outcomes",
         "model_a": settings.drafter_model, "model_b": settings.second_drafter_model,
         "credential_variable": args.key_env, "max_uncached_requests": 24, "request_timeout_s": 120,
         "provider_attempts_per_request": 2, "max_generation_seconds": 2700, "repair_rounds": 3,
         "reference_reruns": 5, "coverage_min": settings.coverage_min,
-        "cache_scope": "New empty response and validation caches; no historical model outputs copied",
+        "cache_scope": ("Explicit continuation of named parent responses; fresh empty validation cache" if args.parent_cache
+                        else "New empty response and validation caches; no historical model outputs copied"),
+        "parent_response_cache": str(args.parent_cache) if args.parent_cache else None,
+        "parent_response_hashes": parent_hashes,
         "baseline_commit": profile["sha"], "baseline_proof": "evidence/full-baseline-20261206/summary.json",
         "baseline_image_id": profile["env_image"], "regressions": 2434,
         "claim_rule": "Accept only every existing gate; package controls are separate from coding-model benchmarks"}

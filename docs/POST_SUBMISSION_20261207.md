@@ -80,3 +80,21 @@ Its authoring format revision is explicitly **v2.1**:
 
 The follow-up uses a separate `generator-v2-edit-live-20261207` cohort and source commit. It is not a replay
 or a replacement for the rejected first attempt. New success must be established by execution.
+
+## Source-context continuation (v2.2)
+
+The v2.1 primary-credential attempt retained one statically rejected plan and one provider-quota error.
+The second configured credential completed two statically rejected plans. Their separate output directories
+are `evidence/generator-v2-edit-live-20261207/` and `evidence/generator-v2-edit-key2-live-20261207/`.
+Neither accepted a task. A provider error is not a model benchmark result.
+
+The recurring exact-edit error was reconstructed context that did not match the actual Click source. V2.2
+returns a short, numbered excerpt of the closest actual source as diagnostic feedback. It still refuses the
+edit and does not automatically choose or apply an approximate replacement. A new regression test verifies
+that failed edits leave the source unchanged. A separate test verifies that later provider failures preserve
+earlier rejection history rather than replacing the whole task history.
+
+One explicitly labeled continuation may reuse the second-credential response cache and regenerate only
+requests whose repair feedback changed. Its protocol records every parent response hash, the reused/new-call
+counts and a fresh empty validation cache. It is a continuation of the same two selected plans, not an
+independent fresh-generation sample. Admission gates and package controls remain unchanged.

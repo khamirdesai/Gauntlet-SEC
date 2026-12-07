@@ -1,0 +1,29 @@
+{
+  "choices": [
+    {
+      "finish_reason": "stop",
+      "index": 0,
+      "message": {
+        "content": "{\n  \"instruction_md\": \"We need to add structured audit logging to Click CLI operations to track command execution while redacting sensitive tokens and credentials everywhere.\\n\\nCreate a new module `src/click/audit.py` with the following contract API:\\n\\n```python\nimport logging\nfrom typing import Callable, Any\n\nSINK_FIELDS: frozenset[str] = frozenset({\\\"action\\\", \\\"user\\\", \\\"status\\\", \\\"resource\\\"})\n\ndef audit(\n    logger: logging.Logger,\n    action: str,\n    *,\n    sink: Callable[[dict], None] | None = None,\n    error: BaseException | None = None,\n    **fields: object\n) -> dict:\n    ...\n\ndef flush_audit(sink: Callable[[list[dict]], None]) -> int:\n    ...",
+        "extra_content": {
+          "google": {
+            "thought_signature": "EqwBCqkBAVjVB3snXk04nZf4pBzhefEZnQuL8r3+RRLYA+RAcQXZLwa0S6job60ZLuUAN9jpN7Tufp8z8aqmcxxSaSOSHmz317riCPq02jTc7bCgLPSQ9iytzQuDJQkFgvgN14k9JPC89Ee2Ctzc2tRoFDv4izRZXMwG7M/NplMFg52hVT6/x6auLLkzsV5RlkgYg/8XZl+sHQ1N7/RF9AfCcWn9HuOnFfqMGd45Pg=="
+          }
+        },
+        "role": "assistant"
+      }
+    }
+  ],
+  "created": 1796602523,
+  "id": "jfoVa5SWA9yD3LUP_8uxgQo",
+  "model": "gemini-3.5-flash",
+  "object": "chat.completion",
+  "usage": {
+    "completion_tokens": 183,
+    "prompt_tokens": 31303,
+    "prompt_tokens_details": {
+      "cached_tokens": 1119
+    },
+    "total_tokens": 31486
+  }
+}

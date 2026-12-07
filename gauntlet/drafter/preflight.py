@@ -2,6 +2,7 @@
 from __future__ import annotations
 
 import ast
+import difflib
 import tempfile
 from pathlib import Path, PurePosixPath
 
@@ -43,7 +44,17 @@ def complete_files_patch(base: Path, files: object, edits: object = None) -> str
                     raise PatchError(f"reference_edits needs exact nonempty old and string new values: {rel}")
                 matches = text.count(operation["old"])
                 if matches != 1:
-                    raise PatchError(f"reference_edits old text must match exactly once in {rel}, found {matches}")
+                    lines = text.splitlines()
+                    anchor = next((s for s in operation["old"].splitlines() if len(s.strip()) >= 12), "")
+                    candidates = difflib.get_close_matches(anchor, lines, n=1, cutoff=0.45) if anchor else []
+                    nearby = ""
+                    if candidates:
+                        at = lines.index(candidates[0])
+                        nearby = "\nActual source context (diagnostic only; no edit was applied):\n" + "\n".join(
+                            f"{i + 1}: {lines[i]}" for i in range(max(0, at - 4), min(len(lines), at + 9)))[:1800]
+                    raise PatchError(f"reference_edits old text must match exactly once in {rel}, found {matches}. "
+                                     "Use a shorter unique exact old block copied from the actual source, not a "
+                                     "reconstructed signature or approximately adjacent lines." + nearby)
                 text = text.replace(operation["old"], operation["new"], 1)
             files[rel] = text
     with tempfile.TemporaryDirectory(prefix="gauntlet-full-files-") as tmp:

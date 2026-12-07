@@ -1,0 +1,26 @@
+{
+  "choices": [
+    {
+      "finish_reason": "stop",
+      "index": 0,
+      "message": {
+        "content": "{\n  \"instruction_md\": \"We need a safe artifact loader in Click to safely parse dataset or model configuration files (JSON or CSV format) without allowing arbitrary code execution vulnerabilities from untrusted file formats.\\n\\nCreate a new module `src/click/artifacts.py` containing the contract module interface and exception, and integrate configuration settings into `src/click/core.py` (via `Context.default_map`).\\n\\n## Public API\\n\\nAdd `src/click/artifacts.py` with:\\n\\n```python\nfrom typing import Collection, Dict, List, Union\n\nclass UnsafeArtifactError(ValueError):\n    \\\"\\\"\\\"Raised when an artifact file is unsafe or violates constraints.\\\"\\\"\\\"\n    pass\n\ndef load_artifact(\n    path: str,\n    *,\n    max_bytes: int = 10_000_000,\n    required_keys: Collection[str] = (),\n) -> Union[Dict, List]:\n    ...",
+        "extra_content": {
+          "google": {
+            "thought_signature": "Eq0BCqoBAVjVB3tp3/s2FoMyyfqTTXMO1lmwt60RvtnAzfv+fpKO80DB8AKuTyB1kKo0aIfrBcT24jF4HMGQis+Q/h13uubhh5BZJ/8ryEOQnxlIanOh+/cDtO4Z+ZzHgykgyxA8Mdl+OZafN+grQgPqfEl4G2H6Spn7fS9fLPogVj9wfhFC0GrINuyeGqhU0xRDKw0RrqUvFPzSuK5hXK7v9ipGPcAoPapb+6oF8xk="
+          }
+        },
+        "role": "assistant"
+      }
+    }
+  ],
+  "created": 1796602478,
+  "id": "ZfoVa67lIfe0g8UP_rHogAQ",
+  "model": "gemini-3.5-flash",
+  "object": "chat.completion",
+  "usage": {
+    "completion_tokens": 218,
+    "prompt_tokens": 31013,
+    "total_tokens": 31231
+  }
+}

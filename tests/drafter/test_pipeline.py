@@ -118,3 +118,19 @@ def test_v2_drafter_marks_requests_and_keeps_second_reference_blind(setup):
     assert '"reference_files"' in request_b.messages[0].content
     assert "Public instruction only" in request_b.messages[0].content
     assert CONTRACT not in request_b.messages[0].content and TEST not in request_b.messages[0].content
+
+
+def test_later_provider_failure_retains_prior_rejection_history(setup, monkeypatch):
+    from gauntlet.drafter.llm import LLMError
+    calls = 0
+    def transport(request):
+        nonlocal calls
+        calls += 1
+        if calls == 1:
+            return 'not JSON'
+        raise LLMError('HTTP 429: quota')
+    outcome, client = run(setup, transport, [], monkeypatch)
+    assert outcome.status == 'error' and outcome.rounds == 1
+    assert 'draft rejected' in outcome.history[0]
+    assert 'provider error' in outcome.history[-1]
+    assert client.calls['live'] == 1
