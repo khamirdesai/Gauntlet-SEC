@@ -22,6 +22,7 @@ from gauntlet.drafter.draft import (CheckedDraft, DraftError, finalise_instructi
                                     parse_second_reference)
 from gauntlet.drafter.llm import LLMError, LLMClient, LLMRequest, Message
 from gauntlet.drafter.prompts import GATE_MEANING, render, system_prompt
+from gauntlet.drafter.source_blocks import render_source_blocks
 from gauntlet.models import RepoProfile, TaskPlan, Template
 from gauntlet.probes.base import get_probe_module
 
@@ -93,6 +94,11 @@ class TaskDrafter:
         anchor_file = plan.anchor.file if (base / plan.anchor.file).is_file() else ""
         self.context: RepoContext = build_context(base, anchor_file, settings.prompt_context_chars,
                                                   profile.style.code[:2])
+        self.edit_targets = ""
+        if settings.generator_contract_version == 2:
+            self.edit_targets = "\n\n".join(render_source_blocks(rel, (base / rel).read_text())
+                for rel in self.context.files_shown if not rel.startswith("tests/")
+                and rel.endswith(".py"))
         self.system = system_prompt(settings)
         if settings.generator_contract_version == 2:
             self.system = self.system.replace(
@@ -106,7 +112,7 @@ class TaskDrafter:
         return ("\n\nGenerator authoring contract v2:\n"
                 "- Return reference_files for new Python files and reference_edits for existing Python files, "
                 "instead of reference_patch. A reference_files value is COMPLETE source, never a fragment. "
-                "A reference_edits value is a list of objects with exactly old and new string keys. Each old "
+                "A reference_edits value is a list of objects with either old/new or old_id/new string keys. Each old "
                 "string must match exactly once in the existing file after earlier edits. Include enough "
                 "unchanged context to make it unique. Do not use ellipses or omit unchanged source from a "
                 "complete file. Prefer localized edits for every existing large module. Use empty objects "
@@ -116,7 +122,12 @@ class TaskDrafter:
                 "imports or lazy wrappers when their dependencies are not already eagerly imported. "
                 "Never edit or disable existing import-budget tests.\n"
                 "- State every public behavior and integration choice in the instruction so an independent "
-                "reference can implement it without seeing your patch or tests.\n")
+                "reference can implement it without seeing your patch or tests.\n"
+                "- Prefer reference_edits operations {\"old_id\": \"<ID from exact edit targets>\", "
+                "\"new\": \"<full replacement block>\"}. The ID resolves only to its listed exact source "
+                "block at this baseline; never invent IDs. Preserve indentation and all existing parameters "
+                "when replacing headers. You may instead use exact old/new for blocks not listed. "
+                "Do not mix old and old_id in one operation.\n")
 
     def _v2_contract_clarification(self) -> str:
         if self.settings.generator_contract_version != 2:
@@ -152,6 +163,7 @@ class TaskDrafter:
                 '- "reference_patch" is a git-style unified diff (`diff --git a/<path> b/<path>`, `--- /dev/null` for new files).',
                 '- "reference_files" supplies COMPLETE new Python files; "reference_edits" supplies exact old/new changes to existing Python files; do not return a diff.')
             prompt += self._v2_guidance() + self._v2_contract_clarification()
+            prompt += "\n\n" + self.edit_targets
         return prompt
 
     def _request(self, model: str, messages: list[Message], **params) -> LLMRequest:
@@ -180,7 +192,8 @@ class TaskDrafter:
                              temperature=self.settings.drafter_temperature, seed=self.plan.seed,
                              task=f"{self.plan.template_id}{self.plan.variant_id}")
 
-    def request_b(self, instruction: str, contract_file: str, attempt: int, feedback: list[str]) -> LLMRequest:
+    def request_b(self, instruction: str, contract_file: str, attempt: int, feedback: list[str],
+                  static_retry: int = 0) -> LLMRequest:
         p = self.profile
         prompt = render("drafter_b.md", self.settings, repo_name=p.name, sha=self.base_sha,
                         python_version=p.python_version, test_cmd=p.test_cmd,
@@ -192,6 +205,7 @@ class TaskDrafter:
                 '{"reference_patch": "<git-style unified diff against the commit above>", "notes": "<assumptions, at most 5 lines>"}',
                 '{"reference_files": {"<new Python path>": "<complete source>"}, "reference_edits": {"<existing Python path>": [{"old": "<unique exact text>", "new": "<replacement>"}]}, "notes": "<assumptions, at most 5 lines>"}')
             prompt += self._v2_guidance()
+            prompt += "\n\n" + self.edit_targets
         messages = [Message("user", prompt)] + [Message(m.role, m.content) for m in self._b_feedback(feedback)]
         model = self.settings.second_drafter_model or self.settings.drafter_model
         if self.settings.second_escalation_model and attempt >= 2:
@@ -202,6 +216,7 @@ class TaskDrafter:
                   "task": f"{self.plan.template_id}{self.plan.variant_id}"}
         if self.settings.generator_contract_version == 2:
             params["generator_contract_version"] = 2
+            params["static_retry"] = static_retry
         return LLMRequest(model=model, system="You are a careful senior Python engineer. Output valid JSON only.",
                           messages=tuple(messages),
                           params=params)
@@ -237,8 +252,8 @@ class TaskDrafter:
     def second_reference(self, instruction: str, contract_file: str, attempt: int) -> tuple[str | None, str]:
         """Draft B's canonical patch (one retry with feedback on static problems) and a note."""
         feedback: list[str] = []
-        for retry in range(2):
-            response = self._complete_escalated(self.request_b(instruction, contract_file, attempt, feedback),
+        for retry in range(4 if self.settings.generator_contract_version == 2 else 2):
+            response = self._complete_escalated(self.request_b(instruction, contract_file, attempt, feedback, retry),
                                                 self.settings.second_drafter_model or self.settings.drafter_model)
             try:
                 return parse_second_reference(response.text, self.base, contract_file, self.contract_names,

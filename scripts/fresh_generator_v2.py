@@ -44,6 +44,7 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--label", default="generator-v2-live-20261207")
     parser.add_argument("--key-env", default="GEMINI_API_KEY")
+    parser.add_argument("--model-b", default="gemini-3.1-flash-lite", help="Explicit independent-reference model ID")
     parser.add_argument("--parent-cache", type=Path, help="Explicit continuation: reuse only a named prior response cache")
     parser.add_argument("--repair-rounds", type=int, choices=range(0, 6), default=3)
     args = parser.parse_args()
@@ -64,7 +65,7 @@ def main():
         tasks_out=ROOT / "tasks_out" / args.label, evidence_dir=out,
         llm_provider="openai", llm_base_url="https://generativelanguage.googleapis.com/v1beta/openai",
         llm_api_key_env=args.key_env, drafter_model="gemini-3.5-flash",
-        second_drafter_model="gemini-3.1-flash-lite", llm_max_tokens=16000,
+        second_drafter_model=args.model_b, llm_max_tokens=16000,
         llm_reasoning_effort="low", llm_send_seed=False, llm_timeout_s=120, llm_max_attempts=2,
         prompt_context_chars=60000, repair_rounds=args.repair_rounds, reference_reruns=5)
     parent_hashes = {}
@@ -93,7 +94,7 @@ def main():
         "run": args.label, "started_at_utc": now, "code_commit": commit,
         "scope": "Post-submission improvement; not evidence available at the December 6 cutoff",
         "generator_contract_version": 2, "seed": settings.seed, "plans": 2,
-        "authoring_format_revision": "v2.2: exact edits with actual-source diagnostic context",
+        "authoring_format_revision": "v2.3: source-bound edit IDs and four bounded independent-B static attempts",
         "templates": ["T01", "T05"], "selection": "Original extension seed/selection retained, not chosen by outcomes",
         "model_a": settings.drafter_model, "model_b": settings.second_drafter_model,
         "credential_variable": args.key_env, "max_uncached_requests": 24, "request_timeout_s": 120,

@@ -150,3 +150,24 @@ def test_second_reference_is_redrafted_when_g5_is_not_first_failing_gate(setup, 
     assert [q.params['attempt'] for q in bs] == [0, 1]
     assert bs[0].key != bs[1].key
     assert all(CONTRACT not in q.messages[0].content and TEST not in q.messages[0].content for q in bs)
+
+
+def test_v2_independent_reference_can_repair_own_static_errors_without_a_access(setup):
+    base, settings, profile, plan = setup
+    cfg = settings.model_copy(update={'generator_contract_version': 2})
+    requests = []
+    def transport(request):
+        requests.append(request)
+        if len(requests) < 4:
+            return 'not JSON'
+        return json.dumps({'reference_files': {'pkg/url_import.py': 'def import_url(url):\n    return url\n'}})
+    drafter = TaskDrafter(client=LLMClient(cfg, transport=transport), settings=cfg, profile=profile,
+                          template=load_catalogue().template('T03'), plan=plan, base=base, base_sha='abc',
+                          work=cfg.work_dir / 'independent')
+    # The final source may fail contract checks; the point is four bounded attempts with self-only feedback.
+    drafter.second_reference('Public instruction sentinel', 'pkg/url_import.py', 0)
+    assert len(requests) == 4
+    assert all(CONTRACT not in str(r.messages) and TEST not in str(r.messages) for r in requests)
+    assert all('Public instruction sentinel' in r.messages[0].content for r in requests)
+    assert 'Exact edit targets: pkg/app.py' in requests[0].messages[0].content
+    assert 'not JSON' in requests[-1].messages[1].content

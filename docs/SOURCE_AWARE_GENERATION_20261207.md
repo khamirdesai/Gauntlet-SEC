@@ -1,0 +1,36 @@
+# Source-aware authoring v2.3 — post-submission experiment
+
+Owner: Khamir Desai. Team: Gauntlet-SEC. Member: Daksh Rathod.
+
+This is work on 7 December 2026 IST, after the submission deadline. Commit dates are actual dates.
+Historical tasks, evaluations, deck and video remain unchanged.
+
+## Changes and limits
+
+Existing-source edits may now select an exact source block by `old_id` rather than retyping its bytes.
+The catalog contains unique function/class headers and small assignment/import statements, derived by AST
+inspection without executing the repository. IDs bind the path, entire baseline file and exact target text.
+Ambiguous blocks are omitted; stale/unknown IDs and sequentially overlapping edits are rejected. The model
+still authors every replacement. Canonical patching, protected-file checks and all eight admission gates
+remain mandatory. Catalogs shown to A and B derive only from the original repository, never from A's patch
+or generated tests.
+
+Independent reference B has four bounded static attempts in v2, each with a distinct cache identity and
+feedback from its own output. V1 retains its two-attempt behavior and request identity. This is additional
+authoring budget, not a relaxed validation threshold or a claim of independent human authorship.
+
+## Declared live protocol
+
+One new empty-cache experiment retains the original seed 20261223 and the same two T01b/T05c plans.
+A and B both use `gemini-3.5-flash` in separate instruction-only B conversations. This sacrifices model
+diversity to test reference reliability; it is not cross-model confirmation. B never sees A's implementation
+or hidden tests. The prior lower-cost model attempts remain unchanged and separately reported.
+
+Budget: 24 uncached requests total, two provider attempts per request, 120-second request timeout,
+45-minute generation budget checked before calls, three A repair rounds, four B static attempts per round.
+Baseline: the same verified Click commit/image and 2,434 regression tests; five A reruns, 80% coverage and
+all G1–G8 gates. Rejected plans and all completed provider responses are retained. An accepted source still
+requires separate Harbor package controls before a container-task success may be claimed.
+
+Focused checks: 160 passed, eight Docker/slow tests deselected. Full CI is recorded separately. This document
+states the protocol before execution; no acceptance or model evaluation is claimed here.

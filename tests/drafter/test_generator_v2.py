@@ -167,3 +167,46 @@ def test_failed_edit_reports_real_source_without_automatically_guessing_replacem
     assert 'Actual source context' in str(failure.value)
     assert '1: def existing(value: int = 1):' in str(failure.value)
     assert (repo / 'pkg/existing.py').read_text() == source
+
+
+def test_source_block_ids_preserve_constructor_bytes_and_are_baseline_bound(repo, tmp_path):
+    from gauntlet.drafter.source_blocks import source_blocks
+    rel = 'pkg/existing.py'
+    text = 'class Config:\n    def __init__(\n        self, value: int = 1,\n    ) -> None:\n        self.value = value\n'
+    (repo / rel).write_text(text)
+    blocks = source_blocks(rel, text)
+    header = '    def __init__(\n        self, value: int = 1,\n    ) -> None:\n'
+    block_id = next(k for k, v in blocks.items() if v == header)
+    replacement = header.replace('value: int = 1,', 'value: int = 1, limit: int = 20,')
+    patch = complete_files_patch(repo, {}, {rel: [{'old_id': block_id, 'new': replacement}]})
+    target = tmp_path / 'block-target'
+    shutil.copytree(repo, target)
+    apply_patch(target, patch)
+    assert (target / rel).read_text() == text.replace(header, replacement)
+    assert blocks.keys().isdisjoint(source_blocks(rel, text + '\n').keys())
+    assert blocks.keys().isdisjoint(source_blocks('pkg/other.py', text).keys())
+    (repo / rel).write_text(text + '\n')
+    with pytest.raises(PatchError, match='unknown or stale'):
+        complete_files_patch(repo, {}, {rel: [{'old_id': block_id, 'new': replacement}]})
+
+
+def test_source_blocks_omit_ambiguous_and_one_line_targets():
+    from gauntlet.drafter.source_blocks import source_blocks
+    text = 'def a():\n    x = 1\n\ndef b():\n    x = 1\n\ndef c(): return 3\n'
+    blocks = source_blocks('pkg/x.py', text)
+    assert '    x = 1\n' not in blocks.values()
+    assert not any('def c' in v for v in blocks.values())
+
+
+def test_source_block_edits_reject_overlap_and_mixed_selectors(repo):
+    from gauntlet.drafter.source_blocks import source_blocks
+    rel = 'pkg/existing.py'
+    text = 'def original():\n    return 1\n'
+    (repo / rel).write_text(text)
+    block_id = next(iter(source_blocks(rel, text)))
+    op = {'old_id': block_id, 'new': 'def renamed():\n'}
+    with pytest.raises(PatchError, match='exactly once'):
+        complete_files_patch(repo, {}, {rel: [op, op]})
+    with pytest.raises(PatchError, match='exact nonempty'):
+        complete_files_patch(repo, {}, {rel: [{**op, 'old': 'def original():\n'}]})
+    assert (repo / rel).read_text() == text

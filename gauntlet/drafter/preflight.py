@@ -7,6 +7,7 @@ import tempfile
 from pathlib import Path, PurePosixPath
 
 from gauntlet.validator.patching import PatchError, make_patch
+from gauntlet.drafter.source_blocks import source_blocks
 
 
 def _safe_source_path(root: Path, rel: object) -> Path:
@@ -37,7 +38,13 @@ def complete_files_patch(base: Path, files: object, edits: object = None) -> str
                 text = original.read_text(encoding="utf-8")
             except UnicodeError as exc:
                 raise PatchError(f"reference_edits cannot read a non-UTF-8 file: {rel}") from exc
+            targets = source_blocks(rel, text)
             for operation in operations:
+                if isinstance(operation, dict) and set(operation) == {"old_id", "new"}:
+                    block_id = operation["old_id"]
+                    if not isinstance(block_id, str) or block_id not in targets:
+                        raise PatchError(f"unknown or stale source block old_id in {rel}: {block_id!r}")
+                    operation = {"old": targets[block_id], "new": operation["new"]}
                 if (not isinstance(operation, dict) or set(operation) != {"old", "new"}
                         or not isinstance(operation["old"], str) or not operation["old"]
                         or not isinstance(operation["new"], str)):
