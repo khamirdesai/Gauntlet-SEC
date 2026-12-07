@@ -37,6 +37,16 @@ def source_blocks(path: str, text: str) -> dict[str, str]:
     return blocks
 
 
-def render_source_blocks(path: str, text: str) -> str:
+def render_source_blocks(path: str, text: str, max_chars: int | None = None) -> str:
     blocks = source_blocks(path, text)
-    return f'### Exact edit targets: {path}\n' + json.dumps(blocks, ensure_ascii=True, indent=2)
+    prefix = f'### Exact edit targets: {path}\n'
+    # Constructors first: their signatures and assignments are common integration targets.
+    ordered = sorted(blocks.items(), key=lambda item: (
+        0 if 'def __init__(' in item[1] else 1 if item[1].lstrip().startswith('class ') else
+        2 if item[1].lstrip().startswith(('def ', 'async def ')) else 3))
+    selected = {}
+    for key, value in ordered:
+        candidate = {**selected, key: value}
+        if max_chars is None or len(prefix) + len(json.dumps(candidate, ensure_ascii=True, indent=2)) <= max_chars:
+            selected = candidate
+    return prefix + json.dumps(selected, ensure_ascii=True, indent=2) if selected else ''

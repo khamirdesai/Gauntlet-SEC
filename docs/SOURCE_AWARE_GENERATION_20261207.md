@@ -49,3 +49,23 @@ non-excluded, non-test Python files in the baseline, including integration files
 One named continuation reuses the single saved response, records its parent hash and repeats provider-failed
 requests. Same seed/plans/models and thresholds; three A repair rounds and four B static attempts remain.
 No separate independent sample is claimed. Fresh validation caches are empty.
+
+
+## Context budget correction (v2.4)
+
+The integration continuation at `c8caec4f9d0c4c4a567cc53eda828a940ce49b32` completed one response and
+three uncached requests in 177.138 seconds, with zero admitted tasks. T01b hit a provider token limit;
+T05c returned invalid JSON, then a provider quota error. These are incomplete authoring attempts, not
+completed model benchmarks. The expanded catalog was too large (133,096 input tokens in the truncated call).
+
+V2.4 splits the configured source-context budget between excerpts and edit targets. Large anchor files are
+shown as explicitly labeled exact prefix excerpts rather than silently exceeding the budget. Target catalogs
+are capped globally and per file, emit complete JSON, and prioritize constructors and integration modules.
+Every displayed ID still binds the full unmodified baseline source. Maps, instructions and public requirements
+are additional prompt material, so the source-context budget is not advertised as a total token cap.
+V1 retains its prior context behavior. Focused tests: 162 passed, eight deselected.
+
+One final empty-cache v2.4 run may use the original configured credential, same two plans/seed/models and
+unchanged gates and per-run budgets. It is explicitly a new revision, not pooled with earlier samples.
+No further live run is planned after that bounded attempt; quota/provider failures remain infrastructure
+outcomes and cannot support claims of model performance or generation reliability.

@@ -93,8 +93,10 @@ class TaskDrafter:
         self.requirements = self.probes.requirements(plan.variant_id)
         self.contract_names = [s.name for s in effective_contract(template, plan.variant_id)]
         anchor_file = plan.anchor.file if (base / plan.anchor.file).is_file() else ""
-        self.context: RepoContext = build_context(base, anchor_file, settings.prompt_context_chars,
-                                                  profile.style.code[:2])
+        v2 = settings.generator_contract_version == 2
+        self.context: RepoContext = build_context(base, anchor_file,
+            settings.prompt_context_chars // 2 if v2 else settings.prompt_context_chars,
+            profile.style.code[:2], strict_budget=v2)
         self.edit_targets = ""
         if settings.generator_contract_version == 2:
             # Integration often touches a module outside the anchor's import neighborhood.
@@ -102,8 +104,16 @@ class TaskDrafter:
             paths = sorted(p.relative_to(base).as_posix() for p in base.rglob("*.py")
                 if p.is_file() and not is_excluded(p.relative_to(base))
                 and not is_test_path(p.relative_to(base)))
-            self.edit_targets = "\n\n".join(render_source_blocks(rel, (base / rel).read_text())
-                for rel in paths)
+            paths.sort(key=lambda rel: (0 if Path(rel).name in ('core.py', 'config.py', '__init__.py')
+                else 1 if rel == anchor_file else 2, rel))
+            remaining = settings.prompt_context_chars // 2
+            chunks = []
+            for rel in paths:
+                chunk = render_source_blocks(rel, (base / rel).read_text(), min(12000, remaining))
+                if chunk:
+                    chunks.append(chunk)
+                    remaining -= len(chunk) + 2
+            self.edit_targets = "\n\n".join(chunks)
         self.system = system_prompt(settings)
         if settings.generator_contract_version == 2:
             self.system = self.system.replace(

@@ -210,3 +210,26 @@ def test_source_block_edits_reject_overlap_and_mixed_selectors(repo):
     with pytest.raises(PatchError, match='exact nonempty'):
         complete_files_patch(repo, {}, {rel: [{**op, 'old': 'def original():\n'}]})
     assert (repo / rel).read_text() == text
+
+
+def test_edit_catalog_is_bounded_complete_json_and_keeps_constructor_first():
+    from gauntlet.drafter.source_blocks import render_source_blocks, source_blocks
+    source = 'class Config:\n    def __init__(self, limit=1):\n        self.limit = limit\n'
+    source += '\n'.join(f'def unrelated{i}():\n    return {i}\n' for i in range(100))
+    rendered = render_source_blocks('pkg/config.py', source, 240)
+    assert len(rendered) <= 240
+    blocks = json.loads(rendered.split('\n', 1)[1])
+    assert any('def __init__' in text for text in blocks.values())
+    assert all(source_blocks('pkg/config.py', source)[key] == text for key, text in blocks.items())
+    assert render_source_blocks('pkg/config.py', source, 1) == ''
+
+
+def test_strict_context_caps_oversized_anchor_without_changing_legacy_behavior(repo):
+    from gauntlet.drafter.context import build_context
+    text = 'def anchor():\n    return 1\n' + '# upstream context\n' * 10000
+    (repo / 'pkg/large.py').write_text(text)
+    bounded = build_context(repo, 'pkg/large.py', 6000, strict_budget=True)
+    legacy = build_context(repo, 'pkg/large.py', 6000)
+    assert len(bounded.source_files) < 6500
+    assert 'NOT a complete file' in bounded.source_files
+    assert len(legacy.source_files) > 100000

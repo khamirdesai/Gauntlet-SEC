@@ -85,7 +85,8 @@ def _fence(rel: str, text: str) -> str:
     return f"### {rel}\n```python\n{text.rstrip()}\n```\n"
 
 
-def build_context(root: Path, anchor_file: str, budget: int, style: list[str] | None = None) -> RepoContext:
+def build_context(root: Path, anchor_file: str, budget: int, style: list[str] | None = None,
+                  *, strict_budget: bool = False) -> RepoContext:
     files = _python_files(root)
     sources = {rel: (root / rel).read_text(encoding="utf-8", errors="replace") for rel in files}
     code = [f for f in files if not is_test_path(Path(f))]
@@ -118,6 +119,13 @@ def build_context(root: Path, anchor_file: str, budget: int, style: list[str] | 
     code_budget = budget * 2 // 3
     for rel in order:
         block = _fence(rel, sources[rel])
+        if strict_budget and len(block) > code_budget - used:
+            if shown:
+                continue
+            prefix = f"### {rel} (exact prefix excerpt; NOT a complete file)\n```python\n"
+            room = max(0, code_budget - used - len(prefix) - 5)
+            excerpt = sources[rel][:room].rsplit("\n", 1)[0]
+            block = prefix + excerpt + "\n```\n"
         if used + len(block) > code_budget and shown:
             continue
         chunks.append(block)
@@ -136,6 +144,8 @@ def build_context(root: Path, anchor_file: str, budget: int, style: list[str] | 
     test_chunks, tused = [], 0
     for rel in near:
         block = _fence(rel, sources[rel])
+        if strict_budget and tused + len(block) > max(0, test_budget):
+            continue
         if tused + len(block) > test_budget and test_chunks:
             continue
         test_chunks.append(block)

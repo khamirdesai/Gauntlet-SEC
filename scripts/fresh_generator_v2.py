@@ -94,7 +94,7 @@ def main():
         "run": args.label, "started_at_utc": now, "code_commit": commit,
         "scope": "Post-submission improvement; not evidence available at the December 6 cutoff",
         "generator_contract_version": 2, "seed": settings.seed, "plans": 2,
-        "authoring_format_revision": "v2.3: source-bound edit IDs and four bounded independent-B static attempts",
+        "authoring_format_revision": "v2.4: bounded source context, source-bound edit IDs and four independent-B static attempts",
         "templates": ["T01", "T05"], "selection": "Original extension seed/selection retained, not chosen by outcomes",
         "model_a": settings.drafter_model, "model_b": settings.second_drafter_model,
         "credential_variable": args.key_env, "max_uncached_requests": 24, "request_timeout_s": 120,
