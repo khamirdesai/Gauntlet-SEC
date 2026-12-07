@@ -156,3 +156,12 @@ at [run 47722244174](https://github.com/khamirdesai/Gauntlet-SEC/actions/runs/47
 The practical remaining gap is reliable autonomous task authoring: valid independent references and exact
 edits on large upstream files. More repair rounds alone have not established that capability. The bounded
 experiment is complete; rejected drafts remain available for inspection rather than being hidden or shipped.
+
+
+## Final GitHub verification
+
+[CI run 47722244174](https://github.com/khamirdesai/Gauntlet-SEC/actions/runs/47722244174) passed on exact
+source `000d1ab43c564310d0651276ec39637a124e0e88`: **1,802 passed, 5 deselected**, all package/evidence audits
+passed, and **20/20 fresh Harbor controls** passed for the ten existing selected tasks. The
+[dated receipt and raw evidence](../evidence/generator-v2-ci-20261207/README.md) distinguish those controls
+from new task generation and model evaluation. Later commits add evidence/documentation only.
