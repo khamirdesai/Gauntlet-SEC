@@ -1,0 +1,116 @@
+"""V2 fixes serialization/preflight defects without relaxing executable admission."""
+import json
+import shutil
+
+import pytest
+
+from gauntlet.drafter.draft import DraftError, parse_draft, parse_second_reference
+from gauntlet.drafter.preflight import complete_files_patch, light_import_problems
+from gauntlet.validator.patching import PatchError, apply_patch
+
+
+@pytest.fixture
+def repo(tmp_path):
+    root = tmp_path / "repo"
+    (root / "pkg").mkdir(parents=True)
+    (root / "pkg/__init__.py").write_text("")
+    (root / "pkg/existing.py").write_text("KEEP = 1\n")
+    (root / "tests").mkdir()
+    return root
+
+
+SOURCE = "class FeatureError(ValueError):\n    pass\n\ndef feature():\n    return 3\n"
+
+
+def draft():
+    return {"instruction_md": "Add pkg/feature.py with feature() and FeatureError.",
+            "reference_files": {"pkg/feature.py": SOURCE},
+            "f2p_tests": {"tests/test_feature.py": "from pkg.feature import feature\ndef test_feature():\n    assert feature() == 3\n"},
+            "probe_bindings": {"module": "pkg.feature", "contract_file": "pkg/feature.py"}}
+
+
+def test_full_sources_become_exact_applicable_diff(repo, tmp_path):
+    contents = {"pkg/feature.py": SOURCE, "pkg/existing.py": "KEEP = 1\nNEW = 2\n"}
+    patch = complete_files_patch(repo, contents)
+    target = tmp_path / "patched"
+    shutil.copytree(repo, target)
+    apply_patch(target, patch)
+    for rel, text in contents.items():
+        assert (target / rel).read_text() == text
+    assert (repo / "pkg/existing.py").read_text() == "KEEP = 1\n"
+
+
+@pytest.mark.parametrize("files", [{}, [], {"../escape.py": "x=1"}, {"/escape.py": "x=1"},
+                                  {"pkg\\escape.py": "x=1"}, {"pkg/a.py\n": "x=1"},
+                                  {"pkg/./a.py": "x=1"}, {"pkg/a.txt": "x=1"},
+                                  {"pkg/a.py": 42}, {"pkg/a.py": ""}])
+def test_full_file_transport_rejects_unsafe_or_ambiguous_content(repo, files):
+    with pytest.raises(PatchError):
+        complete_files_patch(repo, files)
+
+
+def test_symlink_source_is_rejected(repo, tmp_path):
+    outside = tmp_path / "outside.py"
+    outside.write_text("SECRET = 1\n")
+    (repo / "pkg/link.py").symlink_to(outside)
+    with pytest.raises(PatchError, match="symlink"):
+        complete_files_patch(repo, {"pkg/link.py": "CHANGED = 1\n"})
+    assert outside.read_text() == "SECRET = 1\n"
+
+
+def test_v2_a_and_b_use_same_static_and_protected_file_checks(repo, tmp_path):
+    raw = json.dumps(draft())
+    a = parse_draft(raw, repo, ["feature", "FeatureError"], tmp_path / "a", contract_version=2)
+    b = parse_second_reference(json.dumps({"reference_files": {"pkg/feature.py": SOURCE}}), repo,
+                               "pkg/feature.py", ["feature", "FeatureError"], tmp_path / "b",
+                               contract_version=2)
+    assert a.patch == b
+    assert a.raw == raw
+    bad = draft()
+    bad["reference_files"]["tests/test_existing.py"] = "def test_override():\n    pass\n"
+    with pytest.raises(DraftError, match="modifies tests"):
+        parse_draft(json.dumps(bad), repo, ["feature", "FeatureError"], tmp_path / "bad", contract_version=2)
+    with pytest.raises(DraftError, match="modifies tests"):
+        parse_second_reference(json.dumps(bad), repo, "pkg/feature.py", ["feature", "FeatureError"],
+                               tmp_path / "bad-b", contract_version=2)
+
+
+def test_v1_does_not_silently_accept_v2_or_mixed_representations(repo, tmp_path):
+    with pytest.raises(DraftError, match="generator_contract_version=2"):
+        parse_draft(json.dumps(draft()), repo, ["feature"], tmp_path)
+    mixed = draft()
+    mixed["reference_patch"] = "also a patch"
+    with pytest.raises(DraftError, match="exactly one"):
+        parse_draft(json.dumps(mixed), repo, ["feature"], tmp_path, contract_version=2)
+
+
+@pytest.fixture
+def click(repo, tmp_path):
+    (repo / "src/click").mkdir(parents=True)
+    (repo / "src/click/__init__.py").write_text("import sys\n")
+    (repo / "tests/test_imports.py").write_text("ALLOWED_IMPORTS = {'sys', 'typing'}\n")
+    target = tmp_path / "patched-click"
+    shutil.copytree(repo, target)
+    (target / "src/click/feature.py").write_text("import json\ndef feature():\n    return 1\n")
+    return repo, target
+
+
+def test_import_preflight_follows_new_eager_dependency_without_executing_it(click):
+    base, target = click
+    (target / "src/click/__init__.py").write_text("from .feature import feature\n")
+    (target / "src/click/feature.py").write_text("raise RuntimeError('MUST NOT EXECUTE')\nimport json\n")
+    assert "json" in light_import_problems(base, target)[0]
+
+
+@pytest.mark.parametrize("source", [
+    "import sys\ndef feature():\n    from .feature import feature as f\n    return f()\n",
+    "import typing\nif typing.TYPE_CHECKING:\n    from .feature import feature\n",
+])
+def test_local_and_type_checking_imports_preserve_import_budget(click, source):
+    base, target = click
+    (target / "src/click/__init__.py").write_text(source)
+    assert light_import_problems(base, target) == []
+
+
+def test_preflight_does_not_invent_policy_for_other_repositories(repo, tmp_path):
+    assert light_import_problems(repo, tmp_path) == []

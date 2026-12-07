@@ -222,7 +222,7 @@ class LLMClient:
         req = urllib.request.Request(url, data=json.dumps(body).encode(), method="POST",
                                      headers={"content-type": "application/json", **headers})
         last: Exception | None = None
-        for attempt in range(6):  # rate limits (429) and overload (503) are routine on shared API tiers
+        for attempt in range(self.settings.llm_max_attempts):
             try:
                 with urllib.request.urlopen(req, timeout=self.settings.llm_timeout_s) as resp:  # noqa: S310
                     return json.loads(resp.read())
@@ -233,7 +233,8 @@ class LLMClient:
                     break  # a client error will not succeed on retry
             except Exception as exc:  # noqa: BLE001 - retried, then reported
                 last = exc
-            time.sleep(min(60, 5 * 2 ** attempt))
+            if attempt + 1 < self.settings.llm_max_attempts:
+                time.sleep(min(60, 5 * 2 ** attempt))
         raise LLMError(f"{self.provider} request failed: {last}")
 
     def _call(self, request: LLMRequest) -> str:

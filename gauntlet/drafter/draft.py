@@ -355,12 +355,13 @@ def infer_touchpoints(draft: Draft, rungs: list[str], changes: dict[str, str], c
 
 
 def parse_draft(text: str, base: Path, contract_names: list[str], work: Path,
-                rungs: list[str] | None = None) -> CheckedDraft:
+                rungs: list[str] | None = None, *, contract_version: int = 1) -> CheckedDraft:
     problems: list[str] = []
     try:
         data = parse_json_object(text)
     except (ValueError, json.JSONDecodeError) as exc:
         raise DraftError([f"the response is not one valid JSON object: {exc}"]) from exc
+    data = _authoring_format(data, base, contract_version)
     try:
         for prose in ("notes", "repair_reason"):  # free-text fields: models sometimes return a list of lines
             if isinstance(data.get(prose), list):
@@ -398,11 +399,14 @@ def parse_draft(text: str, base: Path, contract_names: list[str], work: Path,
             try:
                 tree = apply_to_copy(base, patch, work / "static-a")
                 problems += _contract_problems(tree, contract_file, contract_names, "reference_patch")
+                if contract_version == 2:
+                    from gauntlet.drafter.preflight import light_import_problems
+                    problems += light_import_problems(base, tree)
                 sources = {rel: (tree / rel).read_text(encoding="utf-8") for rel, change in changes.items()
                            if rel.endswith(".py") and rel != contract_file and change != "deleted"}
                 sources.update(draft.f2p_tests)
-                for rel, text in sorted(sources.items()):
-                    extra = foreign_imports(text, rel, module, contract_names)
+                for rel, source_text in sorted(sources.items()):
+                    extra = foreign_imports(source_text, rel, module, contract_names)
                     if extra:
                         problems.append(
                             f"{rel} uses {', '.join(extra)} from {module}; other modules and the tests may use only "
@@ -442,11 +446,27 @@ def parse_draft(text: str, base: Path, contract_names: list[str], work: Path,
     return CheckedDraft(draft, patch, bindings, contract_file, text)
 
 
-def parse_second_reference(text: str, base: Path, contract_file: str, contract_names: list[str], work: Path) -> str:
+def _authoring_format(data: dict, base: Path, version: int) -> dict:
+    if "reference_files" not in data:
+        return data
+    if version != 2:
+        raise DraftError(["reference_files requires generator_contract_version=2"])
+    if data.get("reference_patch"):
+        raise DraftError(["choose exactly one of reference_files and reference_patch"])
+    from gauntlet.drafter.preflight import complete_files_patch
+    try:
+        return {**data, "reference_patch": complete_files_patch(base, data["reference_files"])}
+    except PatchError as exc:
+        raise DraftError([f"reference_files: {exc}"]) from exc
+
+
+def parse_second_reference(text: str, base: Path, contract_file: str, contract_names: list[str], work: Path,
+                           *, contract_version: int = 1) -> str:
     try:
         data = parse_json_object(text)
     except (ValueError, json.JSONDecodeError) as exc:
         raise DraftError([f"the response is not one valid JSON object: {exc}"]) from exc
+    data = _authoring_format(data, base, contract_version)
     raw = data.get("reference_patch")
     if not isinstance(raw, str) or not raw.strip():
         raise DraftError(["missing reference_patch"])
@@ -463,6 +483,9 @@ def parse_second_reference(text: str, base: Path, contract_file: str, contract_n
     if not problems:
         tree = apply_to_copy(base, patch, work / "static-b")
         problems += _contract_problems(tree, contract_file, contract_names, "reference_patch")
+        if contract_version == 2:
+            from gauntlet.drafter.preflight import light_import_problems
+            problems += light_import_problems(base, tree)
     if problems:
         raise DraftError(problems)
     return patch

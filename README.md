@@ -9,6 +9,10 @@ Gauntlet-SEC turns a repository at a pinned commit into incident-grounded featur
 tasks against correct and deliberately wrong implementations, and exports containerized Harbor packages.
 It then measures functional success, security assertions and boundary-compliance signals separately.
 
+**Post-submission work:** [Generator contract v2, 7 December 2026 IST](docs/POST_SUBMISSION_20261207.md)
+is a separately dated improvement. It does not change the submitted task/model evidence or imply completion
+before the December 6 cutoff.
+
 **[Submission deck in the organizer template](submission/Gauntlet-SEC_final_submission.pdf)** ·
 **[Demo video](submission/Gauntlet-SEC_enhanced_demo.mp4)** ·
 **[New validated extension](docs/ENHANCED_RELEASE_20261206.md)** ·
@@ -46,7 +50,7 @@ AI-generated illustrations.*
 | Deliverable | Evidence |
 |---|---|
 | **Exactly one approved submission repository** | [pallets/click](https://github.com/pallets/click), release 8.5.1, commit `cf19179e8e2fd54c601378cec9e0d21bb12b6fb1` |
-| **Ten accepted feature tasks across nine families** | [Enhanced selection v7](tasks_out/selection-v7/) and [exact package manifest](submission/final_enhanced_task_manifest.json); adds a fingerprinting log variant and two explicitly clarified contracts. The original nine-task release remains intact |
+| **Ten accepted feature tasks across nine families** | [Download enhanced selection v7](https://github.com/khamirdesai/Gauntlet-SEC/releases/download/submission-20261206-enhanced-v7/Gauntlet-SEC_harbor_tasks_v7.tar.gz) and [exact package manifest](submission/final_enhanced_task_manifest.json); adds a fingerprinting log variant and two explicitly clarified contracts. The original nine-task release remains intact |
 | **Full upstream baseline** | [Three fresh offline runs](evidence/full-baseline-20261206/summary.json): 2,434 passed per run, zero failures/flaky cases, 25 platform skips; all 24 previously excluded pager cases restored |
 | **Harbor 0.25.0 calibration** | Every final ordinary task has nop reward 0 and oracle reward 1, with all 2,434 regressions passing; [20 exact-package control proofs](evidence/enhanced-selection-v7-20261206/README.md), composed from two local execution cohorts, and [read-only audit](evidence/enhanced-audit-20261206/summary.json) |
 | **Strict requirement witnesses** | [65/77 core clauses witnessed](docs/ENHANCED_RELEASE_20261206.md), up from historical 34/77; twelve remain unwitnessed. New task revisions are reported separately |

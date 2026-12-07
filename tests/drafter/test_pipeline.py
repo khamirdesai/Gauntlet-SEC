@@ -96,3 +96,25 @@ def test_pending_answer_stops_the_task(setup, monkeypatch):
                                 tasks_root=settings.work_dir / "tasks", vcache_root=settings.work_dir / "v",
                                 say=lambda m: None, workers=1)
     assert outcome.status == "pending" and outcome.pending_key
+
+
+def test_v2_drafter_marks_requests_and_keeps_second_reference_blind(setup):
+    base, settings, profile, plan = setup
+    def make(version):
+        cfg = settings.model_copy(update={"generator_contract_version": version})
+        return TaskDrafter(client=LLMClient(cfg), settings=cfg, profile=profile,
+                           template=load_catalogue().template("T03"), plan=plan, base=base,
+                           base_sha="abc", work=cfg.work_dir / f"v{version}")
+    old, new = make(1), make(2)
+    old_request = old.request_a([], 0)
+    new_request = new.request_a([], 0)
+    assert "generator_contract_version" not in old_request.params
+    assert new_request.params["generator_contract_version"] == 2
+    assert old_request.key != new_request.key
+    assert '- "reference_files"' in new.system and '- "reference_files"' in new.first_prompt()
+    assert '- "reference_patch": a unified diff' in old.system
+    request_b = new.request_b("Public instruction only", "pkg/url_import.py", 0, [])
+    assert request_b.params["generator_contract_version"] == 2
+    assert '"reference_files"' in request_b.messages[0].content
+    assert "Public instruction only" in request_b.messages[0].content
+    assert CONTRACT not in request_b.messages[0].content and TEST not in request_b.messages[0].content

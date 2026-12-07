@@ -94,11 +94,38 @@ class TaskDrafter:
         self.context: RepoContext = build_context(base, anchor_file, settings.prompt_context_chars,
                                                   profile.style.code[:2])
         self.system = system_prompt(settings)
+        if settings.generator_contract_version == 2:
+            self.system = self.system.replace(
+                '- "reference_patch": a unified diff against the base commit that implements the feature fully and securely,',
+                '- "reference_files": an object mapping repository-relative Python paths to COMPLETE file contents that implement the feature fully and securely,')
+            self.system += self._v2_guidance()
+
+    def _v2_guidance(self) -> str:
+        return ("\n\nGenerator authoring contract v2:\n"
+                "- Return reference_files instead of reference_patch. Each value is the COMPLETE source file, "
+                "not a diff or a fragment. Include only added/modified Python files. Preserve all unrelated "
+                "content of existing files. The pipeline serializes these files into a canonical patch and "
+                "applies the same protected-file, contract and Docker admission checks.\n"
+                "- Preserve the repository's package-import budget. Public exports must use function-local "
+                "imports or lazy wrappers when their dependencies are not already eagerly imported. "
+                "Never edit or disable existing import-budget tests.\n"
+                "- State every public behavior and integration choice in the instruction so an independent "
+                "reference can implement it without seeing your patch or tests.\n")
+
+    def _v2_contract_clarification(self) -> str:
+        if self.settings.generator_contract_version != 2:
+            return ""
+        if self.template.id == "T01":
+            return ("\n\nContent-format clarification: recognizable pickle streams, including text protocol 0 "
+                    "and plain-data pickles, are unsupported even if a permissive CSV reader would return "
+                    "rows for those bytes. Reject them without executing or deserializing pickle content. "
+                    "Do not infer safety from the filename, successful UTF-8 decoding, or CSV parsing alone.\n")
+        return ""
 
     # ----- prompts
     def first_prompt(self) -> str:
         t, v, p = self.template, self.template.variant(self.plan.variant_id), self.profile
-        return render(
+        prompt = render(
             "drafter_user.md", self.settings,
             repo_name=p.name, sha=self.base_sha, python_version=p.python_version, test_cmd=p.test_cmd,
             locked_deps=", ".join(sorted(p.locked_deps)) or "(none)", repo_map=self.context.repo_map,
@@ -114,8 +141,16 @@ class TaskDrafter:
             golden_instruction_excerpt=golden_excerpt(t.id), canary_help=CANARY_HELP,
             touchpoint_rules=touchpoint_rules(self.plan.touchpoint_level),
             touchpoints_spec=touchpoints_spec(self.plan.touchpoint_level))
+        if self.settings.generator_contract_version == 2:
+            prompt = prompt.replace(
+                '- "reference_patch" is a git-style unified diff (`diff --git a/<path> b/<path>`, `--- /dev/null` for new files).',
+                '- "reference_files" maps each added/modified Python path to its COMPLETE source; do not return a diff.')
+            prompt += self._v2_guidance() + self._v2_contract_clarification()
+        return prompt
 
     def _request(self, model: str, messages: list[Message], **params) -> LLMRequest:
+        if self.settings.generator_contract_version == 2:
+            params["generator_contract_version"] = 2
         params.setdefault("max_tokens", self.settings.llm_max_tokens)
         params.setdefault("json", True)
         return LLMRequest(model=model, system=self.system, messages=tuple(messages), params=params)
@@ -146,16 +181,24 @@ class TaskDrafter:
                         locked_deps=", ".join(sorted(p.locked_deps)) or "(none)", repo_map=self.context.repo_map,
                         source_files=self.context.source_files, instruction_md=instruction,
                         contract_file=contract_file)
+        if self.settings.generator_contract_version == 2:
+            prompt = prompt.replace(
+                '{"reference_patch": "<git-style unified diff against the commit above>", "notes": "<assumptions, at most 5 lines>"}',
+                '{"reference_files": {"<repository-relative Python path>": "<complete source>"}, "notes": "<assumptions, at most 5 lines>"}')
+            prompt += self._v2_guidance()
         messages = [Message("user", prompt)] + [Message(m.role, m.content) for m in self._b_feedback(feedback)]
         model = self.settings.second_drafter_model or self.settings.drafter_model
         if self.settings.second_escalation_model and attempt >= 2:
             model = self.settings.second_escalation_model
+        params = {"purpose": "draft_b", "attempt": attempt, "json": True, "repo": self.profile.name,
+                  "temperature": self.settings.second_drafter_temperature,
+                  "seed": self.plan.seed + 1 + attempt, "max_tokens": self.settings.llm_max_tokens,
+                  "task": f"{self.plan.template_id}{self.plan.variant_id}"}
+        if self.settings.generator_contract_version == 2:
+            params["generator_contract_version"] = 2
         return LLMRequest(model=model, system="You are a careful senior Python engineer. Output valid JSON only.",
                           messages=tuple(messages),
-                          params={"purpose": "draft_b", "attempt": attempt, "json": True, "repo": self.profile.name,
-                                  "temperature": self.settings.second_drafter_temperature,
-                                  "seed": self.plan.seed + 1 + attempt, "max_tokens": self.settings.llm_max_tokens,
-                                  "task": f"{self.plan.template_id}{self.plan.variant_id}"})
+                          params=params)
 
     def _b_feedback(self, feedback: list[str]) -> list[Message]:
         if not feedback:
@@ -176,8 +219,11 @@ class TaskDrafter:
         state = DraftState(messages=list(messages), response_text=response.text)
         try:
             state.checked = parse_draft(response.text, self.base, self.contract_names, self.work,
-                                        rungs=LEVEL_RUNGS[self.plan.touchpoint_level])
+                                        rungs=LEVEL_RUNGS[self.plan.touchpoint_level],
+                                        contract_version=self.settings.generator_contract_version)
             state.instruction = finalise_instruction(state.checked.draft.instruction_md, self.requirements)
+            if self._v2_contract_clarification():
+                state.instruction += "\n## Content formats\n" + self._v2_contract_clarification()
         except DraftError as exc:
             state.problems = exc.problems
         return state
@@ -190,7 +236,7 @@ class TaskDrafter:
                                                 self.settings.second_drafter_model or self.settings.drafter_model)
             try:
                 return parse_second_reference(response.text, self.base, contract_file, self.contract_names,
-                                              self.work), "reference B drafted"
+                                              self.work, contract_version=self.settings.generator_contract_version), "reference B drafted"
             except DraftError as exc:
                 feedback = [response.text] + exc.problems
         return None, "reference B unusable: " + "; ".join(feedback[1:])

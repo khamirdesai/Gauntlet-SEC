@@ -28,6 +28,8 @@ class Settings(BaseModel):
 
     # determinism
     seed: int = 7
+    # Opt-in authoring contract. Version 1 retains historical prompt/cache semantics.
+    generator_contract_version: int = Field(default=1, ge=1, le=2)
 
     # LLM drafting (phase 4, D39). Providers: "outbox" (requests are written to .cache/llm/outbox/ and answered
     # out of band, e.g. by Claude Code subagents), "anthropic", "openai" (any OpenAI-compatible endpoint, such as
@@ -39,6 +41,7 @@ class Settings(BaseModel):
     llm_reasoning_effort: str | None = None  # e.g. "low" for Gemini: thinking tokens count against max_tokens
     llm_send_seed: bool = True  # Gemini's OpenAI-compatible endpoint rejects `seed`; it stays in the cache key
     llm_timeout_s: int = Field(default=600, ge=1)
+    llm_max_attempts: int = Field(default=6, ge=1, le=6)
     drafter_model: str = "claude-opus-5-5"
     # Repair escalation: from this round on draft A (and from this attempt on draft B) uses a stronger model
     run_label: str = ""  # several generate runs per repository (e.g. per drafter model) are kept side by side
