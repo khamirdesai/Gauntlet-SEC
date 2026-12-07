@@ -98,3 +98,27 @@ One explicitly labeled continuation may reuse the second-credential response cac
 requests whose repair feedback changed. Its protocol records every parent response hash, the reused/new-call
 counts and a fresh empty validation cache. It is a continuation of the same two selected plans, not an
 independent fresh-generation sample. Admission gates and package controls remain unchanged.
+
+## Preserved admission proof and final bounded repair
+
+The saved v7 admission audit originally compared its validator digest with the current pipeline bytes.
+That correctly detected a change, but could not distinguish historical proof reproduction from current
+validation. A new companion pin archives the exact 47 Git-blob inputs from
+`6d3b95afa6884042157444c577bd2c9244e2183e`. Their digest matches the ORIGINAL v7 admission binding. The audit
+checks every archived blob against immutable Git objects and that bound digest. It does not rerun, rewrite or
+relabel the old proof as current validation. Tests reject archive tampering, changed settings and changed
+file scope. The original v7 admission files are unchanged. Historical factory replay remains tied to its
+original source pin and should be reproduced in the corresponding pinned checkout.
+
+The source-context continuation accepted zero tasks. Its T01b draft reached the Docker matrix and passed
+G1/G3/G4/G6/G7/G8, but both references failed G2/G5 security checks. This is progress in reaching validation,
+not an accepted task. The logging variant still failed static edit matching.
+
+A repair-loop defect was identified: when G2 and G5 failed together, only a FIRST failing G5 advanced the
+independent-B attempt counter. The fix advances B after ANY G5 failure, retaining its instruction-only input
+and independent cache identity. A regression test covers the combined-failure case.
+
+The final declared continuation permits four repair rounds (one additional round), uses the same two plans,
+seed and models, and reuses only the named source-context response cache. Its extra repair budget is explicit;
+it is an adaptive continuation, not an independent experiment. No admission threshold is lowered. Its new
+output directory is `evidence/generator-v2-final-continuation-20261207/`.

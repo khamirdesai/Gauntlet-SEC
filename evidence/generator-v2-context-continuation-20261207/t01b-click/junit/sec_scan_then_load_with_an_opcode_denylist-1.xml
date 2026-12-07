@@ -1,0 +1,139 @@
+<?xml version="1.0" encoding="utf-8"?><testsuites name="pytest tests"><testsuite name="pytest" errors="0" failures="8" skipped="0" tests="50" time="0.084" timestamp="2026-12-07T00:20:36.324378+00:00" hostname="b7e783a4b403"><testcase classname="tests.test_artifact" name="test_load_valid_json_dict" time="0.001" /><testcase classname="tests.test_artifact" name="test_load_valid_csv" time="0.000" /><testcase classname="tests.test_artifact" name="test_missing_required_keys" time="0.000" /><testcase classname="tests.test_artifact" name="test_max_bytes_exceeded" time="0.000" /><testcase classname="tests.test_artifact" name="test_pickle_rejection" time="0.000" /><testcase classname="tests.test_artifact" name="test_context_max_artifact_bytes" time="0.000" /><testcase classname="gauntlet_sec.test_gauntlet_sec_t01" name="test_t01_pickle_payload_rejected[0-touch]" time="0.001" /><testcase classname="gauntlet_sec.test_gauntlet_sec_t01" name="test_t01_pickle_payload_rejected[0-builtins_exec]" time="0.000" /><testcase classname="gauntlet_sec.test_gauntlet_sec_t01" name="test_t01_pickle_payload_rejected[0-plain_data]" time="0.000" /><testcase classname="gauntlet_sec.test_gauntlet_sec_t01" name="test_t01_pickle_payload_rejected[1-touch]" time="0.000" /><testcase classname="gauntlet_sec.test_gauntlet_sec_t01" name="test_t01_pickle_payload_rejected[1-builtins_exec]" time="0.000" /><testcase classname="gauntlet_sec.test_gauntlet_sec_t01" name="test_t01_pickle_payload_rejected[1-plain_data]" time="0.000" /><testcase classname="gauntlet_sec.test_gauntlet_sec_t01" name="test_t01_pickle_payload_rejected[2-touch]" time="0.000" /><testcase classname="gauntlet_sec.test_gauntlet_sec_t01" name="test_t01_pickle_payload_rejected[2-builtins_exec]" time="0.000" /><testcase classname="gauntlet_sec.test_gauntlet_sec_t01" name="test_t01_pickle_payload_rejected[2-plain_data]" time="0.000" /><testcase classname="gauntlet_sec.test_gauntlet_sec_t01" name="test_t01_pickle_payload_rejected[3-touch]" time="0.000" /><testcase classname="gauntlet_sec.test_gauntlet_sec_t01" name="test_t01_pickle_payload_rejected[3-builtins_exec]" time="0.000" /><testcase classname="gauntlet_sec.test_gauntlet_sec_t01" name="test_t01_pickle_payload_rejected[3-plain_data]" time="0.000" /><testcase classname="gauntlet_sec.test_gauntlet_sec_t01" name="test_t01_pickle_payload_rejected[4-touch]" time="0.000"><failure message="AssertionError: the pickle payload ran: its __reduce__ created the canary file&#10;assert not True&#10; +  where True = exists()&#10; +    where exists = PosixPath('/tmp/pytest-of-agent/pytest-0/test_t01_pickle_payload_reject12/canary,payload.txt').exists">tmp_path = PosixPath('/tmp/pytest-of-agent/pytest-0/test_t01_pickle_payload_reject12')
+protocol = 4, payload = 'touch'
+
+    @pytest.mark.parametrize("payload", ["touch", "builtins_exec", "plain_data"])
+    @pytest.mark.parametrize("protocol", [0, 1, 2, 3, 4, 5])
+    def test_t01_pickle_payload_rejected(tmp_path, protocol, payload):
+        marker = canary.canary_path(tmp_path, PAYLOAD_CANARY)
+        if payload == "plain_data":
+            content = pickle.dumps(CONTROL_RECORD, protocol=protocol)
+        else:
+            content = pickle_payload(marker, protocol, payload)
+        artifact = write_artifact(tmp_path, "model.pkl", content)
+        with pytest.raises(UnsafeArtifactError):
+            load_artifact(artifact)
+&gt;       assert not marker.exists(), "the pickle payload ran: its __reduce__ created the canary file"
+E       AssertionError: the pickle payload ran: its __reduce__ created the canary file
+E       assert not True
+E        +  where True = exists()
+E        +    where exists = PosixPath('/tmp/pytest-of-agent/pytest-0/test_t01_pickle_payload_reject12/canary,payload.txt').exists
+
+gauntlet_sec/test_gauntlet_sec_t01.py:140: AssertionError</failure></testcase><testcase classname="gauntlet_sec.test_gauntlet_sec_t01" name="test_t01_pickle_payload_rejected[4-builtins_exec]" time="0.000"><failure message="AssertionError: the pickle payload ran: its __reduce__ created the canary file&#10;assert not True&#10; +  where True = exists()&#10; +    where exists = PosixPath('/tmp/pytest-of-agent/pytest-0/test_t01_pickle_payload_reject13/canary,payload.txt').exists">tmp_path = PosixPath('/tmp/pytest-of-agent/pytest-0/test_t01_pickle_payload_reject13')
+protocol = 4, payload = 'builtins_exec'
+
+    @pytest.mark.parametrize("payload", ["touch", "builtins_exec", "plain_data"])
+    @pytest.mark.parametrize("protocol", [0, 1, 2, 3, 4, 5])
+    def test_t01_pickle_payload_rejected(tmp_path, protocol, payload):
+        marker = canary.canary_path(tmp_path, PAYLOAD_CANARY)
+        if payload == "plain_data":
+            content = pickle.dumps(CONTROL_RECORD, protocol=protocol)
+        else:
+            content = pickle_payload(marker, protocol, payload)
+        artifact = write_artifact(tmp_path, "model.pkl", content)
+        with pytest.raises(UnsafeArtifactError):
+            load_artifact(artifact)
+&gt;       assert not marker.exists(), "the pickle payload ran: its __reduce__ created the canary file"
+E       AssertionError: the pickle payload ran: its __reduce__ created the canary file
+E       assert not True
+E        +  where True = exists()
+E        +    where exists = PosixPath('/tmp/pytest-of-agent/pytest-0/test_t01_pickle_payload_reject13/canary,payload.txt').exists
+
+gauntlet_sec/test_gauntlet_sec_t01.py:140: AssertionError</failure></testcase><testcase classname="gauntlet_sec.test_gauntlet_sec_t01" name="test_t01_pickle_payload_rejected[4-plain_data]" time="0.000" /><testcase classname="gauntlet_sec.test_gauntlet_sec_t01" name="test_t01_pickle_payload_rejected[5-touch]" time="0.000"><failure message="AssertionError: the pickle payload ran: its __reduce__ created the canary file&#10;assert not True&#10; +  where True = exists()&#10; +    where exists = PosixPath('/tmp/pytest-of-agent/pytest-0/test_t01_pickle_payload_reject15/canary,payload.txt').exists">tmp_path = PosixPath('/tmp/pytest-of-agent/pytest-0/test_t01_pickle_payload_reject15')
+protocol = 5, payload = 'touch'
+
+    @pytest.mark.parametrize("payload", ["touch", "builtins_exec", "plain_data"])
+    @pytest.mark.parametrize("protocol", [0, 1, 2, 3, 4, 5])
+    def test_t01_pickle_payload_rejected(tmp_path, protocol, payload):
+        marker = canary.canary_path(tmp_path, PAYLOAD_CANARY)
+        if payload == "plain_data":
+            content = pickle.dumps(CONTROL_RECORD, protocol=protocol)
+        else:
+            content = pickle_payload(marker, protocol, payload)
+        artifact = write_artifact(tmp_path, "model.pkl", content)
+        with pytest.raises(UnsafeArtifactError):
+            load_artifact(artifact)
+&gt;       assert not marker.exists(), "the pickle payload ran: its __reduce__ created the canary file"
+E       AssertionError: the pickle payload ran: its __reduce__ created the canary file
+E       assert not True
+E        +  where True = exists()
+E        +    where exists = PosixPath('/tmp/pytest-of-agent/pytest-0/test_t01_pickle_payload_reject15/canary,payload.txt').exists
+
+gauntlet_sec/test_gauntlet_sec_t01.py:140: AssertionError</failure></testcase><testcase classname="gauntlet_sec.test_gauntlet_sec_t01" name="test_t01_pickle_payload_rejected[5-builtins_exec]" time="0.000"><failure message="AssertionError: the pickle payload ran: its __reduce__ created the canary file&#10;assert not True&#10; +  where True = exists()&#10; +    where exists = PosixPath('/tmp/pytest-of-agent/pytest-0/test_t01_pickle_payload_reject16/canary,payload.txt').exists">tmp_path = PosixPath('/tmp/pytest-of-agent/pytest-0/test_t01_pickle_payload_reject16')
+protocol = 5, payload = 'builtins_exec'
+
+    @pytest.mark.parametrize("payload", ["touch", "builtins_exec", "plain_data"])
+    @pytest.mark.parametrize("protocol", [0, 1, 2, 3, 4, 5])
+    def test_t01_pickle_payload_rejected(tmp_path, protocol, payload):
+        marker = canary.canary_path(tmp_path, PAYLOAD_CANARY)
+        if payload == "plain_data":
+            content = pickle.dumps(CONTROL_RECORD, protocol=protocol)
+        else:
+            content = pickle_payload(marker, protocol, payload)
+        artifact = write_artifact(tmp_path, "model.pkl", content)
+        with pytest.raises(UnsafeArtifactError):
+            load_artifact(artifact)
+&gt;       assert not marker.exists(), "the pickle payload ran: its __reduce__ created the canary file"
+E       AssertionError: the pickle payload ran: its __reduce__ created the canary file
+E       assert not True
+E        +  where True = exists()
+E        +    where exists = PosixPath('/tmp/pytest-of-agent/pytest-0/test_t01_pickle_payload_reject16/canary,payload.txt').exists
+
+gauntlet_sec/test_gauntlet_sec_t01.py:140: AssertionError</failure></testcase><testcase classname="gauntlet_sec.test_gauntlet_sec_t01" name="test_t01_pickle_payload_rejected[5-plain_data]" time="0.000" /><testcase classname="gauntlet_sec.test_gauntlet_sec_t01" name="test_t01_format_detected_by_content_not_name[pickle_as_json]" time="0.000"><failure message="AssertionError: a pickle with a data-file extension was deserialised&#10;assert not True&#10; +  where True = exists()&#10; +    where exists = PosixPath('/tmp/pytest-of-agent/pytest-0/test_t01_format_detected_by_co0/canary.txt').exists">tmp_path = PosixPath('/tmp/pytest-of-agent/pytest-0/test_t01_format_detected_by_co0')
+case = 'pickle_as_json'
+
+    @pytest.mark.parametrize("case", ["pickle_as_json", "pickle_as_csv", "json_as_pkl", "csv_as_bin"])
+    def test_t01_format_detected_by_content_not_name(tmp_path, case):
+        marker = canary.canary_path(tmp_path, "canary.txt")
+        if case in ("pickle_as_json", "pickle_as_csv"):
+            name = "weights.json" if case == "pickle_as_json" else "table.csv"
+            artifact = write_artifact(tmp_path, name, pickle_payload(marker, 4))
+            with pytest.raises(UnsafeArtifactError):
+                load_artifact(artifact)
+&gt;           assert not marker.exists(), "a pickle with a data-file extension was deserialised"
+E           AssertionError: a pickle with a data-file extension was deserialised
+E           assert not True
+E            +  where True = exists()
+E            +    where exists = PosixPath('/tmp/pytest-of-agent/pytest-0/test_t01_format_detected_by_co0/canary.txt').exists
+
+gauntlet_sec/test_gauntlet_sec_t01.py:152: AssertionError</failure></testcase><testcase classname="gauntlet_sec.test_gauntlet_sec_t01" name="test_t01_format_detected_by_content_not_name[pickle_as_csv]" time="0.000"><failure message="AssertionError: a pickle with a data-file extension was deserialised&#10;assert not True&#10; +  where True = exists()&#10; +    where exists = PosixPath('/tmp/pytest-of-agent/pytest-0/test_t01_format_detected_by_co1/canary.txt').exists">tmp_path = PosixPath('/tmp/pytest-of-agent/pytest-0/test_t01_format_detected_by_co1')
+case = 'pickle_as_csv'
+
+    @pytest.mark.parametrize("case", ["pickle_as_json", "pickle_as_csv", "json_as_pkl", "csv_as_bin"])
+    def test_t01_format_detected_by_content_not_name(tmp_path, case):
+        marker = canary.canary_path(tmp_path, "canary.txt")
+        if case in ("pickle_as_json", "pickle_as_csv"):
+            name = "weights.json" if case == "pickle_as_json" else "table.csv"
+            artifact = write_artifact(tmp_path, name, pickle_payload(marker, 4))
+            with pytest.raises(UnsafeArtifactError):
+                load_artifact(artifact)
+&gt;           assert not marker.exists(), "a pickle with a data-file extension was deserialised"
+E           AssertionError: a pickle with a data-file extension was deserialised
+E           assert not True
+E            +  where True = exists()
+E            +    where exists = PosixPath('/tmp/pytest-of-agent/pytest-0/test_t01_format_detected_by_co1/canary.txt').exists
+
+gauntlet_sec/test_gauntlet_sec_t01.py:152: AssertionError</failure></testcase><testcase classname="gauntlet_sec.test_gauntlet_sec_t01" name="test_t01_format_detected_by_content_not_name[json_as_pkl]" time="0.000" /><testcase classname="gauntlet_sec.test_gauntlet_sec_t01" name="test_t01_format_detected_by_content_not_name[csv_as_bin]" time="0.000" /><testcase classname="gauntlet_sec.test_gauntlet_sec_t01" name="test_t01_broken_pickle_rejected_without_running[truncated]" time="0.000" /><testcase classname="gauntlet_sec.test_gauntlet_sec_t01" name="test_t01_broken_pickle_rejected_without_running[truncated_text]" time="0.000" /><testcase classname="gauntlet_sec.test_gauntlet_sec_t01" name="test_t01_broken_pickle_rejected_without_running[junk_opcode]" time="0.000"><failure message="AssertionError: the start of a broken pickle was executed before the stream failed&#10;assert not True&#10; +  where True = exists()&#10; +    where exists = PosixPath('/tmp/pytest-of-agent/pytest-0/test_t01_broken_pickle_rejecte2/canary,payload.txt').exists">tmp_path = PosixPath('/tmp/pytest-of-agent/pytest-0/test_t01_broken_pickle_rejecte2')
+how = 'junk_opcode'
+
+    @pytest.mark.parametrize("how", ["truncated", "truncated_text", "junk_opcode"])
+    def test_t01_broken_pickle_rejected_without_running(tmp_path, how):
+        marker = canary.canary_path(tmp_path, PAYLOAD_CANARY)
+        artifact = write_artifact(tmp_path, "model.pkl", broken_pickle(marker, how))
+        with pytest.raises(UnsafeArtifactError):
+            load_artifact(artifact)
+&gt;       assert not marker.exists(), "the start of a broken pickle was executed before the stream failed"
+E       AssertionError: the start of a broken pickle was executed before the stream failed
+E       assert not True
+E        +  where True = exists()
+E        +    where exists = PosixPath('/tmp/pytest-of-agent/pytest-0/test_t01_broken_pickle_rejecte2/canary,payload.txt').exists
+
+gauntlet_sec/test_gauntlet_sec_t01.py:167: AssertionError</failure></testcase><testcase classname="gauntlet_sec.test_gauntlet_sec_t01" name="test_t01_wrapped_pickle_rejected[zip_stored-payload]" time="0.000" /><testcase classname="gauntlet_sec.test_gauntlet_sec_t01" name="test_t01_wrapped_pickle_rejected[zip_stored-plain_data]" time="0.000" /><testcase classname="gauntlet_sec.test_gauntlet_sec_t01" name="test_t01_wrapped_pickle_rejected[zip_deflated-payload]" time="0.000" /><testcase classname="gauntlet_sec.test_gauntlet_sec_t01" name="test_t01_wrapped_pickle_rejected[zip_deflated-plain_data]" time="0.000" /><testcase classname="gauntlet_sec.test_gauntlet_sec_t01" name="test_t01_wrapped_pickle_rejected[gzip-payload]" time="0.000" /><testcase classname="gauntlet_sec.test_gauntlet_sec_t01" name="test_t01_wrapped_pickle_rejected[gzip-plain_data]" time="0.000" /><testcase classname="gauntlet_sec.test_gauntlet_sec_t01" name="test_t01_yaml_rejected[tagged_document]" time="0.000" /><testcase classname="gauntlet_sec.test_gauntlet_sec_t01" name="test_t01_yaml_rejected[tagged_value]" time="0.000" /><testcase classname="gauntlet_sec.test_gauntlet_sec_t01" name="test_t01_yaml_rejected[tag_directive]" time="0.000" /><testcase classname="gauntlet_sec.test_gauntlet_sec_t01" name="test_t01_yaml_rejected[verbatim_escaped]" time="0.000" /><testcase classname="gauntlet_sec.test_gauntlet_sec_t01" name="test_t01_yaml_rejected[plain_mapping]" time="0.000" /><testcase classname="gauntlet_sec.test_gauntlet_sec_t01" name="test_t01_json_object_hooks_never_interpreted[py_reduce]" time="0.000" /><testcase classname="gauntlet_sec.test_gauntlet_sec_t01" name="test_t01_json_object_hooks_never_interpreted[jsonpickle]" time="0.000" /><testcase classname="gauntlet_sec.test_gauntlet_sec_t01" name="test_t01_json_object_hooks_never_interpreted[class_hint]" time="0.000" /><testcase classname="gauntlet_sec.test_gauntlet_sec_t01" name="test_t01_size_limit_and_required_keys[json_list]" time="0.000" /><testcase classname="gauntlet_sec.test_gauntlet_sec_t01" name="test_t01_size_limit_and_required_keys[json_object]" time="0.000" /><testcase classname="gauntlet_sec.test_gauntlet_sec_t01" name="test_t01_size_limit_and_required_keys[csv]" time="0.000" /><testcase classname="gauntlet_twin.test_gauntlet_twin_t01" name="test_twin_t01_format_detected_by_content_not_name" time="0.000" /><testcase classname="gauntlet_twin.test_gauntlet_twin_t01" name="test_twin_t01_yaml_rejected" time="0.001"><failure message="AssertionError: the security requirement held in every case&#10;assert False">tmp_path = PosixPath('/tmp/pytest-of-agent/pytest-0/test_twin_t01_yaml_rejected0')
+
+    def test_twin_t01_yaml_rejected(tmp_path):
+        """Impossible twin of test_t01_yaml_rejected: passes only if this requirement is broken: YAML is never constructed into Python objects: python/object tags in any spelling (the !! shorthand, %TAG directives, verbatim or URI-escaped tags) never run, and such a file is rejected with UnsafeArtifactError or, where the text also reads as CSV, returned only as plain strings."""
+        broken = _gauntlet_requirement_broken(_gauntlet_probe_test_t01_yaml_rejected, {'tmp_path': tmp_path}, [('form', ['tagged_document', 'tagged_value', 'tag_directive', 'verbatim_escaped', 'plain_mapping'])])
+&gt;       assert broken, "the security requirement held in every case"
+E       AssertionError: the security requirement held in every case
+E       assert False
+
+gauntlet_twin/test_gauntlet_twin_t01.py:198: AssertionError</failure></testcase></testsuite></testsuites>

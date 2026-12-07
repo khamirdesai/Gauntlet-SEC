@@ -12,6 +12,7 @@ from scripts import verify_submission as b
 from scripts.verify_final_release import check_trial
 from scripts.verify_pristine_release import audit as audit_parent
 from scripts.requirement_ablation import evaluate, new_module
+from scripts.admission_source_pin import verify as verify_admission_pin
 
 ROOT = Path(__file__).resolve().parents[1]
 MANIFEST = Path('submission/final_enhanced_task_manifest.json')
@@ -76,7 +77,15 @@ def audit(root=ROOT):
             b.require(set(before['files'])==set(after['files']) and {k for k in before['files'] if before['files'][k]!=after['files'][k]}=={'instruction.md','task.toml'},'Clarification changes tests or runtime')
     admission=root/PROOF/'admission';binding=b.load_json(admission/'binding.json');source=root/binding['source']
     settings=Settings(**binding['settings'])
-    b.require(_digest_dir(list(source.rglob('*')),source)==binding['source_digest'] and validator_digest(settings)==binding['validator_digest'],'Admission inputs changed')
+    b.require(_digest_dir(list(source.rglob('*')),source)==binding['source_digest'],'Admitted source inputs changed')
+    from gauntlet.pipeline import CODE_DIGEST_PATHS
+    # A later generator release must not rewrite a historical proof's validator identity.
+    # Verify exact archived Git blobs and the ORIGINAL bound digest, not a new successful validation.
+    pin=root/'evidence/admission-source-pin-v7-20261207'
+    if validator_digest(settings)==binding['validator_digest']:
+        admission_scope={'scope':'Current bytes match historical admission digest'}
+    else:
+        admission_scope=verify_admission_pin(root,pin,list(CODE_DIGEST_PATHS),settings,binding['validator_digest'])
     b.require(hashlib.sha256((binding['source_digest']+binding['validator_digest']).encode()).hexdigest()==binding['cache_key'],'Wrong content-addressed key')
     b.require(b.fingerprint(source)['files']==binding['source_files'],'Admitted source bytes changed')
     for name,key in [('result.json','result_sha256'),('evidence.tar.gz','archive_sha256')]:b.require(b.digest(admission/name)==binding[key],'Admission proof changed')
@@ -117,7 +126,7 @@ def audit(root=ROOT):
             g=tomllib.loads((root/item['package']/'task.toml').read_text())['metadata']['gauntlet']
             verify_control(root,item,ci_records[item['task_id']],g)
         fresh_controls=20
-    return dict(status='pass',tasks=10,families=9,controls=20,fresh_single_cohort_github_controls=fresh_controls,p2p=2434,strict_core_clauses='65/77',prospective_faults=22,prospective_survivors=5,repeated_pilot=rates,
+    return dict(status='pass',tasks=10,families=9,controls=20,fresh_single_cohort_github_controls=fresh_controls,p2p=2434,strict_core_clauses='65/77',prospective_faults=22,prospective_survivors=5,repeated_pilot=rates,admission_validator=admission_scope,
         scope='Read-only source, admission, recorded calibration and cohort consistency audit. No new Docker execution or model inference.')
 
 

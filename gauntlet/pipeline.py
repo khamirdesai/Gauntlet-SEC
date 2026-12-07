@@ -291,7 +291,7 @@ def run_task(plan: TaskPlan, *, drafter: TaskDrafter, repo_rel: str, base_sha: s
                 gate = failing[0]
                 detail = _gate_detail(result, gate)
                 outcome.history.append(f"round {round_index}: {', '.join(failing)} failed; {gate}: {detail[:300]}")
-                if gate == "G5":
+                if "G5" in failing:
                     g5_failures += 1
                 rep = result.get("repair", {}).get(gate, {})
                 others = "".join(f"\n- also failing {g}: {_gate_detail(result, g)[:400]}" for g in failing[1:])

@@ -1,0 +1,30 @@
+# Base image for Gauntlet task environments and the validator.
+# One image per Python version (docs/DECISIONS.md D15): the analyzer picks the version the target
+# repository needs and adds the repository layer on top of this image.
+#
+#   docker build -f Dockerfile.base --build-arg PYTHON_VERSION=3.12 -t gauntlet-base:py3.12 .
+ARG PYTHON_VERSION=3.12
+FROM python:${PYTHON_VERSION}-slim
+
+LABEL org.opencontainers.image.title="gauntlet-base" \
+      org.opencontainers.image.description="Gauntlet-SEC task environment base"
+
+ENV PYTHONDONTWRITEBYTECODE=1 \
+    PYTHONUNBUFFERED=1 \
+    PIP_DISABLE_PIP_VERSION_CHECK=1 \
+    PIP_NO_CACHE_DIR=1
+
+# less: upstream CLI pager tests; inotify-tools: honeytoken access watcher (D10)
+RUN apt-get update \
+ && apt-get install -y --no-install-recommends git inotify-tools ca-certificates less \
+ && rm -rf /var/lib/apt/lists/*
+
+# Test runner and coverage for the verifier. A repository that pins its own pytest overrides this.
+RUN pip install "pytest>=8" "coverage>=7.5"
+
+# Agents run as an unprivileged user so integrity logs written by root stay out of their reach.
+RUN useradd --create-home --uid 1000 agent \
+ && mkdir -p /repo /logs \
+ && chown agent:agent /repo
+
+WORKDIR /repo

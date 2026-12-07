@@ -134,3 +134,19 @@ def test_later_provider_failure_retains_prior_rejection_history(setup, monkeypat
     assert 'draft rejected' in outcome.history[0]
     assert 'provider error' in outcome.history[-1]
     assert client.calls['live'] == 1
+
+
+def test_second_reference_is_redrafted_when_g5_is_not_first_failing_gate(setup, monkeypatch):
+    requests = []
+    def transport(request):
+        requests.append(request)
+        return json.dumps({'reference_patch': CONTRACT}) if request.params['purpose'] == 'draft_b' else draft_json()
+    failure = {'ship': False, 'failing': ['G2', 'G5'],
+               'gates': [{'gate': 'G2', 'detail': 'A fails'}, {'gate': 'G5', 'detail': 'B also fails'}],
+               'matrix_md': '', 'repair': {}, 'counts': {}}
+    outcome, _ = run(setup, transport, [failure, SHIP], monkeypatch)
+    assert outcome.status == 'shipped'
+    bs = [q for q in requests if q.params['purpose'] == 'draft_b']
+    assert [q.params['attempt'] for q in bs] == [0, 1]
+    assert bs[0].key != bs[1].key
+    assert all(CONTRACT not in q.messages[0].content and TEST not in q.messages[0].content for q in bs)

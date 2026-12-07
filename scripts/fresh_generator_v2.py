@@ -45,6 +45,7 @@ def main():
     parser.add_argument("--label", default="generator-v2-live-20261207")
     parser.add_argument("--key-env", default="GEMINI_API_KEY")
     parser.add_argument("--parent-cache", type=Path, help="Explicit continuation: reuse only a named prior response cache")
+    parser.add_argument("--repair-rounds", type=int, choices=range(0, 6), default=3)
     args = parser.parse_args()
     if not args.label.replace("-", "").isalnum() or not args.key_env.startswith("GEMINI_API_KEY"):
         parser.error("Use a simple new run label and an existing Gemini credential variable")
@@ -65,7 +66,7 @@ def main():
         llm_api_key_env=args.key_env, drafter_model="gemini-3.5-flash",
         second_drafter_model="gemini-3.1-flash-lite", llm_max_tokens=16000,
         llm_reasoning_effort="low", llm_send_seed=False, llm_timeout_s=120, llm_max_attempts=2,
-        prompt_context_chars=60000, repair_rounds=3, reference_reruns=5)
+        prompt_context_chars=60000, repair_rounds=args.repair_rounds, reference_reruns=5)
     parent_hashes = {}
     if args.parent_cache:
         if not args.parent_cache.is_dir():
@@ -96,7 +97,7 @@ def main():
         "templates": ["T01", "T05"], "selection": "Original extension seed/selection retained, not chosen by outcomes",
         "model_a": settings.drafter_model, "model_b": settings.second_drafter_model,
         "credential_variable": args.key_env, "max_uncached_requests": 24, "request_timeout_s": 120,
-        "provider_attempts_per_request": 2, "max_generation_seconds": 2700, "repair_rounds": 3,
+        "provider_attempts_per_request": 2, "max_generation_seconds": 2700, "repair_rounds": settings.repair_rounds,
         "reference_reruns": 5, "coverage_min": settings.coverage_min,
         "cache_scope": ("Explicit continuation of named parent responses; fresh empty validation cache" if args.parent_cache
                         else "New empty response and validation caches; no historical model outputs copied"),
