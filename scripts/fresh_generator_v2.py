@@ -21,6 +21,14 @@ ROOT = Path(__file__).resolve().parents[1]
 
 
 class BoundedClient(MeteredClient):
+    def _post(self, url, body, headers):
+        response = super()._post(url, body, headers)
+        raw = self.meter_out / "provider-responses"
+        raw.mkdir(exist_ok=True)
+        # Store the actual response body, including unusable/truncated completions, never auth headers.
+        (raw / f"{len(self.meter):03}.json").write_text(json.dumps(response, indent=2) + "\n")
+        return response
+
     def complete(self, request):
         if self.settings.llm_reasoning_effort and "reasoning_effort" not in request.params:
             request = dataclasses.replace(request, params={**request.params,
@@ -75,6 +83,7 @@ def main():
         "run": args.label, "started_at_utc": now, "code_commit": commit,
         "scope": "Post-submission improvement; not evidence available at the December 6 cutoff",
         "generator_contract_version": 2, "seed": settings.seed, "plans": 2,
+        "authoring_format_revision": "v2.1: exact existing-file edits; lossless JSON string normalization",
         "templates": ["T01", "T05"], "selection": "Original extension seed/selection retained, not chosen by outcomes",
         "model_a": settings.drafter_model, "model_b": settings.second_drafter_model,
         "credential_variable": args.key_env, "max_uncached_requests": 24, "request_timeout_s": 120,

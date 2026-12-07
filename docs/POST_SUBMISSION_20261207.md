@@ -56,3 +56,27 @@ and failures will be reported after execution. No fresh acceptance is claimed in
 Focused drafter tests include full-file round-tripping, path/symlink protection, A/B protected-file checks,
 version/cache separation and import-budget checks that never execute generated source. The live attempt is
 distinct from unit tests, historical replay, task controls and coding-model evaluation.
+
+## First fresh result and exact-edit follow-up
+
+At source commit `07114cae96329fc1798e7db70a9c63fe6ed74dc7`, the first v2 attempt completed **0/2 accepted**,
+with twelve uncached responses in 335.885 seconds. Both plans are retained under
+`evidence/generator-v2-live-20261207/`. Invalid JSON and import-budget failures consumed repair rounds;
+the final full-file outputs omitted existing Click code and failed reference/regression checks. These are
+rejected task drafts, not successful coding-model benchmarks.
+
+The follow-up retains the same seed, two-plan selection, models, empty-cache policy and gate thresholds.
+Its authoring format revision is explicitly **v2.1**:
+
+- `reference_edits` supplies exact old/new replacements for existing Python files. Every old string must
+  match exactly once; ambiguous or missing context is rejected. `reference_files` still supplies new complete
+  modules. The resulting canonical patch goes through the unchanged checks.
+- A full-file replacement that omits existing functions/classes/methods is rejected before Docker execution.
+- V2 can normalize raw control characters and invalid JSON backslash escapes inside strings while preserving
+  their literal contents. Missing quotes/braces, truncated output and extra prose are not guessed or repaired.
+  Original provider text remains saved. Version 1's JSON parser stays strict.
+- Raw provider response bodies are saved separately, including unusable completions; authentication headers
+  and credential values are never written.
+
+The follow-up uses a separate `generator-v2-edit-live-20261207` cohort and source commit. It is not a replay
+or a replacement for the rejected first attempt. New success must be established by execution.

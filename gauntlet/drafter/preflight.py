@@ -8,24 +8,56 @@ from pathlib import Path, PurePosixPath
 from gauntlet.validator.patching import PatchError, make_patch
 
 
-def complete_files_patch(base: Path, files: object) -> str:
+def _safe_source_path(root: Path, rel: object) -> Path:
+    if (not isinstance(rel, str) or "\\" in rel or any(ord(c) < 32 or ord(c) == 127 for c in rel)
+            or PurePosixPath(rel).is_absolute() or ".." in PurePosixPath(rel).parts
+            or PurePosixPath(rel).as_posix() != rel or not rel.endswith(".py")):
+        raise PatchError(f"unsafe or unsupported Python path: {rel!r}")
+    path = root / rel
+    if not path.resolve().is_relative_to(root) or path.is_symlink():
+        raise PatchError(f"path escapes the repository or is a symlink: {rel}")
+    return path
+
+
+def complete_files_patch(base: Path, files: object, edits: object = None) -> str:
     """Serialize complete Python files into a diff without guessing or executing their contents."""
-    if not isinstance(files, dict) or not files:
+    if not isinstance(files, dict) or (not files and not edits):
         raise PatchError("reference_files must be a nonempty object of Python paths to complete source strings")
     root = base.resolve()
+    files = dict(files)
+    if edits is not None:
+        if not isinstance(edits, dict):
+            raise PatchError("reference_edits must map existing Python paths to exact old/new edit lists")
+        for rel, operations in edits.items():
+            original = _safe_source_path(root, rel)
+            if rel in files or not original.is_file() or not isinstance(operations, list) or not operations:
+                raise PatchError(f"reference_edits requires an existing file not also in reference_files: {rel}")
+            try:
+                text = original.read_text(encoding="utf-8")
+            except UnicodeError as exc:
+                raise PatchError(f"reference_edits cannot read a non-UTF-8 file: {rel}") from exc
+            for operation in operations:
+                if (not isinstance(operation, dict) or set(operation) != {"old", "new"}
+                        or not isinstance(operation["old"], str) or not operation["old"]
+                        or not isinstance(operation["new"], str)):
+                    raise PatchError(f"reference_edits needs exact nonempty old and string new values: {rel}")
+                matches = text.count(operation["old"])
+                if matches != 1:
+                    raise PatchError(f"reference_edits old text must match exactly once in {rel}, found {matches}")
+                text = text.replace(operation["old"], operation["new"], 1)
+            files[rel] = text
     with tempfile.TemporaryDirectory(prefix="gauntlet-full-files-") as tmp:
         old, new = Path(tmp) / "old", Path(tmp) / "new"
         old.mkdir()
         new.mkdir()
         for rel, source in files.items():
-            if (not isinstance(rel, str) or not isinstance(source, str) or not source.strip()
-                    or "\\" in rel or "\x00" in rel or "\n" in rel or "\t" in rel
-                    or PurePosixPath(rel).is_absolute() or ".." in PurePosixPath(rel).parts
-                    or PurePosixPath(rel).as_posix() != rel or not rel.endswith(".py")):
+            original = _safe_source_path(root, rel)
+            if not isinstance(source, str) or not source.strip():
                 raise PatchError(f"reference_files has an unsafe or unsupported Python path/source: {rel!r}")
-            original = root / rel
-            if not original.resolve().is_relative_to(root) or original.is_symlink():
-                raise PatchError(f"reference_files path escapes the repository or is a symlink: {rel}")
+            try:
+                source.encode("utf-8")
+            except UnicodeError as exc:
+                raise PatchError(f"reference_files contains invalid Unicode source: {rel}") from exc
             if original.exists():
                 if not original.is_file():
                     raise PatchError(f"reference_files path is not a file: {rel}")
@@ -33,6 +65,20 @@ def complete_files_patch(base: Path, files: object) -> str:
                     text = original.read_text(encoding="utf-8")
                 except UnicodeDecodeError as exc:
                     raise PatchError(f"reference_files cannot replace a non-UTF-8 file: {rel}") from exc
+                # Full-file output must not silently drop unrelated existing API definitions.
+                def names(value):
+                    tree = ast.parse(value)
+                    out = {n.name for n in tree.body if isinstance(n, (ast.FunctionDef, ast.AsyncFunctionDef, ast.ClassDef))}
+                    out.update(f"{n.name}.{m.name}" for n in tree.body if isinstance(n, ast.ClassDef)
+                               for m in n.body if isinstance(m, (ast.FunctionDef, ast.AsyncFunctionDef)))
+                    return out
+                try:
+                    missing = names(text) - names(source)
+                except SyntaxError as exc:
+                    raise PatchError(f"reference_files Python source does not parse: {rel}: {exc}") from exc
+                if missing:
+                    raise PatchError(f"reference_files omitted existing definitions in {rel}: "
+                                     + ", ".join(sorted(missing)[:8]) + "; use reference_edits for localized changes")
                 target = old / rel
                 target.parent.mkdir(parents=True, exist_ok=True)
                 target.write_text(text, encoding="utf-8")

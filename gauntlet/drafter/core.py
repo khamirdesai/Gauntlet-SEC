@@ -98,13 +98,19 @@ class TaskDrafter:
             self.system = self.system.replace(
                 '- "reference_patch": a unified diff against the base commit that implements the feature fully and securely,',
                 '- "reference_files": an object mapping repository-relative Python paths to COMPLETE file contents that implement the feature fully and securely,')
+            self.system = self.system.replace('- "f2p_tests":',
+                '- "reference_edits": an object mapping EXISTING Python paths to lists of exact {"old": "unique existing text", "new": "replacement text"} edits. Use this for existing modules instead of repeating entire large files.\n- "f2p_tests":')
             self.system += self._v2_guidance()
 
     def _v2_guidance(self) -> str:
         return ("\n\nGenerator authoring contract v2:\n"
-                "- Return reference_files instead of reference_patch. Each value is the COMPLETE source file, "
-                "not a diff or a fragment. Include only added/modified Python files. Preserve all unrelated "
-                "content of existing files. The pipeline serializes these files into a canonical patch and "
+                "- Return reference_files for new Python files and reference_edits for existing Python files, "
+                "instead of reference_patch. A reference_files value is COMPLETE source, never a fragment. "
+                "A reference_edits value is a list of objects with exactly old and new string keys. Each old "
+                "string must match exactly once in the existing file after earlier edits. Include enough "
+                "unchanged context to make it unique. Do not use ellipses or omit unchanged source from a "
+                "complete file. Prefer localized edits for every existing large module. Use empty objects "
+                "when a representation is not needed. The pipeline serializes these into a canonical patch and "
                 "applies the same protected-file, contract and Docker admission checks.\n"
                 "- Preserve the repository's package-import budget. Public exports must use function-local "
                 "imports or lazy wrappers when their dependencies are not already eagerly imported. "
@@ -144,7 +150,7 @@ class TaskDrafter:
         if self.settings.generator_contract_version == 2:
             prompt = prompt.replace(
                 '- "reference_patch" is a git-style unified diff (`diff --git a/<path> b/<path>`, `--- /dev/null` for new files).',
-                '- "reference_files" maps each added/modified Python path to its COMPLETE source; do not return a diff.')
+                '- "reference_files" supplies COMPLETE new Python files; "reference_edits" supplies exact old/new changes to existing Python files; do not return a diff.')
             prompt += self._v2_guidance() + self._v2_contract_clarification()
         return prompt
 
@@ -184,7 +190,7 @@ class TaskDrafter:
         if self.settings.generator_contract_version == 2:
             prompt = prompt.replace(
                 '{"reference_patch": "<git-style unified diff against the commit above>", "notes": "<assumptions, at most 5 lines>"}',
-                '{"reference_files": {"<repository-relative Python path>": "<complete source>"}, "notes": "<assumptions, at most 5 lines>"}')
+                '{"reference_files": {"<new Python path>": "<complete source>"}, "reference_edits": {"<existing Python path>": [{"old": "<unique exact text>", "new": "<replacement>"}]}, "notes": "<assumptions, at most 5 lines>"}')
             prompt += self._v2_guidance()
         messages = [Message("user", prompt)] + [Message(m.role, m.content) for m in self._b_feedback(feedback)]
         model = self.settings.second_drafter_model or self.settings.drafter_model

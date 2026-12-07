@@ -268,15 +268,41 @@ class LLMClient:
         raise LLMError(f"unknown LLM provider {self.provider!r}")
 
 
-def parse_json_object(text: str) -> dict:
-    """Strict JSON with one tolerance: a single surrounding markdown code fence is removed."""
+def parse_json_object(text: str, *, allow_string_repair: bool = False) -> dict:
+    """V1: strict JSON with an optional surrounding fence. V2 optionally preserves malformed string escapes."""
     body = text.strip()
     if body.startswith("```"):
         first_newline = body.find("\n")
         body = body[first_newline + 1:] if first_newline != -1 else ""
         if body.rstrip().endswith("```"):
             body = body.rstrip()[:-3]
-    value = json.loads(body)
+    try:
+        value = json.loads(body)
+    except json.JSONDecodeError:
+        if not allow_string_repair:
+            raise
+        # Preserve literal string contents for two common JSON transport defects only:
+        # raw control characters and backslashes that are not valid JSON escapes.
+        # Never infer missing quotes/braces, append code, remove prose or repair truncation.
+        out, inside, i = [], False, 0
+        while i < len(body):
+            c = body[i]
+            if c == '"':
+                inside = not inside
+            if inside and c == "\\":
+                next_char = body[i + 1:i + 2]
+                unicode_ok = (next_char == "u" and len(body[i + 2:i + 6]) == 4
+                              and all(v in "0123456789abcdefABCDEF" for v in body[i + 2:i + 6]))
+                if next_char and (next_char in '"\\/bfnrt' or unicode_ok):
+                    count = 6 if unicode_ok else 2
+                    out.append(body[i:i + count]); i += count; continue
+                out.append("\\\\"); i += 1; continue
+            if inside and ord(c) < 32:
+                out.append(json.dumps(c)[1:-1])
+            else:
+                out.append(c)
+            i += 1
+        value = json.loads("".join(out))
     if not isinstance(value, dict):
         raise ValueError("expected a JSON object")
     return value

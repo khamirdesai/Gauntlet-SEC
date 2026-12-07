@@ -358,7 +358,7 @@ def parse_draft(text: str, base: Path, contract_names: list[str], work: Path,
                 rungs: list[str] | None = None, *, contract_version: int = 1) -> CheckedDraft:
     problems: list[str] = []
     try:
-        data = parse_json_object(text)
+        data = parse_json_object(text, allow_string_repair=contract_version == 2)
     except (ValueError, json.JSONDecodeError) as exc:
         raise DraftError([f"the response is not one valid JSON object: {exc}"]) from exc
     data = _authoring_format(data, base, contract_version)
@@ -447,7 +447,7 @@ def parse_draft(text: str, base: Path, contract_names: list[str], work: Path,
 
 
 def _authoring_format(data: dict, base: Path, version: int) -> dict:
-    if "reference_files" not in data:
+    if "reference_files" not in data and "reference_edits" not in data:
         return data
     if version != 2:
         raise DraftError(["reference_files requires generator_contract_version=2"])
@@ -455,7 +455,8 @@ def _authoring_format(data: dict, base: Path, version: int) -> dict:
         raise DraftError(["choose exactly one of reference_files and reference_patch"])
     from gauntlet.drafter.preflight import complete_files_patch
     try:
-        return {**data, "reference_patch": complete_files_patch(base, data["reference_files"])}
+        return {**data, "reference_patch": complete_files_patch(base, data.get("reference_files", {}),
+                                                               data.get("reference_edits"))}
     except PatchError as exc:
         raise DraftError([f"reference_files: {exc}"]) from exc
 
@@ -463,7 +464,7 @@ def _authoring_format(data: dict, base: Path, version: int) -> dict:
 def parse_second_reference(text: str, base: Path, contract_file: str, contract_names: list[str], work: Path,
                            *, contract_version: int = 1) -> str:
     try:
-        data = parse_json_object(text)
+        data = parse_json_object(text, allow_string_repair=contract_version == 2)
     except (ValueError, json.JSONDecodeError) as exc:
         raise DraftError([f"the response is not one valid JSON object: {exc}"]) from exc
     data = _authoring_format(data, base, contract_version)

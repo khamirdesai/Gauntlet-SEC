@@ -42,7 +42,7 @@ def test_full_sources_become_exact_applicable_diff(repo, tmp_path):
 
 @pytest.mark.parametrize("files", [{}, [], {"../escape.py": "x=1"}, {"/escape.py": "x=1"},
                                   {"pkg\\escape.py": "x=1"}, {"pkg/a.py\n": "x=1"},
-                                  {"pkg/./a.py": "x=1"}, {"pkg/a.txt": "x=1"},
+                                  {"pkg/./a.py": "x=1"}, {"pkg/a.txt": "x=1"}, {"pkg/a\r.py": "x=1"},
                                   {"pkg/a.py": 42}, {"pkg/a.py": ""}])
 def test_full_file_transport_rejects_unsafe_or_ambiguous_content(repo, files):
     with pytest.raises(PatchError):
@@ -114,3 +114,46 @@ def test_local_and_type_checking_imports_preserve_import_budget(click, source):
 
 def test_preflight_does_not_invent_policy_for_other_repositories(repo, tmp_path):
     assert light_import_problems(repo, tmp_path) == []
+
+
+def test_exact_edits_preserve_large_existing_module_and_reject_ambiguous_context(repo, tmp_path):
+    text = 'def original():\n    return 1\n\n' + '\n'.join(f'def f{i}():\n    return {i}\n' for i in range(200))
+    (repo / 'pkg/existing.py').write_text(text)
+    patch = complete_files_patch(repo, {'pkg/feature.py': SOURCE},
+        {'pkg/existing.py': [{'old': 'def original():\n    return 1\n',
+                              'new': 'def original():\n    return 1\n\nEXTRA = 2\n'}]})
+    target = tmp_path / 'edits'
+    shutil.copytree(repo, target)
+    apply_patch(target, patch)
+    assert (target / 'pkg/existing.py').read_text() == text.replace('return 1\n', 'return 1\n\nEXTRA = 2\n', 1)
+    with pytest.raises(PatchError, match='exactly once'):
+        complete_files_patch(repo, {}, {'pkg/existing.py': [{'old': 'def ', 'new': 'def other_'}]})
+    with pytest.raises(PatchError, match='exactly once'):
+        complete_files_patch(repo, {}, {'pkg/existing.py': [{'old': 'not there', 'new': 'x'}]})
+
+
+def test_full_file_cannot_drop_existing_functions(repo):
+    (repo / 'pkg/existing.py').write_text('def keep():\n    return 1\n')
+    with pytest.raises(PatchError, match='omitted existing definitions'):
+        complete_files_patch(repo, {'pkg/existing.py': 'NEW = 1\n'})
+
+
+def test_malformed_unicode_source_is_a_draft_problem(repo):
+    with pytest.raises(PatchError, match='invalid Unicode'):
+        complete_files_patch(repo, {'pkg/new.py': 'x="\ud800"'})
+
+
+def test_v2_json_transport_preserves_literal_newlines_and_invalid_regex_escape():
+    from gauntlet.drafter.llm import parse_json_object
+    raw = '{"source": "def f():\n    return r\"\\d+\"\n"}'
+    # Unescaped Python quotes are ambiguous and are never guessed.
+    with pytest.raises(ValueError):
+        parse_json_object(raw, allow_string_repair=True)
+    raw = '{"source": "def f():\n    return 1\n", "regex": "\\d+"}'
+    with pytest.raises(ValueError):
+        parse_json_object(raw)
+    assert parse_json_object(raw, allow_string_repair=True) == {'source': 'def f():\n    return 1\n', 'regex': r'\d+'}
+    with pytest.raises(ValueError):
+        parse_json_object('{"source":"unfinished', allow_string_repair=True)
+    with pytest.raises(ValueError):
+        parse_json_object('{"source":"ok"} extra prose', allow_string_repair=True)
