@@ -69,3 +69,24 @@ One final empty-cache v2.4 run may use the original configured credential, same 
 unchanged gates and per-run budgets. It is explicitly a new revision, not pooled with earlier samples.
 No further live run is planned after that bounded attempt; quota/provider failures remain infrastructure
 outcomes and cannot support claims of model performance or generation reliability.
+
+
+## Final bounded outcome
+
+The v2.4 run completed at 01:05:26 UTC on 7 December 2026 (06:35:26 IST), source
+`d06a8a40d3be01fbf58aa6cd7d68a8b4cd22e911`: zero admissions, one completed response and three uncached
+requests in 75.538 seconds. T01b returned malformed JSON and then hit quota; T05c hit quota immediately.
+The completed request recorded 36,091 input tokens, versus 133,096 in the prior oversized request. These
+are different requests, not a controlled latency/quality comparison. The source budget correction is
+measurable; improved generation reliability has NOT been established by these interrupted runs.
+
+| Revision/run | Completed responses | Uncached requests | Accepted | Recorded termination |
+| --- | ---: | ---: | ---: | --- |
+| Source-aware v2.3 initial | 1 | 3 | 0/2 | One static rejection; HTTP 503 on both plans |
+| Integration continuation | 1 | 3 | 0/2 | Token limit, malformed JSON and HTTP 429 |
+| Bounded v2.4 fresh | 1 | 3 | 0/2 | Malformed JSON and HTTP 429 on both plans |
+
+The continuation is not an independent sample. None reached a completed admission matrix, so no reliability
+estimate or coding-model benchmark score is inferred. No new package or demo success is claimed. All raw
+completed responses, usage, histories and hashes remain in separately named evidence directories. Further
+live work requires available provider quota; no more requests are part of this bounded experiment.

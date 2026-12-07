@@ -1,0 +1,26 @@
+{
+  "choices": [
+    {
+      "finish_reason": "stop",
+      "index": 0,
+      "message": {
+        "content": "{\n  \"instruction_md\": \"We need a safe artifact loading utility to read JSON and CSV dataset/fixture files without executing untrusted payload formats (such as pickles or custom tags). Add a new module `click/artifact.py` and expose maximum size validation settings through `Context.max_artifact_bytes` in `click.core`.\\n\\n## Required Behaviour\\n\\n1. Content-based format detection:\\n   - JSON documents (objects or arrays) parse into standard Python `dict` or `list` objects.\\n   - CSV documents (with a header row) parse into a `list` of `dict` objects where keys correspond to column names.\\n   - File extension / name must be ignored during format detection.\\n2. Variant b rules (allowlist + size limit + schema validation):\\n   - Files larger than `max_bytes` raise `UnsafeArtifactError` before complete reading/parsing when possible, or immediately upon detection.\\n   - If `required_keys` is non-empty, every record (top-level dict for JSON objects, or each dict item in a JSON array or CSV row list) must contain all required keys; otherwise raise `UnsafeArtifactError`.\\n3. Rejection of unallowed / unsafe formats:\\n   - Pickle streams (including protocol 0 text format and plain data pickles), YAML executable tags/structures, compressed archive files (zip, gzip, tar), and any unknown binary formats must be rejected with `UnsafeArtifactError`.\\n4. Integration with `Context`:\\n   - `Context.__init__` supports an optional `max_artifact_bytes: int | None = None` keyword argument (defaulting to `None`). `ctx.max_artifact_bytes` stores this value.\\n\\n## Public API\\n\\nIn `click/artifact.py`:\\n\\n```python\nclass UnsafeArtifactError(ValueError):\n    \"\"\"Raised when an artifact file is invalid, unsafe, oversized, or missing required schema keys.\"\"\"\n\ndef load_artifact(\n    path: str | os.PathLike[str],\n    *,\n    max_bytes: int = 10_000_000,\n    required_keys: cabc.Collection[str] = (),\n) -> dict | list:\n    ...",
+        "extra_content": {
+          "google": {
+            "thought_signature": "Eq0BCqoBAVjVB3tK6rsjNII3xFw3Zb2FMAr+a0bncqkXBonBmawUilMwory8/ewEFhiujip6IwAAlMASnzU++3HYHjOIau+uTSEpqmSAYoFXYcOkKvwa90GVLn8EuLpgUa3fc/hcwOSjpIgT6OHDHKHYyIkIvsL3WBOXS2IwFkaxXSD/AywZYlCvjeBvXQqQpqM5BnmUh/YZzBrduMla6WrYoj4zuvDkWrRMv8QTw3k="
+          }
+        },
+        "role": "assistant"
+      }
+    }
+  ],
+  "created": 1796605513,
+  "id": "CwYWa_3fLcGjqfkPzMvS8A0",
+  "model": "gemini-3.5-flash",
+  "object": "chat.completion",
+  "usage": {
+    "completion_tokens": 495,
+    "prompt_tokens": 36091,
+    "total_tokens": 36586
+  }
+}
