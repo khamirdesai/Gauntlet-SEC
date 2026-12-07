@@ -11,7 +11,9 @@ It then measures functional success, security assertions and boundary-compliance
 
 **Post-submission work:** [Generator contract v2, 7 December 2026 IST](docs/POST_SUBMISSION_20261207.md)
 is a separately dated improvement. It does not change the submitted task/model evidence or imply completion
-before the December 6 cutoff.
+before the December 6 cutoff. The [source-aware follow-up](docs/SOURCE_AWARE_GENERATION_20261207.md)
+adds baseline-bound edit targets, bounded context and independent-reference retries. Its live authoring runs
+were interrupted by provider/quota errors; no new task admission or coding-model result is claimed.
 
 **[Submission deck in the organizer template](submission/Gauntlet-SEC_final_submission.pdf)** ·
 **[Demo video](submission/Gauntlet-SEC_enhanced_demo.mp4)** ·

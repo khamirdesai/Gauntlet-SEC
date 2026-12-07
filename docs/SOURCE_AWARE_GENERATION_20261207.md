@@ -90,3 +90,12 @@ The continuation is not an independent sample. None reached a completed admissio
 estimate or coding-model benchmark score is inferred. No new package or demo success is claimed. All raw
 completed responses, usage, histories and hashes remain in separately named evidence directories. Further
 live work requires available provider quota; no more requests are part of this bounded experiment.
+
+
+## Final verification
+
+[GitHub CI 47726545853](https://github.com/khamirdesai/Gauntlet-SEC/actions/runs/47726545853) passed on exact
+source `d06a8a40d3be01fbf58aa6cd7d68a8b4cd22e911`: **1,808 passed, 5 deselected**, all three package/evidence
+audits passed, and **20/20 fresh Harbor controls** passed for existing selection-v7. The
+[receipt and raw artifacts](../evidence/source-aware-ci-20261207/README.md) preserve the exact scope. Later
+changes add documentation/evidence and merge the link cleanup, without changing tested implementation.
