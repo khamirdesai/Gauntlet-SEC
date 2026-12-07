@@ -143,7 +143,9 @@ six uncached requests but received only five completed responses; the quota erro
 
 In the final T01b round, reference A passed its checks, but G5 rejected the missing valid independent
 reference B. The recorded matrix had 6 F2P tests, 42 security tests, 2,434 regressions, two twin tests,
-88.6% coverage, 7/7 generic mutants and 4/4 security mutants killed. Those counts do not override the failed
+88.6% coverage and 7/7 generic mutants killed. The aggregate reports 4/4 security mutants rejected;
+G4 counts three plausible security cheaters killed by security assertions, while the extension-only
+cheater fails F2P and is excluded from that security-specific count. Those counts do not override the failed
 G5 gate. No new task package was admitted, and no new Harbor task success or model benchmark is claimed.
 The submitted deck/video and historical benchmark cohorts remain unchanged.
 
