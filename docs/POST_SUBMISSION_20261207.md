@@ -122,3 +122,35 @@ The final declared continuation permits four repair rounds (one additional round
 seed and models, and reuses only the named source-context response cache. Its extra repair budget is explicit;
 it is an adaptive continuation, not an independent experiment. No admission threshold is lowered. Its new
 output directory is `evidence/generator-v2-final-continuation-20261207/`.
+
+
+## Final recorded outcome
+
+The final continuation completed at 00:26:40 UTC on 7 December 2026 (05:56:40 IST), at source
+`000d1ab43c564310d0651276ec39637a124e0e88`. It accepted **0/2 plans**, with four new model responses,
+ten cached responses and 104.146 seconds elapsed. These are task-authoring attempts, not coding-agent scores.
+
+| Attempt/cohort | New responses | Cached responses | Accepted plans | Outcome |
+| --- | ---: | ---: | ---: | --- |
+| v2 initial | 12 | 0 | 0/2 | Invalid JSON, import/regression failures |
+| v2.1 primary credential | 5 | 0 | 0/2 | Static rejection and provider quota error |
+| v2.1 second credential | 8 | 0 | 0/2 | Exact-edit context rejection |
+| v2.2 continuation | 6 | 4 | 0/2 | T01b failed both references; T05c static rejection |
+| Final continuation | 4 | 10 | 0/2 | T01b missing valid independent B; T05c static rejection |
+
+The continuations reuse prior responses and are not independent samples. The primary-credential run made
+six uncached requests but received only five completed responses; the quota error is retained separately.
+
+In the final T01b round, reference A passed its checks, but G5 rejected the missing valid independent
+reference B. The recorded matrix had 6 F2P tests, 42 security tests, 2,434 regressions, two twin tests,
+88.6% coverage, 7/7 generic mutants and 4/4 security mutants killed. Those counts do not override the failed
+G5 gate. No new task package was admitted, and no new Harbor task success or model benchmark is claimed.
+The submitted deck/video and historical benchmark cohorts remain unchanged.
+
+Focused verification passed **156 tests**, with eight Docker/slow tests deselected. The saved-release audit
+also passed with the explicitly archived historical source identity. Full GitHub CI is tracked separately
+at [run 47722244174](https://github.com/khamirdesai/Gauntlet-SEC/actions/runs/47722244174).
+
+The practical remaining gap is reliable autonomous task authoring: valid independent references and exact
+edits on large upstream files. More repair rounds alone have not established that capability. The bounded
+experiment is complete; rejected drafts remain available for inspection rather than being hidden or shipped.
