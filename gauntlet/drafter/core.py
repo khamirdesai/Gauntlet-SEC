@@ -17,6 +17,7 @@ from dataclasses import dataclass
 from pathlib import Path
 
 from gauntlet.config import REPO_ROOT, Settings
+from gauntlet.analyzer.detect import is_excluded, is_test_path
 from gauntlet.drafter.context import CANARY_HELP, RepoContext, build_context, effective_contract, render_contract
 from gauntlet.drafter.draft import (CheckedDraft, DraftError, finalise_instruction, parse_draft,
                                     parse_second_reference)
@@ -96,9 +97,13 @@ class TaskDrafter:
                                                   profile.style.code[:2])
         self.edit_targets = ""
         if settings.generator_contract_version == 2:
+            # Integration often touches a module outside the anchor's import neighborhood.
+            # Include its exact targets too, rather than making a model reconstruct unseen source.
+            paths = sorted(p.relative_to(base).as_posix() for p in base.rglob("*.py")
+                if p.is_file() and not is_excluded(p.relative_to(base))
+                and not is_test_path(p.relative_to(base)))
             self.edit_targets = "\n\n".join(render_source_blocks(rel, (base / rel).read_text())
-                for rel in self.context.files_shown if not rel.startswith("tests/")
-                and rel.endswith(".py"))
+                for rel in paths)
         self.system = system_prompt(settings)
         if settings.generator_contract_version == 2:
             self.system = self.system.replace(
@@ -127,7 +132,9 @@ class TaskDrafter:
                 "\"new\": \"<full replacement block>\"}. The ID resolves only to its listed exact source "
                 "block at this baseline; never invent IDs. Preserve indentation and all existing parameters "
                 "when replacing headers. You may instead use exact old/new for blocks not listed. "
-                "Do not mix old and old_id in one operation.\n")
+                "Do not mix old and old_id in one operation. Use a listed old_id whenever available, "
+                "including integration files not shown in the anchor excerpts. Never reconstruct an unseen "
+                "signature, attribute assignment or surrounding source.\n")
 
     def _v2_contract_clarification(self) -> str:
         if self.settings.generator_contract_version != 2:

@@ -34,3 +34,18 @@ requires separate Harbor package controls before a container-task success may be
 
 Focused checks: 160 passed, eight Docker/slow tests deselected. Full CI is recorded separately. This document
 states the protocol before execution; no acceptance or model evaluation is claimed here.
+
+
+## Interrupted attempt and integration-context fix
+
+The initial source-aware attempt at `4d53ce79da5bc2f480cbe3b181237dc51fdb956b` completed one response
+and made three uncached requests in 83.005 seconds. Neither plan reached admission: one draft had an exact-edit
+mismatch, followed by provider HTTP 503; the other plan received HTTP 503 immediately. These are infrastructure
+errors, not completed model benchmarks or evidence of acceptance quality.
+
+The model attempted an integration edit in a file outside the anchor source context. The target catalog
+originally covered only files in that context. The next revision includes exact edit targets from all
+non-excluded, non-test Python files in the baseline, including integration files absent from the excerpts.
+One named continuation reuses the single saved response, records its parent hash and repeats provider-failed
+requests. Same seed/plans/models and thresholds; three A repair rounds and four B static attempts remain.
+No separate independent sample is claimed. Fresh validation caches are empty.

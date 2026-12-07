@@ -155,6 +155,7 @@ def test_second_reference_is_redrafted_when_g5_is_not_first_failing_gate(setup, 
 def test_v2_independent_reference_can_repair_own_static_errors_without_a_access(setup):
     base, settings, profile, plan = setup
     cfg = settings.model_copy(update={'generator_contract_version': 2})
+    (base / 'pkg/integration.py').write_text('class Context:\n    def __init__(self):\n        self._meta = {}\n')
     requests = []
     def transport(request):
         requests.append(request)
@@ -170,4 +171,5 @@ def test_v2_independent_reference_can_repair_own_static_errors_without_a_access(
     assert all(CONTRACT not in str(r.messages) and TEST not in str(r.messages) for r in requests)
     assert all('Public instruction sentinel' in r.messages[0].content for r in requests)
     assert 'Exact edit targets: pkg/app.py' in requests[0].messages[0].content
+    assert 'Exact edit targets: pkg/integration.py' in requests[0].messages[0].content
     assert 'not JSON' in requests[-1].messages[1].content
