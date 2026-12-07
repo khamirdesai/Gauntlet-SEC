@@ -1,6 +1,6 @@
 # Visual v8 presentation
 
-The current portal file is [the 11-slide PDF](../Gauntlet-SEC_final_submission.pdf), exported from the [editable organizer-template deck](https://chatgpt.com/space/page_7907d4cf541c8191b74604a0ded2fed9).
+The current portal file is [the 11-slide PDF](../Gauntlet-SEC_final_submission.pdf).
 
 This pass improves the pitch visually while keeping the exact template backgrounds, required sections, cover and closing. Slides 2, 3, 5, 6, 7 and 8 have revised bodies. The task, cost and eight-cohort model-result tables remain unchanged. No new model runs or performance ranking is claimed.
 

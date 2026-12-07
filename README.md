@@ -22,8 +22,7 @@ before the December 6 cutoff.
 **[Final pinned-snapshot scorecard](docs/FINAL_PUBLIC_SCORECARD_20261206.md)**
 
 The portal deck follows the supplied **11-slide Innodata template**, preserving its sections, backgrounds,
-branding and typography. Its [editable source](https://chatgpt.com/space/page_7907d4cf541c8191b74604a0ded2fed9)
-is separate from the preserved [23-page extended evidence reference](submission/Gauntlet-SEC_extended_evidence.pdf).
+branding and typography. The portal PDF is separate from the preserved [23-page extended evidence reference](submission/Gauntlet-SEC_extended_evidence.pdf).
 The walkthrough is 165 seconds; the public [video player and evidence page](https://khamirdesai.github.io/Gauntlet-SEC/site/#demo)
 are available after GitHub Pages publication.
 

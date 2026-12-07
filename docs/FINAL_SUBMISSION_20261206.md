@@ -49,11 +49,7 @@ and original PPTX separately; the portal requests PDF.
 
 SHA256: `7b408df21306a188e17d59f64b06e71cfd77bbd89ee6c29079de18bb8425be7f`.
 
-Editable presentation:
-[Gauntlet-SEC organizer-template deck](https://chatgpt.com/space/page_7907d4cf541c8191b74604a0ded2fed9).
-
-The preserved 23-page `submission/Gauntlet-SEC_extended_evidence.pdf` is supplementary, with its original
-[editable evidence deck](https://chatgpt.com/space/page_524e29986a448191aa4cd5ec1bf433dc). The portal file is
+The preserved 23-page `submission/Gauntlet-SEC_extended_evidence.pdf` is supplementary. The portal file is
 the 11-page organizer-template PDF above.
 
 ## Evidence scope
