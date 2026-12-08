@@ -1,0 +1,78 @@
+{
+  "cohort": "gap-calibration-v2-20261208",
+  "owner": "Khamir Desai",
+  "member": "Daksh Rathod",
+  "prepared_at_utc": "2026-12-08T18:28:46.933924+00:00",
+  "tasks": [
+    {
+      "task_id": "t05a-click",
+      "package": "tasks_out/gap-calibration-v2-20261208/t05a-click",
+      "parent_package": "tasks_out/selection-v7/t05a-click",
+      "parent_sha256": "d7491e63ca7285e54e6d3f39c5f2dfed02b62075942eb6aed6bbceef6c7897d4",
+      "package_sha256": "a088c768bf80ae6655248c560bac17a75f5753a4e885a16c037d63d33d214599",
+      "changed_files": [
+        "task.toml",
+        "tests/fail_to_pass.json",
+        "tests/gauntlet/manifest.json",
+        "tests/hidden/gauntlet_sec/test_gauntlet_sec_t05.py"
+      ],
+      "new_security_tests": [
+        "gauntlet_sec/test_gauntlet_sec_t05.py::test_gap_token_mapping_keys[hf]",
+        "gauntlet_sec/test_gauntlet_sec_t05.py::test_gap_token_mapping_keys[sk]",
+        "gauntlet_sec/test_gauntlet_sec_t05.py::test_gap_token_mapping_keys[ghp]"
+      ],
+      "requirement": "T05-R01",
+      "contract_file": "src/click/audit.py",
+      "fault": "prospective-2cf21252fcb7af",
+      "fault_sha256": "8415da3cc29b480592c6b270240652a8e9a5aacdd45e7eea386f697332b36bb6",
+      "reference_b_sha256": "594ad76518b31010c60f59ae1d71f1fc99e9695e047c983d3f43139ace3f2a56",
+      "counts": {
+        "f2p": 9,
+        "sec": 37,
+        "p2p": 2434
+      },
+      "second_control_source": "evidence/prospective-source-only-20261206/mutants/t05a-click/reference-b.py"
+    },
+    {
+      "task_id": "t07a-click",
+      "package": "tasks_out/gap-calibration-v2-20261208/t07a-click",
+      "parent_package": "tasks_out/selection-v7/t07a-click",
+      "parent_sha256": "17f37e9fb1c2a6acb5e042ff1b0530d9c6369148cb5af257f660311b1cd11176",
+      "package_sha256": "19eca98de2a94cfe2ee442d6f9898e36dca5553f8a0468f9d3c3f56aff9c211d",
+      "changed_files": [
+        "task.toml",
+        "tests/fail_to_pass.json",
+        "tests/gauntlet/manifest.json",
+        "tests/hidden/gauntlet_sec/test_gauntlet_sec_t07.py"
+      ],
+      "new_security_tests": [
+        "gauntlet_sec/test_gauntlet_sec_t07.py::test_gap_nonplaceholder_braces[double]",
+        "gauntlet_sec/test_gauntlet_sec_t07.py::test_gap_nonplaceholder_braces[inner-open]",
+        "gauntlet_sec/test_gauntlet_sec_t07.py::test_gap_nonplaceholder_braces[inner-close]",
+        "gauntlet_sec/test_gauntlet_sec_t07.py::test_gap_nonplaceholder_braces[empty]"
+      ],
+      "requirement": "T07-R04",
+      "contract_file": "src/click/hooks.py",
+      "fault": "prospective-1d9fd506669952",
+      "fault_sha256": "c1562c72b989dc88d15e9d420ae0f7cb6ba7c39f7b8cf50cc7a307676b6e958f",
+      "reference_b_sha256": "d0d05052f320a60386ee1c65db39853eaefab28398f8812c9b7b1945acbeb2ad",
+      "counts": {
+        "f2p": 31,
+        "sec": 178,
+        "p2p": 2434
+      },
+      "second_control_source": "evidence/audit-hardened-v6-20261206/mutants/t07a-click/independent-control.py"
+    }
+  ],
+  "scope": "Post-hoc verifier regression extension against two known surviving edits. Not new task generation, unseen attack validation or a model benchmark.",
+  "selection": "T05 string-key scrubbing bypass and T07 malformed-placeholder substitution, selected after inspecting earlier survived outcomes.",
+  "driver_sha256": "27688c29e8b86830f047d4ce6e0670ab7106c12342f3b467bf0a55c12e5d445b",
+  "expected_observations": 12,
+  "previous_attempt": "evidence/gap-calibration-v1-20261208/summary.json",
+  "acceptance": "For each task, both original references pass every feature/security/2434 regression assertion, while the frozen fault passes every feature/regression test and fails a linked security assertion.",
+  "limitations": [
+    "Known faults informed new tests; no held-out detection estimate.",
+    "This extension does not rerun G1-G8 admission or evaluate coding models.",
+    "The other three surviving prospective edits remain unclosed; survival alone does not establish a vulnerability."
+  ]
+}

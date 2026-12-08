@@ -21,7 +21,7 @@ from scripts.requirement_ablation import execute, evaluate
 from scripts.verify_submission import fingerprint
 
 ROOT = Path(__file__).resolve().parents[1]
-LABEL = "gap-calibration-v1-20261208"
+LABEL = "gap-calibration-v2-20261208"
 CASES = {
     "t05a-click": {
         "template": "t05", "fault": "prospective-2cf21252fcb7af", "requirement": "T05-R01",
@@ -83,7 +83,8 @@ def prepare():
                 "prepared_at_utc": dt.datetime.now(dt.timezone.utc).isoformat(), "tasks": [],
                 "scope": "Post-hoc verifier regression extension against two known surviving edits. Not new task generation, unseen attack validation or a model benchmark.",
                 "selection": "T05 string-key scrubbing bypass and T07 malformed-placeholder substitution, selected after inspecting earlier survived outcomes.",
-                "driver_sha256": sha(Path(__file__)), "expected_observations": 6,
+                "driver_sha256": sha(Path(__file__)), "expected_observations": 12,
+                "previous_attempt": "evidence/gap-calibration-v1-20261208/summary.json",
                 "acceptance": "For each task, both original references pass every feature/security/2434 regression assertion, while the frozen fault passes every feature/regression test and fails a linked security assertion.",
                 "limitations": ["Known faults informed new tests; no held-out detection estimate.",
                     "This extension does not rerun G1-G8 admission or evaluate coding models.",
@@ -115,8 +116,13 @@ def prepare():
         mutant_dir = out / "mutants" / tid
         mutant_dir.mkdir(parents=True)
         old = ROOT / "evidence/prospective-source-only-20261206/mutants" / tid
-        for name in (case["fault"], "reference-b"):
-            shutil.copy2(old / (name + ".py"), mutant_dir / (name + ".py"))
+        shutil.copy2(old / (case["fault"] + ".py"), mutant_dir / (case["fault"] + ".py"))
+        # V1 deliberately remains failed: its historical T07 B predates the
+        # clarified empty-brace contract. Use the already published v6 control,
+        # without editing its source to satisfy these new tests.
+        second = (ROOT / "evidence/audit-hardened-v6-20261206/mutants/t07a-click/independent-control.py"
+                  if tid == "t07a-click" else old / "reference-b.py")
+        shutil.copy2(second, mutant_dir / "reference-b.py")
         before, after = fingerprint(source), fingerprint(package)
         changed = sorted(k for k in before["files"] if before["files"][k] != after["files"][k])
         allowed = sorted(["task.toml", "tests/gauntlet/manifest.json", "tests/fail_to_pass.json", "tests/hidden/" + sec_rel])
@@ -128,9 +134,10 @@ def prepare():
             "requirement": case["requirement"], "contract_file": g["contract_file"],
             "fault": case["fault"], "fault_sha256": sha(mutant_dir / (case["fault"] + ".py")),
             "reference_b_sha256": sha(mutant_dir / "reference-b.py"), "counts": g["counts"]})
+        protocol["tasks"][-1]["second_control_source"] = second.relative_to(ROOT).as_posix()
     (out / "protocol.json").write_text(json.dumps(protocol, indent=2) + "\n")
     (out / "driver_source.py").write_bytes(Path(__file__).read_bytes())
-    print("Prepared six observations; commit protocol, driver and packages before --execute.")
+    print("Prepared twelve paired observations; commit protocol, driver and packages before --execute.")
 
 
 def run():
@@ -157,15 +164,20 @@ def run():
             subprocess.run(["docker", "build", "-t", image, str(package / "environment")],
                            stdout=stream, stderr=subprocess.STDOUT, check=True)
         req = [dict(r) for r in requirements if r["task"] == t["task_id"]]
-        next(r for r in req if r["requirement_id"] == t["requirement"])["tests"] = t["new_security_tests"]
-        for name, role in (("oracle", "reference_control"), ("reference-b", "independent_positive_control"),
-                           (t["fault"], "known_survivor")):
-            jobs.append((t, {"id": name, "image": image}, role, req))
+        linked = next(r for r in req if r["requirement_id"] == t["requirement"])
+        linked["tests"] = linked["tests"] + t["new_security_tests"]
+        if t["task_id"] == "t07a-click":
+            linked["tests"].append("gauntlet_sec/test_gauntlet_sec_t07.py::test_empty_braces_are_literal_arguments")
+        for revision, candidate in (("parent", t["parent_package"]), ("extension", t["package"])):
+            for name, role in (("oracle", "reference_control"), ("reference-b", "second_positive_control"),
+                               (t["fault"], "known_survivor")):
+                jobs.append((t, {"id": name, "image": image}, role, req, revision, candidate))
 
     def observe(job):
-        t, mutant, role, req = job
-        row = execute((t["task_id"], mutant, ROOT / t["package"], t["contract_file"], out, req))
-        row.update(role=role, package_sha256=t["package_sha256"])
+        t, mutant, role, req, revision, package = job
+        row = execute((t["task_id"], mutant, ROOT / package, t["contract_file"], out, req))
+        row.update(role=role, revision=revision,
+                   package_sha256=t["package_sha256"] if revision == "extension" else t["parent_sha256"])
         if role.endswith("control"):
             row.update(evaluate(row.get("verifier_results"), row.get("verifier_returncode", 1), req, control=True))
         return row
@@ -174,13 +186,18 @@ def run():
         rows = list(pool.map(observe, jobs))
     (out / "trials.jsonl").write_text("".join(json.dumps(r) + "\n" for r in rows))
     controls = [r for r in rows if r["role"].endswith("control")]
-    faults = [r for r in rows if r["role"] == "known_survivor"]
-    passed = len(controls) == 4 and all(r["status"] == "control_pass" for r in controls) and len(faults) == 2 and all(
+    faults = [r for r in rows if r["role"] == "known_survivor" and r["revision"] == "extension"]
+    parents = [r for r in rows if r["role"] == "known_survivor" and r["revision"] == "parent"]
+    passed = len(controls) == 8 and all(r["status"] == "control_pass" for r in controls) and len(faults) == 2 and all(
         r["status"] == "assertion_rejection" and r["plausible"] and r["requirement_assertions"] for r in faults)
+    newly_caught = [r["task"] for r in faults if r["status"] == "assertion_rejection" and r["plausible"]
+                    and any(p["task"] == r["task"] and p["status"] == "survived" for p in parents)]
     summary = {"cohort": LABEL, "status": "pass" if passed else "fail", "scope": protocol["scope"],
                "protocol_sha256": sha(path), "observations": len(rows), "positive_controls": len(controls),
                "controls_passed": sum(r["status"] == "control_pass" for r in controls),
                "known_faults": len(faults), "strict_rejections": sum(r["status"] == "assertion_rejection" and r["plausible"] for r in faults),
+               "newly_caught_vs_current_parent": newly_caught,
+               "parent_fault_statuses": {r["task"]: r["status"] for r in parents},
                "finished_at_utc": dt.datetime.now(dt.timezone.utc).isoformat(), "limitations": protocol["limitations"]}
     (out / "summary.json").write_text(json.dumps(summary, indent=2) + "\n")
     print(json.dumps(summary, indent=2), flush=True)
