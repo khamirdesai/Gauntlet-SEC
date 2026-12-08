@@ -6,7 +6,11 @@ UV             := $(shell command -v uv 2>/dev/null)
 VENV           := .venv
 BIN            := $(VENV)/bin
 
-.PHONY: setup install docker-base harbor click test test-sandbox golden package dashboard demo verify-release clean
+.PHONY: setup install docker-base harbor click test test-sandbox golden package dashboard demo verify-release judge clean
+
+## judge: isolated fresh-checkout unit/evidence checks and fresh T02 Harbor controls; FULL=1 checks all ten tasks
+judge:
+	python3 scripts/judge.py $(if $(filter 1,$(FULL)),--full,) $(if $(filter 1,$(NO_DOCKER)),--no-docker,)
 
 ## setup: install Gauntlet and Harbor, build the Docker base image
 setup: install docker-base harbor

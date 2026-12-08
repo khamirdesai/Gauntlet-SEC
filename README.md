@@ -87,6 +87,15 @@ make verify-extension
 
 This checks the ten selected packages, recorded controls, admission bindings and preserved cohorts. It verifies saved evidence; it does not run a new model or container trial.
 
+**One-command judge review:** with Python 3, `uv` and Docker installed, run `make judge`.
+It creates an isolated checkout of the committed HEAD, installs the frozen lockfile, runs the unit suite
+and release-evidence audit, then executes fresh T02 nop/oracle controls with Harbor **0.25.0**. Each
+control must match the package's feature, security and regression counts; a reward alone is insufficient.
+`make judge FULL=1` executes all **20** controls across the ten packages. Logs, the exact commit and a
+machine-readable receipt remain in a new `work/judge-*` directory. No model API key is required.
+`make judge NO_DOCKER=1` produces an explicitly partial source-only review. These are reproduction
+commands, not claims that a new run has passed. [Review driver](scripts/judge.py).
+
 For the local console, run `make dashboard`. For fresh container controls, install Docker with Compose/buildx, then run:
 
 ```bash
