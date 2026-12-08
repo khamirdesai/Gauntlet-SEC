@@ -1,0 +1,146 @@
+{
+  "version": "fresh-checkout-judge-v1",
+  "owner": "Khamir Desai",
+  "member": "Daksh Rathod",
+  "started_at_utc": "2026-12-08T18:16:02.144402+00:00",
+  "status": "fail",
+  "stages": [
+    {
+      "name": "clone",
+      "command": [
+        "git",
+        "clone",
+        "--no-hardlinks",
+        "--quiet",
+        "/Users/earther/Desktop/Gauntlet-SEC",
+        "/Users/earther/Desktop/Gauntlet-SEC/work/judge-20261208T181602Z-8c45e5/checkout"
+      ],
+      "started_at_utc": "2026-12-08T18:16:02.153859+00:00",
+      "log": "/Users/earther/Desktop/Gauntlet-SEC/work/judge-20261208T181602Z-8c45e5/01-clone.log",
+      "returncode": 0,
+      "elapsed_seconds": 3.505,
+      "finished_at_utc": "2026-12-08T18:16:05.659607+00:00",
+      "status": "pass"
+    },
+    {
+      "name": "pin",
+      "command": [
+        "git",
+        "checkout",
+        "--detach",
+        "--quiet",
+        "caefe42d6b39d9c470a92f8522970ff806c9be68"
+      ],
+      "started_at_utc": "2026-12-08T18:16:05.659877+00:00",
+      "log": "/Users/earther/Desktop/Gauntlet-SEC/work/judge-20261208T181602Z-8c45e5/02-pin.log",
+      "returncode": 0,
+      "elapsed_seconds": 0.354,
+      "finished_at_utc": "2026-12-08T18:16:06.013590+00:00",
+      "status": "pass"
+    },
+    {
+      "name": "install",
+      "command": [
+        "uv",
+        "sync",
+        "--frozen",
+        "--python",
+        "3.12"
+      ],
+      "started_at_utc": "2026-12-08T18:16:06.013809+00:00",
+      "log": "/Users/earther/Desktop/Gauntlet-SEC/work/judge-20261208T181602Z-8c45e5/03-install.log",
+      "returncode": 0,
+      "elapsed_seconds": 6.55,
+      "finished_at_utc": "2026-12-08T18:16:12.564306+00:00",
+      "status": "pass"
+    },
+    {
+      "name": "unit",
+      "command": [
+        "/Users/earther/Desktop/Gauntlet-SEC/work/judge-20261208T181602Z-8c45e5/checkout/.venv/bin/python",
+        "-m",
+        "pytest",
+        "-q",
+        "-m",
+        "not docker",
+        "tests/"
+      ],
+      "started_at_utc": "2026-12-08T18:16:12.564580+00:00",
+      "log": "/Users/earther/Desktop/Gauntlet-SEC/work/judge-20261208T181602Z-8c45e5/04-unit.log",
+      "returncode": 0,
+      "elapsed_seconds": 902.771,
+      "finished_at_utc": "2026-12-08T18:31:15.334403+00:00",
+      "status": "pass"
+    },
+    {
+      "name": "release-evidence",
+      "command": [
+        "/Users/earther/Desktop/Gauntlet-SEC/work/judge-20261208T181602Z-8c45e5/checkout/.venv/bin/python",
+        "-m",
+        "scripts.verify_enhanced_selection"
+      ],
+      "started_at_utc": "2026-12-08T18:31:15.335989+00:00",
+      "log": "/Users/earther/Desktop/Gauntlet-SEC/work/judge-20261208T181602Z-8c45e5/05-release-evidence.log",
+      "returncode": 0,
+      "elapsed_seconds": 3.854,
+      "finished_at_utc": "2026-12-08T18:31:19.190502+00:00",
+      "status": "pass"
+    },
+    {
+      "name": "docker",
+      "command": [
+        "docker",
+        "info",
+        "--format",
+        "{{.ServerVersion}}"
+      ],
+      "started_at_utc": "2026-12-08T18:31:19.190798+00:00",
+      "log": "/Users/earther/Desktop/Gauntlet-SEC/work/judge-20261208T181602Z-8c45e5/06-docker.log",
+      "returncode": 0,
+      "elapsed_seconds": 0.04,
+      "finished_at_utc": "2026-12-08T18:31:19.231338+00:00",
+      "status": "pass"
+    },
+    {
+      "name": "t01a-click-nop",
+      "command": [
+        "uv",
+        "tool",
+        "run",
+        "--from",
+        "harbor==0.25.0",
+        "harbor",
+        "run",
+        "-p",
+        "tasks_out/selection-v7/t01a-click",
+        "-a",
+        "nop",
+        "-k",
+        "1",
+        "-o",
+        "/Users/earther/Desktop/Gauntlet-SEC/work/judge-20261208T181602Z-8c45e5/harbor",
+        "--job-name",
+        "t01a-click-nop",
+        "--no-delete",
+        "-y",
+        "-q"
+      ],
+      "started_at_utc": "2026-12-08T18:31:19.231735+00:00",
+      "log": "/Users/earther/Desktop/Gauntlet-SEC/work/judge-20261208T181602Z-8c45e5/07-t01a-click-nop.log",
+      "returncode": 0,
+      "elapsed_seconds": 19.998,
+      "finished_at_utc": "2026-12-08T18:31:39.229451+00:00",
+      "status": "pass"
+    }
+  ],
+  "fresh_controls": [],
+  "scope": "Engineering checks and existing-package controls; no model calls, new tasks or benchmark samples.",
+  "mode": "full",
+  "checkout": "/Users/earther/Desktop/Gauntlet-SEC/work/judge-20261208T181602Z-8c45e5/checkout",
+  "source_commit": "caefe42d6b39d9c470a92f8522970ff806c9be68",
+  "saved_evidence_verified": true,
+  "planned_fresh_controls": 20,
+  "error_type": "ValueError",
+  "error": "Missing report or collection error",
+  "finished_at_utc": "2026-12-08T18:31:39.230129+00:00"
+}
