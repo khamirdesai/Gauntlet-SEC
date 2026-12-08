@@ -10,6 +10,8 @@ The deployed portal exposes Claude, OpenAI/GPT, Gemini and Gemma across **13 rec
 
 **New: [live task factory](https://khamirdesai.github.io/Gauntlet-SEC/prototype/#factory).** Select an integer-list policy and seed, generate a new Click feature package, execute four fresh Harbor controls, and download the admitted package and receipt. Three preregistered calibration cases and a fresh browser-originated case passed all prototype gates. This fixed procedural lane is separate from LLM drafting and the original ten-task corpus. The CPU runner depends on the owner's PC, Docker and temporary HTTPS tunnel; timestamped examples remain available if it is offline. [Execution receipts and operating instructions](docs/LIVE_FACTORY_20261208.md).
 
+[![Actual live-factory interface showing the retained strict/17 calibration receipt, separate control counts and package admission. Opening this receipt does not start fresh execution.](docs/assets/readme/live-factory.png)](https://khamirdesai.github.io/Gauntlet-SEC/prototype/#factory)
+
 Innodata AI Hackathon 2026 · **Track 1: Coding Task Factory**<br>
 Team **Gauntlet-SEC** · **Khamir Desai**, submission owner and team leader · **Daksh Rathod**, team member
 
