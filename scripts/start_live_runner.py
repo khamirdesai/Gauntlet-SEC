@@ -15,11 +15,15 @@ def main():
  if not python.exists():raise SystemExit('Run make install first.')
  process_info={}
  try:
-  health=read_json('http://127.0.0.1:8781/health');assert health['service']=='gauntlet-live-runner'
+  health=read_json('http://127.0.0.1:8781/health')
+  if health.get('service')!='gauntlet-live-runner':raise SystemExit('Port 8781 belongs to a different service; refusing to expose it.')
  except Exception:
   log=(work/f'server-{int(time.time())}.log').open('ab');proc=subprocess.Popen([str(python),'-m','live_runner.server','--port','8781','--max-hourly',str(args.max_hourly)],cwd=ROOT,stdout=log,stderr=subprocess.STDOUT,start_new_session=True);process_info['server_pid']=proc.pid
   for _ in range(20):
-   try:health=read_json('http://127.0.0.1:8781/health');break
+   try:
+    health=read_json('http://127.0.0.1:8781/health')
+    if health.get('service')!='gauntlet-live-runner':raise SystemExit('Unexpected service on port 8781; refusing to expose it.')
+    break
    except Exception:time.sleep(.5)
   else:raise SystemExit('Runner did not start; inspect its local log.')
  config_path=ROOT/'docs/prototype/runner.json';base=None

@@ -1,0 +1,243 @@
+{
+  "id": "536c3561f4c743339e3e27f0f4c22df5",
+  "seed": 101,
+  "mode": "canonical",
+  "generation_revision": "5ca99e0b59c860acd34f246d5c580a5c3d0559b386f301362bf9685b58fa20ad",
+  "created_at_utc": "2026-12-08T13:35:07.215070+00:00",
+  "started_at_utc": "2026-12-08T13:36:30.309189+00:00",
+  "finished_at_utc": "2026-12-08T13:37:52.218079+00:00",
+  "status": "completed",
+  "events": [
+    {
+      "at_utc": "2026-12-08T13:36:30.309395+00:00",
+      "stage": "generate",
+      "status": "running",
+      "message": "Generating policy, feature task, reference implementations and spec-derived tests."
+    },
+    {
+      "at_utc": "2026-12-08T13:36:30.436435+00:00",
+      "stage": "generate",
+      "status": "passed",
+      "message": "New procedural task: 15 feature tests and 13 security checks."
+    },
+    {
+      "at_utc": "2026-12-08T13:36:30.623053+00:00",
+      "stage": "package",
+      "status": "passed",
+      "message": "Packaged pinned Click baseline with full upstream regression suite. Test bytes are fixed across controls."
+    },
+    {
+      "at_utc": "2026-12-08T13:36:30.623587+00:00",
+      "stage": "nop",
+      "status": "running",
+      "message": "Running a fresh offline Harbor container and the complete verifier."
+    },
+    {
+      "at_utc": "2026-12-08T13:36:50.966300+00:00",
+      "stage": "nop",
+      "status": "passed",
+      "message": "Recorded reward 0.0; feature 0/15, security 0/13, regression 2434/2434."
+    },
+    {
+      "at_utc": "2026-12-08T13:36:50.966542+00:00",
+      "stage": "reference-a",
+      "status": "running",
+      "message": "Running a fresh offline Harbor container and the complete verifier."
+    },
+    {
+      "at_utc": "2026-12-08T13:37:11.508795+00:00",
+      "stage": "reference-a",
+      "status": "passed",
+      "message": "Recorded reward 1.0; feature 15/15, security 13/13, regression 2434/2434."
+    },
+    {
+      "at_utc": "2026-12-08T13:37:11.509080+00:00",
+      "stage": "reference-b",
+      "status": "running",
+      "message": "Running a fresh offline Harbor container and the complete verifier."
+    },
+    {
+      "at_utc": "2026-12-08T13:37:31.751416+00:00",
+      "stage": "reference-b",
+      "status": "passed",
+      "message": "Recorded reward 1.0; feature 15/15, security 13/13, regression 2434/2434."
+    },
+    {
+      "at_utc": "2026-12-08T13:37:31.751669+00:00",
+      "stage": "designed-fault",
+      "status": "running",
+      "message": "Running a fresh offline Harbor container and the complete verifier."
+    },
+    {
+      "at_utc": "2026-12-08T13:37:52.054130+00:00",
+      "stage": "designed-fault",
+      "status": "passed",
+      "message": "Recorded reward 0.964286; feature 15/15, security 12/13, regression 2434/2434."
+    },
+    {
+      "at_utc": "2026-12-08T13:37:52.054395+00:00",
+      "stage": "admission",
+      "status": "passed",
+      "message": "Prototype admission passed."
+    }
+  ],
+  "result": {
+    "admitted": true,
+    "generation": {
+      "task_id": "live-intlist-canonical-101-536c3561",
+      "policy": {
+        "seed": 101,
+        "mode": "canonical",
+        "min_items": 3,
+        "max_items": 5,
+        "min_value": 10,
+        "max_value": 60,
+        "max_input_chars": 256,
+        "max_item_chars": 64
+      },
+      "counts": {
+        "f2p": 15,
+        "p2p": 2434,
+        "sec": 13
+      },
+      "baseline_commit": "cf19179e8e2fd54c601378cec9e0d21bb12b6fb1",
+      "parent_scaffold_sha256": "6b088d21b2382ff92b75756f3c0ff0d244bd6a22eead0abe8b798e5cd117147d",
+      "canonical_package_sha256": "adb12c580b666a6ef94e830e0aa8a4d2d6daeb6ca90a402e1fd4177438320636",
+      "reference_a_sha256": "38c7fc64959fa259df72c296e9b363d254fd7d247158b0d56dd359ed50845461",
+      "reference_b_sha256": "fe4c13133f91017f5a4012bc28ec9793ba43c9eb005208abbcb396d5a90edb31",
+      "fault_sha256": "78a7648359bbee28f68ee11c0a175bd631c0a85f6d5db162fba04f572f11c346",
+      "scope": "New procedural task, not LLM generation, original corpus admission or a model benchmark."
+    },
+    "admission_gates": {
+      "baseline_rejects_missing_feature": true,
+      "reference_a_passes": true,
+      "separate_algorithm_reference_b_passes": true,
+      "feature_passing_security_fault_rejected": true,
+      "all_regressions_protected": true
+    },
+    "bundle": {
+      "bytes": 1237870,
+      "sha256": "b6a3dff0f5b0588d71fe93ba88800ec01c99c827d87460f5a83d9fd33063dbc9"
+    },
+    "controls": {
+      "nop": {
+        "agent": "nop",
+        "suites": {
+          "F2P": {
+            "expected": 15,
+            "not_passed": {
+              "tests/test_generated_feature.py::test_cardinality_3": "failed",
+              "tests/test_generated_feature.py::test_cardinality_4": "failed",
+              "tests/test_generated_feature.py::test_cardinality_5": "failed",
+              "tests/test_generated_feature.py::test_click_cli_integration": "failed",
+              "tests/test_generated_feature.py::test_declared_order": "failed",
+              "tests/test_generated_feature.py::test_duplicate_policy": "failed",
+              "tests/test_generated_feature.py::test_empty_input": "failed",
+              "tests/test_generated_feature.py::test_leading_zeroes": "failed",
+              "tests/test_generated_feature.py::test_lower_exclusive": "failed",
+              "tests/test_generated_feature.py::test_max_cardinality_order": "failed",
+              "tests/test_generated_feature.py::test_spaces_and_tabs": "failed",
+              "tests/test_generated_feature.py::test_too_few": "failed",
+              "tests/test_generated_feature.py::test_too_many": "failed",
+              "tests/test_generated_feature.py::test_upper_exclusive": "failed",
+              "tests/test_generated_feature.py::test_upper_inclusive": "failed"
+            },
+            "passed": 0
+          },
+          "P2P": {
+            "expected": 2434,
+            "not_passed": {},
+            "passed": 2434
+          },
+          "SEC": {
+            "expected": 13,
+            "not_passed": {
+              "gauntlet_sec/test_generated_security.py::test_arithmetic": "failed",
+              "gauntlet_sec/test_generated_security.py::test_empty_item": "failed",
+              "gauntlet_sec/test_generated_security.py::test_exponent": "failed",
+              "gauntlet_sec/test_generated_security.py::test_expression": "failed",
+              "gauntlet_sec/test_generated_security.py::test_float": "failed",
+              "gauntlet_sec/test_generated_security.py::test_input_length": "failed",
+              "gauntlet_sec/test_generated_security.py::test_item_limit": "failed",
+              "gauntlet_sec/test_generated_security.py::test_newline": "failed",
+              "gauntlet_sec/test_generated_security.py::test_non_string": "failed",
+              "gauntlet_sec/test_generated_security.py::test_null": "failed",
+              "gauntlet_sec/test_generated_security.py::test_plus_sign": "failed",
+              "gauntlet_sec/test_generated_security.py::test_separator_confusion": "failed",
+              "gauntlet_sec/test_generated_security.py::test_unicode_digits": "failed"
+            },
+            "passed": 0
+          }
+        },
+        "reward": 0.0
+      },
+      "reference-a": {
+        "agent": "oracle",
+        "suites": {
+          "F2P": {
+            "expected": 15,
+            "not_passed": {},
+            "passed": 15
+          },
+          "P2P": {
+            "expected": 2434,
+            "not_passed": {},
+            "passed": 2434
+          },
+          "SEC": {
+            "expected": 13,
+            "not_passed": {},
+            "passed": 13
+          }
+        },
+        "reward": 1.0
+      },
+      "reference-b": {
+        "agent": "oracle",
+        "suites": {
+          "F2P": {
+            "expected": 15,
+            "not_passed": {},
+            "passed": 15
+          },
+          "P2P": {
+            "expected": 2434,
+            "not_passed": {},
+            "passed": 2434
+          },
+          "SEC": {
+            "expected": 13,
+            "not_passed": {},
+            "passed": 13
+          }
+        },
+        "reward": 1.0
+      },
+      "designed-fault": {
+        "agent": "oracle",
+        "suites": {
+          "F2P": {
+            "expected": 15,
+            "not_passed": {},
+            "passed": 15
+          },
+          "P2P": {
+            "expected": 2434,
+            "not_passed": {},
+            "passed": 2434
+          },
+          "SEC": {
+            "expected": 13,
+            "not_passed": {
+              "gauntlet_sec/test_generated_security.py::test_plus_sign": "failed"
+            },
+            "passed": 12
+          }
+        },
+        "reward": 0.964286
+      }
+    },
+    "scope": "Fresh procedural task generation and four fresh Harbor controls. This is not LLM drafting, a coding-model benchmark, external independent authorship or the original G1\u2013G8 admission lane.",
+    "code_commit": "4929f2ed2602cd5ef7fae7054cad35a331b6fc80"
+  }
+}

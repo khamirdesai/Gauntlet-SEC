@@ -33,12 +33,13 @@ class Manager:
  def write(self,job):
   folder=self.root/job['id'];folder.mkdir(exist_ok=True);temp=folder/'job.tmp';temp.write_text(json.dumps(job,indent=2)+'\n');temp.replace(folder/'job.json')
  def docker_ready(self):
+  # One health probe at a time, including on a cold cache; public GETs cannot fan out Docker processes.
   with self.lock:
    if time.monotonic()-self.health_cache[0]<10:return self.health_cache[1]
-  try:ready=subprocess.run(['docker','info','--format','{{.ServerVersion}}'],capture_output=True,timeout=5).returncode==0
-  except (OSError,subprocess.TimeoutExpired):ready=False
-  with self.lock:self.health_cache=(time.monotonic(),ready)
-  return ready
+   try:ready=subprocess.run(['docker','info','--format','{{.ServerVersion}}'],capture_output=True,timeout=5).returncode==0
+   except (OSError,subprocess.TimeoutExpired):ready=False
+   self.health_cache=(time.monotonic(),ready)
+   return ready
  def submit(self,seed,mode):
   policy(seed,mode)
   with self.lock:
