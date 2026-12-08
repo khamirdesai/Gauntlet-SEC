@@ -23,8 +23,8 @@ document.querySelectorAll('[data-tab]').forEach(button => {
   button.addEventListener('keydown', event => {
     const buttons = [...document.querySelectorAll('[data-tab]')];
     let index = buttons.indexOf(button);
-    if (event.key === 'ArrowRight') index = (index + 1) % buttons.length;
-    else if (event.key === 'ArrowLeft') index = (index + buttons.length - 1) % buttons.length;
+    if (event.key === 'ArrowRight' || event.key === 'ArrowDown') index = (index + 1) % buttons.length;
+    else if (event.key === 'ArrowLeft' || event.key === 'ArrowUp') index = (index + buttons.length - 1) % buttons.length;
     else if (event.key === 'Home') index = 0;
     else if (event.key === 'End') index = buttons.length - 1;
     else return;
@@ -218,7 +218,7 @@ let pythonReady = false, runtimeInfo = null, pythonFailure = '', worker = null, 
 const pendingPython = new Map();
 function updateRunButtons() {
   $('start').disabled = busy || (document.body.dataset.view==='lab' && $('engine').value==='python' && !pythonReady);
-  $('start').textContent = document.body.dataset.view==='lab' ? 'Compare implementations' : 'Run the live task factory';
+  $('start').textContent = document.body.dataset.view==='lab' ? 'Compare implementations' : 'Generate a task';
   ['render','tests','compare'].forEach(id => $(id).disabled = busy || ($('engine').value === 'python' && !pythonReady));
 }
 function showEngine() {
@@ -264,3 +264,20 @@ try {
 } catch(error){failPython(error.message);}
 }
 showEngine();
+
+// Native disclosures keep secondary actions keyboard-accessible without menu-role assumptions.
+function closePopoverMenus(restoreFocus=false) {
+  for (const menu of document.querySelectorAll('.popover[open]')) {
+    const summary=menu.querySelector('summary');
+    if (restoreFocus && menu.contains(document.activeElement)) summary.focus();
+    menu.open=false;
+  }
+}
+for (const menu of document.querySelectorAll('.popover')) {
+  menu.addEventListener('toggle',()=>{if(menu.open) for(const other of document.querySelectorAll('.popover[open]')) if(other!==menu) other.open=false;});
+  menu.addEventListener('click',event=>{if(event.target.closest('button')&&!event.target.closest('button').disabled&&menu.open){menu.querySelector('summary').focus();menu.open=false;}});
+}
+document.addEventListener('click',event=>{for(const menu of document.querySelectorAll('.popover[open]')) if(!menu.contains(event.target)) menu.open=false;});
+document.addEventListener('keydown',event=>{if(event.key==='Escape'&&!document.querySelector('dialog[open]')) closePopoverMenus(true);});
+window.addEventListener('gauntlet:view',()=>closePopoverMenus());
+$('skip-workspace').onclick=event=>{event.preventDefault();$('workspace').focus();};

@@ -52,6 +52,23 @@ The helper reuses a healthy existing service/tunnel. It refuses an unrelated pro
 If `docs/prototype/runner.json` changes, publish that configuration with the frontend. The helper starts
 no paid service and does not push Git changes. Keep-awake is bounded to the requested interval.
 
+For session-level crash recovery, start the supervisor in a terminal **before** the helper:
+
+```bash
+.venv/bin/python scripts/supervise_live_runner.py run
+# In another terminal, start/reuse the HTTPS tunnel and optional bounded keep-awake:
+.venv/bin/python scripts/start_live_runner.py --max-hourly 6 --keep-awake-seconds 21600
+# Inspect or stop the supervisor (stop refuses while a job is active):
+.venv/bin/python scripts/supervise_live_runner.py status
+.venv/bin/python scripts/supervise_live_runner.py stop
+```
+
+The supervisor refuses an occupied port and only manages its own API child. It is session supervision,
+not a login service or always-on cloud host. The API process was deliberately terminated while idle and
+recovered with all four completed receipts preserved. The separate temporary tunnel still needs to run;
+if its hostname changes, publish `runner.json`, then use **Refresh status** or **Resume progress** in the
+app to reload that configuration. Resume uses the same job ID and does not submit another generation.
+
 The public service accepts only `{seed, mode}`. It accepts no code, commands, repository URLs or API keys.
 One worker runs at a time; at most two jobs can be queued/running. Default server limits are four new
 jobs/hour and twelve/day; the launcher requests six/hour. Persisted jobs count after restart. Existing

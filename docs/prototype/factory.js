@@ -1,5 +1,6 @@
 'use strict';
-let runnerConfig=null,runnerReady=false,factoryBusy=false,factoryPoll=0,selectedFactoryJob=null,factoryJobOrigin='recorded',exampleCatalog=null,runnerLastChecked=0,runnerChecking=false;
+let runnerConfig=null,runnerReady=false,factoryBusy=false,factoryPoll=0,selectedFactoryJob=null,factoryJobOrigin='recorded',exampleCatalog=null,runnerLastChecked=0,runnerChecking=false,factoryResumeId=null;
+function factoryText(id,value){if($(id).textContent!==value)$(id).textContent=value;}
 const stageNames={generate:'Generate task',package:'Build package',nop:'Missing-feature baseline','reference-a':'Reference A','reference-b':'Reference B / separate algorithm','designed-fault':'Designed security fault',admission:'Prototype admission'};
 function factoryBusyState(value){factoryBusy=value;$('factory-run').disabled=value||!runnerReady;$('factory-mode').disabled=value;$('factory-seed').disabled=value;for(const button of document.querySelectorAll('#factory-examples button'))button.disabled=value;}
 async function runnerSettings(){
@@ -13,21 +14,23 @@ async function runnerFetch(path,options={}){
  try{const response=await fetch(config.api_base+path,{...options,signal:controller.signal,cache:'no-store'});if(!response.ok){let detail='';try{detail=(await response.json()).error||'';}catch{}throw Error(`HTTP ${response.status}${detail?': '+detail:''}`);}return response;}
  finally{clearTimeout(timer);}
 }
-async function refreshRunner(){
+async function refreshRunner(force=false){
+ if(force===true)runnerConfig=null;
  if(runnerChecking)return;runnerChecking=true;runnerLastChecked=Date.now();
  $('runner-status').textContent='Checking live CPU runner…';
  try{const response=await runnerFetch('/health');const health=await response.json();runnerReady=health.service==='gauntlet-live-runner'&&health.docker_ready===true;
- $('runner-status').textContent=runnerReady?'Live CPU runner available':'Runner reachable / Docker unavailable';$('runner-status').dataset.state=runnerReady?'online':'offline';$('runner-detail').textContent='Owner-hosted PC and temporary HTTPS tunnel. One active job; limited public compute allowance.';}
+ $('runner-status').textContent=runnerReady?'Live CPU runner available':'Runner reachable / Docker unavailable';$('runner-status').dataset.state=runnerReady?'online':'offline';$('runner-detail').textContent=`Owner-hosted PC / temporary HTTPS tunnel. One active job${health.limits?`; ${health.limits.max_hourly} new jobs/hour, ${health.limits.max_daily}/day`:'. Bounded public compute'}. Recorded receipts can be reused.`;}
  catch(error){runnerReady=false;$('runner-status').textContent='Live CPU runner unavailable';$('runner-status').dataset.state='offline';$('runner-detail').textContent='Use a retained calibration example or the local setup. The static workbench remains available.';}
  runnerChecking=false;factoryBusyState(factoryBusy);if(!factoryBusy)$('factory-request-status').textContent=runnerReady?'Ready to queue a new task. Identical completed inputs reuse their timestamped receipt.':'Fresh execution needs the owner-hosted runner. Retained examples remain inspectable.';
 }
 function renderFactoryJob(job){
- selectedFactoryJob=job;$('factory-seed').value=job.seed;$('factory-mode').value=job.mode;const terminal=!['queued','running'].includes(job.status);factoryBusyState(!terminal);
- $('factory-scope').textContent=(factoryJobOrigin==='new-run'?'Requested fresh execution':'Recorded run receipt')+' / '+(job.finished_at_utc||job.started_at_utc||job.created_at_utc||'');
+ selectedFactoryJob=job;factoryResumeId=job.id;$('factory-resume').hidden=true;$('factory-seed').value=job.seed;$('factory-mode').value=job.mode;const terminal=!['queued','running'].includes(job.status);factoryBusyState(!terminal);
+ const rawTime=job.finished_at_utc||job.started_at_utc||job.created_at_utc;const date=new Date(rawTime);const time=Number.isNaN(date.getTime())?'Timestamp unavailable':new Intl.DateTimeFormat('en-GB',{day:'numeric',month:'short',year:'numeric',hour:'2-digit',minute:'2-digit',second:'2-digit',hour12:false,timeZone:'UTC'}).format(date)+' UTC';
+ factoryText('factory-scope',(factoryJobOrigin==='new-run'?'Requested fresh execution':!terminal?'Existing run / no new job submitted':'Recorded run receipt')+' / '+time);
  const titles={queued:'Queued for the CPU runner.',running:'Fresh container checks in progress.',completed:'Package admitted by prototype gates.',rejected:'Candidate rejected.',infrastructure_error:'Execution could not complete.',interrupted:'Execution was interrupted.'};
- $('factory-title').textContent=titles[job.status]||'Inspecting run state.';$('factory-verdict').dataset.state=job.status;
+ factoryText('factory-title',titles[job.status]||'Inspecting run state.');$('factory-verdict').dataset.state=job.status;
  const spec=job.result?.generation.policy;const gates=Object.values(job.result?.admission_gates||{});
- $('factory-detail').textContent=job.error||(spec?`${gates.filter(Boolean).length}/${gates.length} prototype admission conditions satisfied. Seed ${job.seed}; ${job.mode} policy; integers ${spec.min_value} to ${spec.max_value}; ${spec.min_items}–${spec.max_items} items after duplicate handling. Four real control receipts below.`:`Seed ${job.seed}; ${job.mode} duplicate/order policy. No admission is claimed until every prototype gate finishes.`);
+ factoryText('factory-detail',job.error||(spec?`${gates.filter(Boolean).length}/${gates.length} prototype admission conditions satisfied. Seed ${job.seed}; ${job.mode} policy; integers ${spec.min_value} to ${spec.max_value}; ${spec.min_items}–${spec.max_items} items after duplicate handling. Four real control receipts below.`:`Seed ${job.seed}; ${job.mode} duplicate/order policy. No admission is claimed until every prototype gate finishes.`));
  $('factory-progress').open=!terminal;
  $('factory-events').replaceChildren();
  const events=job.events||[];
@@ -39,20 +42,20 @@ function renderFactoryJob(job){
  $('factory-controls').replaceChildren();
  if(job.result){
   for(const[key,control]of Object.entries(job.result.controls||{})){
-   const card=node('article');card.append(node('h3',stageNames[key]||key));
+   const card=node('article');card.dataset.expected=['nop','designed-fault'].includes(key)?'reject':'accept';card.append(node('h3',stageNames[key]||key),node('p',key==='nop'?'Expected: reject the missing feature.':key==='designed-fault'?'Expected: reject a feature-passing security fault.':'Expected: pass every required suite.','control-purpose'));
    for(const[suite,label]of[['F2P','Feature'],['SEC','Security'],['P2P','Regression']]){const metric=control.suites[suite];const line=node('div');line.append(node('span',label),node('strong',`${metric.passed}/${metric.expected}`));card.append(line);}
    const gate={nop:'baseline_rejects_missing_feature','reference-a':'reference_a_passes','reference-b':'separate_algorithm_reference_b_passes','designed-fault':'feature_passing_security_fault_rejected'}[key];const satisfied=job.result.admission_gates?.[gate];const meaning=key==='nop'?'Missing feature correctly rejected.':key==='designed-fault'?'Fault rejected despite passing feature checks.':'Reference satisfies its acceptance checks.';card.append(node('small',`Recorded reward: ${control.reward}`),node('p',satisfied?meaning:'Control did not satisfy its expected condition.','control-meaning'));$('factory-controls').append(card);
   }
   $('factory-policy').hidden=false;$('factory-policy-content').textContent=JSON.stringify({policy:job.result.generation.policy,baseline_commit:job.result.generation.baseline_commit,package_sha256:job.result.generation.canonical_package_sha256,admission_gates:job.result.admission_gates,code_commit:job.result.code_commit},null,2);
  }else $('factory-policy').hidden=true;
  $('factory-report').disabled=!terminal||!job.result;$('factory-bundle').disabled=job.status!=='completed'||!job.result?.admitted;$('factory-share').disabled=false;
- $('factory-request-status').textContent=terminal?'Receipt retained. Choose a different policy or seed for a new candidate.':'The job continues on the runner if you inspect another workspace section.';
+ factoryText('factory-request-status',terminal?'Receipt retained. Choose a different policy or seed for a new candidate.':'The job continues on the runner if you inspect another workspace section.');
 }
 async function pollFactory(id,token){
  let failures=0;
  while(token===factoryPoll){
   try{const response=await runnerFetch('/v1/jobs/'+id);const job=await response.json();if(token!==factoryPoll)return;renderFactoryJob(job);failures=0;if(!['queued','running'].includes(job.status))return;}
-  catch(error){if(token!==factoryPoll)return;failures++;$('factory-request-status').textContent='Progress temporarily unavailable. The runner may still be working. '+error.message;if(failures>=3){factoryBusyState(false);$('factory-detail').textContent='Progress could not be retrieved. Keep the run link to resume inspection; no completion is claimed.';return;}}
+  catch(error){if(token!==factoryPoll)return;failures++;$('factory-request-status').textContent='Progress temporarily unavailable. The runner may still be working. '+error.message;if(failures>=3){factoryResumeId=id;$('factory-resume').hidden=false;factoryBusyState(false);$('factory-detail').textContent='Progress could not be retrieved. Use Resume progress to reconnect to this same job. No completion is claimed.';return;}}
   await new Promise(resolve=>setTimeout(resolve,1600));
  }
 }
@@ -60,7 +63,7 @@ $('factory-form').onsubmit=async event=>{
  event.preventDefault();if(factoryBusy||!runnerReady)return;
  const seed=Number($('factory-seed').value),mode=$('factory-mode').value;if(!Number.isInteger(seed)||seed<0||seed>999||!['strict','stable-set','canonical'].includes(mode)){$('factory-request-status').textContent='Use an integer seed from 0 to 999 and a supported policy.';return;}
  factoryBusyState(true);$('factory-download-status').textContent='';$('factory-request-status').textContent='Submitting bounded task policy…';const token=++factoryPoll;
- try{const response=await runnerFetch('/v1/jobs',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({seed,mode})});const data=await response.json();factoryJobOrigin=data.reused?'recorded-reused':'new-run';renderFactoryJob(data.job);
+ try{const response=await runnerFetch('/v1/jobs',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({seed,mode})});const data=await response.json();factoryJobOrigin=data.reused?'recorded-reused':'new-run';renderFactoryJob(data.job);const link=new URL(location.href);link.search='';link.searchParams.set('job',data.job.id);link.hash='factory';history.replaceState(null,'',link);
   if(data.reused)$('factory-request-status').textContent='Existing receipt reused. Its original execution timestamp is shown; no new execution is claimed.';
   if(['queued','running'].includes(data.job.status))pollFactory(data.job.id,token);
  }catch(error){factoryBusyState(false);$('factory-request-status').textContent='Could not queue a run. '+error.message;}
@@ -96,8 +99,9 @@ async function loadFactoryExamples(){
  const requested=new URLSearchParams(location.search).get('example');if(requested){const item=exampleCatalog.examples.find(x=>x.id===requested);if(item)showFactoryExample(item);}
  }catch{$('factory-examples').textContent='Retained examples are not available in this version. Use the package inspector or local setup.';}
 }
-$('runner-refresh').onclick=refreshRunner;
+$('runner-refresh').onclick=()=>refreshRunner(true);
+$('factory-resume').onclick=()=>{if(!factoryResumeId)return;runnerConfig=null;$('factory-resume').hidden=true;factoryBusyState(true);$('factory-request-status').textContent='Reconnecting to the same job; no new generation requested.';pollFactory(factoryResumeId,++factoryPoll);};
 window.addEventListener('gauntlet:view',event=>{if(event.detail==='factory'&&Date.now()-runnerLastChecked>30000)refreshRunner();});
 loadFactoryExamples();
 if(document.body.dataset.view==='factory')refreshRunner();
-const requestedFactoryJob=new URLSearchParams(location.search).get('job');if(requestedFactoryJob&&/^[0-9a-f]{32}$/.test(requestedFactoryJob)){factoryJobOrigin='recorded';pollFactory(requestedFactoryJob,++factoryPoll);}
+const requestedFactoryJob=new URLSearchParams(location.search).get('job');if(requestedFactoryJob&&/^[0-9a-f]{32}$/.test(requestedFactoryJob)){factoryResumeId=requestedFactoryJob;factoryJobOrigin='recorded';pollFactory(requestedFactoryJob,++factoryPoll);}

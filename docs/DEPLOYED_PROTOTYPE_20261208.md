@@ -14,6 +14,12 @@ The organizer form has not been submitted by this agent.
 
 ## Working features and execution boundaries
 
+- Unified light workbench, compact cohort/search controls, grouped share/export actions in every result
+  view, keyboard-accessible filter disclosures and clearer control expectations. Connection recovery
+  reloads the published API configuration and resumes the same job ID. [Refinement and checks](UI_REFINEMENT_20261208.md).
+- Session-level CPU API supervision recovered from an actual idle-process termination with all four
+  completed receipts retained. This is not cloud/login hosting; PC, Docker and the separate tunnel still
+  determine availability. The blocked macOS login-service attempt was removed.
 - All six historical configurations, including Sonnet, are visible by default. Historical source values are unchanged; no successful observation is removed to make the benchmark appear harder.
 - Live task factory: bounded seed/policy input creates a new procedural Click feature task, runs four fresh offline Harbor controls and releases a package only after every prototype gate passes. Actual events, per-suite counts, source provenance, receipts, SHA-256 archive verification and shareable run links are visible. Three frozen calibration cases and one fresh browser-originated case passed (16 container controls). This is separate from LLM drafting, the original ten-task corpus, G1–G8 admission and model inference. [Operating instructions and exact scope](LIVE_FACTORY_20261208.md).
 - Results-first benchmark portal: six Click historical configurations, two common-harness pilot configurations, two nine-family attempt configurations and three practice-repository attempts are separate views (seven model IDs; thirteen configurations in four cohorts). The nine-family campaign has six usable observations and thirty infrastructure exclusions; the interface shows this prominently and does not rank that cohort.

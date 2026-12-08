@@ -5,7 +5,7 @@ const base=process.env.BASE_URL||'http://localhost:8770/prototype/';
  await p.goto(base);await p.waitForSelector('#results-body .model-detail');assert.equal(await p.locator('#result-table-panel').isVisible(),true);assert.equal(await p.locator('#result-chart-panel').isVisible(),false);
  await p.click('#view-chart');const lines=await p.locator('#benchmark-chart line').count();await p.check('#show-intervals');assert.ok(await p.locator('#benchmark-chart line').count()>lines);assert.equal(await p.locator('#interval-scope').isVisible(),true);
  await p.selectOption('#cohort','pilot');assert.equal(await p.locator('#benchmark-chart circle').count(),2);assert.ok(await p.locator('#benchmark-chart line').count()>11);
- await p.click('#benchmark-method');assert.match(await p.textContent('#detail-content'),/Infrastructure/);await p.click('#close-result');
+ await p.click('#result-actions>summary');await p.click('#benchmark-method');assert.match(await p.textContent('#detail-content'),/Infrastructure/);await p.click('#close-result');
  await p.click('#view-matrix');assert.equal(await p.locator('#result-matrix-panel').isVisible(),true);assert.equal(await p.locator('#result-chart-panel').isVisible(),false);
  await p.click('#tab-tasks');await p.waitForFunction(()=>document.querySelectorAll('#task-list article').length===10);
  const ids=['t01a-click','t02a-click','t03a-click','t04a-click','t05a-click','t06b-click','t07a-click','t08a-click','t09a-click-v2','t05b-click'];

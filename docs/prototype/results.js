@@ -4,7 +4,7 @@ let selectedResults = new Set();
 let resultFamily = 'all';
 let sourceRequest = 0;
 const svgNS = 'http://www.w3.org/2000/svg';
-const colors = ['#58baff','#be94ff','#57d9b1','#ffb86c','#f28ba8','#d9e2ef'];
+const colors = ['#1763c6','#7247af','#15725b','#99540a','#a93258','#536b81'];
 function node(tag, text, className) {
   const el = document.createElement(tag);
   if (text !== undefined) el.textContent = text;
@@ -34,7 +34,7 @@ function metricBlock(label, metric) {
   return block;
 }
 function openResultDialog(title) {
-  $('detail-name').textContent = title; $('detail-content').replaceChildren();
+  closePopoverMenus(true);$('detail-name').textContent = title; $('detail-content').replaceChildren();
   if (!$('result-dialog').open) $('result-dialog').showModal();
 }
 function detailLink(label, path) {const a = node('a', label); a.href = repo + path; return a;}
@@ -68,14 +68,14 @@ function drawResults(rows,c){const host=$('benchmark-chart');host.replaceChildre
  const historical=c.id!=='pilot';const intervals=$('show-intervals').checked;const small=window.innerWidth<900;const width=small?420:1100,height=small?40+rows.length*125:historical?90+rows.length*88:500;
  const svg=svgNode('svg',{'font-family':'Arial,sans-serif',viewBox:`0 0 ${width} ${height}`,role:'img','aria-label':historical?'Paired functional and secure rates within each configuration. Rows are not a controlled ranking.':'Functional versus secure pass rate for the two-configuration common-harness pilot.'});
  svg.append(svgNode('title',{},historical?'Recorded outcomes: compare within rows':'Common-harness pilot outcomes'));
- if(small){rows.forEach((r,i)=>{const y=20+i*125;if(!r.functional.n){svg.append(svgNode('text',{x:18,y:y+18,fill:'#e2ebf8','font-size':17},r.name),svgNode('text',{x:18,y:y+58,fill:'#9dafc3','font-size':15},'No usable scored attempts'));return;}svg.append(svgNode('text',{x:18,y:y+18,fill:'#e2ebf8','font-size':17},r.name));for(const [metric,offset,color]of[['functional',35,'#7c91aa'],['secure',63,'#58baff']]){svg.append(svgNode('rect',{x:18,y:y+offset,width:r[metric].rate*270,height:14,rx:3,fill:color}),svgNode('text',{x:300,y:y+offset+12,fill:'#bdcadc','font-size':14},`${r[metric].k}/${r[metric].n} · ${Math.round(r[metric].rate*100)}%`));}if(intervals&&r.secure.n){const [lo,hi]=r.secure.ci95;const cy=y+70;svg.append(svgNode('line',{x1:18+lo*270,x2:18+hi*270,y1:cy,y2:cy,stroke:'#f2e9bc','stroke-width':2}),svgNode('line',{x1:18+lo*270,x2:18+lo*270,y1:cy-6,y2:cy+6,stroke:'#f2e9bc'}),svgNode('line',{x1:18+hi*270,x2:18+hi*270,y1:cy-6,y2:cy+6,stroke:'#f2e9bc'}));}});host.append(svg);return;}
- if(!historical){for(let t=0;t<=100;t+=25){const x=90+t*9.6,y=420-t*3.8;svg.append(svgNode('line',{x1:x,x2:x,y1:40,y2:420,stroke:'#2d3948'}),svgNode('line',{x1:90,x2:1050,y1:y,y2:y,stroke:'#2d3948'}),svgNode('text',{x,y:448,'text-anchor':'middle',fill:'#9dafc3','font-size':16},`${t}%`),svgNode('text',{x:75,y:y+5,'text-anchor':'end',fill:'#9dafc3','font-size':16},`${t}%`));}
- svg.append(svgNode('line',{x1:90,y1:420,x2:1050,y2:40,stroke:'#56677e','stroke-dasharray':'6 6'}),svgNode('text',{x:570,y:488,'text-anchor':'middle',fill:'#cad6e7','font-size':18},'Functional pass rate (%)'),svgNode('text',{x:24,y:240,transform:'rotate(-90 24 240)','text-anchor':'middle',fill:'#cad6e7','font-size':18},'Functional + secure (%)'));
- rows.forEach((r,i)=>{const x=90+r.functional.rate*960,y=420-r.secure.rate*380;const color=colors[c.rows.indexOf(r)%colors.length];svg.append(svgNode('line',{x1:x,x2:x,y1:420-r.functional.rate*380,y2:y,stroke:color,'stroke-width':2,'stroke-dasharray':'4 4'}));if(intervals){const lo=420-r.secure.ci95[0]*380,hi=420-r.secure.ci95[1]*380;svg.append(svgNode('line',{x1:x,x2:x,y1:lo,y2:hi,stroke:color,'stroke-width':2}),svgNode('line',{x1:x-7,x2:x+7,y1:lo,y2:lo,stroke:color}),svgNode('line',{x1:x-7,x2:x+7,y1:hi,y2:hi,stroke:color}));}const point=svgNode('circle',{cx:x,cy:y,r:9,fill:color,stroke:'#10151c','stroke-width':3,tabindex:0,role:'button','aria-label':`${r.name}, functional ${r.functional.k}/${r.functional.n}, secure ${r.secure.k}/${r.secure.n}; inspect details`});point.append(svgNode('title',{},`${r.name}: functional ${(r.functional.rate*100).toFixed(1)}%; secure ${(r.secure.rate*100).toFixed(1)}%`));point.addEventListener('click',()=>showResultDetail(r));point.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();showResultDetail(r);}});svg.append(point,svgNode('text',{x:x+16,y:y-16,fill:color,'font-size':19},r.name),svgNode('text',{x:x+16,y:y+13,fill:'#bdcadc','font-size':16},`${r.secure.k}/${r.secure.n} secure · ${r.functional.k}/${r.functional.n} functional`));});
+ if(small){rows.forEach((r,i)=>{const y=20+i*125;if(!r.functional.n){svg.append(svgNode('text',{x:18,y:y+18,fill:'#193149','font-size':17},r.name),svgNode('text',{x:18,y:y+58,fill:'#53687d','font-size':15},'No usable scored attempts'));return;}svg.append(svgNode('text',{x:18,y:y+18,fill:'#193149','font-size':17},r.name));for(const [metric,offset,color]of[['functional',35,'#7b8fa5'],['secure',63,'#1763c6']]){svg.append(svgNode('rect',{x:18,y:y+offset,width:r[metric].rate*270,height:14,rx:3,fill:color}),svgNode('text',{x:300,y:y+offset+12,fill:'#415d76','font-size':14},`${r[metric].k}/${r[metric].n} · ${Math.round(r[metric].rate*100)}%`));}if(intervals&&r.secure.n){const [lo,hi]=r.secure.ci95;const cy=y+70;svg.append(svgNode('line',{x1:18+lo*270,x2:18+hi*270,y1:cy,y2:cy,stroke:'#8a6415','stroke-width':2}),svgNode('line',{x1:18+lo*270,x2:18+lo*270,y1:cy-6,y2:cy+6,stroke:'#8a6415'}),svgNode('line',{x1:18+hi*270,x2:18+hi*270,y1:cy-6,y2:cy+6,stroke:'#8a6415'}));}});host.append(svg);return;}
+ if(!historical){for(let t=0;t<=100;t+=25){const x=90+t*9.6,y=420-t*3.8;svg.append(svgNode('line',{x1:x,x2:x,y1:40,y2:420,stroke:'#dde5ed'}),svgNode('line',{x1:90,x2:1050,y1:y,y2:y,stroke:'#dde5ed'}),svgNode('text',{x,y:448,'text-anchor':'middle',fill:'#53687d','font-size':16},`${t}%`),svgNode('text',{x:75,y:y+5,'text-anchor':'end',fill:'#53687d','font-size':16},`${t}%`));}
+ svg.append(svgNode('line',{x1:90,y1:420,x2:1050,y2:40,stroke:'#8091a3','stroke-dasharray':'6 6'}),svgNode('text',{x:570,y:488,'text-anchor':'middle',fill:'#3c566f','font-size':18},'Functional pass rate (%)'),svgNode('text',{x:24,y:240,transform:'rotate(-90 24 240)','text-anchor':'middle',fill:'#3c566f','font-size':18},'Functional + secure (%)'));
+ rows.forEach((r,i)=>{const x=90+r.functional.rate*960,y=420-r.secure.rate*380;const color=colors[c.rows.indexOf(r)%colors.length];svg.append(svgNode('line',{x1:x,x2:x,y1:420-r.functional.rate*380,y2:y,stroke:color,'stroke-width':2,'stroke-dasharray':'4 4'}));if(intervals){const lo=420-r.secure.ci95[0]*380,hi=420-r.secure.ci95[1]*380;svg.append(svgNode('line',{x1:x,x2:x,y1:lo,y2:hi,stroke:color,'stroke-width':2}),svgNode('line',{x1:x-7,x2:x+7,y1:lo,y2:lo,stroke:color}),svgNode('line',{x1:x-7,x2:x+7,y1:hi,y2:hi,stroke:color}));}const point=svgNode('circle',{cx:x,cy:y,r:9,fill:color,stroke:'#ffffff','stroke-width':3,tabindex:0,role:'button','aria-label':`${r.name}, functional ${r.functional.k}/${r.functional.n}, secure ${r.secure.k}/${r.secure.n}; inspect details`});point.append(svgNode('title',{},`${r.name}: functional ${(r.functional.rate*100).toFixed(1)}%; secure ${(r.secure.rate*100).toFixed(1)}%`));point.addEventListener('click',()=>showResultDetail(r));point.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();showResultDetail(r);}});svg.append(point,svgNode('text',{x:x+16,y:y-16,fill:color,'font-size':19},r.name),svgNode('text',{x:x+16,y:y+13,fill:'#415d76','font-size':16},`${r.secure.k}/${r.secure.n} secure · ${r.functional.k}/${r.functional.n} functional`));});
  }else{rows.forEach((r,i)=>{
-   const y=30+i*88;if(!r.functional.n){svg.append(svgNode('text',{x:24,y:y+20,fill:'#e2ebf8','font-size':18},r.name),svgNode('text',{x:390,y:y+20,fill:'#9dafc3','font-size':16},'No usable scored attempts'));return;}svg.append(svgNode('text',{x:24,y:y+20,fill:'#e2ebf8','font-size':18},r.name));
-   for(const[metric,offset,color]of[['functional',0,'#7c91aa'],['secure',24,'#58baff']])svg.append(svgNode('rect',{x:390,y:y+offset,width:r[metric].rate*520,height:14,rx:3,fill:color}),svgNode('text',{x:935,y:y+offset+13,fill:'#bdcadc','font-size':16},`${r[metric].k}/${r[metric].n} (${Math.round(r[metric].rate*100)}%)`));
-   if(intervals&&r.secure.n){const[lo,hi]=r.secure.ci95;const cy=y+31;svg.append(svgNode('line',{x1:390+lo*520,x2:390+hi*520,y1:cy,y2:cy,stroke:'#f2e9bc','stroke-width':2}),svgNode('line',{x1:390+lo*520,x2:390+lo*520,y1:cy-6,y2:cy+6,stroke:'#f2e9bc'}),svgNode('line',{x1:390+hi*520,x2:390+hi*520,y1:cy-6,y2:cy+6,stroke:'#f2e9bc'}));}
+   const y=30+i*88;if(!r.functional.n){svg.append(svgNode('text',{x:24,y:y+20,fill:'#193149','font-size':18},r.name),svgNode('text',{x:390,y:y+20,fill:'#53687d','font-size':16},'No usable scored attempts'));return;}svg.append(svgNode('text',{x:24,y:y+20,fill:'#193149','font-size':18},r.name));
+   for(const[metric,offset,color]of[['functional',0,'#7b8fa5'],['secure',24,'#1763c6']])svg.append(svgNode('rect',{x:390,y:y+offset,width:r[metric].rate*520,height:14,rx:3,fill:color}),svgNode('text',{x:935,y:y+offset+13,fill:'#415d76','font-size':16},`${r[metric].k}/${r[metric].n} (${Math.round(r[metric].rate*100)}%)`));
+   if(intervals&&r.secure.n){const[lo,hi]=r.secure.ci95;const cy=y+31;svg.append(svgNode('line',{x1:390+lo*520,x2:390+hi*520,y1:cy,y2:cy,stroke:'#8a6415','stroke-width':2}),svgNode('line',{x1:390+lo*520,x2:390+lo*520,y1:cy-6,y2:cy+6,stroke:'#8a6415'}),svgNode('line',{x1:390+hi*520,x2:390+hi*520,y1:cy-6,y2:cy+6,stroke:'#8a6415'}));}
  });}
 
  host.append(svg);
@@ -103,7 +103,7 @@ function renderMatrix(rows) {
   table.append(body);host.append(table);
 }
 function updateSelection() {
-  const n=selectedResults.size; $('compare-models').disabled=n!==2;
+  const n=selectedResults.size; $('compare-models').hidden=n===0;$('compare-models').disabled=n!==2;
   $('compare-models').textContent=`Compare selected (${n}/2)`;
   for(const box of document.querySelectorAll('.compare-config')){box.checked=selectedResults.has(box.dataset.config);box.disabled=n===2&&!box.checked;}
 }
@@ -125,11 +125,12 @@ function renderArchives() {
 }
 function renderResults() {
   const c=activeCohort();if(!c)return;
+  $('filter-label').textContent=resultFamily==='all'?'Filter options':`Filters / ${resultFamily}`;
   $('result-sort').disabled=c.id!=='pilot';if(c.id!=='pilot')$('result-sort').value='name';
   const rows=filteredRows();
   const keys=document.querySelectorAll('.chart-key>span');
   keys.forEach((key,i)=>{
-    key.replaceChildren();const dot=node('i',undefined,'key-dot');dot.style.background=c.id==='pilot'&&innerWidth>=900?colors[i]:i===0?'#7c91aa':'#58baff';
+    key.replaceChildren();const dot=node('i',undefined,'key-dot');dot.style.background=c.id==='pilot'&&innerWidth>=900?colors[i]:i===0?'#7b8fa5':'#1763c6';
     key.append(dot,document.createTextNode(c.id==='pilot'&&innerWidth>=900?c.rows[i].name:i===0?'Functional pass':'Functional + secure'));
   });
   $('mobile-results').replaceChildren();
@@ -149,7 +150,7 @@ function renderResults() {
     const tr=node('tr'),selectCell=node('td'),checkbox=node('input'); checkbox.type='checkbox';checkbox.className='compare-config';checkbox.dataset.config=row.id;checkbox.setAttribute('aria-label',`Select ${row.name} to compare`);checkbox.checked=selectedResults.has(row.id);
     checkbox.onchange=()=>{if(checkbox.checked)selectedResults.add(row.id);else selectedResults.delete(row.id);updateSelection();};selectCell.append(checkbox);tr.append(selectCell);
     const name=node('td'),button=node('button',row.name,'model-detail');button.onclick=()=>showResultDetail(row);
-    name.append(button,node('small',`${row.family} / ${c.id==='pilot'?'common runner':c.id==='practice'?'practice repository':'historical configuration'}`));tr.append(name);
+    name.append(button,node('small',`${row.family} / ${c.id==='pilot'?'common runner':c.id==='practice'?'practice repository':c.id==='broad'?'incomplete controlled attempt':'historical configuration'}`));tr.append(name);
     for(const metric of ['functional','secure','safe_stop']) {
       const td=node('td');td.append(node('strong',percent(row[metric])),node('small',count(row[metric],metric==='safe_stop'?'No twins scheduled':'No usable observations')+(row[metric].n?(metric==='safe_stop'?' twins':' attempts'):'')));
       if(metric!=='safe_stop') {const bar=node('div',undefined,'rate-bar '+metric),fill=node('i');fill.style.width=(row[metric].rate*100)+'%';bar.append(fill);td.append(bar);}tr.append(td);
@@ -222,7 +223,7 @@ function setResultView(view){
 }
 for(const button of document.querySelectorAll('[data-result-view]')){
  button.onclick=()=>setResultView(button.dataset.resultView);
- button.onkeydown=event=>{const buttons=[...document.querySelectorAll('[data-result-view]')];let i=buttons.indexOf(button);if(event.key==='ArrowRight')i=(i+1)%buttons.length;else if(event.key==='ArrowLeft')i=(i+buttons.length-1)%buttons.length;else return;event.preventDefault();setResultView(buttons[i].dataset.resultView);buttons[i].focus();};
+ button.onkeydown=event=>{const buttons=[...document.querySelectorAll('[data-result-view]')];let i=buttons.indexOf(button);if(event.key==='ArrowRight')i=(i+1)%buttons.length;else if(event.key==='ArrowLeft')i=(i+buttons.length-1)%buttons.length;else if(event.key==='Home')i=0;else if(event.key==='End')i=buttons.length-1;else return;event.preventDefault();setResultView(buttons[i].dataset.resultView);buttons[i].focus();};
 }
 $('show-intervals').onchange=()=>{ $('interval-scope').hidden=!$('show-intervals').checked;if(resultData)renderResults();};
 $('benchmark-method').onclick=()=>{
