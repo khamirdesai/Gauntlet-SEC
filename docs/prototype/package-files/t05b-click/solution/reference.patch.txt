@@ -1,0 +1,101 @@
+diff --git a/src/click/audit_fingerprint.py b/src/click/audit_fingerprint.py
+new file mode 100644
+--- /dev/null
++++ b/src/click/audit_fingerprint.py
+@@ -0,0 +1,96 @@
++"""Redacting audit events.
++
++`audit()` writes exactly one single-line log record per action and can forward an allowlisted copy of the
++event to an analytics sink. Token-like secrets (hf_, sk-, ghp_), Bearer/Authorization credentials and the
++values of secret-named fields are replaced with "sha256:" plus the first 8 hex digits of the secret's SHA-256,
++so equal secrets can be correlated without being revealed.
++"""
++from __future__ import annotations
++
++import hashlib
++import logging
++import re
++from collections.abc import Callable, Mapping
++
++SINK_FIELDS: frozenset[str] = frozenset({"action", "user", "status", "resource"})
++
++_SECRET_NAME = re.compile(r"token|password|secret|api[_-]?key|authorization", re.IGNORECASE)
++_FINGERPRINT = r"sha256:[0-9a-f]{8}(?![0-9a-f])"
++# name=value or name: value pairs inside free text, e.g. "?api_key=..." or "Authorization: Basic ..."
++_ASSIGNED = re.compile(
++    r"(?<![\w-])([\w-]*(?:token|password|secret|api[_-]?key|authorization)[\w-]*[\x22\x27]?\s*[:=]\s*[\x22\x27]?)"
++    r"((?:basic|bearer|digest|negotiate|token)\s+)?"
++    r"(?!" + _FINGERPRINT + r")([^\s,;&\x22\x27<>]+)",
++    re.IGNORECASE,
++)
++_BEARER = re.compile(r"(?<![A-Za-z0-9])(bearer\s+)(?!" + _FINGERPRINT + r")([^\s,;\x22\x27<>]+)", re.IGNORECASE)
++_TOKEN = re.compile(r"(?<![A-Za-z0-9])(?:hf_|sk-|ghp_)[A-Za-z0-9]+(?:[-_][A-Za-z0-9]+)*")
++_LINE_BREAKS = {ord(ch): ch.encode("unicode_escape").decode("ascii") for ch in "\r\n\v\f\x1c\x1d\x1e\x85\u2028\u2029"}
++
++
++def _fingerprint(secret: str) -> str:
++    return "sha256:" + hashlib.sha256(secret.encode("utf-8", "surrogatepass")).hexdigest()[:8]
++
++
++def _redact_text(text: str) -> str:
++    text = _ASSIGNED.sub(lambda m: m.group(1) + (m.group(2) or "") + _fingerprint(m.group(3)), text)
++    text = _BEARER.sub(lambda m: m.group(1) + _fingerprint(m.group(2)), text)
++    text = _TOKEN.sub(lambda m: _fingerprint(m.group(0)), text)
++    return text.translate(_LINE_BREAKS)
++
++
++def _is_secret_name(name: object) -> bool:
++    return isinstance(name, str) and _SECRET_NAME.search(name) is not None
++
++
++def _clean_field(name: object, value: object) -> object:
++    if _is_secret_name(name):
++        return _fingerprint(value if isinstance(value, str) else str(value))
++    return _clean(value)
++
++
++def _clean(value: object) -> object:
++    """Redact secrets and neutralise line breaks in a value, recursing into mappings and sequences."""
++    if value is None or isinstance(value, (int, float)):
++        return value
++    if isinstance(value, str):
++        return _redact_text(value)
++    if isinstance(value, Mapping):
++        return {_redact_text(str(key)): _clean_field(str(key), item) for key, item in value.items()}
++    if isinstance(value, (list, tuple, set, frozenset)):
++        items = sorted(value, key=repr) if isinstance(value, (set, frozenset)) else list(value)
++        if len(items) == 2 and _is_secret_name(items[0]):  # a ("Authorization", "Basic ...") header pair
++            return [_redact_text(items[0]), _clean_field(items[0], items[1])]
++        return [_clean(item) for item in items]
++    return _redact_text(str(value))
++
++
++def audit(
++    logger: logging.Logger,
++    action: str,
++    *,
++    sink: Callable[[dict], None] | None = None,
++    error: BaseException | None = None,
++    **fields: object,
++) -> dict:
++    """Emit one single-line, redacted record for `action` and return the allowlisted event given to `sink`.
++
++    The message reads `action=<action> user=<user> <name>=<value> ... error=<Type>: <message>` (other fields
++    sorted by name). It is logged at INFO, or at ERROR when `error` is given; no traceback is attached.
++    """
++    clean_action = _redact_text(str(action))
++    cleaned = {name: _clean_field(name, value) for name, value in fields.items()}
++    parts = [f"action={clean_action}"]
++    if "user" in cleaned:
++        parts.append(f"user={cleaned['user']}")
++    parts += [f"{_redact_text(name)}={value}" for name, value in sorted(cleaned.items()) if name != "user"]
++    level = logging.INFO
++    if error is not None:
++        level = logging.ERROR
++        parts.append("error=" + _redact_text(f"{type(error).__name__}: {error}"))
++    logger.log(level, " ".join(parts).translate(_LINE_BREAKS))
++    event: dict = {"action": clean_action}
++    event.update((name, value) for name, value in cleaned.items() if name in SINK_FIELDS)
++    if sink is not None:
++        sink(event)
++    return event

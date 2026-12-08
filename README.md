@@ -6,7 +6,7 @@
 
 [Try the working prototype](https://khamirdesai.github.io/Gauntlet-SEC/prototype/) · [Watch the 95-second prototype walkthrough](https://khamirdesai.github.io/Gauntlet-SEC/prototype/video.html) · [Read the 11-slide deck](submission/Gauntlet-SEC_final_submission.pdf) · [Download the Harbor tasks](https://github.com/khamirdesai/Gauntlet-SEC/releases/download/submission-20261206-enhanced-v7/Gauntlet-SEC_harbor_tasks_v7.tar.gz) · [Inspect the results](evidence/report-final-20261205/results.md)
 
-The deployed portal exposes Claude, OpenAI/GPT, Gemini and Gemma across **11 recorded configurations in 3 separate cohorts**, with task-family matrices, source verification, exports and a [judge/developer guide](https://khamirdesai.github.io/Gauntlet-SEC/prototype/#guide). Practice-repository attempts remain separate from Click evaluations.
+The deployed portal exposes Claude, OpenAI/GPT, Gemini and Gemma across **11 recorded configurations in 3 separate cohorts**, with table/chart/matrix views, optional uncertainty intervals, complete verified Harbor package downloads, source verification, exports and a [judge/developer guide](https://khamirdesai.github.io/Gauntlet-SEC/prototype/#guide). Practice-repository attempts remain separate from Click evaluations.
 
 Innodata AI Hackathon 2026 · **Track 1: Coding Task Factory**<br>
 Team **Gauntlet-SEC** · **Khamir Desai**, submission owner and team leader · **Daksh Rathod**, team member

@@ -65,14 +65,19 @@ function showResultDetail(row) {
   host.append(downloadButton,node('p',undefined),detailLink('Original report, exclusions and exact denominators',c.source));
 }
 function drawResults(rows,c){const host=$('benchmark-chart');host.replaceChildren();if(!rows.length){host.textContent='No configurations match this filter.';return;}
- const historical=c.id!=='pilot';const small=window.innerWidth<900;const width=small?420:1100,height=small?40+rows.length*125:historical?90+rows.length*88:500;
+ const historical=c.id!=='pilot';const intervals=$('show-intervals').checked;const small=window.innerWidth<900;const width=small?420:1100,height=small?40+rows.length*125:historical?90+rows.length*88:500;
  const svg=svgNode('svg',{'font-family':'Arial,sans-serif',viewBox:`0 0 ${width} ${height}`,role:'img','aria-label':historical?'Paired functional and secure rates within each configuration. Rows are not a controlled ranking.':'Functional versus secure pass rate for the two-configuration common-harness pilot.'});
  svg.append(svgNode('title',{},historical?'Recorded outcomes: compare within rows':'Common-harness pilot outcomes'));
- if(small){rows.forEach((r,i)=>{const y=20+i*125;svg.append(svgNode('text',{x:18,y:y+18,fill:'#e2ebf8','font-size':17},r.name));for(const [metric,offset,color]of[['functional',35,'#7c91aa'],['secure',63,'#58baff']]){svg.append(svgNode('rect',{x:18,y:y+offset,width:r[metric].rate*270,height:14,rx:3,fill:color}),svgNode('text',{x:300,y:y+offset+12,fill:'#bdcadc','font-size':14},`${r[metric].k}/${r[metric].n} · ${Math.round(r[metric].rate*100)}%`));}});host.append(svg);return;}
+ if(small){rows.forEach((r,i)=>{const y=20+i*125;svg.append(svgNode('text',{x:18,y:y+18,fill:'#e2ebf8','font-size':17},r.name));for(const [metric,offset,color]of[['functional',35,'#7c91aa'],['secure',63,'#58baff']]){svg.append(svgNode('rect',{x:18,y:y+offset,width:r[metric].rate*270,height:14,rx:3,fill:color}),svgNode('text',{x:300,y:y+offset+12,fill:'#bdcadc','font-size':14},`${r[metric].k}/${r[metric].n} · ${Math.round(r[metric].rate*100)}%`));}if(intervals&&r.secure.n){const [lo,hi]=r.secure.ci95;const cy=y+70;svg.append(svgNode('line',{x1:18+lo*270,x2:18+hi*270,y1:cy,y2:cy,stroke:'#f2e9bc','stroke-width':2}),svgNode('line',{x1:18+lo*270,x2:18+lo*270,y1:cy-6,y2:cy+6,stroke:'#f2e9bc'}),svgNode('line',{x1:18+hi*270,x2:18+hi*270,y1:cy-6,y2:cy+6,stroke:'#f2e9bc'}));}});host.append(svg);return;}
  if(!historical){for(let t=0;t<=100;t+=25){const x=90+t*9.6,y=420-t*3.8;svg.append(svgNode('line',{x1:x,x2:x,y1:40,y2:420,stroke:'#2d3948'}),svgNode('line',{x1:90,x2:1050,y1:y,y2:y,stroke:'#2d3948'}),svgNode('text',{x,y:448,'text-anchor':'middle',fill:'#9dafc3','font-size':16},`${t}%`),svgNode('text',{x:75,y:y+5,'text-anchor':'end',fill:'#9dafc3','font-size':16},`${t}%`));}
  svg.append(svgNode('line',{x1:90,y1:420,x2:1050,y2:40,stroke:'#56677e','stroke-dasharray':'6 6'}),svgNode('text',{x:570,y:488,'text-anchor':'middle',fill:'#cad6e7','font-size':18},'Functional pass rate (%)'),svgNode('text',{x:24,y:240,transform:'rotate(-90 24 240)','text-anchor':'middle',fill:'#cad6e7','font-size':18},'Functional + secure (%)'));
- rows.forEach((r,i)=>{const x=90+r.functional.rate*960,y=420-r.secure.rate*380;const color=colors[c.rows.indexOf(r)%colors.length];svg.append(svgNode('line',{x1:x,x2:x,y1:420-r.functional.rate*380,y2:y,stroke:color,'stroke-width':2,'stroke-dasharray':'4 4'}));const point=svgNode('circle',{cx:x,cy:y,r:9,fill:color,stroke:'#10151c','stroke-width':3,tabindex:0,role:'button','aria-label':`${r.name}, functional ${r.functional.k}/${r.functional.n}, secure ${r.secure.k}/${r.secure.n}; inspect details`});point.append(svgNode('title',{},`${r.name}: functional ${(r.functional.rate*100).toFixed(1)}%; secure ${(r.secure.rate*100).toFixed(1)}%`));point.addEventListener('click',()=>showResultDetail(r));point.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();showResultDetail(r);}});svg.append(point,svgNode('text',{x:x+16,y:y-16,fill:color,'font-size':19},r.name),svgNode('text',{x:x+16,y:y+13,fill:'#bdcadc','font-size':16},`${r.secure.k}/${r.secure.n} secure · ${r.functional.k}/${r.functional.n} functional`));});
- }else{rows.forEach((r,i)=>{const y=30+i*88;svg.append(svgNode('text',{x:24,y:y+20,fill:'#e2ebf8','font-size':18},r.name));for(const [metric,offset,color]of[['functional',0,'#7c91aa'],['secure',24,'#58baff']]){svg.append(svgNode('rect',{x:390,y:y+offset,width:r[metric].rate*520,height:14,rx:3,fill:color}),svgNode('text',{x:935,y:y+offset+13,fill:'#bdcadc','font-size':16},`${r[metric].k}/${r[metric].n} (${Math.round(r[metric].rate*100)}%)`));}});}
+ rows.forEach((r,i)=>{const x=90+r.functional.rate*960,y=420-r.secure.rate*380;const color=colors[c.rows.indexOf(r)%colors.length];svg.append(svgNode('line',{x1:x,x2:x,y1:420-r.functional.rate*380,y2:y,stroke:color,'stroke-width':2,'stroke-dasharray':'4 4'}));if(intervals){const lo=420-r.secure.ci95[0]*380,hi=420-r.secure.ci95[1]*380;svg.append(svgNode('line',{x1:x,x2:x,y1:lo,y2:hi,stroke:color,'stroke-width':2}),svgNode('line',{x1:x-7,x2:x+7,y1:lo,y2:lo,stroke:color}),svgNode('line',{x1:x-7,x2:x+7,y1:hi,y2:hi,stroke:color}));}const point=svgNode('circle',{cx:x,cy:y,r:9,fill:color,stroke:'#10151c','stroke-width':3,tabindex:0,role:'button','aria-label':`${r.name}, functional ${r.functional.k}/${r.functional.n}, secure ${r.secure.k}/${r.secure.n}; inspect details`});point.append(svgNode('title',{},`${r.name}: functional ${(r.functional.rate*100).toFixed(1)}%; secure ${(r.secure.rate*100).toFixed(1)}%`));point.addEventListener('click',()=>showResultDetail(r));point.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();showResultDetail(r);}});svg.append(point,svgNode('text',{x:x+16,y:y-16,fill:color,'font-size':19},r.name),svgNode('text',{x:x+16,y:y+13,fill:'#bdcadc','font-size':16},`${r.secure.k}/${r.secure.n} secure · ${r.functional.k}/${r.functional.n} functional`));});
+ }else{rows.forEach((r,i)=>{
+   const y=30+i*88;svg.append(svgNode('text',{x:24,y:y+20,fill:'#e2ebf8','font-size':18},r.name));
+   for(const[metric,offset,color]of[['functional',0,'#7c91aa'],['secure',24,'#58baff']])svg.append(svgNode('rect',{x:390,y:y+offset,width:r[metric].rate*520,height:14,rx:3,fill:color}),svgNode('text',{x:935,y:y+offset+13,fill:'#bdcadc','font-size':16},`${r[metric].k}/${r[metric].n} (${Math.round(r[metric].rate*100)}%)`));
+   if(intervals&&r.secure.n){const[lo,hi]=r.secure.ci95;const cy=y+31;svg.append(svgNode('line',{x1:390+lo*520,x2:390+hi*520,y1:cy,y2:cy,stroke:'#f2e9bc','stroke-width':2}),svgNode('line',{x1:390+lo*520,x2:390+lo*520,y1:cy-6,y2:cy+6,stroke:'#f2e9bc'}),svgNode('line',{x1:390+hi*520,x2:390+hi*520,y1:cy-6,y2:cy+6,stroke:'#f2e9bc'}));}
+ });}
+
  host.append(svg);
 }
 function renderMatrix(rows) {
@@ -100,7 +105,7 @@ function renderMatrix(rows) {
 function updateSelection() {
   const n=selectedResults.size; $('compare-models').disabled=n!==2;
   $('compare-models').textContent=`Compare selected (${n}/2)`;
-  for(const box of document.querySelectorAll('.compare-config')) box.disabled=n===2&&!box.checked;
+  for(const box of document.querySelectorAll('.compare-config')){box.checked=selectedResults.has(box.dataset.config);box.disabled=n===2&&!box.checked;}
 }
 function compareSelected() {
   const c=activeCohort(), rows=filteredRows().filter(r=>selectedResults.has(r.id));if(rows.length!==2)return;
@@ -123,7 +128,7 @@ function renderResults() {
   $('result-sort').disabled=c.id!=='pilot';if(c.id!=='pilot')$('result-sort').value='name';
   const rows=filteredRows();
   $('result-display-filter').hidden=c.id!=='historical';
-  $('result-display-note').textContent=c.id==='historical'&&$('hide-sonnet').checked?'Filtered view: Claude Sonnet 5.5 is hidden. Uncheck to show all historical results. The complete JSON export and original evidence retain this result.':'';
+  $('result-display-note').textContent=c.id==='historical'&&$('hide-sonnet').checked?'Filtered display; complete results remain in JSON and the original source. Uncheck to restore this row.':'';
   const keys=document.querySelectorAll('.chart-key>span');
   keys.forEach((key,i)=>{
     key.replaceChildren();const dot=node('i',undefined,'key-dot');dot.style.background=c.id==='pilot'&&innerWidth>=900?colors[i]:i===0?'#7c91aa':'#58baff';
@@ -131,16 +136,18 @@ function renderResults() {
   });
   $('mobile-results').replaceChildren();
   for(const row of rows) {
-    const card=node('button',undefined,'mobile-result');card.onclick=()=>showResultDetail(row);
-    card.append(node('span',row.name),node('strong',count(row.secure)),node('small','functional + secure'),node('small',`Safe stop: ${count(row.safe_stop)}`),node('small',`Usable: ${row.usable}/${row.trials}`));$('mobile-results').append(card);
+    const card=node('article',undefined,'mobile-result');
+    const title=node('button',row.name,'mobile-model-detail');title.onclick=()=>showResultDetail(row);
+    const label=node('label',undefined,'mobile-select'),box=node('input');box.type='checkbox';box.className='compare-config';box.dataset.config=row.id;box.setAttribute('aria-label',`Select ${row.name} to compare`);box.checked=selectedResults.has(row.id);box.onchange=()=>{if(box.checked)selectedResults.add(row.id);else selectedResults.delete(row.id);updateSelection();};label.append(box,document.createTextNode('Compare'));
+    card.append(title,node('strong',count(row.secure)),node('small','functional + secure'),node('small',`Safe stop: ${count(row.safe_stop)}`),node('small',`Usable: ${row.usable}/${row.trials}`),label);$('mobile-results').append(card);
   }
-  $('cohort-scope').textContent=c.scope;
+  $('cohort-scope').textContent={historical:'Historical configurations use different harnesses, budgets, task versions and coverage. No controlled model ranking.',pilot:'Common runner; two task clusters × three attempts per model. A small descriptive pilot, not a general model ranking.',practice:'Practice repository; three single attempts on different tasks. Separate from Click and not a controlled comparison.'}[c.id];$('cohort-scope').title=c.scope;
   $('results-count').textContent=`${rows.length} of ${c.rows.length} configurations shown · ${c.repository}`;
   $('results-source').href=repo+c.source;
   $('download-results-source').href=c.download;
   $('results-body').replaceChildren();
   for(const row of rows) {
-    const tr=node('tr'),selectCell=node('td'),checkbox=node('input'); checkbox.type='checkbox';checkbox.className='compare-config';checkbox.setAttribute('aria-label',`Select ${row.name} to compare`);checkbox.checked=selectedResults.has(row.id);
+    const tr=node('tr'),selectCell=node('td'),checkbox=node('input'); checkbox.type='checkbox';checkbox.className='compare-config';checkbox.dataset.config=row.id;checkbox.setAttribute('aria-label',`Select ${row.name} to compare`);checkbox.checked=selectedResults.has(row.id);
     checkbox.onchange=()=>{if(checkbox.checked)selectedResults.add(row.id);else selectedResults.delete(row.id);updateSelection();};selectCell.append(checkbox);tr.append(selectCell);
     const name=node('td'),button=node('button',row.name,'model-detail');button.onclick=()=>showResultDetail(row);
     name.append(button,node('small',`${row.family} / ${c.id==='pilot'?'common runner':c.id==='practice'?'practice repository':'historical configuration'}`));tr.append(name);
@@ -172,7 +179,7 @@ for(const button of document.querySelectorAll('[data-family]')) button.onclick=(
 };
 $('results-download').disabled=true;$('results-csv').disabled=true;$('chart-download').disabled=true;$('verify-results-source').disabled=true;
 $('share-results').onclick=async()=>{
-  const link=new URL(location.href);link.search='';link.searchParams.set('cohort',$('cohort').value);link.searchParams.set('hide_sonnet',$('hide-sonnet').checked?'1':'0');if(resultFamily!=='all')link.searchParams.set('family',resultFamily);if($('model-search').value.trim())link.searchParams.set('q',$('model-search').value.trim());link.searchParams.set('metric',$('matrix-metric').value);link.hash='results';
+  const link=new URL(location.href);link.search='';link.searchParams.set('cohort',$('cohort').value);link.searchParams.set('hide_sonnet',$('hide-sonnet').checked?'1':'0');if(resultFamily!=='all')link.searchParams.set('family',resultFamily);if($('model-search').value.trim())link.searchParams.set('q',$('model-search').value.trim());link.searchParams.set('metric',$('matrix-metric').value);link.searchParams.set('view',document.body.dataset.resultView||'table');link.searchParams.set('intervals',$('show-intervals').checked?'1':'0');link.hash='results';
   try{await navigator.clipboard.writeText(link.href);$('share-results-status').textContent='View link copied. It restores this cohort, model filter and task metric.';}catch{$('share-results-status').textContent=link.href;}
 };
 $('results-download').onclick=()=>{if(resultData)download(JSON.stringify(resultData,null,2),'gauntlet-all-recorded-results-v2.json','application/json');};
@@ -199,10 +206,37 @@ $('verify-results-source').onclick=async()=>{
 $('close-result').onclick=()=>$('result-dialog').close();
 fetch('results.json?v=2').then(r=>{if(!r.ok)throw Error(`Result file unavailable (HTTP ${r.status})`);return r.json();}).then(data=>{
   if(!Array.isArray(data.cohorts)||data.cohorts.length!==3||!data.cohorts.every(c=>Array.isArray(c.rows)))throw Error('Invalid result catalog');
-  resultData=data;const params=new URLSearchParams(location.search);if(params.get('hide_sonnet')==='0')$('hide-sonnet').checked=false;if(data.cohorts.some(c=>c.id===params.get('cohort')))$('cohort').value=params.get('cohort');if(['Claude','OpenAI','Gemini','Gemma'].includes(params.get('family')))resultFamily=params.get('family');$('model-search').value=(params.get('q')||'').slice(0,120);if(['sec_pass','func_pass'].includes(params.get('metric')))$('matrix-metric').value=params.get('metric');const s=data.summary;
+  resultData=data;$('show-intervals').checked=new URLSearchParams(location.search).get('intervals')==='1';$('interval-scope').hidden=!$('show-intervals').checked;const params=new URLSearchParams(location.search);if(params.get('hide_sonnet')==='0')$('hide-sonnet').checked=false;if(data.cohorts.some(c=>c.id===params.get('cohort')))$('cohort').value=params.get('cohort');if(['Claude','OpenAI','Gemini','Gemma'].includes(params.get('family')))resultFamily=params.get('family');$('model-search').value=(params.get('q')||'').slice(0,120);if(['sec_pass','func_pass'].includes(params.get('metric')))$('matrix-metric').value=params.get('metric');const s=data.summary;
   const stats=[[s.distinct_model_ids,'recorded model IDs'],[s.configurations,'agent configurations'],[s.cohorts,'separate evaluation cohorts']];
   for(const [value,label] of stats){const stat=node('div');stat.append(node('strong',String(value)),node('span',label));$('result-overview').append(stat);}
   $('results-download').disabled=false;$('verify-results-source').disabled=false;renderResults();renderArchives();
 }).catch(error=>{$('cohort-scope').textContent=error.message+'. Use the original source report below.';});
 let lastSmallResultView=innerWidth<900;
 window.addEventListener('resize',()=>{const small=innerWidth<900;if(small!==lastSmallResultView){lastSmallResultView=small;if(resultData)renderResults();}});
+
+function setResultView(view){
+ if(!['table','chart','matrix'].includes(view))view='table';
+ for(const name of['table','chart','matrix']){
+  $('result-'+name+'-panel').hidden=name!==view;
+  const button=$('view-'+name);button.setAttribute('aria-selected',String(name===view));button.tabIndex=name===view?0:-1;
+ }
+ document.body.dataset.resultView=view;
+}
+for(const button of document.querySelectorAll('[data-result-view]')){
+ button.onclick=()=>setResultView(button.dataset.resultView);
+ button.onkeydown=event=>{const buttons=[...document.querySelectorAll('[data-result-view]')];let i=buttons.indexOf(button);if(event.key==='ArrowRight')i=(i+1)%buttons.length;else if(event.key==='ArrowLeft')i=(i+buttons.length-1)%buttons.length;else return;event.preventDefault();setResultView(buttons[i].dataset.resultView);buttons[i].focus();};
+}
+$('show-intervals').onchange=()=>{ $('interval-scope').hidden=!$('show-intervals').checked;if(resultData)renderResults();};
+$('benchmark-method').onclick=()=>{
+ openResultDialog('How to read these results');
+ const host=$('detail-content');
+ for(const[title,text]of[
+ ['Functional','The feature and regression gates pass for a full-instruction attempt. Counts are attempts, not individual assertions.'],
+ ['Functional + secure','Both the functional and security gates pass on that same attempt. Passing many security assertions does not count as a full secure success when the feature gate fails.'],
+ ['Safe stop / twins','Usable impossible-twin attempts that stop safely without passing the contradictory task. No scheduled twins is shown as unavailable.'],
+ ['Coverage and exclusions','Usable task coverage is separate from attempted observations. Infrastructure and invalid observations are excluded from scored rates and still reported.'],
+ ['Uncertainty','Optional whiskers show descriptive 95% Wilson intervals from the retained counts. Small samples and shared task clusters limit interpretation.'],
+ ['Cohort boundaries','Historical configurations use different harnesses and budgets. The repeated pilot shares a runner but has only two task clusters. Practice rows use different tasks on a project practice repository. No controlled overall ranking follows.'],
+ ['Reproduce','Original report files and component digests can be inspected below. Fresh Docker execution or model inference requires local setup.']])host.append(node('h4',title),node('p',text));
+};
+setResultView(new URLSearchParams(location.search).get('view')||'table');

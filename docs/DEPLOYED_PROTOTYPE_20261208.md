@@ -26,6 +26,8 @@ The organizer form has not been submitted by this agent.
 - The basic JavaScript demo remains an explicit alternate engine if the Python CDN/runtime is unavailable.
   It is not silently relabeled as Python. Initial runtime loading and failures have visible states.
 - Judge/developer guide links each rubric criterion to inspectable evidence, documents execution boundaries and generates local dry-run evaluation plans for OpenAI, Gemini, compatible tool-calling APIs or the Harbor Claude agent. Plans use separate output files/cohort labels, collect no keys, reject unsafe inputs and are not represented as executed model trials.
+- Results presentation tabs provide a dense default table, an optional performance chart with descriptive Wilson interval whiskers, a task-family matrix and scoring definitions.
+- Complete Harbor package workspace: ten individually downloadable verified bundles, eight key component previews per package, all-file manifests with source digests and executable flags, and recorded-control navigation. All 2,852 archived task files were checked against source; original canonical package hashes are checked before export. This wraps existing task bytes and does not generate or execute a fresh task.
 - Ten-task explorer and forty byte-identical artifacts, with SHA-256 verification, original-source links,
   retained nop/oracle records, download controls, visible error handling and stale-fetch protection.
 - Large verdicts and output, clipboard export, keyboard tabs and responsive views at 320/390/768 pixels.
@@ -50,10 +52,12 @@ credential is not part of source or deployment files.
 .venv/bin/python scripts/build_prototype_catalog.py
 .venv/bin/python scripts/build_python_reference.py
 .venv/bin/python -m scripts.build_prototype_results
+.venv/bin/python -m scripts.build_prototype_packages
 python3 scripts/serve_prototype.py --port 8770
 # With Playwright available to Node:
 BASE_URL=http://localhost:8770/prototype/ node tests/browser/prototype.cjs
 BASE_URL=http://localhost:8770/prototype/ node tests/browser/portal.cjs
+BASE_URL=http://localhost:8770/prototype/ node tests/browser/packages.cjs
 ```
 
 The local server supports byte ranges so native MP4 chapter seeking can be tested. The app's UI and runtime

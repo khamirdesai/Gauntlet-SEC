@@ -154,7 +154,8 @@ function list() {
     const hash = document.createElement('small'); hash.className = 'hash'; hash.textContent = 'Package SHA-256: ' + task.sha256;
     const inspect = document.createElement('button'); inspect.textContent = 'Inspect task and proof';
     inspect.onclick = () => { $('proof-task').value = task.task_id; populateArtifacts(); tab('proof'); $('proof-task').focus(); };
-    card.append(title, counts, inspect, hash); $('task-list').append(card);
+    const browse = document.createElement('button'); browse.textContent = 'Browse complete Harbor package'; browse.onclick = () => openPackage(task.task_id);
+    card.append(title, counts, inspect, browse, hash); $('task-list').append(card);
   }
   if (!filtered.length) $('task-list').textContent = 'No matching tasks. Try “template”, “logging” or a task ID.';
 }

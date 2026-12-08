@@ -87,3 +87,17 @@ default chart, table and task matrix. A visible checkbox identifies the excluded
 choosing “Show all Click results” restores the full view. Counts retain the full denominator (five shown
 of six), share links preserve the filter, and the all-results JSON and original report retain the 9/9
 ordinary and 9/9 twin observations unchanged. This is a display preference, not a revised evaluation.
+
+
+## Complete package workspace and result presentations
+
+Results use a dense default table with chart/matrix tabs, optional descriptive Wilson whiskers, and
+in-place scoring definitions. The package workspace loads only when opened: eight key-file previews,
+a full manifest, recorded controls and a byte-verified individual `.tar.gz` bundle for each task.
+The archive export checks the original canonical package digest, preserves source bytes/executable flags,
+and reopens every exported archive to compare every file. It is not new generation or Docker execution.
+
+```bash
+.venv/bin/python -m scripts.build_prototype_packages
+BASE_URL=http://localhost:8770/prototype/ node tests/browser/packages.cjs
+```
