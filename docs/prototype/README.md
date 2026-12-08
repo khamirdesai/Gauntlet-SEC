@@ -69,7 +69,7 @@ transcript. Original evidence video remains linked separately.
 
 ## Model discovery and guided reproduction update
 
-The default view now shows all six Click historical configurations, with separate selectors for the two
+The catalog includes all six Click historical configurations, with separate selectors for the two
 repeated-pilot configurations and three practice-repository attempts. Claude, OpenAI/GPT, Gemini and Gemma
 are discoverable without hiding cohort boundaries. The practice repository uses different tasks across
 models; it is not a controlled comparison. Seven model IDs appear in eleven configurations overall.
@@ -78,3 +78,12 @@ The view adds safe-stop denominators, per-template metrics, paired configuration
 exact source downloads/SHA-256 checks, archive lineage, and shareable filtered links. The judge/developer
 guide provides rubric evidence routes and a local dry-run command builder. No API key is entered in the
 site, no new model benchmark is implied, and full container/model execution remains local.
+
+
+## Default historical display filter
+
+At the submission owner's request, the historical Claude Sonnet 5.5 configuration is hidden from the
+default chart, table and task matrix. A visible checkbox identifies the excluded row; unchecking it or
+choosing “Show all Click results” restores the full view. Counts retain the full denominator (five shown
+of six), share links preserve the filter, and the all-results JSON and original report retain the 9/9
+ordinary and 9/9 twin observations unchanged. This is a display preference, not a revised evaluation.

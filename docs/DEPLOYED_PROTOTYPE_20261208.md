@@ -13,6 +13,7 @@ The organizer form has not been submitted by this agent.
 
 ## Working features and execution boundaries
 
+- Default display filter hides the historical Claude Sonnet 5.5 row, chart point/bar and matrix row at the owner's request. The filter is visible and reversible; counts say five of six. Full exports, original sources and historical outcomes remain unchanged.
 - Results-first benchmark portal: six Click historical configurations, two common-harness pilot configurations and three practice-repository attempts are separate views (seven model IDs; eleven configurations).
   Claude, OpenAI/GPT, Gemini and Gemma shortcuts; search, pilot sorting, two-configuration comparisons, safe-stop counts, per-task-family matrices, descriptive intervals, CSV/SVG/JSON exports and shareable filtered views.
   Historical/pilot values derive from retained report JSON. The practice rows derive from exact verifier results and original trial records; their tasks differ and they are not ranked. Exact source copies can be hashed in the browser. No new model results, costs or ranks are invented.

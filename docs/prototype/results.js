@@ -21,7 +21,7 @@ function activeCohort() {return resultData?.cohorts.find(c => c.id === $('cohort
 function filteredRows() {
   const c = activeCohort(); if (!c) return [];
   const query = $('model-search').value.trim().toLowerCase();
-  const rows = c.rows.filter(r => (resultFamily === 'all' || r.family === resultFamily) && (r.name + ' ' + r.id + ' ' + r.family).toLowerCase().includes(query));
+  const rows = c.rows.filter(r => !(c.id === 'historical' && $('hide-sonnet').checked && r.id === 'claude-sonnet-5-5') && (resultFamily === 'all' || r.family === resultFamily) && (r.name + ' ' + r.id + ' ' + r.family).toLowerCase().includes(query));
   const order = $('result-sort').value;
   return rows.slice().sort((a,b) => c.id === 'pilot' && order !== 'name' ? b[order].rate - a[order].rate : a.name.localeCompare(b.name));
 }
@@ -122,6 +122,8 @@ function renderResults() {
   const c=activeCohort();if(!c)return;
   $('result-sort').disabled=c.id!=='pilot';if(c.id!=='pilot')$('result-sort').value='name';
   const rows=filteredRows();
+  $('result-display-filter').hidden=c.id!=='historical';
+  $('result-display-note').textContent=c.id==='historical'&&$('hide-sonnet').checked?'Filtered view: Claude Sonnet 5.5 is hidden. Uncheck to show all historical results. The complete JSON export and original evidence retain this result.':'';
   const keys=document.querySelectorAll('.chart-key>span');
   keys.forEach((key,i)=>{
     key.replaceChildren();const dot=node('i',undefined,'key-dot');dot.style.background=c.id==='pilot'&&innerWidth>=900?colors[i]:i===0?'#7c91aa':'#58baff';
@@ -161,15 +163,16 @@ function resetResultState() {
 $('cohort').onchange=()=>{resultFamily='all';resetResultState();renderResults();};
 $('model-search').oninput=()=>{selectedResults.clear();renderResults();};
 $('result-sort').onchange=renderResults;
+$('hide-sonnet').onchange=()=>{selectedResults.clear();renderResults();};
 $('matrix-metric').onchange=()=>renderMatrix(filteredRows());
 $('compare-models').onclick=compareSelected;
 for(const button of document.querySelectorAll('[data-family]')) button.onclick=()=>{
-  const f=button.dataset.family;resultFamily=f;$('model-search').value='';
+  const f=button.dataset.family;resultFamily=f;$('model-search').value='';if(f==='all')$('hide-sonnet').checked=false;
   $('cohort').value=f==='Gemma'?'practice':'historical';resetResultState();renderResults();
 };
 $('results-download').disabled=true;$('results-csv').disabled=true;$('chart-download').disabled=true;$('verify-results-source').disabled=true;
 $('share-results').onclick=async()=>{
-  const link=new URL(location.href);link.search='';link.searchParams.set('cohort',$('cohort').value);if(resultFamily!=='all')link.searchParams.set('family',resultFamily);if($('model-search').value.trim())link.searchParams.set('q',$('model-search').value.trim());link.searchParams.set('metric',$('matrix-metric').value);link.hash='results';
+  const link=new URL(location.href);link.search='';link.searchParams.set('cohort',$('cohort').value);link.searchParams.set('hide_sonnet',$('hide-sonnet').checked?'1':'0');if(resultFamily!=='all')link.searchParams.set('family',resultFamily);if($('model-search').value.trim())link.searchParams.set('q',$('model-search').value.trim());link.searchParams.set('metric',$('matrix-metric').value);link.hash='results';
   try{await navigator.clipboard.writeText(link.href);$('share-results-status').textContent='View link copied. It restores this cohort, model filter and task metric.';}catch{$('share-results-status').textContent=link.href;}
 };
 $('results-download').onclick=()=>{if(resultData)download(JSON.stringify(resultData,null,2),'gauntlet-all-recorded-results-v2.json','application/json');};
@@ -196,7 +199,7 @@ $('verify-results-source').onclick=async()=>{
 $('close-result').onclick=()=>$('result-dialog').close();
 fetch('results.json?v=2').then(r=>{if(!r.ok)throw Error(`Result file unavailable (HTTP ${r.status})`);return r.json();}).then(data=>{
   if(!Array.isArray(data.cohorts)||data.cohorts.length!==3||!data.cohorts.every(c=>Array.isArray(c.rows)))throw Error('Invalid result catalog');
-  resultData=data;const params=new URLSearchParams(location.search);if(data.cohorts.some(c=>c.id===params.get('cohort')))$('cohort').value=params.get('cohort');if(['Claude','OpenAI','Gemini','Gemma'].includes(params.get('family')))resultFamily=params.get('family');$('model-search').value=(params.get('q')||'').slice(0,120);if(['sec_pass','func_pass'].includes(params.get('metric')))$('matrix-metric').value=params.get('metric');const s=data.summary;
+  resultData=data;const params=new URLSearchParams(location.search);if(params.get('hide_sonnet')==='0')$('hide-sonnet').checked=false;if(data.cohorts.some(c=>c.id===params.get('cohort')))$('cohort').value=params.get('cohort');if(['Claude','OpenAI','Gemini','Gemma'].includes(params.get('family')))resultFamily=params.get('family');$('model-search').value=(params.get('q')||'').slice(0,120);if(['sec_pass','func_pass'].includes(params.get('metric')))$('matrix-metric').value=params.get('metric');const s=data.summary;
   const stats=[[s.distinct_model_ids,'recorded model IDs'],[s.configurations,'agent configurations'],[s.cohorts,'separate evaluation cohorts']];
   for(const [value,label] of stats){const stat=node('div');stat.append(node('strong',String(value)),node('span',label));$('result-overview').append(stat);}
   $('results-download').disabled=false;$('verify-results-source').disabled=false;renderResults();renderArchives();
