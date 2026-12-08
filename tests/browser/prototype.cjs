@@ -42,8 +42,8 @@ const base = process.env.BASE_URL || 'http://localhost:8768/prototype/';
     await page.click('#reset'); assert.equal(await page.inputValue('#mode'),'reference');
     assert.equal(await page.inputValue('#template'),'{user} signed in');
     await page.click('#tab-results'); await page.waitForSelector('#results-body .model-detail');
-    assert.equal(await page.locator('#results-body .model-detail').count(),5);
-    await page.selectOption('#cohort','historical'); assert.equal(await page.locator('#results-body .model-detail').count(),5);
+    assert.equal(await page.locator('#results-body .model-detail').count(),6);
+    await page.selectOption('#cohort','historical'); assert.equal(await page.locator('#results-body .model-detail').count(),6);
     assert.equal(await page.locator('#result-sort').isDisabled(),true);
     await page.fill('#model-search','GPT-6.1'); assert.equal(await page.locator('#results-body .model-detail').count(),1);
     await page.click('#results-body .model-detail'); assert.equal(await page.locator('#result-dialog').isVisible(),true);
@@ -94,7 +94,7 @@ const base = process.env.BASE_URL || 'http://localhost:8768/prototype/';
     for (const width of [320,390,768]) {
       await page.setViewportSize({width,height:900}); await page.click('#tab-lab'); await page.click('#compare');
       assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth>innerWidth),false);
-      for(const section of ['results','tasks','proof','lab','guide']) {await page.click('#tab-'+section);assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth>innerWidth),false);}
+      for(const section of ['results','factory','tasks','proof','lab','guide']) {await page.click('#tab-'+section);assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth>innerWidth),false);}
       if(width===390) await page.screenshot({path:'work/prototype-review/v2-mobile.png',fullPage:true});
     }
     await page.screenshot({path:'work/prototype-review/v2-tablet.png',fullPage:true});

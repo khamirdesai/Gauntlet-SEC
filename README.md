@@ -6,7 +6,9 @@
 
 [Try the working prototype](https://khamirdesai.github.io/Gauntlet-SEC/prototype/) · [Watch the 95-second prototype walkthrough](https://khamirdesai.github.io/Gauntlet-SEC/prototype/video.html) · [Read the 11-slide deck](submission/Gauntlet-SEC_final_submission.pdf) · [Download the Harbor tasks](https://github.com/khamirdesai/Gauntlet-SEC/releases/download/submission-20261206-enhanced-v7/Gauntlet-SEC_harbor_tasks_v7.tar.gz) · [Inspect the results](evidence/report-final-20261205/results.md)
 
-The deployed portal exposes Claude, OpenAI/GPT, Gemini and Gemma across **11 recorded configurations in 3 separate cohorts**, with table/chart/matrix views, optional uncertainty intervals, complete verified Harbor package downloads, source verification, exports and a [judge/developer guide](https://khamirdesai.github.io/Gauntlet-SEC/prototype/#guide). Practice-repository attempts remain separate from Click evaluations.
+The deployed portal exposes Claude, OpenAI/GPT, Gemini and Gemma across **13 recorded configurations in 4 separate cohorts**, with table/chart/matrix views, optional uncertainty intervals, complete verified Harbor package downloads, source verification, exports and a [judge/developer guide](https://khamirdesai.github.io/Gauntlet-SEC/prototype/#guide). The newest campaign has only **6 usable observations out of 36 attempts**; its 30 infrastructure exclusions remain visible. Practice-repository attempts remain separate from Click evaluations.
+
+**New: [live task factory](https://khamirdesai.github.io/Gauntlet-SEC/prototype/#factory).** Select an integer-list policy and seed, generate a new Click feature package, execute four fresh Harbor controls, and download the admitted package and receipt. Three preregistered calibration cases and a fresh browser-originated case passed all prototype gates. This fixed procedural lane is separate from LLM drafting and the original ten-task corpus. The CPU runner depends on the owner's PC, Docker and temporary HTTPS tunnel; timestamped examples remain available if it is offline. [Execution receipts and operating instructions](docs/LIVE_FACTORY_20261208.md).
 
 Innodata AI Hackathon 2026 · **Track 1: Coding Task Factory**<br>
 Team **Gauntlet-SEC** · **Khamir Desai**, submission owner and team leader · **Daksh Rathod**, team member
@@ -50,7 +52,7 @@ The ten-package release covers **nine security families**, two logging variants 
 
 **Latest video:** [95-second deployed-prototype walkthrough](https://khamirdesai.github.io/Gauntlet-SEC/prototype/video.html), updated 8 December, with large result views and chapter controls. The original 165-second evidence video remains below. Neither video adds new model observations.
 
-The [interactive task laboratory](https://khamirdesai.github.io/Gauntlet-SEC/prototype/) shows separate recorded benchmark cohorts, runs the verified archived Python reference through browser WebAssembly, compares it with a bounded designed fault, and exports check reports, and lets you verify and inspect instructions and recorded controls for all ten tasks. This 8 December deployment separates focused live Python checks from the archived full Python/Harbor suites; it does not run containers or call models.
+The [interactive task laboratory](https://khamirdesai.github.io/Gauntlet-SEC/prototype/) shows separate recorded benchmark cohorts, runs the verified archived Python reference through browser WebAssembly, compares it with a bounded designed fault, exports check reports, and lets you inspect all ten original packages. The separate live factory submits bounded policy inputs to an owner-hosted CPU runner for fresh procedural generation and Harbor calibration. The public app does not execute model inference or accept arbitrary code.
 
 [![Actual recorded Gauntlet dashboard. Click to watch the 2 minute 45 second evidence walkthrough.](docs/assets/readme/demo-poster.png)](https://khamirdesai.github.io/Gauntlet-SEC/site/#demo)
 
@@ -119,7 +121,7 @@ The pin is verified against exact source hashes; cache entries are not silently 
 | Strict core requirement witnesses | **65/77 supported**; twelve remain unwitnessed | [Versioned extension report](docs/ENHANCED_RELEASE_20261206.md) |
 | Prospective source-only fault challenge | **22 frozen edits**: 17 assertion rejections, five survivors; 18 passing positive controls | [Challenge records](evidence/prospective-source-only-20261206/summary.json) |
 
-The latest CI tests source `d06a8a40d3be01fbf58aa6cd7d68a8b4cd22e911`. Later presentation/documentation commits are not represented as separately executed code. CI, calibration and designed-fault audits are engineering checks, **not additional coding-model benchmark samples**.
+The 1,808-test CI receipt covers source `d06a8a40d3be01fbf58aa6cd7d68a8b4cd22e911`. The new live runner has separately retained [calibration](evidence/procedural-live-calibration-v1-20261208/) and [fresh browser execution](evidence/procedural-browser-smoke-v1-20261208/) receipts. CI, calibration and designed-fault audits are engineering checks, **not additional coding-model benchmark samples**.
 
 ## Recorded model results
 
@@ -155,9 +157,11 @@ Six attempts represent only two task clusters. This is not full-benchmark model 
 
 </details>
 
+The **8 December nine-family attempt** scheduled 36 observations on the current 2,434-regression packages. Only six are usable: Gemini 3.1 Flash-Lite has 0/1 functional and secure; Gemini 3.5 Flash-Lite has 4/5. Thirty provider/harness exclusions prevent a completed broad capability ranking. These observations are never pooled with the earlier pilot or historical cohorts. [Preregistration, exclusions and exact results](evidence/broad-controlled-v1-20261208/).
+
 ## Scope and unfinished work
 
-- **Fresh generation is the main open gap.** The recent source-aware runs admitted no task and were interrupted by provider/token/quota errors. Baseline-bound edit targets, bounded context and B's static retries are implemented and tested; improved live generation reliability has not been established. [Exact post-submission outcomes](docs/SOURCE_AWARE_GENERATION_20261207.md).
+- **LLM drafting reliability remains open.** The source-aware LLM runs admitted no task and were interrupted by provider/token/quota errors. The new fixed procedural lane creates and calibrates real packages, but does not establish improved LLM generation reliability. [LLM outcomes](docs/SOURCE_AWARE_GENERATION_20261207.md) · [Procedural lane and receipts](docs/LIVE_FACTORY_20261208.md).
 - **Coverage is bounded.** One approved repository, nine feature families, small historical cohorts and a two-task repeated pilot. Twelve core clauses remain unwitnessed; ten of 27 frozen post-hoc mutants survive. Designed faults are not unseen external adversarial testing.
 - **Security signals have a defined scope.** Benign canaries, local servers, fake tokens and resolver mocks exercise the stated contracts. Candidate Python still executes; the optional separate verifier is not an absolute isolation proof.
 - **Dates and versions remain explicit.** Work on 7 December is post-submission. Original task packages, model observations, decks and videos remain preserved. No celebrity endorsement, real-world attack-prevention result, SOTA performance or official competition rank is claimed.

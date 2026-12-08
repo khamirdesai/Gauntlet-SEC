@@ -5,17 +5,17 @@ const repo = 'https://github.com/khamirdesai/Gauntlet-SEC/blob/main/';
 let tasks = [], lastReport = null, verifiedArtifact = null, artifactRequest = 0;
 
 function tab(name, updateURL = true) {
-  if (!['results', 'lab', 'tasks', 'proof', 'guide'].includes(name)) name = 'results';
+  if (!['results', 'factory', 'lab', 'tasks', 'proof', 'guide'].includes(name)) name = 'results';
   document.querySelectorAll('[data-tab]').forEach(button => {
     const selected = button.dataset.tab === name;
     button.setAttribute('aria-selected', String(selected));
     button.tabIndex = selected ? 0 : -1;
   });
-  ['results', 'lab', 'tasks', 'proof', 'guide'].forEach(id => $(id).hidden = id !== name);
-  document.body.dataset.view = name;
+  ['results', 'factory', 'lab', 'tasks', 'proof', 'guide'].forEach(id => $(id).hidden = id !== name);
+  document.body.dataset.view = name;window.dispatchEvent(new CustomEvent('gauntlet:view',{detail:name}));
   if(name==='lab') queueMicrotask(startPython);
   queueMicrotask(updateRunButtons);
-  if ($('workspace-title')) $('workspace-title').textContent = {results:'Benchmark results',lab:'Contract lab', tasks:'Task explorer', proof:'Evidence inspector',guide:'Judge & developer guide'}[name];
+  if ($('workspace-title')) $('workspace-title').textContent = {results:'Benchmark results',lab:'Contract lab', tasks:'Task explorer', proof:'Evidence inspector',guide:'Judge & developer guide',factory:'Live task factory'}[name];
   if (updateURL && location.hash !== '#' + name) history.pushState(null, '', '#' + name);
 }
 document.querySelectorAll('[data-tab]').forEach(button => {
@@ -107,7 +107,7 @@ $('compare').onclick = () => guarded(async () => {
   setVerdict(`Functional ${results[1].functional}/4. Security ${results[1].security}/4.`, 'Designed fault rejected despite passing feature checks. The restricted reference passes all eight checks. Focused checks in the selected engine only.');
 });
 $('start').onclick = () => {
-  if(document.body.dataset.view!=='lab'){tab('lab');return;}
+  if(document.body.dataset.view==='factory'){$('factory-form').scrollIntoView({block:'center'});$('factory-mode').focus();return;}if(document.body.dataset.view!=='lab'){tab('factory');return;}
   tab('lab'); $('compare').click(); $('verdict').scrollIntoView({behavior: window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'instant' : 'smooth', block: 'center'}); $('compare').focus({preventScroll:true});
 };
 function download(raw, name, mime) {
@@ -218,7 +218,7 @@ let pythonReady = false, runtimeInfo = null, pythonFailure = '', worker = null, 
 const pendingPython = new Map();
 function updateRunButtons() {
   $('start').disabled = busy || (document.body.dataset.view==='lab' && $('engine').value==='python' && !pythonReady);
-  $('start').textContent = document.body.dataset.view==='lab' ? 'Compare implementations' : 'Try the live Python lab';
+  $('start').textContent = document.body.dataset.view==='lab' ? 'Compare implementations' : 'Run the live task factory';
   ['render','tests','compare'].forEach(id => $(id).disabled = busy || ($('engine').value === 'python' && !pythonReady));
 }
 function showEngine() {

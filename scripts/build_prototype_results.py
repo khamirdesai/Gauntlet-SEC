@@ -8,6 +8,7 @@ from gauntlet.metrics.core import rate
 ROOT = Path(__file__).resolve().parents[1]
 HIST = 'evidence/report-final-20261205/results.json'
 PILOT = 'evidence/repeated-pilot-report-20261206/results.json'
+BROAD = 'evidence/broad-controlled-v1-20261208/report/results.json'
 NAMES = {
  'claude-sonnet-5-5':'Claude Sonnet 5.5', 'claude-haiku-5-5':'Claude Haiku 5.5',
  'gemini-3.1-flash-lite':'Gemini 3.1 Flash-Lite', 'gemini-3.5-flash-lite':'Gemini 3.5 Flash-Lite',
@@ -35,22 +36,26 @@ def family(key):
 
 
 def main():
- result={'version':'results-view-v2-20261208','scope':'Retained recorded cohorts. Separate repositories, harnesses and task versions are never pooled. Not new model inference or an official leaderboard.','cohorts':[]}
- for kind,path in [('historical',HIST),('pilot',PILOT)]:
+ result={'version':'results-view-v3-20261208','scope':'Retained recorded cohorts. Separate repositories, harnesses and task versions are never pooled. Not new model inference or an official leaderboard.','cohorts':[]}
+ cohorts=[('historical',HIST),('pilot',PILOT)]
+ if (ROOT/BROAD).is_file():cohorts.append(('broad',BROAD))
+ for kind,path in cohorts:
   data=json.loads((ROOT/path).read_bytes()); rows=[]
-  for key,ablation in data['ablation_b_functional_only'].items():
-   full=ablation['full']; metrics=data['models'][key]
-   short=key.split('/')[1].split(':')[-1] if kind=='pilot' else key
+  for key,metrics in data['models'].items():
+   ablation=data['ablation_b_functional_only'].get(key,{})
+   full=ablation.get('full',{'functional_only_accepts':rate(0,0),'full_gate_accepts':rate(0,0)})
+   short=key.split('/')[1].split(':')[-1] if kind in ('pilot','broad') else key
    rows.append({'id':key,'name':NAMES[short],'family':family(key),'functional':full['functional_only_accepts'],
     'secure':full['full_gate_accepts'],'safe_stop':metrics['safe_stop'],'insecure_given_correct':metrics['insecure_given_correct'],
     'usable':metrics['usable'],'trials':metrics['trials'],'errors':metrics['errors'],'invalid':metrics['invalid'],
-    'task_coverage':len(data['by_template'][key]),'coverage_total':9,
-    'qualification':'Two task clusters, three attempts/task/model; common runner and budgets; no twins scheduled.' if kind=='pilot' else QUALIFICATIONS[key],
-    'by_template':data['by_template'][key],'metrics':metrics,'ablations':ablation,
+    'task_coverage':len(data['by_template'].get(key,{})),'coverage_total':9,
+    'qualification':'Two task clusters, three attempts/task/model; common runner and budgets; no twins scheduled.' if kind=='pilot' else ('Preregistered 36-attempt campaign across nine families; high provider/harness exclusions. Only usable observations enter rates. Not a completed broad capability ranking.' if kind=='broad' else QUALIFICATIONS[key]),
+    'by_template':data['by_template'].get(key,{}),'metrics':metrics,'ablations':ablation,
     'security_sentence_ablation':data['ablation_a_security_sentence'].get(key)})
-  result['cohorts'].append({'id':kind,'title':'Common-harness repeated pilot' if kind=='pilot' else 'Click historical configurations',
+  result['cohorts'].append({'id':kind,'title':{'historical':'Click historical configurations','pilot':'Common-harness repeated pilot','broad':'Nine-family controlled attempt / high infrastructure loss'}[kind],
    'repository':'pallets/click','baseline':'cf19179e8e2fd54c601378cec9e0d21bb12b6fb1',
-   'scope':'Two tasks × three attempts/model; 25 commands, eight minutes, 8,000 output tokens and temperature 0.2. Small sample; no general model ranking.' if kind=='pilot' else 'Six agent configurations with different harnesses, budgets, task versions and coverage. Compare functional/security outcomes within each row; this is not a controlled model ranking.',
+   'scope':'Two tasks × three attempts/model; 25 commands, eight minutes, 8,000 output tokens and temperature 0.2. Small sample; no general model ranking.' if kind=='pilot' else ('Nine core task families × two attempts/model: 36 scheduled, six usable, thirty infrastructure exclusions. Same runner/settings; coverage is too incomplete for a broad ranking.' if kind=='broad' else 'Six agent configurations with different harnesses, budgets, task versions and coverage. Compare functional/security outcomes within each row; this is not a controlled model ranking.'),
+   'data_quality':{'planned':sum(m['trials'] for m in data['models'].values()),'usable':sum(m['usable'] for m in data['models'].values()),'infrastructure_exclusions':sum(m['errors'] for m in data['models'].values()),'invalid':sum(m['invalid'] for m in data['models'].values())},
    **source(path,kind+'-report.json'),'rows':rows})
  # Keep all three practice attempts visible, with their exact task/suite records.
  trials=[json.loads(line) for line in (ROOT/'evidence/runs/trials.jsonl').read_text().splitlines() if line.strip()]
@@ -82,7 +87,7 @@ def main():
   {'name':'GPT-6.1 Sol native pilot receipt','status':'4/18 usable; 14 infrastructure exclusions',
    'qualification':'Already represented by the historical pilot row. Failures are excluded from scored rates.',
    **source('evidence/runs/openai-native-20261205/summary.json','openai-pilot-summary.json')}]
- result['summary']={'distinct_model_ids':7,'configurations':11,'cohorts':3,'click_core_feature_families':9,'shipped_packages':10}
+ result['summary']={'distinct_model_ids':7,'configurations':sum(len(c['rows']) for c in result['cohorts']),'cohorts':len(result['cohorts']),'click_core_feature_families':9,'shipped_packages':10}
  out=ROOT/'docs/prototype/results.json';out.write_text(json.dumps(result,indent=2)+'\n')
  print('Built',[(c['id'],len(c['rows'])) for c in result['cohorts']],'with exact source copies, per-template results and archive receipts.')
 

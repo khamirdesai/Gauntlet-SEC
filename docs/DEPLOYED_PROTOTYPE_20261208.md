@@ -5,6 +5,7 @@ Team: Gauntlet-SEC. Submission owner and lead: Khamir Desai. Member: Daksh Ratho
 ## Submission values
 
 - Deployed prototype: https://khamirdesai.github.io/Gauntlet-SEC/prototype/
+- Live task factory: https://khamirdesai.github.io/Gauntlet-SEC/prototype/#factory
 - Direct Python lab: https://khamirdesai.github.io/Gauntlet-SEC/prototype/#lab
 - Video: https://khamirdesai.github.io/Gauntlet-SEC/prototype/video.html
 - GitHub: https://github.com/khamirdesai/Gauntlet-SEC
@@ -13,8 +14,9 @@ The organizer form has not been submitted by this agent.
 
 ## Working features and execution boundaries
 
-- Default display filter hides the historical Claude Sonnet 5.5 row, chart point/bar and matrix row at the owner's request. The filter is visible and reversible; counts say five of six. Full exports, original sources and historical outcomes remain unchanged.
-- Results-first benchmark portal: six Click historical configurations, two common-harness pilot configurations and three practice-repository attempts are separate views (seven model IDs; eleven configurations).
+- All six historical configurations, including Sonnet, are visible by default. Historical source values are unchanged; no successful observation is removed to make the benchmark appear harder.
+- Live task factory: bounded seed/policy input creates a new procedural Click feature task, runs four fresh offline Harbor controls and releases a package only after every prototype gate passes. Actual events, per-suite counts, source provenance, receipts, SHA-256 archive verification and shareable run links are visible. Three frozen calibration cases and one fresh browser-originated case passed (16 container controls). This is separate from LLM drafting, the original ten-task corpus, G1–G8 admission and model inference. [Operating instructions and exact scope](LIVE_FACTORY_20261208.md).
+- Results-first benchmark portal: six Click historical configurations, two common-harness pilot configurations, two nine-family attempt configurations and three practice-repository attempts are separate views (seven model IDs; thirteen configurations in four cohorts). The nine-family campaign has six usable observations and thirty infrastructure exclusions; the interface shows this prominently and does not rank that cohort.
   Claude, OpenAI/GPT, Gemini and Gemma shortcuts; search, pilot sorting, two-configuration comparisons, safe-stop counts, per-task-family matrices, descriptive intervals, CSV/SVG/JSON exports and shareable filtered views.
   Historical/pilot values derive from retained report JSON. The practice rows derive from exact verifier results and original trial records; their tasks differ and they are not ranked. Exact source copies can be hashed in the browser. No new model results, costs or ranks are invented.
 - Live Python template lab: Pyodide 0.27.7 loads Python 3.12.7 in a Web Worker. The application hashes and
@@ -36,11 +38,16 @@ The organizer form has not been submitted by this agent.
 
 ## Compute and availability
 
-GitHub Pages serves static assets. The reference Python module executes on the visitor's CPU inside the
-browser, so the submission does not depend on the owner's PC remaining online and needs no GPU or HF
-subscription. The first Python run downloads its runtime from the pinned official Pyodide CDN. The results
-portal and artifact inspector do not require that runtime. Full Harbor container execution and live model
-agents still require the local Docker/API setup; this deployment does not pretend to provide those services.
+GitHub Pages serves static assets and retained calibration examples. Browser Python runs on the visitor's
+CPU and downloads its pinned official Pyodide runtime on first use. Results, examples and the artifact
+inspector do not require that runtime or the owner's machine.
+
+Fresh procedural generation and Harbor controls use the owner's CPU behind a temporary HTTPS tunnel.
+They require the PC, Docker and tunnel to remain online; the hostname can change after restart and has
+no uptime guarantee. Offline and quota states direct visitors to timestamped examples or local setup.
+The API accepts no arbitrary code, commands, repository URLs or credentials. Public jobs are bounded to
+one worker, two queued/running slots and persisted hourly/daily quotas. Full LLM drafting and model agents
+still require the separate local Docker/API setup. No GPU or HF subscription is required for this lane.
 
 Authenticated HF Docker creation was checked and returned HTTP 402 (PRO subscription required); no paid
 hardware or subscription was started. A temporary credential file used for the check was removed and the
@@ -58,6 +65,8 @@ python3 scripts/serve_prototype.py --port 8770
 BASE_URL=http://localhost:8770/prototype/ node tests/browser/prototype.cjs
 BASE_URL=http://localhost:8770/prototype/ node tests/browser/portal.cjs
 BASE_URL=http://localhost:8770/prototype/ node tests/browser/packages.cjs
+BASE_URL=http://localhost:8770/prototype/ node tests/browser/factory.cjs
+.venv/bin/python -m pytest tests/test_live_generator.py tests/test_live_server.py -q
 ```
 
 The local server supports byte ranges so native MP4 chapter seeking can be tested. The app's UI and runtime
