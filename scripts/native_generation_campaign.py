@@ -24,7 +24,7 @@ from gauntlet.pipeline import generate
 from scripts.judge import clean_environment
 
 ROOT = Path(__file__).resolve().parents[1]
-LABEL = "native-authoring-v1-20261208"
+LABEL = "native-authoring-v2-20261208"
 
 
 def now():
@@ -97,7 +97,9 @@ def prepare():
     out.mkdir()
     protocol = {"cohort": LABEL, "owner": "Khamir Desai", "member": "Daksh Rathod", "prepared_at_utc": now(),
                 "scope": "New post-submission native authoring experiment. CLI responses draft tasks; this is not a coding-model benchmark.",
-                "models": {"a": "gpt-6.2-sol", "b": "gpt-6.1-sol"}, "seed": 20261223,
+                "models": {"a": "gpt-6-astra", "b": "gpt-6-sol"}, "seed": 20261223,
+                "previous_attempt": "evidence/native-authoring-v1-20261208/operation-summary.json",
+                "model_selection": "The installed CLI refreshed its accessible catalog after rejecting newer desktop model labels; these two labels appear in that CLI catalog. Availability is still subject to actual execution.",
                 "plans": 2, "templates": ["T01", "T05"], "repair_rounds": 3, "reference_reruns": 5,
                 "coverage_min": 0.8, "authoring_contract_version": 2, "prompt_context_chars": 60000,
                 "max_native_calls": 12, "per_call_seconds": 180, "max_seconds": 1800,
