@@ -123,7 +123,6 @@
   "request_timeout_s": 120,
   "provider_attempts_per_request": 2,
   "concurrency": 2,
-  "max_provider_requests": 500,
   "max_estimated_text_cost_usd": 5.0,
   "max_campaign_seconds": 7200,
   "cost_method": "Conservative reservation: serialized request UTF-8 byte count treated as input tokens plus maximum output, at the recorded standard text rates. Actual usage accumulated when returned; failed requests retain the reservation. Not an invoice or audited cost ranking.",
@@ -143,6 +142,10 @@
   "selection": "All nine core families, one submitted task per family. T05b excluded before outcomes to avoid duplicating the T05 family.",
   "retention": "Every scheduled outcome retained, including valid failures and infrastructure/invalid exclusions. No resampling. Campaign resource interruptions are infrastructure exclusions, not model failures.",
   "limitations": "Two attempts per task share a task cluster; only two related model families; no twins scheduled. This is not an overall frontier-model ranking.",
-  "driver_sha256": "33b4577c99acbb7e536d402e75a014e15697bdb4c36516586f5b0fa715790d07",
-  "source_commit_at_preparation": "2d17d8cf0ae0245dcf2d9fc7378a2cf8f4554635"
+  "driver_sha256": "84ad3226c4650d2f4d192c2a502bee6eeea9de8da0bdaa4de61062c4781ae3e3",
+  "source_commit_at_preparation": "2d17d8cf0ae0245dcf2d9fc7378a2cf8f4554635",
+  "max_completion_requests": 500,
+  "max_http_attempts": 1000,
+  "protocol_revision": 2,
+  "pre_inference_revision_note": "Before any cohort inference: reserve two complete request budgets to cover both allowed HTTP attempts; distinguish logical completion requests and HTTP attempts."
 }

@@ -29,7 +29,7 @@ def prepare():
   'scope':'New post-submission common-harness cohort. Current 2,434-regression packages; do not pool with older package versions or pilots.',
   'models':MODELS,'tasks':tasks,'samples_per_task':2,'observations_planned':36,'kinds':['full'],'max_commands':25,'max_minutes':8,
   'max_tokens_per_response':8000,'temperature':0.2,'reasoning_effort':'low','request_timeout_s':120,'provider_attempts_per_request':2,
-  'concurrency':2,'max_provider_requests':500,'max_estimated_text_cost_usd':5.0,'max_campaign_seconds':7200,
+  'concurrency':2,'max_completion_requests':500,'max_http_attempts':1000,'max_estimated_text_cost_usd':5.0,'max_campaign_seconds':7200,
   'cost_method':'Conservative reservation: serialized request UTF-8 byte count treated as input tokens plus maximum output, at the recorded standard text rates. Actual usage accumulated when returned; failed requests retain the reservation. Not an invoice or audited cost ranking.',
   'standard_text_rates_usd_per_million':PRICES,'rate_source':'https://ai.google.dev/gemini-api/docs/pricing/','rate_checked_date':'2026-12-08',
   'harness':'Gauntlet API tool-calling runner, offline task/verifier containers; versioned bounded transport and isolated new response cache.',
@@ -61,7 +61,7 @@ def execute():
  lock=threading.Lock();ledger=[];started=time.monotonic();spent=reserved=0.0;requests=0
  def bounded_post(endpoint,body):
   nonlocal spent,reserved,requests
-  input_rate,output_rate=PRICES[body['model']];reserve=(len(json.dumps(body).encode())*input_rate+8000*output_rate)/1e6
+  input_rate,output_rate=PRICES[body['model']];reserve=2*(len(json.dumps(body).encode())*input_rate+8000*output_rate)/1e6
   with lock:
    if requests>=500 or time.monotonic()-started>=7200 or spent+reserved+reserve>5:raise api_agent.AgentError('preregistered campaign resource budget exhausted')
    requests+=1;reserved+=reserve;number=requests
