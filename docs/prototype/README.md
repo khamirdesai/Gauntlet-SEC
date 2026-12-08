@@ -1,4 +1,8 @@
-# Judge workbench v2 — 8 December 2026
+# Prototype version history — 8 December 2026
+
+**Current:** the results portal and verified browser-Python engine are documented in [the deployment record](../DEPLOYED_PROTOTYPE_20261208.md). The original JavaScript-only v2 scope below is retained as historical documentation.
+
+## Original judge workbench v2
 
 Team Gauntlet-SEC. Khamir Desai is submission owner and lead; Daksh Rathod is the member.
 
@@ -50,3 +54,14 @@ three panels at 320/390/768 pixels. `BASE_URL` can also point to the public depl
 
 The site uses no third-party scripts. Its content-security policy restricts scripts and data fetches to the
 same origin. These implementation choices are not a claim of universal security or benchmark superiority.
+
+## Later 8 December update: results portal and Python engine
+
+The current deployment supersedes the initial JavaScript-only workbench described above. It now includes a
+results-first portal with separate cohort views, plus a Python WebAssembly engine that verifies and imports
+the archived T02 reference module. The original v2 description and receipts remain a historical record;
+the JavaScript engine is still available as an explicitly labeled alternate. See
+[the deployment record](../DEPLOYED_PROTOTYPE_20261208.md) for current scope, compute and reproduction.
+
+The current 95-second walkthrough is at `video.html`; its native player has chapter controls and a readable
+transcript. Original evidence video remains linked separately.

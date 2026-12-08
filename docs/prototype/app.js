@@ -5,13 +5,17 @@ const repo = 'https://github.com/khamirdesai/Gauntlet-SEC/blob/main/';
 let tasks = [], lastReport = null, verifiedArtifact = null, artifactRequest = 0;
 
 function tab(name, updateURL = true) {
-  if (!['lab', 'tasks', 'proof'].includes(name)) name = 'lab';
+  if (!['results', 'lab', 'tasks', 'proof'].includes(name)) name = 'results';
   document.querySelectorAll('[data-tab]').forEach(button => {
     const selected = button.dataset.tab === name;
     button.setAttribute('aria-selected', String(selected));
     button.tabIndex = selected ? 0 : -1;
   });
-  ['lab', 'tasks', 'proof'].forEach(id => $(id).hidden = id !== name);
+  ['results', 'lab', 'tasks', 'proof'].forEach(id => $(id).hidden = id !== name);
+  document.body.dataset.view = name;
+  if(name==='lab') queueMicrotask(startPython);
+  queueMicrotask(updateRunButtons);
+  if ($('workspace-title')) $('workspace-title').textContent = {results:'Benchmark results',lab:'Contract lab', tasks:'Task explorer', proof:'Evidence inspector'}[name];
   if (updateURL) history.replaceState(null, '', '#' + name);
 }
 document.querySelectorAll('[data-tab]').forEach(button => {
@@ -30,7 +34,7 @@ document.querySelectorAll('[data-tab]').forEach(button => {
 window.addEventListener('hashchange', () => tab(location.hash.slice(1), false));
 tab(location.hash.slice(1), false);
 
-function render(template, user, mode) {
+function renderJS(template, user, mode) {
   if (template.length > 1000 || user.length > 100) throw Error('Input limit exceeded');
   let value = template;
   // Deliberately bounded multiplication reproduces the designed fault without evaluating arbitrary code.
@@ -50,11 +54,11 @@ const cases = [
   ['HTML remains text', 'Security', '{user}', '<img src=x onerror=alert(1)>', '<img src=x onerror=alert(1)>'],
   ['Unknown placeholder rejects', 'Security', '{secret}', 'kim', null]
 ];
-function evaluate(mode) {
+function evaluateJS(mode) {
   const checks = cases.map(([name, type, template, user, expected]) => {
     let observed, passed = false, rejected = false;
     try {
-      observed = render(template, user, mode);
+      observed = renderJS(template, user, mode);
       passed = expected === null ? observed === template : observed === expected;
     } catch (error) {
       observed = error.message; rejected = true;
@@ -67,9 +71,12 @@ function evaluate(mode) {
     security: checks.filter(c => c.type === 'Security' && c.passed).length, checks};
 }
 function report(results) {
-  lastReport = {version: 'browser-contract-lab-v2-20261208', executed_at: new Date().toISOString(),
-    scope: 'Live JavaScript checks only. Not Python/Harbor results or a model benchmark.', results};
+  lastReport = {version: 'contract-lab-v4-20261208', engine: $('engine').value, reference_source: $('engine').value === 'python' ? runtimeInfo : null, executed_at: new Date().toISOString(),
+    scope: 'Live focused checks in the selected engine. Not the full Python/Harbor suites or a model benchmark.', results};
   $('export').disabled = false;
+}
+function setVerdict(title, detail, state = '') {
+  $('verdict-title').textContent = title; $('verdict-detail').textContent = detail; $('verdict').dataset.state = state;
 }
 function showChecks(result) {
   $('checks').replaceChildren();
@@ -82,29 +89,39 @@ function showChecks(result) {
     const detail = document.createElement('small'); detail.textContent = check.observed === '' ? '(empty string)' : check.observed;
     row.lastChild.append(detail); $('checks').append(row);
   }
-  $('summary').textContent = `Functional ${result.functional}/4 · Security ${result.security}/4 · ${result.functional === 4 && result.security === 4 ? 'Contract satisfied' : 'Contract rejected'}`;
+  setVerdict(result.functional === 4 && result.security === 4 ? 'Contract satisfied' : 'Contract rejected', `${result.implementation === 'reference' ? 'Restricted reference' : 'Designed arithmetic fault'}: ${result.functional}/4 functional and ${result.security}/4 security checks. Live focused checks in the selected engine; not the full Harbor suite.`, result.functional === 4 && result.security === 4 ? 'pass' : 'fail');
+  $('summary').textContent = `${result.implementation === 'reference' ? 'Reference' : 'Designed fault'} · Functional ${result.functional}/4 · Security ${result.security}/4 · ${result.functional === 4 && result.security === 4 ? 'Contract satisfied' : 'Contract rejected'}`;
 }
-$('tests').onclick = () => { const result = evaluate($('mode').value); showChecks(result); report([result]); };
-$('compare').onclick = () => {
-  const results = [evaluate('reference'), evaluate('fault')];
+$('tests').onclick = () => guarded(async () => { const result = await evaluate($('mode').value); showChecks(result); report([result]); });
+$('compare').onclick = () => guarded(async () => {
+  const results = await Promise.all([evaluate('reference'), evaluate('fault')]);
   $('comparison').replaceChildren(); $('comparison').className = 'result-strip';
   for (const r of results) {
     const card = document.createElement('article'), title = document.createElement('strong'), body = document.createElement('p');
     title.textContent = r.implementation === 'reference' ? 'Restricted reference' : 'Designed arithmetic fault';
     body.textContent = `Functional ${r.functional}/4 · Security ${r.security}/4`;
-    card.append(title, body); $('comparison').append(card);
+    const verdict = document.createElement('strong'); verdict.className = 'result-word ' + (r.security === 4 ? 'pass' : 'fail'); verdict.textContent = r.security === 4 ? 'Satisfied' : 'Rejected';
+    card.append(title, verdict, body); $('comparison').append(card);
   }
   showChecks(results.find(r => r.implementation === $('mode').value)); report(results);
-};
+  setVerdict(`Functional ${results[1].functional}/4. Security ${results[1].security}/4.`, 'Designed fault rejected despite passing feature checks. The restricted reference passes all eight checks. Focused checks in the selected engine only.');
+});
 $('start').onclick = () => {
-  tab('lab'); $('compare').click(); $('comparison').scrollIntoView({behavior: window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'instant' : 'smooth', block: 'center'}); $('compare').focus({preventScroll:true});
+  if(document.body.dataset.view!=='lab'){tab('lab');return;}
+  tab('lab'); $('compare').click(); $('verdict').scrollIntoView({behavior: window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'instant' : 'smooth', block: 'center'}); $('compare').focus({preventScroll:true});
 };
 function download(raw, name, mime) {
   const url = URL.createObjectURL(new Blob([raw], {type: mime})), a = document.createElement('a');
   a.href = url; a.download = name; a.click(); setTimeout(() => URL.revokeObjectURL(url), 1000);
 }
-$('export').onclick = () => { if (lastReport) download(JSON.stringify(lastReport, null, 2), 'gauntlet-browser-lab-v2.json', 'application/json'); };
+$('export').onclick = () => { if (lastReport) download(JSON.stringify(lastReport, null, 2), 'gauntlet-contract-lab-v4.json', 'application/json'); };
+$('copy-result').onclick = async () => {
+  try {await navigator.clipboard.writeText($('output').textContent); $('copy-status').textContent = 'Output copied.';}
+  catch { $('copy-status').textContent = 'Select the output text to copy it manually.'; }
+};
 function clearReport() {
+  $('output').dataset.kind = 'placeholder';
+  setVerdict('Ready to check this implementation.', 'Run the browser checks or compare both implementations.');
   lastReport = null; $('export').disabled = true; $('comparison').replaceChildren();
   $('checks').replaceChildren(); $('summary').textContent = '';
 }
@@ -112,15 +129,18 @@ function fixture(name) {
   const values = {normal: ['{user} signed in', 'kim'], expression: ['{7*7}', 'kim'],
     html: ['{user}', '<img src=x onerror=alert(1)>'], unknown: ['{secret}', 'kim']};
   [$('template').value, $('user').value] = values[name] || values.normal;
-  $('output').textContent = 'Input changed. Run template to see its output.';
+  $('output').dataset.kind = 'placeholder'; $('output').textContent = 'Run template to see output.'; $('copy-result').disabled = true; $('copy-status').textContent = '';
 }
+['template','user'].forEach(id => $(id).addEventListener('input', () => { $('output').dataset.kind = 'placeholder'; $('output').textContent = 'Input changed. Run template to update output.'; $('copy-result').disabled = true; $('copy-status').textContent = ''; }));
 $('fixture').onchange = () => fixture($('fixture').value);
 $('example').onclick = () => { $('fixture').value = 'expression'; fixture('expression'); };
-$('render').onclick = () => {
-  try { $('output').textContent = render($('template').value, $('user').value, $('mode').value); }
+$('render').onclick = () => guarded(async () => {
+  try { $('output').textContent = $('engine').value === 'python' ? (await pythonCall({kind:'render',template:$('template').value,user:$('user').value,mode:$('mode').value})).output : renderJS($('template').value, $('user').value, $('mode').value); }
   catch (error) { $('output').textContent = error.message; }
-};
-$('mode').onchange = () => { clearReport(); $('output').textContent = 'Implementation changed. Run template or checks again.'; };
+  $('output').dataset.kind = $('output').textContent.startsWith('TemplateError:') ? 'error' : 'result';
+  $('copy-result').disabled = false; $('copy-status').textContent = '';
+});
+$('mode').onchange = () => { clearReport(); $('copy-result').disabled = true; $('copy-status').textContent = ''; $('output').textContent = 'Implementation changed. Run template or checks again.'; };
 $('reset').onclick = () => { $('mode').value = 'reference'; $('fixture').value = 'normal'; fixture('normal'); clearReport(); };
 
 function list() {
@@ -191,3 +211,55 @@ fetch('catalog.json?v=20261208-v2').then(response => { if (!response.ok) throw E
     for (const task of tasks) { const option = document.createElement('option'); option.value = task.task_id; option.textContent = task.task_id + ' / ' + task.name; $('proof-task').append(option); }
     $('proof-task').value = 't02a-click'; populateArtifacts();
   }).catch(error => { $('task-list').textContent = 'Could not load the task catalog. Reload or use the source repository.'; $('artifact-status').textContent = 'Catalog unavailable: ' + error.message; });
+
+// Python executes only the verified, archived reference module, never user-supplied Python code.
+let pythonReady = false, runtimeInfo = null, pythonFailure = '', worker = null, busy = false, requestID = 0;
+const pendingPython = new Map();
+function updateRunButtons() {
+  $('start').disabled = busy || (document.body.dataset.view==='lab' && $('engine').value==='python' && !pythonReady);
+  $('start').textContent = document.body.dataset.view==='lab' ? 'Compare implementations' : 'Try the live Python lab';
+  ['render','tests','compare'].forEach(id => $(id).disabled = busy || ($('engine').value === 'python' && !pythonReady));
+}
+function showEngine() {
+  const python = $('engine').value === 'python';
+  $('engine-status').textContent = !python ? 'JavaScript demo ready' : pythonReady ? 'Python engine ready' : pythonFailure ? 'Python engine unavailable' : 'Loading Python runtime…';
+  $('engine-detail').textContent = !python ? 'Offline demonstration / not the Python implementation.' : pythonReady ? `Python ${runtimeInfo.python} / verified archived reference / CPU WebAssembly` : pythonFailure ? pythonFailure + '. Reload to retry, or choose JavaScript demo.' : 'First load downloads the WebAssembly runtime. Other workspace sections remain usable.';
+  updateRunButtons();
+}
+async function guarded(action) {
+  if (busy) return;
+  busy = true; updateRunButtons(); $('mode').disabled = true; $('engine').disabled = true;
+  try { await action(); }
+  catch (error) { setVerdict('Run could not complete.',error.message,'fail'); }
+  finally { busy = false; $('mode').disabled = false; $('engine').disabled = false; updateRunButtons(); }
+}
+function pythonCall(payload) {
+  if (!pythonReady) return Promise.reject(Error('Python runtime is not ready.'));
+  return new Promise((resolve,reject) => {
+    const id=++requestID;
+    const timer=setTimeout(()=>{pendingPython.delete(id);reject(Error('Python request timed out. Reload to retry.'));},30000);
+    pendingPython.set(id,{resolve,reject,timer}); worker.postMessage({...payload,id});
+  });
+}
+async function evaluate(mode) { return $('engine').value === 'python' ? pythonCall({kind:'checks',mode,cases}) : evaluateJS(mode); }
+function failPython(message) {
+  pythonReady=false; pythonFailure=message;
+  for(const value of pendingPython.values()){clearTimeout(value.timer);value.reject(Error(message));}pendingPython.clear();showEngine();
+}
+$('engine').onchange=()=>{clearReport();$('copy-result').disabled=true;$('output').textContent='Engine changed. Run template to generate output.';showEngine();};
+let pythonStarted=false;
+function startPython(){
+if(pythonStarted)return;pythonStarted=true;
+try {
+  worker=new Worker('python-worker.js?v=4');
+  worker.onmessage=({data})=>{
+    if(data.kind==='ready'){pythonReady=true;runtimeInfo={python:data.python,sha256:data.sha256,runtime:'Pyodide 0.27.7',module:'archived T02 reference A'};showEngine();return;}
+    if(data.kind==='failed'){failPython(data.error);return;}
+    const request=pendingPython.get(data.id);if(!request)return;clearTimeout(request.timer);pendingPython.delete(data.id);
+    data.ok ? request.resolve(data.result) : request.reject(Error(data.error));
+  };
+  worker.onerror=event=>failPython(event.message||'Runtime download failed');
+  setTimeout(()=>{if(!pythonReady&&!pythonFailure){worker.terminate();failPython('Runtime initialization timed out');}},60000);
+} catch(error){failPython(error.message);}
+}
+showEngine();

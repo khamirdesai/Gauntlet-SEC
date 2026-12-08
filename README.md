@@ -4,7 +4,7 @@
 
 **Generate repository-native coding tasks. Prove their tests can catch insecure implementations. Evaluate coding agents against both.**
 
-[Try the working prototype](https://khamirdesai.github.io/Gauntlet-SEC/prototype/) · [Watch the demo](https://khamirdesai.github.io/Gauntlet-SEC/site/#demo) · [Read the 11-slide deck](submission/Gauntlet-SEC_final_submission.pdf) · [Download the Harbor tasks](https://github.com/khamirdesai/Gauntlet-SEC/releases/download/submission-20261206-enhanced-v7/Gauntlet-SEC_harbor_tasks_v7.tar.gz) · [Inspect the results](evidence/report-final-20261205/results.md)
+[Try the working prototype](https://khamirdesai.github.io/Gauntlet-SEC/prototype/) · [Watch the 95-second prototype walkthrough](https://khamirdesai.github.io/Gauntlet-SEC/prototype/video.html) · [Read the 11-slide deck](submission/Gauntlet-SEC_final_submission.pdf) · [Download the Harbor tasks](https://github.com/khamirdesai/Gauntlet-SEC/releases/download/submission-20261206-enhanced-v7/Gauntlet-SEC_harbor_tasks_v7.tar.gz) · [Inspect the results](evidence/report-final-20261205/results.md)
 
 Innodata AI Hackathon 2026 · **Track 1: Coding Task Factory**<br>
 Team **Gauntlet-SEC** · **Khamir Desai**, submission owner and team leader · **Daksh Rathod**, team member
@@ -46,7 +46,9 @@ The ten-package release covers **nine security families**, two logging variants 
 
 ## See the working product
 
-The [interactive task laboratory](https://khamirdesai.github.io/Gauntlet-SEC/prototype/) runs bounded template checks in the browser, compares the reference with a designed fault, exports check reports, and lets you verify and inspect instructions and recorded controls for all ten tasks. This 8 December deployment separates live JavaScript checks from archived Python/Harbor evidence; it does not run containers or call models.
+**Latest video:** [95-second deployed-prototype walkthrough](https://khamirdesai.github.io/Gauntlet-SEC/prototype/video.html), updated 8 December, with large result views and chapter controls. The original 165-second evidence video remains below. Neither video adds new model observations.
+
+The [interactive task laboratory](https://khamirdesai.github.io/Gauntlet-SEC/prototype/) shows separate recorded benchmark cohorts, runs the verified archived Python reference through browser WebAssembly, compares it with a bounded designed fault, and exports check reports, and lets you verify and inspect instructions and recorded controls for all ten tasks. This 8 December deployment separates focused live Python checks from the archived full Python/Harbor suites; it does not run containers or call models.
 
 [![Actual recorded Gauntlet dashboard. Click to watch the 2 minute 45 second evidence walkthrough.](docs/assets/readme/demo-poster.png)](https://khamirdesai.github.io/Gauntlet-SEC/site/#demo)
 
