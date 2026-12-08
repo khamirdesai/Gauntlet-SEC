@@ -88,10 +88,10 @@ make verify-extension
 This checks the ten selected packages, recorded controls, admission bindings and preserved cohorts. It verifies saved evidence; it does not run a new model or container trial.
 
 **One-command judge review:** with Python 3, `uv` and Docker installed, run `make judge`.
-It creates an isolated checkout of the committed HEAD, installs the frozen lockfile, runs the unit suite
+It creates an isolated checkout of the committed HEAD, installs the frozen lockfile, runs focused generator/audit tests
 and release-evidence audit, then executes fresh T02 nop/oracle controls with Harbor **0.25.0**. Each
 control must match the package's feature, security and regression counts; a reward alone is insufficient.
-`make judge FULL=1` executes all **20** controls across the ten packages. Logs, the exact commit and a
+`make judge FULL=1` runs the full non-Docker unit suite and all **20** controls across the ten packages. Logs, the exact commit and a
 machine-readable receipt remain in a new `work/judge-*` directory. No model API key is required.
 `make judge NO_DOCKER=1` produces an explicitly partial source-only review. These are reproduction
 commands, not claims that a new run has passed. [Review driver](scripts/judge.py).
@@ -138,6 +138,15 @@ The pin is verified against exact source hashes; cache entries are not silently 
 
 The 1,808-test CI receipt covers source `d06a8a40d3be01fbf58aa6cd7d68a8b4cd22e911`. The new live runner has separately retained [calibration](evidence/procedural-live-calibration-v1-20261208/) and [fresh browser execution](evidence/procedural-browser-smoke-v1-20261208/) receipts. CI, calibration and designed-fault audits are engineering checks, **not additional coding-model benchmark samples**.
 
+**Separate verifier regression extension:** seven additional cases test token-shaped nested mapping keys
+and malformed hook placeholders. In a 12-observation paired Docker study, all **8/8 positive controls**
+passed. The extended T05 grader rejected a planted token-key leak that passed the current parent grader;
+T07's existing grader already rejected its selected fault, and the extension adds more boundary cases.
+These are two revised verifier packages, not two new feature families or additional model results.
+The original ten packages and their scores stay unchanged. The earlier six-observation attempt, including
+a stale T07 reference control failure, is retained. [Frozen protocol, source provenance and paired outcomes](evidence/gap-calibration-v2-20261208/)
+· [Earlier failed calibration](evidence/gap-calibration-v1-20261208/).
+
 ## Recorded model results
 
 These are **agent configurations on separately versioned cohorts**, not a controlled model leaderboard. Harnesses, budgets and task revisions differ. Historical model packages retain their original 2,410-regression profile; the later 2,434-case release and revised tasks have separate controls.
@@ -177,6 +186,7 @@ The **8 December nine-family attempt** scheduled 36 observations on the current 
 ## Scope and unfinished work
 
 - **LLM drafting reliability remains open.** The source-aware LLM runs admitted no task and were interrupted by provider/token/quota errors. The new fixed procedural lane creates and calibrates real packages, but does not establish improved LLM generation reliability. [LLM outcomes](docs/SOURCE_AWARE_GENERATION_20261207.md) · [Procedural lane and receipts](docs/LIVE_FACTORY_20261208.md).
+- **The new bounded authoring attempts also remain unsuccessful.** A preregistered Flash-Lite attempt retained one rejected draft followed by HTTP 503 errors; a separately preregistered Neon attempt encountered HTTP 429 quota errors. Both admitted zero tasks. Their input/output caps, conservative cost reservations and raw usable provider response are retained; these are not completed solver evaluations. [Flash-Lite attempt](evidence/source-aware-v24-campaign-20261208/) · [Alternate-model attempt](evidence/source-aware-neon-v1-20261208/).
 - **Coverage is bounded.** One approved repository, nine feature families, small historical cohorts and a two-task repeated pilot. Twelve core clauses remain unwitnessed; ten of 27 frozen post-hoc mutants survive. Designed faults are not unseen external adversarial testing.
 - **Security signals have a defined scope.** Benign canaries, local servers, fake tokens and resolver mocks exercise the stated contracts. Candidate Python still executes; the optional separate verifier is not an absolute isolation proof.
 - **Dates and versions remain explicit.** Work on 7 December is post-submission. Original task packages, model observations, decks and videos remain preserved. No celebrity endorsement, real-world attack-prevention result, SOTA performance or official competition rank is claimed.

@@ -26,7 +26,7 @@ def now():
 def clean_environment(environ):
     """The review needs no model credentials or user-specific Gauntlet settings."""
     return {k: v for k, v in environ.items() if not (
-        k.startswith("GAUNTLET_") or any(s in k.upper() for s in
+        k.startswith("GAUNTLET_") or k.upper().endswith("_TOKEN") or any(s in k.upper() for s in
         ("API_KEY", "API_TOKEN", "ACCESS_TOKEN", "AUTH_TOKEN")))}
 
 
@@ -104,7 +104,13 @@ def main():
         stage("pin", ["git", "checkout", "--detach", "--quiet", receipt["source_commit"]])
         stage("install", ["uv", "sync", "--frozen", "--python", "3.12"])
         py = str(checkout / ".venv/bin/python")
-        stage("unit", [py, "-m", "pytest", "-q", "-m", "not docker", "tests/"])
+        # The default review should give useful feedback without executing the
+        # complete subprocess-heavy probe fixture corpus. FULL=1 retains it.
+        test_paths = (["tests/"] if args.full else ["tests/test_judge.py", "tests/test_generation_campaign.py",
+            "tests/test_live_generator.py", "tests/test_requirement_witness_audit.py",
+            "tests/test_prospective_audit.py", "tests/drafter/test_generator_v2.py"])
+        receipt["unit_scope"] = "all non-Docker tests" if args.full else "focused generator, audit and judge tests"
+        stage("unit", [py, "-m", "pytest", "-q", "-m", "not docker", *test_paths])
         stage("release-evidence", [py, "-m", "scripts.verify_enhanced_selection"])
         receipt["saved_evidence_verified"] = True
         if not args.no_docker:
