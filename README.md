@@ -4,7 +4,7 @@
 
 **Generate repository-native coding tasks. Prove their tests can catch insecure implementations. Evaluate coding agents against both.**
 
-[Watch the demo](https://khamirdesai.github.io/Gauntlet-SEC/site/#demo) · [Read the 11-slide deck](submission/Gauntlet-SEC_final_submission.pdf) · [Download the Harbor tasks](https://github.com/khamirdesai/Gauntlet-SEC/releases/download/submission-20261206-enhanced-v7/Gauntlet-SEC_harbor_tasks_v7.tar.gz) · [Inspect the results](evidence/report-final-20261205/results.md)
+[Try the working prototype](https://khamirdesai.github.io/Gauntlet-SEC/prototype/) · [Watch the demo](https://khamirdesai.github.io/Gauntlet-SEC/site/#demo) · [Read the 11-slide deck](submission/Gauntlet-SEC_final_submission.pdf) · [Download the Harbor tasks](https://github.com/khamirdesai/Gauntlet-SEC/releases/download/submission-20261206-enhanced-v7/Gauntlet-SEC_harbor_tasks_v7.tar.gz) · [Inspect the results](evidence/report-final-20261205/results.md)
 
 Innodata AI Hackathon 2026 · **Track 1: Coding Task Factory**<br>
 Team **Gauntlet-SEC** · **Khamir Desai**, submission owner and team leader · **Daksh Rathod**, team member
@@ -45,6 +45,8 @@ The approved submission target is **[pallets/click](https://github.com/pallets/c
 The ten-package release covers **nine security families**, two logging variants and four integration levels. Its features include artifact loading, safe templates, URL import, archive paths, audit logging, plugin installation, automation hooks, tool registration and destructive CLI operations. [Exact task manifest](submission/final_enhanced_task_manifest.json) · [Interface contract](interface/TRACK1_INTERFACE.md) · [Architecture and gate details](TECHNICAL.md).
 
 ## See the working product
+
+The [interactive task laboratory](https://khamirdesai.github.io/Gauntlet-SEC/prototype/) runs bounded template checks in the browser, compares the reference with a designed fault, exports check reports, and lets you verify and inspect instructions and recorded controls for all ten tasks. This 8 December deployment separates live JavaScript checks from archived Python/Harbor evidence; it does not run containers or call models.
 
 [![Actual recorded Gauntlet dashboard. Click to watch the 2 minute 45 second evidence walkthrough.](docs/assets/readme/demo-poster.png)](https://khamirdesai.github.io/Gauntlet-SEC/site/#demo)
 

@@ -1,0 +1,52 @@
+# Judge workbench v2 — 8 December 2026
+
+Team Gauntlet-SEC. Khamir Desai is submission owner and lead; Daksh Rathod is the member.
+
+Public prototype: https://khamirdesai.github.io/Gauntlet-SEC/prototype/
+
+## Judge walkthrough
+
+1. Choose **Run the reference-vs-fault comparison**. Both implementations pass four browser feature checks;
+   the restricted reference passes four security checks and the designed arithmetic fault passes two.
+2. Inspect the observed outputs, change implementation or example, and run a template directly. HTML-looking
+   input is displayed as text. The browser never evaluates arbitrary code.
+3. Download a versioned JSON report of the checks actually executed in that browser session.
+4. Open **Task explorer**, filter by family or task ID and choose **Inspect task and proof**.
+5. Fetch an instruction, task configuration or recorded control result. The browser computes SHA-256 over
+   the response bytes and compares it with the published catalog before enabling download.
+
+## Evidence boundaries
+
+The live lab is a bounded JavaScript demonstration of T02, not its Python implementation or full test suite.
+Its eight checks are neither the task's 29 feature tests / 179 security assertions nor a model evaluation.
+
+The catalog packages forty unmodified artifacts from the existing ten-task selection: instruction.md,
+task.toml and recorded nop/oracle results per task. `scripts/build_prototype_catalog.py` rebuilds the
+catalog and verifies the recorded task identities, reward values and 2,434 passing regressions.
+Instructions use `.md.txt` URLs to prevent Markdown processing by static hosting; downloaded filenames retain
+`.md`. T09v2 retains verifier ID `t09a-click` in its original records. Nop's missing-feature collection errors
+remain visible, with their original reward and test counts; oracle records have no collection errors.
+
+A SHA-256 match proves byte consistency with this same-origin catalog. It is not an independent signature,
+a new execution, or proof against an attacker able to replace both catalog and files. Source links point to
+tracked canonical files. The full Harbor task archive is linked separately.
+
+No backend, model API, real credentials, Docker containers or user-code execution are exposed by this
+GitHub Pages deployment. No submission form is sent from this app. Historical evidence is not rewritten.
+
+## Rebuild and check
+
+```bash
+.venv/bin/python scripts/build_prototype_catalog.py
+python3 -m http.server 8768 --directory docs
+# In another shell, with Playwright available to Node:
+BASE_URL=http://localhost:8768/prototype/ node tests/browser/prototype.cjs
+```
+
+The browser test uses installed Chrome on macOS, otherwise Playwright's Chromium. It exercises comparisons,
+report download, renderer output, state reset, text safety, task filters, all twenty control records,
+byte tampering, HTTP failures, selection/fetch races, catalog failure, keyboard tabs, deep links and all
+three panels at 320/390/768 pixels. `BASE_URL` can also point to the public deployment.
+
+The site uses no third-party scripts. Its content-security policy restricts scripts and data fetches to the
+same origin. These implementation choices are not a claim of universal security or benchmark superiority.
