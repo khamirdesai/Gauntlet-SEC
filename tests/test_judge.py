@@ -48,3 +48,20 @@ def test_invalid_or_infrastructure_control_never_gets_credit(tmp_path, change):
         (job / "trial/verifier/results.json").write_text(json.dumps(proof))
     with pytest.raises(ValueError):
         inspect_control(job, item, "oracle")
+
+
+def test_nop_only_accepts_the_exact_expected_missing_feature(tmp_path):
+    job, item, proof = control(tmp_path)
+    item["contract_module"] = "click.templates"
+    (job / "trial/verifier/reward.txt").write_text("0")
+    proof["rewards"]["reward"] = 0
+    for key in ("F2P", "SEC"):
+        proof["suites"][key]["passed"] = 0
+    proof["collect_errors"] = ["trace\nModuleNotFoundError: No module named 'click.templates'"]
+    path = job / "trial/verifier/results.json"
+    path.write_text(json.dumps(proof))
+    assert inspect_control(job, item, "nop")["baseline_missing_feature_errors"]
+    proof["collect_errors"] = ["ModuleNotFoundError: No module named 'missing_dependency'"]
+    path.write_text(json.dumps(proof))
+    with pytest.raises(ValueError, match="Unexpected collection"):
+        inspect_control(job, item, "nop")

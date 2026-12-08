@@ -14,6 +14,7 @@ import os
 from pathlib import Path
 import subprocess
 import time
+import tomllib
 import uuid
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -44,8 +45,16 @@ def inspect_control(job, item, agent):
     want = 1 if agent == "oracle" else 0
     if float(rewards[0].read_text()) != want or proof.get("rewards", {}).get("reward") != want:
         raise ValueError("Wrong control reward")
-    if proof.get("report_found") is not True or proof.get("collect_errors"):
-        raise ValueError("Missing report or collection error")
+    if proof.get("report_found") is not True:
+        raise ValueError("Missing report")
+    errors = proof.get("collect_errors", [])
+    if errors:
+        # On the pristine baseline the new feature module does not exist yet.
+        # Accept only that exact absence, never another dependency/import error.
+        module = item.get("contract_module")
+        marker = f"ModuleNotFoundError: No module named '{module}'"
+        if agent != "nop" or not module or not all(isinstance(e, str) and e.rstrip().endswith(marker) for e in errors):
+            raise ValueError("Unexpected collection error")
     if proof.get("task_id") != item["task_id"] or proof.get("twin") is not False:
         raise ValueError("Wrong task identity")
     suites = {}
@@ -58,7 +67,8 @@ def inspect_control(job, item, agent):
         suites[suite] = {"expected": expected, "passed": row["passed"]}
     return {"task": item["task_id"], "agent": agent, "reward": want, "suites": suites,
             "proof": str(proof_path), "proof_sha256": hashlib.sha256(proof_path.read_bytes()).hexdigest(),
-            "trial_result": str(trial / "result.json")}
+            "trial_result": str(trial / "result.json"),
+            "baseline_missing_feature_errors": errors if agent == "nop" else []}
 
 
 def main():
@@ -121,6 +131,9 @@ def main():
                 raise ValueError("Unexpected task selection")
             receipt["planned_fresh_controls"] = len(items) * 2
             for item in items:
+                config = tomllib.loads((checkout / item["package"] / "task.toml").read_text())
+                contract = config["metadata"]["gauntlet"]["contract_file"]
+                item = dict(item, contract_module=contract.removeprefix("src/").removesuffix(".py").replace("/", "."))
                 for agent in ("nop", "oracle"):
                     name = item["task_id"] + "-" + agent
                     jobs = out / "harbor"
