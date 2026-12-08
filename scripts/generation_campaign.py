@@ -22,7 +22,8 @@ from gauntlet.pipeline import generate
 
 ROOT = Path(__file__).resolve().parents[1]
 LABEL = "source-aware-v24-campaign-20261208"
-RATES = {"gemini-3.5-flash-lite": (0.3, 2.5), "gemini-3.1-flash-lite": (0.25, 1.5)}
+RATES = {"gemini-3.5-flash-lite": (0.3, 2.5), "gemini-3.1-flash-lite": (0.25, 1.5),
+         "gemini-4-neon": (3.0, 15.0)}
 
 
 def now():
@@ -73,7 +74,7 @@ class CampaignClient(LLMClient):
                 "reserved_cost_usd": self.spent, "requests": self.records}, indent=2) + "\n")
 
 
-def prepare(label):
+def prepare(label, model_a="gemini-3.5-flash-lite", model_b="gemini-3.1-flash-lite"):
     out = ROOT / "evidence" / label
     if out.exists() or (ROOT / "work" / label).exists():
         raise ValueError("Choose a new label; never replace historical observations")
@@ -81,7 +82,7 @@ def prepare(label):
     protocol = {"cohort": label, "owner": "Khamir Desai", "member": "Daksh Rathod", "prepared_at_utc": now(),
                 "scope": "Post-submission authoring experiment; not a coding-model benchmark or a deadline-time result.",
                 "authoring_contract": "v2.4 exact source targets, bounded context, four static B attempts",
-                "model_a": "gemini-3.5-flash-lite", "model_b": "gemini-3.1-flash-lite",
+                "model_a": model_a, "model_b": model_b,
                 "key_env": "GEMINI_API_KEY", "plans": 2, "seed": 20261223, "templates": ["T01", "T05"],
                 "repair_rounds": 3, "reference_reruns": 5, "coverage_min": 0.8,
                 "max_completion_requests": 20, "max_seconds": 2700, "max_estimated_text_cost_usd": 5.0,
@@ -167,7 +168,9 @@ if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--execute", action="store_true")
     parser.add_argument("--label", default=LABEL)
+    parser.add_argument("--model-a", choices=sorted(RATES), default="gemini-3.5-flash-lite")
+    parser.add_argument("--model-b", choices=sorted(RATES), default="gemini-3.1-flash-lite")
     args = parser.parse_args()
     if not args.label.replace("-", "").isalnum():
         parser.error("Use a simple version label")
-    execute(args.label) if args.execute else prepare(args.label)
+    execute(args.label) if args.execute else prepare(args.label, args.model_a, args.model_b)
