@@ -5,18 +5,18 @@ const repo = 'https://github.com/khamirdesai/Gauntlet-SEC/blob/main/';
 let tasks = [], lastReport = null, verifiedArtifact = null, artifactRequest = 0;
 
 function tab(name, updateURL = true) {
-  if (!['results', 'lab', 'tasks', 'proof'].includes(name)) name = 'results';
+  if (!['results', 'lab', 'tasks', 'proof', 'guide'].includes(name)) name = 'results';
   document.querySelectorAll('[data-tab]').forEach(button => {
     const selected = button.dataset.tab === name;
     button.setAttribute('aria-selected', String(selected));
     button.tabIndex = selected ? 0 : -1;
   });
-  ['results', 'lab', 'tasks', 'proof'].forEach(id => $(id).hidden = id !== name);
+  ['results', 'lab', 'tasks', 'proof', 'guide'].forEach(id => $(id).hidden = id !== name);
   document.body.dataset.view = name;
   if(name==='lab') queueMicrotask(startPython);
   queueMicrotask(updateRunButtons);
-  if ($('workspace-title')) $('workspace-title').textContent = {results:'Benchmark results',lab:'Contract lab', tasks:'Task explorer', proof:'Evidence inspector'}[name];
-  if (updateURL) history.replaceState(null, '', '#' + name);
+  if ($('workspace-title')) $('workspace-title').textContent = {results:'Benchmark results',lab:'Contract lab', tasks:'Task explorer', proof:'Evidence inspector',guide:'Judge & developer guide'}[name];
+  if (updateURL && location.hash !== '#' + name) history.pushState(null, '', '#' + name);
 }
 document.querySelectorAll('[data-tab]').forEach(button => {
   button.addEventListener('click', () => tab(button.dataset.tab));

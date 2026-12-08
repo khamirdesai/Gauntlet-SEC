@@ -65,3 +65,16 @@ the JavaScript engine is still available as an explicitly labeled alternate. See
 
 The current 95-second walkthrough is at `video.html`; its native player has chapter controls and a readable
 transcript. Original evidence video remains linked separately.
+
+
+## Model discovery and guided reproduction update
+
+The default view now shows all six Click historical configurations, with separate selectors for the two
+repeated-pilot configurations and three practice-repository attempts. Claude, OpenAI/GPT, Gemini and Gemma
+are discoverable without hiding cohort boundaries. The practice repository uses different tasks across
+models; it is not a controlled comparison. Seven model IDs appear in eleven configurations overall.
+
+The view adds safe-stop denominators, per-template metrics, paired configuration inspection, CSV exports,
+exact source downloads/SHA-256 checks, archive lineage, and shareable filtered links. The judge/developer
+guide provides rubric evidence routes and a local dry-run command builder. No API key is entered in the
+site, no new model benchmark is implied, and full container/model execution remains local.
