@@ -14,6 +14,10 @@ The organizer form has not been submitted by this agent.
 
 ## Working features and execution boundaries
 
+- Judge-first overview: a source-bound T02 calibration exhibit, an explicitly illustrative scoring toggle,
+  original corpus/control links, a three-step read-only review route and rubric-to-evidence navigation.
+  Self-hosted licensed typography and large verifier outcomes support the presentation. Original result,
+  factory, lab and artifact deep links remain available. [Details](JUDGE_PRESENTATION_20261208.md).
 - Unified light workbench, compact cohort/search controls, grouped share/export actions in every result
   view, keyboard-accessible filter disclosures and clearer control expectations. Connection recovery
   reloads the published API configuration and resumes the same job ID. [Refinement and checks](UI_REFINEMENT_20261208.md).

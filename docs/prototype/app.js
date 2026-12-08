@@ -5,17 +5,17 @@ const repo = 'https://github.com/khamirdesai/Gauntlet-SEC/blob/main/';
 let tasks = [], lastReport = null, verifiedArtifact = null, artifactRequest = 0;
 
 function tab(name, updateURL = true) {
-  if (!['results', 'factory', 'lab', 'tasks', 'proof', 'guide'].includes(name)) name = 'results';
+  if (!['overview', 'results', 'factory', 'lab', 'tasks', 'proof', 'guide'].includes(name)) name = 'overview';
   document.querySelectorAll('[data-tab]').forEach(button => {
     const selected = button.dataset.tab === name;
     button.setAttribute('aria-selected', String(selected));
     button.tabIndex = selected ? 0 : -1;
   });
-  ['results', 'factory', 'lab', 'tasks', 'proof', 'guide'].forEach(id => $(id).hidden = id !== name);
+  ['overview', 'results', 'factory', 'lab', 'tasks', 'proof', 'guide'].forEach(id => $(id).hidden = id !== name);
   document.body.dataset.view = name;window.dispatchEvent(new CustomEvent('gauntlet:view',{detail:name}));
   if(name==='lab') queueMicrotask(startPython);
   queueMicrotask(updateRunButtons);
-  if ($('workspace-title')) $('workspace-title').textContent = {results:'Benchmark results',lab:'Contract lab', tasks:'Task explorer', proof:'Evidence inspector',guide:'Judge & developer guide',factory:'Live task factory'}[name];
+  if ($('workspace-title')) $('workspace-title').textContent = {overview:'Overview',results:'Benchmark results',lab:'Contract lab', tasks:'Task explorer', proof:'Evidence inspector',guide:'Judge & developer guide',factory:'Live task factory'}[name];
   if (updateURL && location.hash !== '#' + name) history.pushState(null, '', '#' + name);
 }
 document.querySelectorAll('[data-tab]').forEach(button => {

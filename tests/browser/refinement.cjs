@@ -2,7 +2,7 @@
 const assert=require('node:assert/strict'),{chromium}=require('playwright'),fs=require('fs');
 const base=process.env.BASE_URL||'http://localhost:8770/prototype/';
 (async()=>{const b=await chromium.launch({headless:true,executablePath:'/Applications/Google Chrome.app/Contents/MacOS/Google Chrome'});try{
- const p=await b.newPage({viewport:{width:1440,height:1050},reducedMotion:'reduce'});const errors=[];p.on('pageerror',e=>errors.push(e.message));await p.goto(base);await p.waitForSelector('#results-body .model-detail');const background=await p.evaluate(()=>getComputedStyle(document.body).backgroundColor);
+ const p=await b.newPage({viewport:{width:1440,height:1050},reducedMotion:'reduce'});const errors=[];p.on('pageerror',e=>errors.push(e.message));await p.goto(base+'#results');await p.waitForSelector('#results-body .model-detail');const background=await p.evaluate(()=>getComputedStyle(document.body).backgroundColor);
  assert.equal(await p.locator('#results-csv').isVisible(),false);assert.equal(await p.locator('[data-family="Claude"]').isVisible(),false);
  await p.focus('#result-filters>summary');await p.keyboard.press('Enter');await p.click('[data-family="Claude"]');assert.equal(await p.locator('#results-body .model-detail').count(),2);assert.equal(await p.locator('#result-filters').evaluate(e=>e.open),false);assert.match(await p.textContent('#filter-label'),/Claude/);
  await p.click('#result-actions>summary');await p.keyboard.press('Escape');assert.equal(await p.locator('#result-actions').evaluate(e=>e.open),false);assert.equal(await p.evaluate(()=>document.activeElement===document.querySelector('#result-actions>summary')),true);
@@ -12,7 +12,7 @@ const base=process.env.BASE_URL||'http://localhost:8770/prototype/';
  await p.focus('#skip-workspace');await p.keyboard.press('Enter');assert.equal(await p.evaluate(()=>document.activeElement.id),'workspace');assert.equal(await p.evaluate(()=>document.body.dataset.view),'proof');
  // Same fixed data and visible data-quality warning survive the visual redesign.
  await p.click('#tab-results');await p.selectOption('#cohort','broad');assert.match(await p.textContent('#cohort-quality'),/6\/36/);assert.match(await p.textContent('#cohort-quality'),/30 infrastructure/);
- for(const width of[320,390,768,1440]){await p.setViewportSize({width,height:900});for(const view of['results','factory','lab','tasks','proof','guide']){await p.click('#tab-'+view);assert.equal(await p.evaluate(()=>document.documentElement.scrollWidth>innerWidth),false,`${view} width ${width}`);}}
+ for(const width of[320,390,768,1440]){await p.setViewportSize({width,height:900});for(const view of['overview','results','factory','lab','tasks','proof','guide']){await p.click('#tab-'+view);assert.equal(await p.evaluate(()=>document.documentElement.scrollWidth>innerWidth),false,`${view} width ${width}`);}}
  await p.setViewportSize({width:390,height:844});await p.click('#tab-results');await p.click('#result-filters>summary');const bounds=await p.locator('#result-filters .popover-content').boundingBox();assert.ok(bounds.x>=0&&bounds.x+bounds.width<=390);await p.keyboard.press('Escape');
  await p.evaluate(()=>document.documentElement.style.fontSize='200%');assert.equal(await p.evaluate(()=>document.documentElement.scrollWidth>innerWidth),false);await p.evaluate(()=>document.documentElement.style.fontSize='');
  // Simulate a lost tunnel, then a published endpoint change. Resume must GET the same job, not POST a new one.

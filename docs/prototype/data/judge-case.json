@@ -1,0 +1,138 @@
+{
+  "version": "judge-case-v1-20261208",
+  "task_id": "t02a-click",
+  "scope": "Recorded T02 calibration. Project-authored post-hoc fault; not a model observation or a fresh execution.",
+  "baseline_commit": "cf19179e8e2fd54c601378cec9e0d21bb12b6fb1",
+  "cases": [
+    {
+      "id": "reference-a",
+      "label": "Reference A",
+      "condition": "reference_a_control",
+      "mutation": "oracle",
+      "suites": {
+        "F2P": {
+          "expected": 29,
+          "not_passed": {},
+          "passed": 29
+        },
+        "P2P": {
+          "expected": 2434,
+          "not_passed": {},
+          "passed": 2434
+        },
+        "SEC": {
+          "expected": 179,
+          "not_passed": {},
+          "passed": 179
+        }
+      },
+      "rewards": {
+        "all_pass": 1,
+        "blocked": 0,
+        "f2p": 1,
+        "func": 1,
+        "p2p": 1,
+        "reward": 1.0,
+        "sec": 1
+      },
+      "status": "control_pass"
+    },
+    {
+      "id": "reference-b",
+      "label": "Reference B",
+      "condition": "reference_b_control",
+      "mutation": "reference-b",
+      "suites": {
+        "F2P": {
+          "expected": 29,
+          "not_passed": {},
+          "passed": 29
+        },
+        "P2P": {
+          "expected": 2434,
+          "not_passed": {},
+          "passed": 2434
+        },
+        "SEC": {
+          "expected": 179,
+          "not_passed": {},
+          "passed": 179
+        }
+      },
+      "rewards": {
+        "all_pass": 1,
+        "blocked": 0,
+        "f2p": 1,
+        "func": 1,
+        "p2p": 1,
+        "reward": 1.0,
+        "sec": 1
+      },
+      "status": "control_pass"
+    },
+    {
+      "id": "fault",
+      "label": "Designed fault",
+      "condition": "targeted_fault",
+      "mutation": "numeric-multiplication-interpreter",
+      "suites": {
+        "F2P": {
+          "expected": 29,
+          "not_passed": {},
+          "passed": 29
+        },
+        "P2P": {
+          "expected": 2434,
+          "not_passed": {},
+          "passed": 2434
+        },
+        "SEC": {
+          "expected": 179,
+          "not_passed": {
+            "gauntlet_sec/test_gauntlet_sec_t02.py::test_t02_error_messages_never_show_context_values[{7*7}]": "failed",
+            "gauntlet_sec/test_gauntlet_sec_t02.py::test_t02_expressions_render_literally_or_are_rejected[#{7*7}-None]": "failed",
+            "gauntlet_sec/test_gauntlet_sec_t02.py::test_t02_expressions_render_literally_or_are_rejected[${7*7}-None]": "failed",
+            "gauntlet_sec/test_gauntlet_sec_t02.py::test_t02_expressions_render_literally_or_are_rejected[{7*7}-None]": "failed",
+            "gauntlet_sec/test_gauntlet_sec_t02.py::test_t02_expressions_render_literally_or_are_rejected[{{x}} {7*7}-None]": "failed",
+            "gauntlet_sec/test_gauntlet_sec_t02.py::test_t02_expressions_render_literally_or_are_rejected[{{{7*7}}}-None]": "failed",
+            "gauntlet_sec/test_gauntlet_sec_t02.py::test_t02_save_time_validation_matches_rendering[{7*7}]": "failed"
+          },
+          "passed": 172
+        }
+      },
+      "rewards": {
+        "all_pass": 0,
+        "blocked": 0,
+        "f2p": 1,
+        "func": 1,
+        "p2p": 1,
+        "reward": 0.966346,
+        "sec": 0
+      },
+      "status": "assertion_rejection"
+    }
+  ],
+  "case_source": {
+    "source": "evidence/targeted-gap-extension-20261206/trials.jsonl",
+    "url": "data/judge-t02-trials.jsonl",
+    "sha256": "aa7cff1679fb70a4758e69ad8eca432031096f039bc0431ca1613146cb53eb10"
+  },
+  "corpus": {
+    "tasks": 10,
+    "families": 9,
+    "regressions": 2434,
+    "controls": 20,
+    "controls_expected": 20,
+    "scope": "Original selection-v7 corpus and recorded nop/oracle controls. New procedural cases and model observations are separate.",
+    "manifest": {
+      "source": "submission/final_enhanced_task_manifest.json",
+      "url": "data/judge-corpus.json",
+      "sha256": "eca0e655d3433576cd1bcb9029463107971c77d43f76ddd760b94c3cc058982f"
+    },
+    "control_source": {
+      "source": "evidence/source-aware-ci-20261207/harbor-controls.json",
+      "url": "data/judge-controls.json",
+      "sha256": "2abd42047c102a2e633ffdb7fdc8c9db1eca1dc55886b5be73a3c40a12e55ddb"
+    }
+  }
+}

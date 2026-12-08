@@ -1,0 +1,98 @@
+/* Judge overview: one retained calibration exhibit, followed by a short evidence route. */
+@font-face{font-family:"Plex Sans";src:url("fonts/IBMPlexSans-Regular.woff2") format("woff2");font-style:normal;font-weight:400;font-display:swap}
+@font-face{font-family:"Plex Sans";src:url("fonts/IBMPlexSans-Medium.woff2") format("woff2");font-style:normal;font-weight:500;font-display:swap}
+@font-face{font-family:"Plex Sans";src:url("fonts/IBMPlexSans-Bold.woff2") format("woff2");font-style:normal;font-weight:700;font-display:swap}
+body{font-family:"Plex Sans",-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}
+body[data-view=overview] .workspace-heading{display:none}
+#overview{font-family:"Plex Sans",-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}
+#overview button{font-family:inherit}
+.judge-hero{display:grid;grid-template-columns:1fr 1.03fr;gap:40px;align-items:start;padding:12px 0 28px}
+.judge-intro{padding:20px 0 0}
+.judge-context{font-size:13px;font-weight:500;letter-spacing:0;color:#4e6a83;margin:0 0 22px}
+.judge-intro h1{font-size:clamp(36px,3.25vw,54px);line-height:1.08;font-weight:700;letter-spacing:-1.6px;margin:0 0 24px;max-width:20ch;text-wrap:balance}
+.judge-lead{font-size:17px;line-height:1.7;color:#4e667c;max-width:46ch;margin:0 0 24px}
+.judge-primary-actions{display:flex;flex-wrap:wrap;gap:10px;margin:0 0 14px}
+.judge-primary-actions button{min-height:48px;padding:12px 18px;font-size:14px}
+.judge-video-link{font-size:13px;color:#315e86;display:inline-block;min-height:36px;padding:5px 0}
+.judge-baseline{display:flex;flex-wrap:wrap;align-items:center;gap:12px;font-size:12px;color:#526d84;margin:28px 0 0;padding-top:16px;border-top:1px solid #d6e1eb}
+.judge-baseline code{font:12px ui-monospace,SFMono-Regular,monospace;background:#e8eef5;padding:4px 7px;border-radius:4px}
+.judge-exhibit{background:#fff;border:1px solid #cbd9e6;border-top:4px solid #365f88;border-radius:10px;padding:22px;box-shadow:0 8px 24px #1a3e6110}
+.exhibit-heading{display:flex;justify-content:space-between;align-items:start;gap:12px;margin-bottom:16px}
+.exhibit-heading>div>span{font-size:12px;color:#5b7187}
+.exhibit-heading h2{font-size:22px;line-height:1.25;letter-spacing:-.45px;margin:6px 0 0;min-height:55px}
+.exhibit-recorded{font-size:11px;background:#eff3f7;border:1px solid #d3dee9;color:#526c82;padding:4px 8px;border-radius:4px;white-space:nowrap}
+.judge-implementations{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:3px;padding:3px;background:#edf2f7;border-radius:6px;margin-bottom:20px}
+.judge-implementations button{font-size:12px;line-height:1.3;min-height:44px;border:0;background:transparent;padding:8px 6px;color:#48647e;font-weight:500;white-space:normal}
+.judge-implementations button[aria-pressed=true]{background:white;color:#1b4e7d;box-shadow:0 1px 3px #1b3f6414}
+.judge-gates{display:grid;grid-template-columns:1fr 1fr;gap:14px;padding-bottom:14px;border-bottom:1px solid #e0e7ef}
+.judge-gates>div{display:flex;flex-direction:column;align-items:start;gap:4px;min-width:0;border-left:3px solid #80a591;padding-left:12px}
+.judge-gates span{font-size:12px;color:#536b81}
+.judge-gates strong{font-size:40px;font-weight:700;letter-spacing:-1.5px;line-height:1.2;color:#245b48;font-variant-numeric:tabular-nums}
+.judge-gates small{font-size:11px;color:#426d59;line-height:1.6}
+#judge-security-gate[data-state=fail]{border-color:#c48189}
+#judge-security-gate[data-state=fail] strong{color:#993943}
+#judge-security-gate[data-state=fail] small{color:#8d3c46}
+.judge-regressions{font-size:12px;color:#526b82;margin:12px 0 18px}
+.judge-policy{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;margin:0 0 14px}
+.judge-policy>span{font-size:12px;color:#526b82}
+.judge-policy>div{display:flex;gap:5px}
+.judge-policy button{min-height:40px;font-size:12px;padding:8px 11px;font-weight:500;background:#fff;color:#48637b}
+.judge-policy button[aria-pressed=true]{background:#e9f1fc;color:#174f91;border-color:#8eafd5}
+.judge-case-verdict{border-radius:6px;padding:15px 17px;min-height:130px;background:#eef2f7;border:1px solid #d1dce7}
+.judge-case-verdict>span{font-size:11px;color:#566e83}
+.judge-case-verdict>strong{display:block;font-size:29px;line-height:1.2;letter-spacing:-.5px;margin:5px 0 7px}
+.judge-case-verdict>p{font-size:13px;line-height:1.6;margin:0}
+.judge-case-verdict[data-state=fail]{background:#fcf0f0;border-color:#e8c9cf;color:#8d303c}
+.judge-case-verdict[data-state=warning]{background:#fff7e7;border-color:#e3cc9a;color:#795719}
+.judge-case-verdict[data-state=pass]{background:#edf7f1;border-color:#bdd9ca;color:#245f46}
+.judge-case-scope{font-size:11px;line-height:1.6;color:#5b7083;margin:12px 0 8px;max-width:65ch}
+.judge-case-links{display:flex;flex-wrap:wrap;align-items:center;gap:14px}
+.judge-case-links button{background:none;border:0;padding:8px 0;color:#1c5a9a;min-height:36px;font-size:12px;font-weight:500;text-align:left}
+.judge-case-links a{font-size:12px;color:#1c5a9a}
+.judge-source-status{font-size:11px;color:#536d83;overflow-wrap:anywhere;line-height:1.6;margin:7px 0 0}
+.judge-source-status:empty{display:none}
+.judge-corpus{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));padding:22px 0;border-top:1px solid #d2deea;border-bottom:1px solid #d2deea;margin:0}
+.judge-corpus>a{display:flex;flex-direction:column;text-decoration:none;padding:0 22px;border-right:1px solid #d6e1eb;gap:4px;color:inherit}
+.judge-corpus>a:first-child{padding-left:0}
+.judge-corpus>a:last-child{border:0}
+.judge-corpus strong{font-size:34px;line-height:1.2;letter-spacing:-1px;font-weight:500;color:#244b71;font-variant-numeric:tabular-nums}
+.judge-corpus span{font-size:12px;color:#526c83}
+.judge-corpus>a:hover strong{text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:5px}
+.judge-corpus-scope{font-size:11px;color:#5b7085;margin:10px 0 40px;max-width:110ch}
+.judge-section-heading{display:flex;align-items:end;justify-content:space-between;gap:24px;margin-bottom:22px}
+.judge-section-heading h2,.judge-bottom-grid h2{font-size:26px;font-weight:500;line-height:1.25;letter-spacing:-.55px;margin:0 0 8px}
+.judge-section-heading p,.judge-rubric>p{font-size:14px;color:#526c82;margin:0;line-height:1.6}
+.judge-section-heading>button{font-size:12px;flex-shrink:0;color:#285a85;background:#fff}
+.judge-path{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));margin:0 0 42px;gap:0}
+.judge-path article{padding:4px 24px 10px;border-right:1px solid #d6e1ec;display:flex;flex-direction:column;align-items:start}
+.judge-path article:first-child{padding-left:0}.judge-path article:last-child{padding-right:0;border:0}
+.judge-step{display:grid;place-items:center;width:29px;height:29px;border:1px solid #b9cddd;color:#285d88;border-radius:50%;font-size:13px;margin-bottom:16px}
+.judge-path h3{font-size:18px;font-weight:500;line-height:1.3;min-height:48px;margin:0 0 10px;letter-spacing:-.3px}
+.judge-path p{font-size:13px;line-height:1.75;color:#536c82;margin:0 0 18px;max-width:42ch}
+.judge-path button{font-size:12px;min-height:44px;margin-top:auto;color:#245989;background:#fff}
+.judge-mode{font-size:11px;color:#5b7185;margin-top:10px;line-height:1.6}
+.judge-bottom-grid{display:grid;grid-template-columns:1.1fr 1fr;gap:50px;border-top:1px solid #d2deea;padding:30px 0 12px}
+.judge-rubric>p{font-size:12px;margin-bottom:16px;max-width:60ch}
+.judge-rubric>button{width:100%;display:grid;grid-template-columns:45px minmax(0,1fr);gap:4px 12px;text-align:left;border:0;border-bottom:1px solid #d8e2ec;border-radius:0;background:none;padding:13px 0;min-height:64px}
+.judge-rubric>button>span{grid-row:1/3;align-self:center;color:#285c8e;font-size:19px;font-weight:500}
+.judge-rubric>button>strong{font-size:14px;font-weight:500;color:#2a4a66}
+.judge-rubric>button>small{font-size:11px;font-weight:400;color:#577188}
+.judge-boundaries dl{margin:16px 0}
+.judge-boundaries dl>div{padding:13px 0;border-bottom:1px solid #d8e2ec}
+.judge-boundaries dt{font-size:14px;font-weight:500;color:#2c4c68;margin:0 0 5px}
+.judge-boundaries dd{font-size:12px;color:#536d83;line-height:1.7;margin:0;max-width:60ch}
+.judge-boundaries>a{font-size:12px;display:inline-block;min-height:44px;padding:10px 0}
+.judge-review-bar{position:sticky;top:10px;z-index:25;display:flex;justify-content:space-between;gap:24px;align-items:center;margin:0 0 22px;padding:16px 18px;background:#e7f0fc;border:1px solid #adc6e2;border-radius:8px;box-shadow:0 3px 10px #203f6210}
+.judge-review-bar>div:first-child{min-width:0}
+.judge-review-bar span{font-size:11px;color:#486b8c;display:block;margin-bottom:4px}
+.judge-review-bar strong{font-size:16px;color:#204e7c}
+.judge-review-bar p{font-size:12px;color:#486883;margin:5px 0 0;line-height:1.6;max-width:90ch}
+.judge-review-controls{display:flex;gap:6px;flex-shrink:0;flex-wrap:wrap}
+.judge-review-controls button{min-height:40px;font-size:12px;padding:9px 11px}
+@media(min-width:1650px){.judge-hero{gap:58px}.judge-intro{padding-top:35px}.judge-exhibit{padding:26px}.judge-implementations{margin-bottom:24px}.judge-gates strong{font-size:46px}.judge-case-verdict{padding:18px 20px}.judge-intro h1{max-width:21ch}}
+@media(max-width:1100px){.judge-hero{grid-template-columns:1fr;gap:28px}.judge-intro{padding-top:0}.judge-intro h1{font-size:43px;max-width:25ch}.judge-lead{max-width:60ch}.judge-baseline{margin-top:18px}.judge-exhibit{max-width:760px;width:100%}.judge-bottom-grid{gap:28px}.judge-review-bar{align-items:start;flex-direction:column;gap:12px}.judge-section-heading{align-items:start;flex-direction:column;gap:14px}.judge-corpus>a{padding:0 14px}.judge-corpus strong{font-size:29px}.judge-path article{padding:4px 16px 10px}.judge-path h3{font-size:17px;min-height:68px}}
+@media(max-width:760px){.judge-hero{padding:0 0 26px;gap:24px}.judge-context{font-size:12px;margin-bottom:16px}.judge-intro h1{font-size:34px;line-height:1.1;letter-spacing:-1.1px;margin-bottom:18px;max-width:22ch}.judge-lead{font-size:15px;line-height:1.65;margin-bottom:18px}.judge-primary-actions{gap:8px}.judge-primary-actions button{font-size:13px;padding:11px 13px;min-height:46px}.judge-video-link{font-size:12px}.judge-baseline{font-size:11px;gap:8px;margin-top:16px;padding-top:12px}.judge-baseline code{font-size:11px}.judge-exhibit{padding:17px;border-radius:8px}.exhibit-heading{gap:8px}.exhibit-heading h2{font-size:20px;min-height:50px}.exhibit-recorded{font-size:10px;padding:4px 6px}.judge-implementations button{font-size:11px;padding:8px 4px}.judge-gates{gap:8px}.judge-gates>div{padding-left:9px}.judge-gates strong{font-size:35px;letter-spacing:-1.4px}.judge-gates span{font-size:11px}.judge-gates small{font-size:11px}.judge-policy{display:block}.judge-policy>span{display:block;margin-bottom:8px}.judge-policy>div{display:grid;grid-template-columns:1fr 1fr}.judge-policy button{min-height:44px}.judge-case-verdict{padding:14px;min-height:148px}.judge-case-verdict>strong{font-size:27px}.judge-case-verdict>p{font-size:12px}.judge-case-scope{font-size:11px}.judge-corpus{grid-template-columns:1fr 1fr;gap:20px 0;padding:20px 0}.judge-corpus>a{padding:0 12px}.judge-corpus>a:nth-child(odd){padding-left:0}.judge-corpus>a:nth-child(even){border:0}.judge-corpus strong{font-size:29px}.judge-corpus span{font-size:11px;max-width:19ch}.judge-corpus-scope{font-size:11px;margin-bottom:28px}.judge-section-heading h2,.judge-bottom-grid h2{font-size:23px}.judge-section-heading p{font-size:13px}.judge-section-heading>button{font-size:12px}.judge-path{grid-template-columns:1fr;margin-bottom:24px}.judge-path article,.judge-path article:first-child,.judge-path article:last-child{padding:20px 0;border-right:0;border-bottom:1px solid #d6e1ec;display:grid;grid-template-columns:29px minmax(0,1fr);gap:8px 14px}.judge-step{grid-row:1/5;margin:0}.judge-path h3{font-size:18px;min-height:0;margin:0}.judge-path p{margin:0;font-size:13px;max-width:none}.judge-path button{justify-self:start;margin:5px 0 0}.judge-mode{margin:0}.judge-bottom-grid{grid-template-columns:1fr;gap:26px;padding-top:24px}.judge-review-bar{position:relative;top:0;padding:14px;gap:12px}.judge-review-controls{width:100%;gap:6px}.judge-review-controls button{flex:1;min-height:44px;font-size:11px;padding:9px}.judge-review-bar strong{font-size:15px}.judge-review-bar p{font-size:12px}}
+
+.judge-contract-example{display:flex;gap:10px;align-items:start;font-size:12px;line-height:1.6;color:#526b82;background:#f2f6fa;border-radius:5px;padding:11px 12px;margin:0 0 18px}.judge-contract-example code{font:13px/1.5 ui-monospace,SFMono-Regular,monospace;color:#254f76;white-space:nowrap}.judge-contract-example strong{font-weight:500;color:#8d3742}.judge-corpus{min-height:110px}@media(max-width:760px){.judge-contract-example{font-size:11px;padding:10px;gap:8px}.judge-contract-example code{font-size:12px}}
+
+.judge-primary-actions button,.judge-path button{font-weight:500}

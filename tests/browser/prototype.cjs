@@ -7,7 +7,7 @@ const base = process.env.BASE_URL || 'http://localhost:8768/prototype/';
   const chrome = '/Applications/Google Chrome.app/Contents/MacOS/Google Chrome';
   const browser = await chromium.launch({headless:true, ...(fs.existsSync(chrome) ? {executablePath:chrome} : {})});
   try {
-    const home=await browser.newPage();await home.goto(base);await home.waitForSelector('#results-body .model-detail');assert.equal(await home.evaluate(()=>document.body.dataset.view),'results');assert.equal(home.workers().length,0);await home.close();
+    const home=await browser.newPage();await home.goto(base);await home.waitForFunction(()=>document.querySelector('#judge-decision').textContent==='Rejected');assert.equal(await home.evaluate(()=>document.body.dataset.view),'overview');assert.equal(home.workers().length,0);await home.close();
     const page = await browser.newPage({viewport:{width:1440,height:1100}});
     await page.context().grantPermissions(['clipboard-read','clipboard-write'],{origin:new URL(base).origin});
     const errors = []; page.on('pageerror', e => errors.push(e.message));
@@ -94,7 +94,7 @@ const base = process.env.BASE_URL || 'http://localhost:8768/prototype/';
     for (const width of [320,390,768]) {
       await page.setViewportSize({width,height:900}); await page.click('#tab-lab'); await page.click('#compare');
       assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth>innerWidth),false);
-      for(const section of ['results','factory','tasks','proof','lab','guide']) {await page.click('#tab-'+section);assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth>innerWidth),false);}
+      for(const section of ['overview','results','factory','tasks','proof','lab','guide']) {await page.click('#tab-'+section);assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth>innerWidth),false);}
       if(width===390) await page.screenshot({path:'work/prototype-review/v2-mobile.png',fullPage:true});
     }
     await page.screenshot({path:'work/prototype-review/v2-tablet.png',fullPage:true});

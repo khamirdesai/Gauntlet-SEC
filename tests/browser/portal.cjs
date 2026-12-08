@@ -10,7 +10,7 @@ const base=process.env.BASE_URL||'http://localhost:8770/prototype/';
   await p.context().grantPermissions(['clipboard-read','clipboard-write'],{origin:new URL(base).origin});
   const errors=[];p.on('pageerror',e=>errors.push(e.message));
   const open=async id=>{if(!await p.locator('#'+id).evaluate(el=>el.open))await p.click('#'+id+'>summary');};
-  await p.goto(base);await p.waitForSelector('#results-body .model-detail');
+  await p.goto(base+'#results');await p.waitForSelector('#results-body .model-detail');
   assert.equal(await p.inputValue('#cohort'),'historical');
   assert.equal(await p.locator('#results-body .model-detail').count(),6);assert.match(await p.textContent('#results-body'),/Claude Sonnet/);
   assert.match(await p.textContent('#result-overview'),/7recorded model IDs13agent configurations4separate evaluation cohorts/);
@@ -49,7 +49,7 @@ const base=process.env.BASE_URL||'http://localhost:8770/prototype/';
   await p.setViewportSize({width:1440,height:1050});await p.click('#tab-results');await p.screenshot({path:'work/prototype-review/v5-results.png'});
   await p.click('#view-matrix');await p.locator('#task-matrix').scrollIntoViewIfNeeded();await p.screenshot({path:'work/prototype-review/v5-matrix.png'});
   await p.click('#tab-guide');await p.evaluate(()=>scrollTo(0,0));await p.screenshot({path:'work/prototype-review/v5-guide.png'});
-  const broken=await browser.newPage();await broken.route('**/results.json*',route=>route.fulfill({status:503,body:'unavailable'}));await broken.goto(base);await broken.waitForFunction(()=>document.querySelector('#cohort-scope').textContent.includes('HTTP 503'));assert.equal(await broken.locator('#results-download').isDisabled(),true);assert.equal(await broken.locator('#verify-results-source').isDisabled(),true);await broken.close();
+  const broken=await browser.newPage();await broken.route('**/results.json*',route=>route.fulfill({status:503,body:'unavailable'}));await broken.goto(base+'#results');await broken.waitForFunction(()=>document.querySelector('#cohort-scope').textContent.includes('HTTP 503'));assert.equal(await broken.locator('#results-download').isDisabled(),true);assert.equal(await broken.locator('#verify-results-source').isDisabled(),true);await broken.close();
   assert.deepEqual(errors,[]);
   console.log('PASS: all thirteen configurations, family shortcuts, exact Gemma practice suites, separate cohorts, two-configuration comparison, infrastructure exclusions, task-family matrix, CSV export, original-source hashing/tamper rejection, local dry-run plans, clipboard/download, credential URL rejection, shell injection rejection, stale-plan reset, mobile layout and no page exceptions.');
  }finally{await browser.close();}
