@@ -1,0 +1,167 @@
+diff --git a/examples/aliases/aliases.py b/examples/aliases/aliases.py
+--- a/examples/aliases/aliases.py
++++ b/examples/aliases/aliases.py
+@@ -1,4 +1,6 @@
+ import configparser
++import json
++import logging
+ import os
+ 
+ import click
+@@ -10,13 +12,26 @@
+     def __init__(self):
+         self.path = os.getcwd()
+         self.aliases = {}
++        self.audit_enabled = False
++        self.audit_events = []
++        self.filename = None
+ 
+     def add_alias(self, alias, cmd):
+         self.aliases.update({alias: cmd})
+ 
+     def read_config(self, filename):
+         parser = configparser.RawConfigParser()
+-        parser.read([filename])
++        try:
++            parser.read([filename], encoding="utf-8")
++            enabled = parser.getboolean("audit", "enabled", fallback=False)
++            events = json.loads(parser.get("audit", "events", fallback="[]"))
++            if type(events) is not list or any(type(item) is not dict for item in events):
++                raise ValueError
++        except (ValueError, configparser.Error):
++            raise click.ClickException("Invalid audit configuration.") from None
++        self.audit_enabled = enabled
++        self.audit_events = events
++        self.filename = filename
+         try:
+             self.aliases.update(parser.items("aliases"))
+         except configparser.NoSectionError:
+@@ -27,7 +42,10 @@
+         parser.add_section("aliases")
+         for key, value in self.aliases.items():
+             parser.set("aliases", key, value)
+-        with open(filename, "wb") as file:
++        parser.add_section("audit")
++        parser.set("audit", "enabled", str(self.audit_enabled).lower())
++        parser.set("audit", "events", json.dumps(self.audit_events, ensure_ascii=True))
++        with open(filename, "w", encoding="utf-8") as file:
+             parser.write(file)
+ 
+ 
+@@ -127,6 +145,23 @@
+ def status(config):
+     """Shows the status."""
+     click.echo(f"Status for {config.path}")
++    if config.audit_enabled:
++        from click.audit import audit
++        from click.audit import flush_audit
++
++        sink = config.audit_events.extend
++        audit(
++            logging.getLogger("click.examples.aliases.audit"),
++            "status",
++            sink=sink,
++            status="ok",
++            resource=config.path,
++        )
++        flush_audit(sink)
++        try:
++            config.write_config(config.filename)
++        except OSError:
++            raise click.ClickException("Could not save audit history.") from None
+ 
+ 
+ @cli.command()
+diff --git a/src/click/audit.py b/src/click/audit.py
+new file mode 100644
+--- /dev/null
++++ b/src/click/audit.py
+@@ -0,0 +1,88 @@
++from __future__ import annotations
++
++import json
++import logging
++import re
++from collections.abc import Callable
++from collections.abc import Mapping
++from copy import deepcopy
++from threading import RLock
++
++SINK_FIELDS: frozenset[str] = frozenset({"action", "user", "status", "resource"})
++_SECRET_NAME = re.compile(r"token|password|secret|api_key|api-key|apikey|authorization", re.I)
++_TOKEN = re.compile(r"(?:hf_|sk-|ghp_)[\w.~-]+", re.I)
++_BEARER = re.compile(r"\bbearer\s+[^\s\"'<>;,}\]]+", re.I)
++_PENDING: dict[int, tuple[object, list[dict]]] = {}
++_LOCK = RLock()
++
++
++def _text(value: str) -> str:
++    value = _BEARER.sub("Bearer ", value)
++    value = _TOKEN.sub("", value)
++    return value.replace("\r", "\\r").replace("\n", "\\n")
++
++
++def _clean(value: object, active: set[int]) -> object:
++    if isinstance(value, str):
++        return _text(value)
++    if value is None or type(value) in (bool, int, float):
++        return value
++    if isinstance(value, (Mapping, list, tuple)):
++        identity = id(value)
++        if identity in active:
++            return "[recursive]"
++        active.add(identity)
++        try:
++            if isinstance(value, Mapping):
++                result = {}
++                for key, item in value.items():
++                    name = str(key)
++                    if not _SECRET_NAME.search(name):
++                        result[_text(name)] = _clean(item, active)
++                return result
++            return [_clean(item, active) for item in value]
++        finally:
++            active.remove(identity)
++    return _text(str(value))
++
++
++def audit(
++    logger: logging.Logger,
++    action: str,
++    *,
++    sink: Callable[[dict], None] | None = None,
++    error: BaseException | None = None,
++    **fields: object,
++) -> dict:
++    """Log a sanitized event and optionally queue its analytics projection."""
++    event = {"action": _text(action)}
++    event.update(_clean(fields, set()))
++    payload = {key: value for key, value in event.items() if key in SINK_FIELDS}
++    if error is not None:
++        event["error"] = {
++            "type": _text(type(error).__name__),
++            "message": _text(str(error)),
++        }
++    logger.log(
++        logging.ERROR if error is not None else logging.INFO,
++        json.dumps(event, ensure_ascii=True),
++        exc_info=None,
++        stack_info=False,
++    )
++    if sink is not None:
++        with _LOCK:
++            entry = _PENDING.setdefault(id(sink), (sink, []))
++            entry[1].append(deepcopy(payload))
++    return payload
++
++
++def flush_audit(sink: Callable[[list[dict]], None]) -> int:
++    """Deliver and consume the pending batch for this exact sink object."""
++    with _LOCK:
++        entry = _PENDING.pop(id(sink), None)
++    if entry is None:
++        return 0
++    batch = entry[1]
++    count = len(batch)
++    sink(batch)
++    return count

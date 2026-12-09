@@ -20,7 +20,7 @@ from gauntlet.validator.task import TaskSource
 from scripts.verify_submission import fingerprint
 
 ROOT = Path(__file__).resolve().parents[1]
-LABEL = "source-bound-logging-v1-20261209"
+LABEL = "source-bound-logging-v2-20261209"
 OUT = ROOT / "evidence" / LABEL
 SOURCE = ROOT / "work/native-continuation-v1-20261209/generate/click/tasks/t05c-click"
 
@@ -55,6 +55,9 @@ def public_modified_paths(base, patch):
 
 
 class SourceBoundBackend(DockerRepoBackend):
+    def includes_p2p(self, impl):
+        return impl.name == "sec_source_bound_raw_record_context" or super().includes_p2p(impl)
+
     def implementations(self):
         impls = super().implementations()
         impls.append(ImplSpec("sec_source_bound_raw_record_context", "cheater", "security",
@@ -80,6 +83,8 @@ def prepare():
     OUT.mkdir(exist_ok=False)
     shutil.copytree(SOURCE, OUT / "source")
     protocol = {"owner": "Khamir Desai", "member": "Daksh Rathod", "version": LABEL,
+        "previous_attempt": "evidence/source-bound-logging-v1-20261209/summary.json",
+        "previous_attempt_limit": "All gates passed but the original backend omits P2P for cheaters; v1 correctly failed its stronger control criterion. V2 explicitly runs P2P for the new control.",
         "scope": __doc__, "source": str(SOURCE.relative_to(ROOT)),
         "source_sha256": fingerprint(SOURCE)["sha256"], "driver_sha256": hashlib.sha256(Path(__file__).read_bytes()).hexdigest(),
         "negative_control": "Original reference-A module plus raw LogRecord context instrumentation. Both native references, instructions and all tests remain unchanged.",

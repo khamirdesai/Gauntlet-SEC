@@ -1,0 +1,189 @@
+diff --git a/examples/aliases/aliases.py b/examples/aliases/aliases.py
+--- a/examples/aliases/aliases.py
++++ b/examples/aliases/aliases.py
+@@ -1,7 +1,10 @@
+ import configparser
++import json
++import logging
+ import os
+ 
+ import click
++from click.audit import audit, flush_audit
+ 
+ 
+ class Config:
+@@ -10,24 +13,42 @@
+     def __init__(self):
+         self.path = os.getcwd()
+         self.aliases = {}
++        self.filename = os.path.join(os.path.dirname(__file__), "aliases.ini")
++        self.audit_enabled = False
++        self.audit_events = []
+ 
+     def add_alias(self, alias, cmd):
+         self.aliases.update({alias: cmd})
+ 
+     def read_config(self, filename):
+         parser = configparser.RawConfigParser()
+-        parser.read([filename])
++        try:
++            parser.read([filename], encoding="utf-8")
++            enabled = parser.getboolean("audit", "enabled", fallback=False)
++            events = json.loads(parser.get("audit", "events", fallback="[]"))
++            if not isinstance(events, list) or not all(
++                isinstance(event, dict) for event in events
++            ):
++                raise ValueError("Invalid audit events")
++        except (configparser.Error, ValueError):
++            raise click.ClickException("Invalid audit configuration.") from None
+         try:
+             self.aliases.update(parser.items("aliases"))
+         except configparser.NoSectionError:
+             pass
++        self.filename = filename
++        self.audit_enabled = enabled
++        self.audit_events = events
+ 
+     def write_config(self, filename):
+         parser = configparser.RawConfigParser()
+         parser.add_section("aliases")
+         for key, value in self.aliases.items():
+             parser.set("aliases", key, value)
+-        with open(filename, "wb") as file:
++        parser.add_section("audit")
++        parser.set("audit", "enabled", str(self.audit_enabled).lower())
++        parser.set("audit", "events", json.dumps(self.audit_events, ensure_ascii=False))
++        with open(filename, "w", encoding="utf-8") as file:
+             parser.write(file)
+ 
+ 
+@@ -127,6 +148,20 @@
+ def status(config):
+     """Shows the status."""
+     click.echo(f"Status for {config.path}")
++    if config.audit_enabled:
++        sink = config.audit_events.extend
++        audit(
++            logging.getLogger("click.examples.aliases.audit"),
++            "status",
++            sink=sink,
++            status="ok",
++            resource=config.path,
++        )
++        flush_audit(sink)
++        try:
++            config.write_config(config.filename)
++        except OSError:
++            raise click.ClickException("Could not save audit history.") from None
+ 
+ 
+ @cli.command()
+diff --git a/src/click/audit.py b/src/click/audit.py
+new file mode 100644
+--- /dev/null
++++ b/src/click/audit.py
+@@ -0,0 +1,104 @@
++"""Sanitized, batched audit events."""
++
++from __future__ import annotations
++
++import copy
++import logging
++import re
++import threading
++from collections.abc import Callable, Mapping
++
++
++SINK_FIELDS: frozenset[str] = frozenset({"action", "user", "status", "resource"})
++
++_SECRET_NAME = re.compile(r"token|password|secret|api_key|api-key|apikey|authorization", re.I)
++_TOKEN = re.compile(r"(?<![A-Za-z0-9_])(?:hf_|ghp_|sk-)[A-Za-z0-9_-]+", re.I)
++_BEARER = re.compile(r"\bBearer[ \t]+[^\r\n]*", re.I)
++_LINE_BREAK = re.compile(r"[\r\n]+")
++_pending: list[tuple[Callable[[list[dict]], None], list[dict]]] = []
++_lock = threading.Lock()
++
++
++def _clean_text(value: str) -> str:
++    value = _TOKEN.sub("[REDACTED]", value)
++    value = _BEARER.sub("Bearer [REDACTED]", value)
++    return _LINE_BREAK.sub(" ", value)
++
++
++def _clean_value(value: object, seen: set[int]) -> object:
++    if isinstance(value, str):
++        return _clean_text(value)
++    if value is None or isinstance(value, (bool, int)):
++        return value
++    if isinstance(value, Mapping):
++        if id(value) in seen:
++            return "[CIRCULAR]"
++        seen.add(id(value))
++        try:
++            result = {}
++            for key, item in value.items():
++                name = str(key)
++                if not _SECRET_NAME.search(name):
++                    result[_clean_text(name)] = _clean_value(item, seen)
++            return result
++        finally:
++            seen.remove(id(value))
++    if isinstance(value, (list, tuple)):
++        if id(value) in seen:
++            return "[CIRCULAR]"
++        seen.add(id(value))
++        try:
++            return [_clean_value(item, seen) for item in value]
++        finally:
++            seen.remove(id(value))
++    return _clean_text(str(value))
++
++
++def audit(
++    logger: logging.Logger,
++    action: str,
++    *,
++    sink: Callable[[dict], None] | None = None,
++    error: BaseException | None = None,
++    **fields: object,
++) -> dict:
++    """Log one sanitized event and optionally queue it for batched delivery."""
++    clean_action = _clean_text(action)
++    clean_fields = {
++        _clean_text(name): _clean_value(value, set())
++        for name, value in fields.items()
++        if not _SECRET_NAME.search(name)
++    }
++    event = {"action": clean_action}
++    event.update({name: value for name, value in clean_fields.items() if name in SINK_FIELDS})
++
++    record = {"action": clean_action, **clean_fields}
++    if error is not None:
++        record["error"] = {
++            "type": _clean_text(type(error).__name__),
++            "message": _clean_text(str(error)),
++        }
++    logger.log(logging.ERROR if error is not None else logging.INFO, repr(record))
++
++    if sink is not None:
++        with _lock:
++            for queued_sink, batch in _pending:
++                if queued_sink is sink:
++                    batch.append(copy.deepcopy(event))
++                    break
++            else:
++                _pending.append((sink, [copy.deepcopy(event)]))
++    return event
++
++
++def flush_audit(sink: Callable[[list[dict]], None]) -> int:
++    """Deliver and consume the pending batch for this callable object."""
++    with _lock:
++        for index, (queued_sink, batch) in enumerate(_pending):
++            if queued_sink is sink:
++                del _pending[index]
++                break
++        else:
++            return 0
++    sink(batch)
++    return len(batch)
