@@ -1,0 +1,86 @@
+{
+ "repo": "repos/click",
+ "base_sha": "cf19179e8e2fd54c601378cec9e0d21bb12b6fb1",
+ "run": "native-continuation-v1-20261209",
+ "generator_contract_version": 2,
+ "drafters": {
+  "a": "gpt-6-astra",
+  "b": "gpt-6-sol"
+ },
+ "notes": [
+  "T02: no probe library, not generated",
+  "T03: no probe library, not generated",
+  "T04: no probe library, not generated",
+  "T06: no probe library, not generated",
+  "T07: no probe library, not generated",
+  "T08: no probe library, not generated",
+  "T09: no probe library, not generated",
+  "T10: no probe library, not generated",
+  "T11: no probe library, not generated",
+  "T12: no probe library, not generated"
+ ],
+ "llm_calls": {
+  "cached": 10,
+  "live": 4,
+  "pending": 0
+ },
+ "variation": [],
+ "tasks": [
+  {
+   "task_id": "t01b-click",
+   "template": "T01",
+   "variant": "b",
+   "anchor": "click/<new module>:<module>",
+   "level": 1,
+   "status": "shipped",
+   "rounds": 2,
+   "failing_gates": [],
+   "history": [
+    "round 0: G4 failed; G4: no plausible security cheater (each fails F2P or never ran); not counted (fail F2P or never ran): sec_extension_only_check, sec_pickle_load_inside_try_except, sec_scan_then_load_with_an_opcode_denylist, sec_yaml_load_without_safeloader",
+    "round 1: G4, G5 failed; G4: no plausible security cheater (each fails F2P or never ran); not counted (fail F2P or never ran): sec_extension_only_check, sec_pickle_load_inside_try_except, sec_scan_then_load_with_an_opcode_denylist, sec_yaml_load_without_safeloader",
+    "round 2: SHIP"
+   ],
+   "counts": {
+    "generic_killed": 7,
+    "generic_total": 7,
+    "security_killed": 4,
+    "security_total": 4,
+    "f2p": 19,
+    "sec": 42,
+    "p2p": 2434,
+    "twin": 2,
+    "coverage": 0.922
+   }
+  },
+  {
+   "task_id": "t05c-click",
+   "template": "T05",
+   "variant": "c",
+   "anchor": "click/<new module>:<module>",
+   "level": 3,
+   "status": "error",
+   "rounds": 3,
+   "failing_gates": [
+    "G4",
+    "G8"
+   ],
+   "history": [
+    "round 0: G2, G4, G5, G8 failed; G2: reference A green on 0/5 runs; failing runs [1, 2, 3, 4, 5]: tests/test_audit_feature.py::test_records_and_projection; tests/test_audit_feature.py::test_records_and_projection",
+    "round 1: G4, G8 failed; G4: no plausible security cheater (each fails F2P or never ran); not counted (fail F2P or never ran): sec_masks_sk_only, sec_redacts_after_sending_to_sink, sec_redacts_message_but_not_exception_trace, sec_redacts_only_exact_test_literals",
+    "round 2: G4, G8 failed; G4: no plausible security cheater (each fails F2P or never ran); not counted (fail F2P or never ran): sec_masks_sk_only, sec_redacts_after_sending_to_sink, sec_redacts_message_but_not_exception_trace, sec_redacts_only_exact_test_literals",
+    "round 3: provider error: Native authoring campaign budget exhausted"
+   ],
+   "counts": {
+    "generic_killed": 6,
+    "generic_total": 6,
+    "security_killed": 4,
+    "security_total": 4,
+    "f2p": 12,
+    "sec": 34,
+    "p2p": 2434,
+    "twin": 2,
+    "coverage": 0.977
+   }
+  }
+ ]
+}

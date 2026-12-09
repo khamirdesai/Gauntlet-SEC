@@ -164,7 +164,7 @@ The exported package preserves the exact approved upstream Git commit and passed
 · [Admission and packaging proof](evidence/native-generation-harbor-v1-20261208/t01b-click/)
 · [Complete campaign outcomes](evidence/native-authoring-v2-20261208/operation-summary.json).
 
-The second plan retained its gate failures and later CLI error; it was not admitted. All model
+The second plan retained its gate failures and later CLI error; it was not admitted. A separately bounded [continuation](evidence/native-continuation-v1-20261209/operation-summary.json) replayed ten prior responses and made four additional native calls. It carried forward T01b and admitted no additional task; T05c remained blocked by gates before the call cap. All model
 requests, CLI events, repairs and validation archives are retained. This small authoring experiment
 is not a solver benchmark or evidence of broad generation reliability. The original ten-task corpus
 and historical model scores remain unchanged. Native CLI sampling parameters are not asserted to

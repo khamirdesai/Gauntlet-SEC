@@ -41,7 +41,9 @@ def package(task_id):
     if not result.get("ship") or {g["gate"] for g in result["gates"] if g["passed"]} != {f"G{i}" for i in range(1, 9)}:
         raise ValueError("The exact current source has no all-gate admission")
     output = ROOT / "tasks_out" / VERSION
-    stable_source = ROOT / "tasks_out/native-admitted-sources-v1-20261208" / task_id
+    source_set = ("native-admitted-sources-v1-20261208" if CAMPAIGN == "native-authoring-v2-20261208"
+                  else CAMPAIGN + "-admitted-sources")
+    stable_source = ROOT / "tasks_out" / source_set / task_id
     evidence = ROOT / "evidence" / VERSION / task_id
     if (output / task_id).exists() or stable_source.exists() or evidence.exists():
         raise ValueError("Preserve existing exports")
@@ -95,4 +97,10 @@ def package(task_id):
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("task", choices=["t01b-click", "t05c-click"])
-    package(parser.parse_args().task)
+    parser.add_argument("--campaign", default=CAMPAIGN)
+    parser.add_argument("--version", default=VERSION)
+    args = parser.parse_args()
+    if not all(v.replace("-", "").isalnum() for v in (args.campaign, args.version)):
+        parser.error("Use simple version labels")
+    CAMPAIGN, VERSION = args.campaign, args.version
+    package(args.task)

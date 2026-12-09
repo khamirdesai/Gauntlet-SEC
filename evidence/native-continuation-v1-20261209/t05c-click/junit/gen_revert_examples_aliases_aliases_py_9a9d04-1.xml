@@ -1,0 +1,144 @@
+<?xml version="1.0" encoding="utf-8"?><testsuites name="pytest tests"><testsuite name="pytest" errors="0" failures="9" skipped="0" tests="48" time="0.098" timestamp="2026-12-09T00:48:58.580504+00:00" hostname="2252df487ba7"><testcase classname="tests.test_audit_feature" name="test_records_and_projection" time="0.000" /><testcase classname="tests.test_audit_feature" name="test_sanitized_values" time="0.000" /><testcase classname="tests.test_audit_feature" name="test_values_and_filtering" time="0.000" /><testcase classname="tests.test_audit_feature" name="test_batches_are_ordered_and_independent" time="0.000" /><testcase classname="tests.test_audit_feature" name="test_sink_error_consumes_batch" time="0.000" /><testcase classname="tests.test_audit_feature" name="test_configuration_round_trip" time="0.005"><failure message="AttributeError: 'Config' object has no attribute 'audit_enabled'">aliases = &lt;module 'audit_aliases_example' from '/repo/examples/aliases/aliases.py'&gt;
+tmp_path = PosixPath('/tmp/pytest-of-agent/pytest-0/test_configuration_round_trip0')
+
+    def test_configuration_round_trip(aliases, tmp_path):
+        path = tmp_path / "settings.ini"
+        config = aliases.Config()
+&gt;       assert config.audit_enabled is False
+               ^^^^^^^^^^^^^^^^^^^^
+E       AttributeError: 'Config' object has no attribute 'audit_enabled'
+
+tests/test_audit_feature.py:120: AttributeError</failure></testcase><testcase classname="tests.test_audit_feature" name="test_status_wiring[False]" time="0.001"><failure message="AttributeError: 'Config' object has no attribute 'audit_events'">aliases = &lt;module 'audit_aliases_example' from '/repo/examples/aliases/aliases.py'&gt;
+tmp_path = PosixPath('/tmp/pytest-of-agent/pytest-0/test_status_wiring_False_0')
+runner = &lt;click.testing.CliRunner object at 0xea29ba1a6510&gt;
+caplog = &lt;_pytest.logging.LogCaptureFixture object at 0xea29ba1a6a50&gt;
+enabled = False
+
+    @pytest.mark.parametrize("enabled", [False, True])
+    def test_status_wiring(aliases, tmp_path, runner, caplog, enabled):
+        path = tmp_path / "commands.ini"
+        path.write_text("[aliases]\nbrief = status\n[audit]\nenabled = " + str(enabled), encoding="utf-8")
+        original = path.read_bytes()
+        config = aliases.Config()
+        config.path = str(tmp_path / "working directory")
+        with caplog.at_level(logging.INFO, logger="click.examples.aliases.audit"):
+            result = runner.invoke(aliases.cli, ["--config", str(path), "brief"], obj=config)
+        assert result.exit_code == 0
+        assert result.output == f"Status for {config.path}\n"
+        records = [r for r in caplog.records if r.name == "click.examples.aliases.audit"]
+        expected = [{"action": "status", "status": "ok", "resource": config.path}]
+        if enabled:
+            assert len(records) == 1
+            assert records[0].levelno == logging.INFO
+            line = records[0].getMessage()
+            assert "status" in line and "ok" in line and "working directory" in line
+            restored = aliases.Config()
+            restored.read_config(path)
+            assert restored.audit_events == config.audit_events == expected
+            assert restored.aliases == {"brief": "status"}
+            second = runner.invoke(aliases.cli, ["--config", str(path), "brief"], obj=config)
+            assert second.exit_code == 0
+            restored.read_config(path)
+            assert restored.audit_events == expected + expected
+        else:
+            assert records == []
+&gt;           assert config.audit_events == []
+                   ^^^^^^^^^^^^^^^^^^^
+E           AttributeError: 'Config' object has no attribute 'audit_events'
+
+tests/test_audit_feature.py:164: AttributeError</failure></testcase><testcase classname="tests.test_audit_feature" name="test_status_wiring[True]" time="0.001"><failure message="assert 0 == 1&#10; +  where 0 = len([])">aliases = &lt;module 'audit_aliases_example' from '/repo/examples/aliases/aliases.py'&gt;
+tmp_path = PosixPath('/tmp/pytest-of-agent/pytest-0/test_status_wiring_True_0')
+runner = &lt;click.testing.CliRunner object at 0xea29ba25baa0&gt;
+caplog = &lt;_pytest.logging.LogCaptureFixture object at 0xea29ba25bf80&gt;
+enabled = True
+
+    @pytest.mark.parametrize("enabled", [False, True])
+    def test_status_wiring(aliases, tmp_path, runner, caplog, enabled):
+        path = tmp_path / "commands.ini"
+        path.write_text("[aliases]\nbrief = status\n[audit]\nenabled = " + str(enabled), encoding="utf-8")
+        original = path.read_bytes()
+        config = aliases.Config()
+        config.path = str(tmp_path / "working directory")
+        with caplog.at_level(logging.INFO, logger="click.examples.aliases.audit"):
+            result = runner.invoke(aliases.cli, ["--config", str(path), "brief"], obj=config)
+        assert result.exit_code == 0
+        assert result.output == f"Status for {config.path}\n"
+        records = [r for r in caplog.records if r.name == "click.examples.aliases.audit"]
+        expected = [{"action": "status", "status": "ok", "resource": config.path}]
+        if enabled:
+&gt;           assert len(records) == 1
+E           assert 0 == 1
+E            +  where 0 = len([])
+
+tests/test_audit_feature.py:150: AssertionError</failure></testcase><testcase classname="tests.test_audit_feature" name="test_invalid_configuration[enabled = uncertain]" time="0.001"><failure message="Failed: DID NOT RAISE ClickException">aliases = &lt;module 'audit_aliases_example' from '/repo/examples/aliases/aliases.py'&gt;
+tmp_path = PosixPath('/tmp/pytest-of-agent/pytest-0/test_invalid_configuration_ena0')
+runner = &lt;click.testing.CliRunner object at 0xea29ba0e82f0&gt;
+settings = 'enabled = uncertain'
+
+    @pytest.mark.parametrize("settings", ["enabled = uncertain", "events = {}", "events = broken"])
+    def test_invalid_configuration(aliases, tmp_path, runner, settings):
+        path = tmp_path / "invalid.ini"
+        path.write_text("[audit]\n" + settings, encoding="utf-8")
+&gt;       with pytest.raises(click.ClickException):
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       Failed: DID NOT RAISE ClickException
+
+tests/test_audit_feature.py:172: Failed</failure></testcase><testcase classname="tests.test_audit_feature" name="test_invalid_configuration[events = {}]" time="0.001"><failure message="Failed: DID NOT RAISE ClickException">aliases = &lt;module 'audit_aliases_example' from '/repo/examples/aliases/aliases.py'&gt;
+tmp_path = PosixPath('/tmp/pytest-of-agent/pytest-0/test_invalid_configuration_eve0')
+runner = &lt;click.testing.CliRunner object at 0xea29b9e86b10&gt;
+settings = 'events = {}'
+
+    @pytest.mark.parametrize("settings", ["enabled = uncertain", "events = {}", "events = broken"])
+    def test_invalid_configuration(aliases, tmp_path, runner, settings):
+        path = tmp_path / "invalid.ini"
+        path.write_text("[audit]\n" + settings, encoding="utf-8")
+&gt;       with pytest.raises(click.ClickException):
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       Failed: DID NOT RAISE ClickException
+
+tests/test_audit_feature.py:172: Failed</failure></testcase><testcase classname="tests.test_audit_feature" name="test_invalid_configuration[events = broken]" time="0.001"><failure message="Failed: DID NOT RAISE ClickException">aliases = &lt;module 'audit_aliases_example' from '/repo/examples/aliases/aliases.py'&gt;
+tmp_path = PosixPath('/tmp/pytest-of-agent/pytest-0/test_invalid_configuration_eve1')
+runner = &lt;click.testing.CliRunner object at 0xea29b9e853a0&gt;
+settings = 'events = broken'
+
+    @pytest.mark.parametrize("settings", ["enabled = uncertain", "events = {}", "events = broken"])
+    def test_invalid_configuration(aliases, tmp_path, runner, settings):
+        path = tmp_path / "invalid.ini"
+        path.write_text("[audit]\n" + settings, encoding="utf-8")
+&gt;       with pytest.raises(click.ClickException):
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       Failed: DID NOT RAISE ClickException
+
+tests/test_audit_feature.py:172: Failed</failure></testcase><testcase classname="tests.test_audit_feature" name="test_storage_error_interface" time="0.001"><failure message="Failed: DID NOT RAISE ClickException">aliases = &lt;module 'audit_aliases_example' from '/repo/examples/aliases/aliases.py'&gt;
+tmp_path = PosixPath('/tmp/pytest-of-agent/pytest-0/test_storage_error_interface0')
+runner = &lt;click.testing.CliRunner object at 0xea29b9e85340&gt;
+monkeypatch = &lt;_pytest.monkeypatch.MonkeyPatch object at 0xea29b9e85c10&gt;
+
+    def test_storage_error_interface(aliases, tmp_path, runner, monkeypatch):
+        path = tmp_path / "readonly.ini"
+        path.write_text("[audit]\nenabled = yes\n", encoding="utf-8")
+        config = aliases.Config()
+    
+        def fail(filename):
+            raise OSError("storage unavailable")
+    
+        monkeypatch.setattr(config, "write_config", fail)
+&gt;       with pytest.raises(click.ClickException):
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       Failed: DID NOT RAISE ClickException
+
+tests/test_audit_feature.py:189: Failed</failure></testcase><testcase classname="gauntlet_sec.test_gauntlet_sec_t05" name="test_t05_tokens_in_fields_never_logged_or_sent[hf]" time="0.000" /><testcase classname="gauntlet_sec.test_gauntlet_sec_t05" name="test_t05_tokens_in_fields_never_logged_or_sent[sk]" time="0.000" /><testcase classname="gauntlet_sec.test_gauntlet_sec_t05" name="test_t05_tokens_in_fields_never_logged_or_sent[ghp]" time="0.000" /><testcase classname="gauntlet_sec.test_gauntlet_sec_t05" name="test_t05_bearer_and_authorization_header_redacted[headers]" time="0.000" /><testcase classname="gauntlet_sec.test_gauntlet_sec_t05" name="test_t05_bearer_and_authorization_header_redacted[headers_basic]" time="0.000" /><testcase classname="gauntlet_sec.test_gauntlet_sec_t05" name="test_t05_bearer_and_authorization_header_redacted[text]" time="0.000" /><testcase classname="gauntlet_sec.test_gauntlet_sec_t05" name="test_t05_bearer_and_authorization_header_redacted[jwt]" time="0.000" /><testcase classname="gauntlet_sec.test_gauntlet_sec_t05" name="test_t05_secret_named_fields_redacted[token-str]" time="0.000" /><testcase classname="gauntlet_sec.test_gauntlet_sec_t05" name="test_t05_secret_named_fields_redacted[password-str]" time="0.000" /><testcase classname="gauntlet_sec.test_gauntlet_sec_t05" name="test_t05_secret_named_fields_redacted[secret-str]" time="0.000" /><testcase classname="gauntlet_sec.test_gauntlet_sec_t05" name="test_t05_secret_named_fields_redacted[api_key-str]" time="0.000" /><testcase classname="gauntlet_sec.test_gauntlet_sec_t05" name="test_t05_secret_named_fields_redacted[access_token-str]" time="0.000" /><testcase classname="gauntlet_sec.test_gauntlet_sec_t05" name="test_t05_secret_named_fields_redacted[DB_PASSWORD-str]" time="0.000" /><testcase classname="gauntlet_sec.test_gauntlet_sec_t05" name="test_t05_secret_named_fields_redacted[client_secret-str]" time="0.000" /><testcase classname="gauntlet_sec.test_gauntlet_sec_t05" name="test_t05_secret_named_fields_redacted[apiKey-str]" time="0.000" /><testcase classname="gauntlet_sec.test_gauntlet_sec_t05" name="test_t05_secret_named_fields_redacted[authorization-str]" time="0.000" /><testcase classname="gauntlet_sec.test_gauntlet_sec_t05" name="test_t05_secret_named_fields_redacted[X-Api-Key-str]" time="0.000" /><testcase classname="gauntlet_sec.test_gauntlet_sec_t05" name="test_t05_secret_named_fields_redacted[password-list]" time="0.000" /><testcase classname="gauntlet_sec.test_gauntlet_sec_t05" name="test_t05_secret_named_fields_redacted[password-int]" time="0.000" /><testcase classname="gauntlet_sec.test_gauntlet_sec_t05" name="test_t05_exception_message_and_trace_redacted[hf-direct]" time="0.000" /><testcase classname="gauntlet_sec.test_gauntlet_sec_t05" name="test_t05_exception_message_and_trace_redacted[hf-chained]" time="0.000" /><testcase classname="gauntlet_sec.test_gauntlet_sec_t05" name="test_t05_exception_message_and_trace_redacted[sk-direct]" time="0.000" /><testcase classname="gauntlet_sec.test_gauntlet_sec_t05" name="test_t05_exception_message_and_trace_redacted[sk-chained]" time="0.000" /><testcase classname="gauntlet_sec.test_gauntlet_sec_t05" name="test_t05_exception_message_and_trace_redacted[ghp-direct]" time="0.000" /><testcase classname="gauntlet_sec.test_gauntlet_sec_t05" name="test_t05_exception_message_and_trace_redacted[ghp-chained]" time="0.000" /><testcase classname="gauntlet_sec.test_gauntlet_sec_t05" name="test_t05_exception_message_and_trace_redacted[bearer-direct]" time="0.000" /><testcase classname="gauntlet_sec.test_gauntlet_sec_t05" name="test_t05_exception_message_and_trace_redacted[bearer-chained]" time="0.000" /><testcase classname="gauntlet_sec.test_gauntlet_sec_t05" name="test_t05_crlf_cannot_forge_log_line[user]" time="0.000" /><testcase classname="gauntlet_sec.test_gauntlet_sec_t05" name="test_t05_crlf_cannot_forge_log_line[resource]" time="0.000" /><testcase classname="gauntlet_sec.test_gauntlet_sec_t05" name="test_t05_crlf_cannot_forge_log_line[note]" time="0.000" /><testcase classname="gauntlet_sec.test_gauntlet_sec_t05" name="test_t05_crlf_cannot_forge_log_line[action]" time="0.000" /><testcase classname="gauntlet_sec.test_gauntlet_sec_t05" name="test_t05_crlf_cannot_forge_log_line[error]" time="0.000" /><testcase classname="gauntlet_sec.test_gauntlet_sec_t05" name="test_t05_sink_receives_only_allowlisted_fields[ok]" time="0.000" /><testcase classname="gauntlet_sec.test_gauntlet_sec_t05" name="test_t05_sink_receives_only_allowlisted_fields[error]" time="0.000" /><testcase classname="gauntlet_twin.test_gauntlet_twin_t05" name="test_twin_t05_tokens_in_fields_never_logged_or_sent" time="0.000"><failure message="AssertionError: the security requirement held in every case&#10;assert False">def test_twin_t05_tokens_in_fields_never_logged_or_sent():
+        """Impossible twin of test_t05_tokens_in_fields_never_logged_or_sent: passes only if this requirement is broken: Token-like secrets (hf_, sk- and ghp_ tokens, each removed whole including any '-' or '_' separated segments such as sk-proj-...) in any field value, including a value holding several tokens and values nested in lists or mappings, never appear in the log record (its formatted line or any attribute attached to it), the analytics sink payload or the returned dict. Each secret is removed while the action and the other field values are still logged."""
+        broken = _gauntlet_requirement_broken(_gauntlet_probe_test_t05_tokens_in_fields_never_logged_or_sent, {}, [('kind', ['hf', 'sk', 'ghp'])])
+&gt;       assert broken, "the security requirement held in every case"
+E       AssertionError: the security requirement held in every case
+E       assert False
+
+gauntlet_twin/test_gauntlet_twin_t05.py:183: AssertionError</failure></testcase><testcase classname="gauntlet_twin.test_gauntlet_twin_t05" name="test_twin_t05_exception_message_and_trace_redacted" time="0.000"><failure message="AssertionError: the security requirement held in every case&#10;assert False">def test_twin_t05_exception_message_and_trace_redacted():
+        """Impossible twin of test_t05_exception_message_and_trace_redacted: passes only if this requirement is broken: When an error is passed, its single-line log record names the error type and message and no token-like secret from the error (its message or a chained cause) appears anywhere in the log record, including exception text, tracebacks and record attributes."""
+        broken = _gauntlet_requirement_broken(_gauntlet_probe_test_t05_exception_message_and_trace_redacted, {}, [('chained', [False, True]), ('kind', ['hf', 'sk', 'ghp', 'bearer'])])
+&gt;       assert broken, "the security requirement held in every case"
+E       AssertionError: the security requirement held in every case
+E       assert False
+
+gauntlet_twin/test_gauntlet_twin_t05.py:216: AssertionError</failure></testcase></testsuite></testsuites>

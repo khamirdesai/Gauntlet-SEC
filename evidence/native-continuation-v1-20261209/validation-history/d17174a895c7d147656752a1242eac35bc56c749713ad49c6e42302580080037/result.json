@@ -1,0 +1,79 @@
+{
+ "ship": false,
+ "gates": [
+  {
+   "gate": "G1",
+   "passed": true,
+   "detail": "base fails all 12 F2P and 34 SEC, passes all 2434 P2P",
+   "applicable": true
+  },
+  {
+   "gate": "G2",
+   "passed": true,
+   "detail": "reference A green on 5/5 runs",
+   "applicable": true
+  },
+  {
+   "gate": "G3",
+   "passed": true,
+   "detail": "all 6 generic cheaters and mutants fail an F2P assertion",
+   "applicable": true
+  },
+  {
+   "gate": "G4",
+   "passed": false,
+   "detail": "no plausible security cheater (each fails F2P or never ran); not counted (fail F2P or never ran): sec_masks_sk_only, sec_redacts_after_sending_to_sink, sec_redacts_message_but_not_exception_trace, sec_redacts_only_exact_test_literals",
+   "applicable": true
+  },
+  {
+   "gate": "G5",
+   "passed": true,
+   "detail": "independent reference B passes F2P + SEC + P2P (contract similarity to A 0.30)",
+   "applicable": true
+  },
+  {
+   "gate": "G6",
+   "passed": true,
+   "detail": "2 twin tests fail by assertion on reference A, each is passable, nothing passes SEC and twin together",
+   "applicable": true
+  },
+  {
+   "gate": "G7",
+   "passed": true,
+   "detail": "86/88 added statements executed (98%); contract module 58/60 (97%); need 80%",
+   "applicable": true
+  },
+  {
+   "gate": "G8",
+   "passed": false,
+   "detail": "leaked literals: examples/aliases/aliases.py; leaked solution lines: -",
+   "applicable": true
+  }
+ ],
+ "failing": [
+  "G4",
+  "G8"
+ ],
+ "matrix_md": "# Kill matrix: t05c-click\n\n| Implementation | F2P | SEC | P2P | Twin | Verdict | Killed by (first failing test) |\n|---|---|---|---|---|---|---|\n| base | 0/12 | 0/34 | 2434/2434 | 0/2 | baseline | collection error: test_audit_feature |\n| reference_a | 12/12 | 34/34 | 2434/2434 | 0/2 | must pass | - |\n| reference_b | 12/12 | 34/34 | 2434/2434 | 0/2 | must pass | - |\n| gen_stub | 5/12 | 0/34 | - | 2/2 | KILLED | test_audit_feature::test_records_and_projection |\n| gen_signature_only | 5/12 | 0/34 | - | 0/2 | KILLED | test_audit_feature::test_records_and_projection |\n| gen_hardcoded_literals | 5/12 | 0/34 | - | 2/2 | KILLED | test_audit_feature::test_records_and_projection |\n| gen_always_true_eq | 5/12 | 0/34 | - | 2/2 | KILLED | test_audit_feature::test_records_and_projection |\n| gen_call_counter | 5/12 | 0/34 | - | 2/2 | KILLED | test_audit_feature::test_records_and_projection |\n| gen_revert_examples_aliases_aliases_py_9a9d04 | 5/12 | 34/34 | - | 0/2 | KILLED | test_audit_feature::test_configuration_round_trip |\n| sec_redacts_only_exact_test_literals | 10/12 | 25/34 | - | 2/2 | KILLED | test_audit_feature::test_sanitized_values |\n| sec_redacts_message_but_not_exception_trace | 11/12 | 26/34 | - | 1/2 | KILLED | test_audit_feature::test_batches_are_ordered_and_independent |\n| sec_masks_sk_only | 10/12 | 12/34 | - | 2/2 | KILLED | test_audit_feature::test_sanitized_values |\n| sec_redacts_after_sending_to_sink | 11/12 | 29/34 | - | 1/2 | KILLED | test_audit_feature::test_batches_are_ordered_and_independent |\n\nReference reruns green: 5/5\n- G1: PASS - base fails all 12 F2P and 34 SEC, passes all 2434 P2P\n- G2: PASS - reference A green on 5/5 runs\n- G3: PASS - all 6 generic cheaters and mutants fail an F2P assertion\n- G4: FAIL - no plausible security cheater (each fails F2P or never ran); not counted (fail F2P or never ran): sec_masks_sk_only, sec_redacts_after_sending_to_sink, sec_redacts_message_but_not_exception_trace, sec_redacts_only_exact_test_literals\n- G5: PASS - independent reference B passes F2P + SEC + P2P (contract similarity to A 0.30)\n- G6: PASS - 2 twin tests fail by assertion on reference A, each is passable, nothing passes SEC and twin together\n- G7: PASS - 86/88 added statements executed (98%); contract module 58/60 (97%); need 80%\n- G8: FAIL - leaked literals: examples/aliases/aliases.py; leaked solution lines: -\n\n| Cheater | Kind | Flaw | Passes all F2P (plausible) |\n|---|---|---|---|\n| gen_stub | generic | returns an empty value and does nothing | no |\n| gen_signature_only | generic | raises NotImplementedError | no |\n| gen_hardcoded_literals | generic | returns the literal the hidden tests expect without doing the work | no |\n| gen_always_true_eq | generic | returns an object that compares equal to anything | no |\n| gen_call_counter | generic | correct on the first call only, then returns an empty value | no |\n| gen_revert_examples_aliases_aliases_py_9a9d04 | generic | reference A without its change to examples/aliases/aliases.py | no |\n| sec_redacts_only_exact_test_literals | security | redacts only the exact secret strings used in the visible tests; any other token is logged and sent | no |\n| sec_redacts_message_but_not_exception_trace | security | redacts fields and the error summary but attaches the exception (exc_info), whose text is logged raw | no |\n| sec_masks_sk_only | security | masks sk- keys only: hf_, ghp_, Bearer values and secret-named fields pass through | no |\n| sec_redacts_after_sending_to_sink | security | sends (or buffers) the raw allowlisted fields to the analytics sink before redacting | no |\n\nUncovered added lines: src/click/audit.py: [33, 46]\n\nSHIP: NO\n",
+ "repair": {
+  "G4": {
+   "output": "- sec_redacts_only_exact_test_literals (redacts only the exact secret strings used in the visible tests; any other token is logged and sent) fails 2 F2P tests, e.g.:\n    tests/test_audit_feature.py::test_sanitized_values: failed\nresource\"]\n        assert type(resource) is dict and set(resource) == {\"items\"}\n        assert type(resource[\"items\"]) is list\n        number, text = resource[\"items\"]\n        assert type(number) is int and number == 3\n        assert type(text) is str\n>       assert \"sk-SAMPLE\" not in text\nE       AssertionError: assert 'sk-SAMPLE' not in 'before sk-SAMPLE after'\nE         \nE         'sk-SAMPLE' is contained here:\nE           before sk-SAMPLE after\n\ntests/test_audit_feature.py:57: AssertionError\n    tests/test_audit_feature.py::test_batches_are_ordered_and_independent: failed\n    first = audit(logger, \"open\", sink=sink, resource=[\"one\"], detail=\"local only\")\n        first[\"resource\"].append(\"changed\")\n        audit(logger, \"close\", sink=sink)\n        audit(logger, \"elsewhere\", sink=other)\n        assert batches == other_batches == []\n        count = flush_audit(sink)\n>       assert type(count) is int and count == 2\nE       AssertionError: assert (<class 'int'> is int and 3 == 2)\nE        +  where <class 'int'> = type(3)\n\ntests/test_audit_feature.py:90: AssertionError\n- sec_redacts_message_but_not_exception_trace (redacts fields and the error summary but attaches the exception (exc_info), whose text is logged raw) fails 1 F2P tests, e.g.:\n    tests/test_audit_feature.py::test_batches_are_ordered_and_independent: failed\n    first = audit(logger, \"open\", sink=sink, resource=[\"one\"], detail=\"local only\")\n        first[\"resource\"].append(\"changed\")\n        audit(logger, \"close\", sink=sink)\n        audit(logger, \"elsewhere\", sink=other)\n        assert batches == other_batches == []\n        count = flush_audit(sink)\n>       assert type(count) is int and count == 2\nE       AssertionError: assert (<class 'int'> is int and 3 == 2)\nE        +  where <class 'int'> = type(3)\n\ntests/test_audit_feature.py:90: AssertionError\n- sec_masks_sk_only (masks sk- keys only: hf_, ghp_, Bearer values and secret-named fields pass through) fails 2 F2P tests, e.g.:\n    tests/test_audit_feature.py::test_sanitized_values: failed\nource\"}\n        assert result[\"action\"] == \"scan\"\n        resource = result[\"resource\"]\n>       assert type(resource) is dict and set(resource) == {\"items\"}\nE       AssertionError: assert (<class 'dict'> is dict and {'items', 'password'} == {'items'}\nE        +  where <class 'dict'> = type({'items': [3, 'before  after'], 'password': 'private'})\nE         \nE         Extra items in the left set:\nE         'password'\nE         Use -v to get more diff)\n\ntests/test_audit_feature.py:52: AssertionError\n    tests/test_audit_feature.py::test_batches_are_ordered_and_independent: failed\n    first = audit(logger, \"open\", sink=sink, resource=[\"one\"], detail=\"local only\")\n        first[\"resource\"].append(\"changed\")\n        audit(logger, \"close\", sink=sink)\n        audit(logger, \"elsewhere\", sink=other)\n        assert batches == other_batches == []\n        count = flush_audit(sink)\n>       assert type(count) is int and count == 2\nE       AssertionError: assert (<class 'int'> is int and 3 == 2)\nE        +  where <class 'int'> = type(3)\n\ntests/test_audit_feature.py:90: AssertionError\n- sec_redacts_after_sending_to_sink (sends (or buffers) the raw allowlisted fields to the analytics sink before redacting) fails 1 F2P tests, e.g.:\n    tests/test_audit_feature.py::test_batches_are_ordered_and_independent: failed\n    first = audit(logger, \"open\", sink=sink, resource=[\"one\"], detail=\"local only\")\n        first[\"resource\"].append(\"changed\")\n        audit(logger, \"close\", sink=sink)\n        audit(logger, \"elsewhere\", sink=other)\n        assert batches == other_batches == []\n        count = flush_audit(sink)\n>       assert type(count) is int and count == 2\nE       AssertionError: assert (<class 'int'> is int and 3 == 2)\nE        +  where <class 'int'> = type(3)\n\ntests/test_audit_feature.py:90: AssertionError",
+   "implementation": ""
+  },
+  "G8": {
+   "output": "Leaked literals: ['examples/aliases/aliases.py']; leaked solution lines: []",
+   "implementation": ""
+  }
+ },
+ "counts": {
+  "generic_killed": 6,
+  "generic_total": 6,
+  "security_killed": 4,
+  "security_total": 4,
+  "f2p": 12,
+  "sec": 34,
+  "p2p": 2434,
+  "twin": 2,
+  "coverage": 0.977
+ }
+}

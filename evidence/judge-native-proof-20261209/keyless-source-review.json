@@ -1,0 +1,121 @@
+{
+  "version": "fresh-checkout-judge-v1",
+  "owner": "Khamir Desai",
+  "member": "Daksh Rathod",
+  "started_at_utc": "2026-12-09T00:43:18.689505+00:00",
+  "status": "partial-source-only",
+  "stages": [
+    {
+      "name": "clone",
+      "command": [
+        "git",
+        "clone",
+        "--no-hardlinks",
+        "--quiet",
+        "/Users/earther/Desktop/Gauntlet-SEC",
+        "/Users/earther/Desktop/Gauntlet-SEC/work/judge-20261209T004318Z-c24475/checkout"
+      ],
+      "started_at_utc": "2026-12-09T00:43:18.697444+00:00",
+      "log": "/Users/earther/Desktop/Gauntlet-SEC/work/judge-20261209T004318Z-c24475/01-clone.log",
+      "returncode": 0,
+      "elapsed_seconds": 3.646,
+      "finished_at_utc": "2026-12-09T00:43:22.343252+00:00",
+      "status": "pass"
+    },
+    {
+      "name": "pin",
+      "command": [
+        "git",
+        "checkout",
+        "--detach",
+        "--quiet",
+        "858107c90db7b276e64e3ab6e9c4607e1b378c7c"
+      ],
+      "started_at_utc": "2026-12-09T00:43:22.343617+00:00",
+      "log": "/Users/earther/Desktop/Gauntlet-SEC/work/judge-20261209T004318Z-c24475/02-pin.log",
+      "returncode": 0,
+      "elapsed_seconds": 0.242,
+      "finished_at_utc": "2026-12-09T00:43:22.585325+00:00",
+      "status": "pass"
+    },
+    {
+      "name": "install",
+      "command": [
+        "uv",
+        "sync",
+        "--frozen",
+        "--python",
+        "3.12"
+      ],
+      "started_at_utc": "2026-12-09T00:43:22.585582+00:00",
+      "log": "/Users/earther/Desktop/Gauntlet-SEC/work/judge-20261209T004318Z-c24475/03-install.log",
+      "returncode": 0,
+      "elapsed_seconds": 1.1,
+      "finished_at_utc": "2026-12-09T00:43:23.685349+00:00",
+      "status": "pass"
+    },
+    {
+      "name": "unit",
+      "command": [
+        "/Users/earther/Desktop/Gauntlet-SEC/work/judge-20261209T004318Z-c24475/checkout/.venv/bin/python",
+        "-m",
+        "pytest",
+        "-q",
+        "-m",
+        "not docker",
+        "tests/test_judge.py",
+        "tests/test_generation_campaign.py",
+        "tests/test_replay_native_campaign.py",
+        "tests/test_native_generation_campaign.py",
+        "tests/test_live_generator.py",
+        "tests/test_requirement_witness_audit.py",
+        "tests/test_prospective_audit.py",
+        "tests/drafter/test_generator_v2.py"
+      ],
+      "started_at_utc": "2026-12-09T00:43:23.685609+00:00",
+      "log": "/Users/earther/Desktop/Gauntlet-SEC/work/judge-20261209T004318Z-c24475/04-unit.log",
+      "returncode": 0,
+      "elapsed_seconds": 1.744,
+      "finished_at_utc": "2026-12-09T00:43:25.429611+00:00",
+      "status": "pass"
+    },
+    {
+      "name": "release-evidence",
+      "command": [
+        "/Users/earther/Desktop/Gauntlet-SEC/work/judge-20261209T004318Z-c24475/checkout/.venv/bin/python",
+        "-m",
+        "scripts.verify_enhanced_selection"
+      ],
+      "started_at_utc": "2026-12-09T00:43:25.429896+00:00",
+      "log": "/Users/earther/Desktop/Gauntlet-SEC/work/judge-20261209T004318Z-c24475/05-release-evidence.log",
+      "returncode": 0,
+      "elapsed_seconds": 2.916,
+      "finished_at_utc": "2026-12-09T00:43:28.346021+00:00",
+      "status": "pass"
+    },
+    {
+      "name": "native-funnel-replay",
+      "command": [
+        "/Users/earther/Desktop/Gauntlet-SEC/work/judge-20261209T004318Z-c24475/checkout/.venv/bin/python",
+        "-m",
+        "scripts.replay_native_campaign",
+        "--out",
+        "/Users/earther/Desktop/Gauntlet-SEC/work/judge-20261209T004318Z-c24475/native-funnel-replay"
+      ],
+      "started_at_utc": "2026-12-09T00:43:28.346386+00:00",
+      "log": "/Users/earther/Desktop/Gauntlet-SEC/work/judge-20261209T004318Z-c24475/06-native-funnel-replay.log",
+      "returncode": 0,
+      "elapsed_seconds": 6.214,
+      "finished_at_utc": "2026-12-09T00:43:34.560535+00:00",
+      "status": "pass"
+    }
+  ],
+  "fresh_controls": [],
+  "scope": "Engineering checks and existing-package controls; no model calls, new tasks or benchmark samples.",
+  "mode": "source-only",
+  "checkout": "/Users/earther/Desktop/Gauntlet-SEC/work/judge-20261209T004318Z-c24475/checkout",
+  "source_commit": "858107c90db7b276e64e3ab6e9c4607e1b378c7c",
+  "unit_scope": "focused generator, audit and judge tests",
+  "saved_evidence_verified": true,
+  "finished_at_utc": "2026-12-09T00:43:34.560821+00:00"
+}
