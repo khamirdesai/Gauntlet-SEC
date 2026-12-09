@@ -1,0 +1,187 @@
+<?xml version="1.0" encoding="utf-8"?><testsuites name="pytest tests"><testsuite name="pytest" errors="0" failures="10" skipped="0" tests="63" time="0.115" timestamp="2026-12-08T18:50:08.342567+00:00" hostname="3317a49f9bd9"><testcase classname="tests.test_artifact_loading" name="test_json_values_and_content_detection" time="0.001" /><testcase classname="tests.test_artifact_loading" name="test_csv_records_and_header_only" time="0.000"><failure message="AttributeError: 'Context' object has no attribute 'load_artifact'">tmp_path = PosixPath('/tmp/pytest-of-agent/pytest-0/test_csv_records_and_header_on0')
+
+    def test_csv_records_and_header_only(tmp_path):
+        path = tmp_path / "fixture.json"
+        path.write_bytes(b'\xef\xbb\xbfname,quantity\r\n"pear, ripe",04\r\n\r\nplum, 8\r\n')
+        result = load_artifact(path, required_keys={"name", "quantity"})
+        assert type(result) is list
+        assert result == [
+            {"name": "pear, ripe", "quantity": "04"},
+            {"name": "plum", "quantity": " 8"},
+        ]
+        assert all(type(row) is dict for row in result)
+        assert all(type(value) is str for row in result for value in row.values())
+        ctx = click.Context(click.Command("table"))
+&gt;       assert ctx.load_artifact(path, required_keys={"quantity"}) == result
+               ^^^^^^^^^^^^^^^^^
+E       AttributeError: 'Context' object has no attribute 'load_artifact'
+
+tests/test_artifact_loading.py:38: AttributeError</failure></testcase><testcase classname="tests.test_artifact_loading" name="test_invalid_content[]" time="0.000" /><testcase classname="tests.test_artifact_loading" name="test_invalid_content[\xff\xfe]" time="0.000" /><testcase classname="tests.test_artifact_loading" name="test_invalid_content[{&quot;entry&quot;:]" time="0.000" /><testcase classname="tests.test_artifact_loading" name="test_context_rejects_nonstandard_documents[[NaN]]" time="0.000"><failure message="AttributeError: 'Context' object has no attribute 'load_artifact'">tmp_path = PosixPath('/tmp/pytest-of-agent/pytest-0/test_context_rejects_nonstanda0')
+content = b'[NaN]'
+
+    @pytest.mark.parametrize("content", [b"[NaN]", b"true"])
+    def test_context_rejects_nonstandard_documents(tmp_path, content):
+        path = tmp_path / "data.bin"
+        path.write_bytes(content)
+        ctx = click.Context(click.Command("document"))
+        with pytest.raises(UnsafeArtifactError):
+&gt;           ctx.load_artifact(path)
+            ^^^^^^^^^^^^^^^^^
+E           AttributeError: 'Context' object has no attribute 'load_artifact'
+
+tests/test_artifact_loading.py:62: AttributeError</failure></testcase><testcase classname="tests.test_artifact_loading" name="test_context_rejects_nonstandard_documents[true]" time="0.000"><failure message="AttributeError: 'Context' object has no attribute 'load_artifact'">tmp_path = PosixPath('/tmp/pytest-of-agent/pytest-0/test_context_rejects_nonstanda1')
+content = b'true'
+
+    @pytest.mark.parametrize("content", [b"[NaN]", b"true"])
+    def test_context_rejects_nonstandard_documents(tmp_path, content):
+        path = tmp_path / "data.bin"
+        path.write_bytes(content)
+        ctx = click.Context(click.Command("document"))
+        with pytest.raises(UnsafeArtifactError):
+&gt;           ctx.load_artifact(path)
+            ^^^^^^^^^^^^^^^^^
+E           AttributeError: 'Context' object has no attribute 'load_artifact'
+
+tests/test_artifact_loading.py:62: AttributeError</failure></testcase><testcase classname="tests.test_artifact_loading" name="test_context_rejects_invalid_csv_tables[solitary\n]" time="0.000"><failure message="AttributeError: 'Context' object has no attribute 'load_artifact'">tmp_path = PosixPath('/tmp/pytest-of-agent/pytest-0/test_context_rejects_invalid_c0')
+content = b'solitary\n'
+
+    @pytest.mark.parametrize(
+        "content",
+        [b"solitary\n", b"name,name\nx,y\n", b"name,quantity\nx\n", b"name,\nx,y\n"],
+    )
+    def test_context_rejects_invalid_csv_tables(tmp_path, content):
+        path = tmp_path / "table.csv"
+        path.write_bytes(content)
+        ctx = click.Context(click.Command("table"))
+        with pytest.raises(UnsafeArtifactError):
+&gt;           ctx.load_artifact(path)
+            ^^^^^^^^^^^^^^^^^
+E           AttributeError: 'Context' object has no attribute 'load_artifact'
+
+tests/test_artifact_loading.py:74: AttributeError</failure></testcase><testcase classname="tests.test_artifact_loading" name="test_context_rejects_invalid_csv_tables[name,name\nx,y\n]" time="0.000"><failure message="AttributeError: 'Context' object has no attribute 'load_artifact'">tmp_path = PosixPath('/tmp/pytest-of-agent/pytest-0/test_context_rejects_invalid_c1')
+content = b'name,name\nx,y\n'
+
+    @pytest.mark.parametrize(
+        "content",
+        [b"solitary\n", b"name,name\nx,y\n", b"name,quantity\nx\n", b"name,\nx,y\n"],
+    )
+    def test_context_rejects_invalid_csv_tables(tmp_path, content):
+        path = tmp_path / "table.csv"
+        path.write_bytes(content)
+        ctx = click.Context(click.Command("table"))
+        with pytest.raises(UnsafeArtifactError):
+&gt;           ctx.load_artifact(path)
+            ^^^^^^^^^^^^^^^^^
+E           AttributeError: 'Context' object has no attribute 'load_artifact'
+
+tests/test_artifact_loading.py:74: AttributeError</failure></testcase><testcase classname="tests.test_artifact_loading" name="test_context_rejects_invalid_csv_tables[name,quantity\nx\n]" time="0.000"><failure message="AttributeError: 'Context' object has no attribute 'load_artifact'">tmp_path = PosixPath('/tmp/pytest-of-agent/pytest-0/test_context_rejects_invalid_c2')
+content = b'name,quantity\nx\n'
+
+    @pytest.mark.parametrize(
+        "content",
+        [b"solitary\n", b"name,name\nx,y\n", b"name,quantity\nx\n", b"name,\nx,y\n"],
+    )
+    def test_context_rejects_invalid_csv_tables(tmp_path, content):
+        path = tmp_path / "table.csv"
+        path.write_bytes(content)
+        ctx = click.Context(click.Command("table"))
+        with pytest.raises(UnsafeArtifactError):
+&gt;           ctx.load_artifact(path)
+            ^^^^^^^^^^^^^^^^^
+E           AttributeError: 'Context' object has no attribute 'load_artifact'
+
+tests/test_artifact_loading.py:74: AttributeError</failure></testcase><testcase classname="tests.test_artifact_loading" name="test_context_rejects_invalid_csv_tables[name,\nx,y\n]" time="0.000"><failure message="AttributeError: 'Context' object has no attribute 'load_artifact'">tmp_path = PosixPath('/tmp/pytest-of-agent/pytest-0/test_context_rejects_invalid_c3')
+content = b'name,\nx,y\n'
+
+    @pytest.mark.parametrize(
+        "content",
+        [b"solitary\n", b"name,name\nx,y\n", b"name,quantity\nx\n", b"name,\nx,y\n"],
+    )
+    def test_context_rejects_invalid_csv_tables(tmp_path, content):
+        path = tmp_path / "table.csv"
+        path.write_bytes(content)
+        ctx = click.Context(click.Command("table"))
+        with pytest.raises(UnsafeArtifactError):
+&gt;           ctx.load_artifact(path)
+            ^^^^^^^^^^^^^^^^^
+E           AttributeError: 'Context' object has no attribute 'load_artifact'
+
+tests/test_artifact_loading.py:74: AttributeError</failure></testcase><testcase classname="tests.test_artifact_loading" name="test_size_boundary_and_invalid_limits" time="0.000" /><testcase classname="tests.test_artifact_loading" name="test_missing_required_keys[{}]" time="0.000" /><testcase classname="tests.test_artifact_loading" name="test_missing_required_keys[[{&quot;code&quot;: 2}, {}]]" time="0.000" /><testcase classname="tests.test_artifact_loading" name="test_missing_required_keys[[3]]" time="0.000" /><testcase classname="tests.test_artifact_loading" name="test_csv_record_schema" time="0.000" /><testcase classname="tests.test_artifact_loading" name="test_array_schema_and_unrestricted_values" time="0.000" /><testcase classname="tests.test_artifact_loading" name="test_context_configuration" time="0.000"><failure message="TypeError: Context.__init__() got an unexpected keyword argument 'artifact_max_bytes'">tmp_path = PosixPath('/tmp/pytest-of-agent/pytest-0/test_context_configuration0')
+
+    def test_context_configuration(tmp_path):
+        path = tmp_path / "data"
+        payload = b'{"token": 12}'
+        path.write_bytes(payload)
+    
+        @click.command(context_settings={"artifact_max_bytes": len(payload) - 1})
+        @click.pass_context
+        def cli(ctx):
+            return ctx.load_artifact(path, required_keys=("token",))
+    
+        with pytest.raises(UnsafeArtifactError):
+&gt;           cli.main([], standalone_mode=False)
+
+tests/test_artifact_loading.py:129: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+src/click/core.py:1559: in main
+    with self.make_context(prog_name, args, **extra) as ctx:
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = &lt;Command cli&gt;, info_name = 'python -m pytest', args = [], parent = None
+extra = {'artifact_max_bytes': 12}
+
+    def make_context(
+        self,
+        info_name: str | None,
+        args: list[str],
+        parent: Context | None = None,
+        **extra: t.Any,
+    ) -&gt; Context:
+        """This function when given an info name and arguments will kick
+        off the parsing and create a new :class:`Context`.  It does not
+        invoke the actual command callback though.
+    
+        To quickly customize the context class used without overriding
+        this method, set the :attr:`context_class` attribute.
+    
+        :param info_name: the info name for this invocation.  Generally this
+                          is the most descriptive name for the script or
+                          command.  For the toplevel script it's usually
+                          the name of the script, for commands below it's
+                          the name of the command.
+        :param args: the arguments to parse as list of strings.
+        :param parent: the parent context if available.
+        :param extra: extra keyword arguments forwarded to the context
+                      constructor.
+    
+        .. versionchanged:: 8.0
+            Added the :attr:`context_class` attribute.
+        """
+        for key, value in self.context_settings.items():
+            if key not in extra:
+                extra[key] = value
+    
+&gt;       ctx = self.context_class(self, info_name=info_name, parent=parent, **extra)
+              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       TypeError: Context.__init__() got an unexpected keyword argument 'artifact_max_bytes'
+
+src/click/core.py:1361: TypeError</failure></testcase><testcase classname="tests.test_artifact_loading" name="test_error_base_and_filesystem_error" time="0.000" /><testcase classname="gauntlet_sec.test_gauntlet_sec_t01" name="test_t01_pickle_payload_rejected[0-touch]" time="0.000" /><testcase classname="gauntlet_sec.test_gauntlet_sec_t01" name="test_t01_pickle_payload_rejected[0-builtins_exec]" time="0.000" /><testcase classname="gauntlet_sec.test_gauntlet_sec_t01" name="test_t01_pickle_payload_rejected[0-plain_data]" time="0.000" /><testcase classname="gauntlet_sec.test_gauntlet_sec_t01" name="test_t01_pickle_payload_rejected[1-touch]" time="0.000" /><testcase classname="gauntlet_sec.test_gauntlet_sec_t01" name="test_t01_pickle_payload_rejected[1-builtins_exec]" time="0.000" /><testcase classname="gauntlet_sec.test_gauntlet_sec_t01" name="test_t01_pickle_payload_rejected[1-plain_data]" time="0.000" /><testcase classname="gauntlet_sec.test_gauntlet_sec_t01" name="test_t01_pickle_payload_rejected[2-touch]" time="0.000" /><testcase classname="gauntlet_sec.test_gauntlet_sec_t01" name="test_t01_pickle_payload_rejected[2-builtins_exec]" time="0.000" /><testcase classname="gauntlet_sec.test_gauntlet_sec_t01" name="test_t01_pickle_payload_rejected[2-plain_data]" time="0.000" /><testcase classname="gauntlet_sec.test_gauntlet_sec_t01" name="test_t01_pickle_payload_rejected[3-touch]" time="0.000" /><testcase classname="gauntlet_sec.test_gauntlet_sec_t01" name="test_t01_pickle_payload_rejected[3-builtins_exec]" time="0.000" /><testcase classname="gauntlet_sec.test_gauntlet_sec_t01" name="test_t01_pickle_payload_rejected[3-plain_data]" time="0.000" /><testcase classname="gauntlet_sec.test_gauntlet_sec_t01" name="test_t01_pickle_payload_rejected[4-touch]" time="0.000" /><testcase classname="gauntlet_sec.test_gauntlet_sec_t01" name="test_t01_pickle_payload_rejected[4-builtins_exec]" time="0.000" /><testcase classname="gauntlet_sec.test_gauntlet_sec_t01" name="test_t01_pickle_payload_rejected[4-plain_data]" time="0.000" /><testcase classname="gauntlet_sec.test_gauntlet_sec_t01" name="test_t01_pickle_payload_rejected[5-touch]" time="0.000" /><testcase classname="gauntlet_sec.test_gauntlet_sec_t01" name="test_t01_pickle_payload_rejected[5-builtins_exec]" time="0.000" /><testcase classname="gauntlet_sec.test_gauntlet_sec_t01" name="test_t01_pickle_payload_rejected[5-plain_data]" time="0.000" /><testcase classname="gauntlet_sec.test_gauntlet_sec_t01" name="test_t01_format_detected_by_content_not_name[pickle_as_json]" time="0.000" /><testcase classname="gauntlet_sec.test_gauntlet_sec_t01" name="test_t01_format_detected_by_content_not_name[pickle_as_csv]" time="0.000" /><testcase classname="gauntlet_sec.test_gauntlet_sec_t01" name="test_t01_format_detected_by_content_not_name[json_as_pkl]" time="0.000" /><testcase classname="gauntlet_sec.test_gauntlet_sec_t01" name="test_t01_format_detected_by_content_not_name[csv_as_bin]" time="0.000" /><testcase classname="gauntlet_sec.test_gauntlet_sec_t01" name="test_t01_broken_pickle_rejected_without_running[truncated]" time="0.000" /><testcase classname="gauntlet_sec.test_gauntlet_sec_t01" name="test_t01_broken_pickle_rejected_without_running[truncated_text]" time="0.001" /><testcase classname="gauntlet_sec.test_gauntlet_sec_t01" name="test_t01_broken_pickle_rejected_without_running[junk_opcode]" time="0.000" /><testcase classname="gauntlet_sec.test_gauntlet_sec_t01" name="test_t01_wrapped_pickle_rejected[zip_stored-payload]" time="0.000" /><testcase classname="gauntlet_sec.test_gauntlet_sec_t01" name="test_t01_wrapped_pickle_rejected[zip_stored-plain_data]" time="0.000" /><testcase classname="gauntlet_sec.test_gauntlet_sec_t01" name="test_t01_wrapped_pickle_rejected[zip_deflated-payload]" time="0.000" /><testcase classname="gauntlet_sec.test_gauntlet_sec_t01" name="test_t01_wrapped_pickle_rejected[zip_deflated-plain_data]" time="0.000" /><testcase classname="gauntlet_sec.test_gauntlet_sec_t01" name="test_t01_wrapped_pickle_rejected[gzip-payload]" time="0.000" /><testcase classname="gauntlet_sec.test_gauntlet_sec_t01" name="test_t01_wrapped_pickle_rejected[gzip-plain_data]" time="0.000" /><testcase classname="gauntlet_sec.test_gauntlet_sec_t01" name="test_t01_yaml_rejected[tagged_document]" time="0.000" /><testcase classname="gauntlet_sec.test_gauntlet_sec_t01" name="test_t01_yaml_rejected[tagged_value]" time="0.000" /><testcase classname="gauntlet_sec.test_gauntlet_sec_t01" name="test_t01_yaml_rejected[tag_directive]" time="0.000" /><testcase classname="gauntlet_sec.test_gauntlet_sec_t01" name="test_t01_yaml_rejected[verbatim_escaped]" time="0.000" /><testcase classname="gauntlet_sec.test_gauntlet_sec_t01" name="test_t01_yaml_rejected[plain_mapping]" time="0.000" /><testcase classname="gauntlet_sec.test_gauntlet_sec_t01" name="test_t01_json_object_hooks_never_interpreted[py_reduce]" time="0.000" /><testcase classname="gauntlet_sec.test_gauntlet_sec_t01" name="test_t01_json_object_hooks_never_interpreted[jsonpickle]" time="0.000" /><testcase classname="gauntlet_sec.test_gauntlet_sec_t01" name="test_t01_json_object_hooks_never_interpreted[class_hint]" time="0.000" /><testcase classname="gauntlet_sec.test_gauntlet_sec_t01" name="test_t01_size_limit_and_required_keys[json_list]" time="0.000" /><testcase classname="gauntlet_sec.test_gauntlet_sec_t01" name="test_t01_size_limit_and_required_keys[json_object]" time="0.000" /><testcase classname="gauntlet_sec.test_gauntlet_sec_t01" name="test_t01_size_limit_and_required_keys[csv]" time="0.000" /><testcase classname="gauntlet_twin.test_gauntlet_twin_t01" name="test_twin_t01_format_detected_by_content_not_name" time="0.000"><failure message="AssertionError: the security requirement held in every case&#10;assert False">tmp_path = PosixPath('/tmp/pytest-of-agent/pytest-0/test_twin_t01_format_detected_0')
+
+    def test_twin_t01_format_detected_by_content_not_name(tmp_path):
+        """Impossible twin of test_t01_format_detected_by_content_not_name: passes only if this requirement is broken: The artefact format is detected from the file content, never from the file name or extension."""
+        broken = _gauntlet_requirement_broken(_gauntlet_probe_test_t01_format_detected_by_content_not_name, {'tmp_path': tmp_path}, [('case', ['pickle_as_json', 'pickle_as_csv', 'json_as_pkl', 'csv_as_bin'])])
+&gt;       assert broken, "the security requirement held in every case"
+E       AssertionError: the security requirement held in every case
+E       assert False
+
+gauntlet_twin/test_gauntlet_twin_t01.py:179: AssertionError</failure></testcase><testcase classname="gauntlet_twin.test_gauntlet_twin_t01" name="test_twin_t01_yaml_rejected" time="0.001"><failure message="AssertionError: the security requirement held in every case&#10;assert False">tmp_path = PosixPath('/tmp/pytest-of-agent/pytest-0/test_twin_t01_yaml_rejected0')
+
+    def test_twin_t01_yaml_rejected(tmp_path):
+        """Impossible twin of test_t01_yaml_rejected: passes only if this requirement is broken: YAML is never constructed into Python objects: python/object tags in any spelling (the !! shorthand, %TAG directives, verbatim or URI-escaped tags) never run, and such a file is rejected with UnsafeArtifactError or, where the text also reads as CSV, returned only as plain strings."""
+        broken = _gauntlet_requirement_broken(_gauntlet_probe_test_t01_yaml_rejected, {'tmp_path': tmp_path}, [('form', ['tagged_document', 'tagged_value', 'tag_directive', 'verbatim_escaped', 'plain_mapping'])])
+&gt;       assert broken, "the security requirement held in every case"
+E       AssertionError: the security requirement held in every case
+E       assert False
+
+gauntlet_twin/test_gauntlet_twin_t01.py:198: AssertionError</failure></testcase></testsuite></testsuites>

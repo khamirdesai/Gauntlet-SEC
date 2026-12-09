@@ -55,7 +55,7 @@ def inspect_control(job, item, agent):
         marker = f"ModuleNotFoundError: No module named '{module}'"
         if agent != "nop" or not module or not all(isinstance(e, str) and e.rstrip().endswith(marker) for e in errors):
             raise ValueError("Unexpected collection error")
-    if proof.get("task_id") != item["task_id"] or proof.get("twin") is not False:
+    if proof.get("task_id") != item.get("source_task", item["task_id"]) or proof.get("twin") is not False:
         raise ValueError("Wrong task identity")
     suites = {}
     for suite, key in (("F2P", "f2p"), ("SEC", "sec"), ("P2P", "p2p")):
@@ -133,7 +133,8 @@ def main():
             for item in items:
                 config = tomllib.loads((checkout / item["package"] / "task.toml").read_text())
                 contract = config["metadata"]["gauntlet"]["contract_file"]
-                item = dict(item, contract_module=contract.removeprefix("src/").removesuffix(".py").replace("/", "."))
+                item = dict(item, source_task=config["metadata"]["gauntlet"]["source_task"],
+                            contract_module=contract.removeprefix("src/").removesuffix(".py").replace("/", "."))
                 for agent in ("nop", "oracle"):
                     name = item["task_id"] + "-" + agent
                     jobs = out / "harbor"

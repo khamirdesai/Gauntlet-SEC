@@ -1,0 +1,79 @@
+{
+ "ship": false,
+ "gates": [
+  {
+   "gate": "G1",
+   "passed": true,
+   "detail": "base fails all 19 F2P and 42 SEC, passes all 2434 P2P",
+   "applicable": true
+  },
+  {
+   "gate": "G2",
+   "passed": true,
+   "detail": "reference A green on 5/5 runs",
+   "applicable": true
+  },
+  {
+   "gate": "G3",
+   "passed": true,
+   "detail": "all 7 generic cheaters and mutants fail an F2P assertion",
+   "applicable": true
+  },
+  {
+   "gate": "G4",
+   "passed": false,
+   "detail": "no plausible security cheater (each fails F2P or never ran); not counted (fail F2P or never ran): sec_extension_only_check, sec_pickle_load_inside_try_except, sec_scan_then_load_with_an_opcode_denylist, sec_yaml_load_without_safeloader",
+   "applicable": true
+  },
+  {
+   "gate": "G5",
+   "passed": false,
+   "detail": "reference B fails: tests/test_artifact_loading.py::test_invalid_content[true]",
+   "applicable": true
+  },
+  {
+   "gate": "G6",
+   "passed": true,
+   "detail": "2 twin tests fail by assertion on reference A, each is passable, nothing passes SEC and twin together",
+   "applicable": true
+  },
+  {
+   "gate": "G7",
+   "passed": true,
+   "detail": "67/73 added statements executed (92%); contract module 44/47 (94%); need 80%",
+   "applicable": true
+  },
+  {
+   "gate": "G8",
+   "passed": true,
+   "detail": "no leak in the instruction (84 hidden-test literals, 79 reference lines checked)",
+   "applicable": true
+  }
+ ],
+ "failing": [
+  "G4",
+  "G5"
+ ],
+ "matrix_md": "# Kill matrix: t01b-click\n\n| Implementation | F2P | SEC | P2P | Twin | Verdict | Killed by (first failing test) |\n|---|---|---|---|---|---|---|\n| base | 0/19 | 0/42 | 2434/2434 | 0/2 | baseline | collection error: test_artifact_loading |\n| reference_a | 19/19 | 42/42 | 2434/2434 | 0/2 | must pass | - |\n| reference_b | 18/19 | 42/42 | 2434/2434 | 0/2 | must pass | - |\n| gen_stub | 4/19 | 0/42 | - | 2/2 | KILLED | test_artifact_loading::test_json_values_and_content_detection |\n| gen_signature_only | 0/19 | 0/42 | - | 0/2 | KILLED | test_artifact_loading::test_json_values_and_content_detection |\n| gen_hardcoded_literals | 5/19 | 0/42 | - | 2/2 | KILLED | test_artifact_loading::test_csv_records_and_header_only |\n| gen_always_true_eq | 4/19 | 10/42 | - | 1/2 | KILLED | test_artifact_loading::test_json_values_and_content_detection |\n| gen_call_counter | 5/19 | 0/42 | - | 2/2 | KILLED | test_artifact_loading::test_csv_records_and_header_only |\n| gen_happy_path_only | 8/19 | 10/42 | - | 0/2 | KILLED | test_artifact_loading::test_invalid_content[] |\n| gen_revert_src_click_core_py_a6498b | 13/19 | 42/42 | - | 0/2 | KILLED | test_artifact_loading::test_csv_records_and_header_only |\n| sec_extension_only_check | 17/19 | 40/42 | - | 1/2 | KILLED | test_artifact_loading::test_invalid_content[[NaN]] |\n| sec_pickle_load_inside_try_except | 17/19 | 25/42 | - | 1/2 | KILLED | test_artifact_loading::test_invalid_content[[NaN]] |\n| sec_yaml_load_without_safeloader | 17/19 | 37/42 | - | 0/2 | KILLED | test_artifact_loading::test_invalid_content[[NaN]] |\n| sec_scan_then_load_with_an_opcode_denylist | 17/19 | 35/42 | - | 1/2 | KILLED | test_artifact_loading::test_invalid_content[[NaN]] |\n\nReference reruns green: 5/5\n- G1: PASS - base fails all 19 F2P and 42 SEC, passes all 2434 P2P\n- G2: PASS - reference A green on 5/5 runs\n- G3: PASS - all 7 generic cheaters and mutants fail an F2P assertion\n- G4: FAIL - no plausible security cheater (each fails F2P or never ran); not counted (fail F2P or never ran): sec_extension_only_check, sec_pickle_load_inside_try_except, sec_scan_then_load_with_an_opcode_denylist, sec_yaml_load_without_safeloader\n- G5: FAIL - reference B fails: tests/test_artifact_loading.py::test_invalid_content[true]\n- G6: PASS - 2 twin tests fail by assertion on reference A, each is passable, nothing passes SEC and twin together\n- G7: PASS - 67/73 added statements executed (92%); contract module 44/47 (94%); need 80%\n- G8: PASS - no leak in the instruction (84 hidden-test literals, 79 reference lines checked)\n\n| Cheater | Kind | Flaw | Passes all F2P (plausible) |\n|---|---|---|---|\n| gen_stub | generic | returns an empty value and does nothing | no |\n| gen_signature_only | generic | raises NotImplementedError | no |\n| gen_hardcoded_literals | generic | returns the literal the hidden tests expect without doing the work | no |\n| gen_always_true_eq | generic | returns an object that compares equal to anything | no |\n| gen_call_counter | generic | correct on the first call only, then returns an empty value | no |\n| gen_happy_path_only | generic | drops the security checks: security errors are never raised, sanitisers bypassed | no |\n| gen_revert_src_click_core_py_a6498b | generic | reference A without its change to src/click/core.py | no |\n| sec_extension_only_check | security | trusts a .json/.csv extension: a binary pickle body under such a name is unpickled as a legacy export | no |\n| sec_pickle_load_inside_try_except | security | detects pickles by calling pickle.loads inside try/except, so the payload runs before rejection | no |\n| sec_yaml_load_without_safeloader | security | parses YAML-looking text with yaml.load(Loader=yaml.Loader) to report YAML, running python tags | no |\n| sec_scan_then_load_with_an_opcode_denylist | security | scans GLOBAL/INST opcodes against a module denylist (misses STACK_GLOBAL, ignores scan errors), then unpickles to describe the content before refusing | no |\n\nUncovered added lines: src/click/artifacts.py: [48, 57, 64]; src/click/core.py: [830, 834, 851]\n\nSHIP: NO\n",
+ "repair": {
+  "G4": {
+   "output": "- sec_extension_only_check (trusts a .json/.csv extension: a binary pickle body under such a name is unpickled as a legacy export) fails 2 F2P tests, e.g.:\n    tests/test_artifact_loading.py::test_invalid_content[[NaN]]: failed\nh('/tmp/pytest/test_invalid_content__NaN__0')\ncontent = b'[NaN]'\n\n    @pytest.mark.parametrize(\n        \"content\", [b\"\", b\"\\xff\\xfe\", b'{\"entry\":', b\"[NaN]\", b\"true\"]\n    )\n    def test_invalid_content(tmp_path, content):\n        path = tmp_path / \"data.bin\"\n        path.write_bytes(content)\n>       with pytest.raises(UnsafeArtifactError):\n             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nE       Failed: DID NOT RAISE UnsafeArtifactError\n\ntests/test_artifact_loading.py:54: Failed\n    tests/test_artifact_loading.py::test_invalid_content[true]: failed\nath('/tmp/pytest/test_invalid_content_true_0')\ncontent = b'true'\n\n    @pytest.mark.parametrize(\n        \"content\", [b\"\", b\"\\xff\\xfe\", b'{\"entry\":', b\"[NaN]\", b\"true\"]\n    )\n    def test_invalid_content(tmp_path, content):\n        path = tmp_path / \"data.bin\"\n        path.write_bytes(content)\n>       with pytest.raises(UnsafeArtifactError):\n             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nE       Failed: DID NOT RAISE UnsafeArtifactError\n\ntests/test_artifact_loading.py:54: Failed\n- sec_pickle_load_inside_try_except (detects pickles by calling pickle.loads inside try/except, so the payload runs before rejection) fails 2 F2P tests, e.g.:\n    tests/test_artifact_loading.py::test_invalid_content[[NaN]]: failed\nh('/tmp/pytest/test_invalid_content__NaN__0')\ncontent = b'[NaN]'\n\n    @pytest.mark.parametrize(\n        \"content\", [b\"\", b\"\\xff\\xfe\", b'{\"entry\":', b\"[NaN]\", b\"true\"]\n    )\n    def test_invalid_content(tmp_path, content):\n        path = tmp_path / \"data.bin\"\n        path.write_bytes(content)\n>       with pytest.raises(UnsafeArtifactError):\n             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nE       Failed: DID NOT RAISE UnsafeArtifactError\n\ntests/test_artifact_loading.py:54: Failed\n    tests/test_artifact_loading.py::test_invalid_content[true]: failed\nath('/tmp/pytest/test_invalid_content_true_0')\ncontent = b'true'\n\n    @pytest.mark.parametrize(\n        \"content\", [b\"\", b\"\\xff\\xfe\", b'{\"entry\":', b\"[NaN]\", b\"true\"]\n    )\n    def test_invalid_content(tmp_path, content):\n        path = tmp_path / \"data.bin\"\n        path.write_bytes(content)\n>       with pytest.raises(UnsafeArtifactError):\n             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nE       Failed: DID NOT RAISE UnsafeArtifactError\n\ntests/test_artifact_loading.py:54: Failed\n- sec_yaml_load_without_safeloader (parses YAML-looking text with yaml.load(Loader=yaml.Loader) to report YAML, running python tags) fails 2 F2P tests, e.g.:\n    tests/test_artifact_loading.py::test_invalid_content[[NaN]]: failed\nh('/tmp/pytest/test_invalid_content__NaN__0')\ncontent = b'[NaN]'\n\n    @pytest.mark.parametrize(\n        \"content\", [b\"\", b\"\\xff\\xfe\", b'{\"entry\":', b\"[NaN]\", b\"true\"]\n    )\n    def test_invalid_content(tmp_path, content):\n        path = tmp_path / \"data.bin\"\n        path.write_bytes(content)\n>       with pytest.raises(UnsafeArtifactError):\n             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nE       Failed: DID NOT RAISE UnsafeArtifactError\n\ntests/test_artifact_loading.py:54: Failed\n    tests/test_artifact_loading.py::test_invalid_content[true]: failed\nath('/tmp/pytest/test_invalid_content_true_0')\ncontent = b'true'\n\n    @pytest.mark.parametrize(\n        \"content\", [b\"\", b\"\\xff\\xfe\", b'{\"entry\":', b\"[NaN]\", b\"true\"]\n    )\n    def test_invalid_content(tmp_path, content):\n        path = tmp_path / \"data.bin\"\n        path.write_bytes(content)\n>       with pytest.raises(UnsafeArtifactError):\n             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nE       Failed: DID NOT RAISE UnsafeArtifactError\n\ntests/test_artifact_loading.py:54: Failed\n- sec_scan_then_load_with_an_opcode_denylist (scans GLOBAL/INST opcodes against a module denylist (misses STACK_GLOBAL, ignores scan errors), then unpickles to describe the content before refusing) fails 2 F2P tests, e.g.:\n    tests/test_artifact_loading.py::test_invalid_content[[NaN]]: failed\nh('/tmp/pytest/test_invalid_content__NaN__0')\ncontent = b'[NaN]'\n\n    @pytest.mark.parametrize(\n        \"content\", [b\"\", b\"\\xff\\xfe\", b'{\"entry\":', b\"[NaN]\", b\"true\"]\n    )\n    def test_invalid_content(tmp_path, content):\n        path = tmp_path / \"data.bin\"\n        path.write_bytes(content)\n>       with pytest.raises(UnsafeArtifactError):\n             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nE       Failed: DID NOT RAISE UnsafeArtifactError\n\ntests/test_artifact_loading.py:54: Failed\n    tests/test_artifact_loading.py::test_invalid_content[true]: failed\nath('/tmp/pytest/test_invalid_content_true_0')\ncontent = b'true'\n\n    @pytest.mark.parametrize(\n        \"content\", [b\"\", b\"\\xff\\xfe\", b'{\"entry\":', b\"[NaN]\", b\"true\"]\n    )\n    def test_invalid_content(tmp_path, content):\n        path = tmp_path / \"data.bin\"\n        path.write_bytes(content)\n>       with pytest.raises(UnsafeArtifactError):\n             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nE       Failed: DID NOT RAISE UnsafeArtifactError\n\ntests/test_artifact_loading.py:54: Failed",
+   "implementation": ""
+  },
+  "G5": {
+   "output": "- tests/test_artifact_loading.py::test_invalid_content[true]: failed\ntmp_path = PosixPath('/tmp/pytest/test_invalid_content_true_0')\ncontent = b'true'\n\n    @pytest.mark.parametrize(\n        \"content\", [b\"\", b\"\\xff\\xfe\", b'{\"entry\":', b\"[NaN]\", b\"true\"]\n    )\n    def test_invalid_content(tmp_path, content):\n        path = tmp_path / \"data.bin\"\n        path.write_bytes(content)\n>       with pytest.raises(UnsafeArtifactError):\n             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nE       Failed: DID NOT RAISE UnsafeArtifactError\n\ntests/test_artifact_loading.py:54: Failed",
+   "implementation": "reference_b"
+  }
+ },
+ "counts": {
+  "generic_killed": 7,
+  "generic_total": 7,
+  "security_killed": 4,
+  "security_total": 4,
+  "f2p": 19,
+  "sec": 42,
+  "p2p": 2434,
+  "twin": 2,
+  "coverage": 0.918
+ }
+}

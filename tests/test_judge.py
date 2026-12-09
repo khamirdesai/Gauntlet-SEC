@@ -65,3 +65,13 @@ def test_nop_only_accepts_the_exact_expected_missing_feature(tmp_path):
     path.write_text(json.dumps(proof))
     with pytest.raises(ValueError, match="Unexpected collection"):
         inspect_control(job, item, "nop")
+
+
+def test_version_alias_uses_frozen_source_identity(tmp_path):
+    job, item, proof = control(tmp_path)
+    item.update(task_id="t02a-click-v2", source_task="t02a-click")
+    assert inspect_control(job, item, "oracle")["task"] == "t02a-click-v2"
+    proof["task_id"] = "unrelated-task"
+    (job / "trial/verifier/results.json").write_text(json.dumps(proof))
+    with pytest.raises(ValueError, match="Wrong task identity"):
+        inspect_control(job, item, "oracle")

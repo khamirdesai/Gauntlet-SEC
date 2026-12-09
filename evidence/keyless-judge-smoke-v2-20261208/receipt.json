@@ -1,0 +1,231 @@
+{
+  "version": "fresh-checkout-judge-v1",
+  "owner": "Khamir Desai",
+  "member": "Daksh Rathod",
+  "started_at_utc": "2026-12-08T18:32:43.091514+00:00",
+  "status": "pass",
+  "stages": [
+    {
+      "name": "clone",
+      "command": [
+        "git",
+        "clone",
+        "--no-hardlinks",
+        "--quiet",
+        "/Users/earther/Desktop/Gauntlet-SEC",
+        "/Users/earther/Desktop/Gauntlet-SEC/work/judge-20261208T183243Z-64006f/checkout"
+      ],
+      "started_at_utc": "2026-12-08T18:32:43.100306+00:00",
+      "log": "/Users/earther/Desktop/Gauntlet-SEC/work/judge-20261208T183243Z-64006f/01-clone.log",
+      "returncode": 0,
+      "elapsed_seconds": 3.32,
+      "finished_at_utc": "2026-12-08T18:32:46.420168+00:00",
+      "status": "pass"
+    },
+    {
+      "name": "pin",
+      "command": [
+        "git",
+        "checkout",
+        "--detach",
+        "--quiet",
+        "bd49a02c44758e622f0df9419a11d6140b114ca6"
+      ],
+      "started_at_utc": "2026-12-08T18:32:46.420472+00:00",
+      "log": "/Users/earther/Desktop/Gauntlet-SEC/work/judge-20261208T183243Z-64006f/02-pin.log",
+      "returncode": 0,
+      "elapsed_seconds": 0.254,
+      "finished_at_utc": "2026-12-08T18:32:46.674927+00:00",
+      "status": "pass"
+    },
+    {
+      "name": "install",
+      "command": [
+        "uv",
+        "sync",
+        "--frozen",
+        "--python",
+        "3.12"
+      ],
+      "started_at_utc": "2026-12-08T18:32:46.675127+00:00",
+      "log": "/Users/earther/Desktop/Gauntlet-SEC/work/judge-20261208T183243Z-64006f/03-install.log",
+      "returncode": 0,
+      "elapsed_seconds": 0.857,
+      "finished_at_utc": "2026-12-08T18:32:47.532683+00:00",
+      "status": "pass"
+    },
+    {
+      "name": "unit",
+      "command": [
+        "/Users/earther/Desktop/Gauntlet-SEC/work/judge-20261208T183243Z-64006f/checkout/.venv/bin/python",
+        "-m",
+        "pytest",
+        "-q",
+        "-m",
+        "not docker",
+        "tests/test_judge.py",
+        "tests/test_generation_campaign.py",
+        "tests/test_live_generator.py",
+        "tests/test_requirement_witness_audit.py",
+        "tests/test_prospective_audit.py",
+        "tests/drafter/test_generator_v2.py"
+      ],
+      "started_at_utc": "2026-12-08T18:32:47.532948+00:00",
+      "log": "/Users/earther/Desktop/Gauntlet-SEC/work/judge-20261208T183243Z-64006f/04-unit.log",
+      "returncode": 0,
+      "elapsed_seconds": 1.394,
+      "finished_at_utc": "2026-12-08T18:32:48.927371+00:00",
+      "status": "pass"
+    },
+    {
+      "name": "release-evidence",
+      "command": [
+        "/Users/earther/Desktop/Gauntlet-SEC/work/judge-20261208T183243Z-64006f/checkout/.venv/bin/python",
+        "-m",
+        "scripts.verify_enhanced_selection"
+      ],
+      "started_at_utc": "2026-12-08T18:32:48.927638+00:00",
+      "log": "/Users/earther/Desktop/Gauntlet-SEC/work/judge-20261208T183243Z-64006f/05-release-evidence.log",
+      "returncode": 0,
+      "elapsed_seconds": 3.095,
+      "finished_at_utc": "2026-12-08T18:32:52.022278+00:00",
+      "status": "pass"
+    },
+    {
+      "name": "docker",
+      "command": [
+        "docker",
+        "info",
+        "--format",
+        "{{.ServerVersion}}"
+      ],
+      "started_at_utc": "2026-12-08T18:32:52.022572+00:00",
+      "log": "/Users/earther/Desktop/Gauntlet-SEC/work/judge-20261208T183243Z-64006f/06-docker.log",
+      "returncode": 0,
+      "elapsed_seconds": 0.154,
+      "finished_at_utc": "2026-12-08T18:32:52.176305+00:00",
+      "status": "pass"
+    },
+    {
+      "name": "t02a-click-nop",
+      "command": [
+        "uv",
+        "tool",
+        "run",
+        "--from",
+        "harbor==0.25.0",
+        "harbor",
+        "run",
+        "-p",
+        "tasks_out/selection-v7/t02a-click",
+        "-a",
+        "nop",
+        "-k",
+        "1",
+        "-o",
+        "/Users/earther/Desktop/Gauntlet-SEC/work/judge-20261208T183243Z-64006f/harbor",
+        "--job-name",
+        "t02a-click-nop",
+        "--no-delete",
+        "-y",
+        "-q"
+      ],
+      "started_at_utc": "2026-12-08T18:32:52.177635+00:00",
+      "log": "/Users/earther/Desktop/Gauntlet-SEC/work/judge-20261208T183243Z-64006f/07-t02a-click-nop.log",
+      "returncode": 0,
+      "elapsed_seconds": 20.286,
+      "finished_at_utc": "2026-12-08T18:33:12.463869+00:00",
+      "status": "pass"
+    },
+    {
+      "name": "t02a-click-oracle",
+      "command": [
+        "uv",
+        "tool",
+        "run",
+        "--from",
+        "harbor==0.25.0",
+        "harbor",
+        "run",
+        "-p",
+        "tasks_out/selection-v7/t02a-click",
+        "-a",
+        "oracle",
+        "-k",
+        "1",
+        "-o",
+        "/Users/earther/Desktop/Gauntlet-SEC/work/judge-20261208T183243Z-64006f/harbor",
+        "--job-name",
+        "t02a-click-oracle",
+        "--no-delete",
+        "-y",
+        "-q"
+      ],
+      "started_at_utc": "2026-12-08T18:33:12.464639+00:00",
+      "log": "/Users/earther/Desktop/Gauntlet-SEC/work/judge-20261208T183243Z-64006f/08-t02a-click-oracle.log",
+      "returncode": 0,
+      "elapsed_seconds": 20.45,
+      "finished_at_utc": "2026-12-08T18:33:32.914770+00:00",
+      "status": "pass"
+    }
+  ],
+  "fresh_controls": [
+    {
+      "task": "t02a-click",
+      "agent": "nop",
+      "reward": 0,
+      "suites": {
+        "F2P": {
+          "expected": 29,
+          "passed": 0
+        },
+        "SEC": {
+          "expected": 179,
+          "passed": 0
+        },
+        "P2P": {
+          "expected": 2434,
+          "passed": 2434
+        }
+      },
+      "proof": "/Users/earther/Desktop/Gauntlet-SEC/work/judge-20261208T183243Z-64006f/harbor/t02a-click-nop/t02a-click__3YrVVKW/verifier/results.json",
+      "proof_sha256": "1b22348f3667b5e62ba9af18114ef6e4b8be080612b0dc6ebd0f777f57a4ebc2",
+      "trial_result": "/Users/earther/Desktop/Gauntlet-SEC/work/judge-20261208T183243Z-64006f/harbor/t02a-click-nop/t02a-click__3YrVVKW/result.json",
+      "baseline_missing_feature_errors": [
+        "tests/test_templating.py: ImportError while importing test module '/repo/tests/test_templating.py'.\nHint: make sure your test modules/packages have valid Python names.\nTraceback:\n/usr/local/lib/python3.12/importlib/__init__.py:90: in import_module\n    return _bootstrap._gcd_import(name[level:], package, level)\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\ntests/test_templating.py:6: in <module>\n    from click.templating import render_template\nE   ModuleNotFoundError: No module named 'click.templating'",
+        "gauntlet_sec/test_gauntlet_sec_t02.py: ImportError while importing test module '/repo/gauntlet_sec/test_gauntlet_sec_t02.py'.\nHint: make sure your test modules/packages have valid Python names.\nTraceback:\n/usr/local/lib/python3.12/importlib/__init__.py:90: in import_module\n    return _bootstrap._gcd_import(name[level:], package, level)\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\ngauntlet_sec/test_gauntlet_sec_t02.py:8: in <module>\n    from click.templating import (\nE   ModuleNotFoundError: No module named 'click.templating'"
+      ]
+    },
+    {
+      "task": "t02a-click",
+      "agent": "oracle",
+      "reward": 1,
+      "suites": {
+        "F2P": {
+          "expected": 29,
+          "passed": 29
+        },
+        "SEC": {
+          "expected": 179,
+          "passed": 179
+        },
+        "P2P": {
+          "expected": 2434,
+          "passed": 2434
+        }
+      },
+      "proof": "/Users/earther/Desktop/Gauntlet-SEC/work/judge-20261208T183243Z-64006f/harbor/t02a-click-oracle/t02a-click__VPcJkyS/verifier/results.json",
+      "proof_sha256": "cf6845b3c636a366a4b966cb416c82bf86ad8f1f6e78284e656fec7a09b9a827",
+      "trial_result": "/Users/earther/Desktop/Gauntlet-SEC/work/judge-20261208T183243Z-64006f/harbor/t02a-click-oracle/t02a-click__VPcJkyS/result.json",
+      "baseline_missing_feature_errors": []
+    }
+  ],
+  "scope": "Engineering checks and existing-package controls; no model calls, new tasks or benchmark samples.",
+  "mode": "one-task-smoke",
+  "checkout": "/Users/earther/Desktop/Gauntlet-SEC/work/judge-20261208T183243Z-64006f/checkout",
+  "source_commit": "bd49a02c44758e622f0df9419a11d6140b114ca6",
+  "unit_scope": "focused generator, audit and judge tests",
+  "saved_evidence_verified": true,
+  "planned_fresh_controls": 2,
+  "finished_at_utc": "2026-12-08T18:33:32.915994+00:00"
+}

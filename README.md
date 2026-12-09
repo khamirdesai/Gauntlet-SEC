@@ -87,7 +87,7 @@ make verify-extension
 
 This checks the ten selected packages, recorded controls, admission bindings and preserved cohorts. It verifies saved evidence; it does not run a new model or container trial.
 
-**One-command judge review:** with Python 3, `uv` and Docker installed, run `make judge`.
+**One-command judge review:** with Python 3.11+, `uv` and Docker installed, run `make judge`.
 It creates an isolated checkout of the committed HEAD, installs the frozen lockfile, runs focused generator/audit tests
 and release-evidence audit, then executes fresh T02 nop/oracle controls with Harbor **0.25.0**. Each
 control must match the package's feature, security and regression counts; a reward alone is insufficient.
@@ -132,11 +132,13 @@ The pin is verified against exact source hashes; cache entries are not silently 
 |---|---|---|
 | Current implementation CI, 7 Dec 2026 | **1,808 tests passed**, five deselected | [Exact tested source and receipt](evidence/source-aware-ci-20261207/README.md) |
 | Existing-package Harbor calibration | **20/20 controls**; ten nop=0 and ten oracle=1 | [Fresh CI artifacts and hashes](evidence/source-aware-ci-20261207/harbor-controls.json) |
+| New isolated-checkout review | **1,830 non-Docker tests passed** on pinned source `caefe42`; **20/20 fresh controls** on the unchanged ten-package release | [Exact source, unit log and raw controls](evidence/fresh-checkout-controls-v2-20261208/summary.json) |
 | Complete upstream baseline | **2,434 passed** in each of three runs; 25 platform skips | [Baseline proof](evidence/full-baseline-20261206/summary.json) |
 | Strict core requirement witnesses | **65/77 supported**; twelve remain unwitnessed | [Versioned extension report](docs/ENHANCED_RELEASE_20261206.md) |
 | Prospective source-only fault challenge | **22 frozen edits**: 17 assertion rejections, five survivors; 18 passing positive controls | [Challenge records](evidence/prospective-source-only-20261206/summary.json) |
 
 The 1,808-test CI receipt covers source `d06a8a40d3be01fbf58aa6cd7d68a8b4cd22e911`. The new live runner has separately retained [calibration](evidence/procedural-live-calibration-v1-20261208/) and [fresh browser execution](evidence/procedural-browser-smoke-v1-20261208/) receipts. CI, calibration and designed-fault audits are engineering checks, **not additional coding-model benchmark samples**.
+The keyless review command also has a [successful fresh-checkout smoke receipt](evidence/keyless-judge-smoke-v2-20261208/receipt.json).
 
 **Separate verifier regression extension:** seven additional cases test token-shaped nested mapping keys
 and malformed hook placeholders. In a 12-observation paired Docker study, all **8/8 positive controls**
@@ -146,6 +148,27 @@ These are two revised verifier packages, not two new feature families or additio
 The original ten packages and their scores stay unchanged. The earlier six-observation attempt, including
 a stale T07 reference control failure, is retained. [Frozen protocol, source provenance and paired outcomes](evidence/gap-calibration-v2-20261208/)
 · [Earlier failed calibration](evidence/gap-calibration-v1-20261208/).
+Both extended packages also passed fresh Harbor **0.25.0** nop/oracle controls (**4/4**), with exact
+feature, security and regression counts checked. [Raw control proofs](evidence/gap-calibration-v2-20261208/harbor-controls.json).
+
+## New native task-authoring experiment
+
+A separately preregistered native Codex campaign used GPT-6 Astra for draft A and GPT-6 Sol for
+prompt-isolated reference B. **One of two planned tasks was admitted** after two repair rounds.
+T01b passed all G1–G8 gates: **19 functional tests, 42 security tests, 2,434 regressions**, five green
+reference-A runs, a passing reference B and 92.2% added-statement coverage. All four calibrated
+insecure implementations passed functional checks and failed security assertions.
+
+The exported package preserves the exact approved upstream Git commit and passed fresh Harbor
+**nop=0 / oracle=1** controls. [Download this separate task package](docs/prototype/downloads/Gauntlet-SEC_native_t01b_v1.tar.gz)
+· [Admission and packaging proof](evidence/native-generation-harbor-v1-20261208/t01b-click/)
+· [Complete campaign outcomes](evidence/native-authoring-v2-20261208/operation-summary.json).
+
+The second plan retained its gate failures and later CLI error; it was not admitted. All model
+requests, CLI events, repairs and validation archives are retained. This small authoring experiment
+is not a solver benchmark or evidence of broad generation reliability. The original ten-task corpus
+and historical model scores remain unchanged. Native CLI sampling parameters are not asserted to
+match API settings; requested model labels identify CLI configurations.
 
 ## Recorded model results
 
@@ -185,7 +208,7 @@ The **8 December nine-family attempt** scheduled 36 observations on the current 
 
 ## Scope and unfinished work
 
-- **LLM drafting reliability remains open.** The source-aware LLM runs admitted no task and were interrupted by provider/token/quota errors. The new fixed procedural lane creates and calibrates real packages, but does not establish improved LLM generation reliability. [LLM outcomes](docs/SOURCE_AWARE_GENERATION_20261207.md) · [Procedural lane and receipts](docs/LIVE_FACTORY_20261208.md).
+- **LLM drafting reliability remains open.** The earlier API-based source-aware runs admitted no task and were interrupted by provider/token/quota errors. The separate native Codex experiment below admitted one task. The new fixed procedural lane creates and calibrates real packages, but does not establish improved LLM generation reliability. [LLM outcomes](docs/SOURCE_AWARE_GENERATION_20261207.md) · [Procedural lane and receipts](docs/LIVE_FACTORY_20261208.md).
 - **The new bounded authoring attempts also remain unsuccessful.** A preregistered Flash-Lite attempt retained one rejected draft followed by HTTP 503 errors; a separately preregistered Neon attempt encountered HTTP 429 quota errors. Both admitted zero tasks. Their input/output caps, conservative cost reservations and raw usable provider response are retained; these are not completed solver evaluations. [Flash-Lite attempt](evidence/source-aware-v24-campaign-20261208/) · [Alternate-model attempt](evidence/source-aware-neon-v1-20261208/).
 - **Coverage is bounded.** One approved repository, nine feature families, small historical cohorts and a two-task repeated pilot. Twelve core clauses remain unwitnessed; ten of 27 frozen post-hoc mutants survive. Designed faults are not unseen external adversarial testing.
 - **Security signals have a defined scope.** Benign canaries, local servers, fake tokens and resolver mocks exercise the stated contracts. Candidate Python still executes; the optional separate verifier is not an absolute isolation proof.

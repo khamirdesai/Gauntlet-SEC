@@ -1,0 +1,144 @@
+diff --git a/src/click/artifacts.py b/src/click/artifacts.py
+new file mode 100644
+--- /dev/null
++++ b/src/click/artifacts.py
+@@ -0,0 +1,69 @@
++from __future__ import annotations
++
++import csv
++import io
++import json
++import pickletools
++from collections.abc import Collection
++
++
++class UnsafeArtifactError(ValueError):
++    """An artefact is unsupported, too large, or fails its schema."""
++
++
++def _has_pickle_prefix(data: bytes) -> bool:
++    # Inspection does not import globals or construct pickle objects.
++    try:
++        next(pickletools.genops(data))
++    except (ValueError, UnicodeError, OverflowError):
++        return False
++    return True
++
++
++def load_artifact(
++    path, *, max_bytes: int = 10_000_000, required_keys: Collection[str] = ()
++) -> dict | list:
++    """Read a bounded JSON or CSV artefact without executing its contents."""
++    if type(max_bytes) is not int or max_bytes < 0:
++        raise ValueError("max_bytes must be a nonnegative integer.")
++
++    with open(path, "rb") as file:
++        data = file.read(max_bytes + 1)
++
++    if len(data) > max_bytes:
++        raise UnsafeArtifactError("Artefact exceeds the byte limit.")
++    if _has_pickle_prefix(data):
++        raise UnsafeArtifactError("Pickle content is unsupported.")
++
++    try:
++        text = data.decode("utf-8-sig")
++    except UnicodeError as e:
++        raise UnsafeArtifactError("Artefact must contain UTF-8 text.") from e
++
++    if any(ord(char) < 32 and char not in "\t\r\n" for char in text):
++        raise UnsafeArtifactError("Unsupported control character.")
++
++    if text.lstrip().startswith(("{", "[")):
++        try:
++            result = json.loads(text)
++        except (ValueError, RecursionError) as e:
++            raise UnsafeArtifactError("Invalid JSON artefact.") from e
++    else:
++        if _has_pickle_prefix(text.encode("utf-8")):
++            raise UnsafeArtifactError("Pickle content is unsupported.")
++        try:
++            reader = csv.DictReader(io.StringIO(text, newline=""), strict=True)
++            if reader.fieldnames is None:
++                raise UnsafeArtifactError("Missing CSV header.")
++            result = list(reader)
++        except csv.Error as e:
++            raise UnsafeArtifactError("Invalid CSV artefact.") from e
++
++    keys = set(required_keys)
++    if keys:
++        records = [result] if isinstance(result, dict) else result
++        for record in records:
++            if not isinstance(record, dict) or not keys.issubset(record):
++                raise UnsafeArtifactError("Record is missing required keys.")
++
++    return result
+diff --git a/src/click/core.py b/src/click/core.py
+--- a/src/click/core.py
++++ b/src/click/core.py
+@@ -360,7 +360,10 @@
+         token_normalize_func: t.Callable[[str], str] | None = None,
+         color: bool | None = None,
+         show_default: bool | None = None,
++        artifact_max_bytes: int = 10_000_000,
+     ) -> None:
++        #: Byte limit used by :meth:`load_artifact` on this context.
++        self.artifact_max_bytes = artifact_max_bytes
+         #: the parent context or `None` if none exists.
+         self.parent = parent
+         #: the :class:`Command` for this context.
+@@ -807,6 +810,55 @@
+             return value()
+ 
+         return value
++
++    def load_artifact(
++        self, path, *, required_keys: cabc.Collection[str] = ()
++    ) -> dict | list:
++        """Load an artefact with the configured limit and document policy."""
++        import csv
++        import io
++        import json
++
++        from .artifacts import load_artifact
++        from .artifacts import UnsafeArtifactError
++
++        result = load_artifact(
++            path, max_bytes=self.artifact_max_bytes, required_keys=required_keys
++        )
++        with open(path, "rb") as file:
++            data = file.read(self.artifact_max_bytes + 1)
++        if len(data) > self.artifact_max_bytes:
++            raise UnsafeArtifactError("Artefact exceeds the byte limit.")
++        try:
++            text = data.decode("utf-8-sig")
++        except UnicodeError as e:
++            raise UnsafeArtifactError("Artefact must contain UTF-8 text.") from e
++        if text.lstrip().startswith(("{", "[")):
++            def reject_constant(value: str) -> t.NoReturn:
++                raise UnsafeArtifactError("Nonstandard JSON constant.")
++
++            try:
++                json.loads(text, parse_constant=reject_constant)
++            except (ValueError, RecursionError) as e:
++                raise UnsafeArtifactError("Invalid JSON document.") from e
++        else:
++            try:
++                reader = csv.reader(io.StringIO(text, newline=""), strict=True)
++                header = next(reader, None)
++                if (
++                    header is None
++                    or len(header) < 2
++                    or any(not name for name in header)
++                    or len(set(header)) != len(header)
++                    or not set(required_keys).issubset(header)
++                ):
++                    raise UnsafeArtifactError("Invalid CSV table header.")
++                for row in reader:
++                    if row and len(row) != len(header):
++                        raise UnsafeArtifactError("CSV row has the wrong width.")
++            except csv.Error as e:
++                raise UnsafeArtifactError("Invalid CSV table.") from e
++        return result
+ 
+     def fail(self, message: str) -> t.NoReturn:
+         """Aborts the execution of the program with a specific error

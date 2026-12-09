@@ -1,0 +1,204 @@
+diff --git a/src/click/artifacts.py b/src/click/artifacts.py
+new file mode 100644
+--- /dev/null
++++ b/src/click/artifacts.py
+@@ -0,0 +1,112 @@
++from __future__ import annotations
++
++import csv
++import io
++import json
++import pickletools
++import re
++from collections.abc import Collection
++
++
++class UnsafeArtifactError(ValueError):
++    """The file is not a supported, bounded data artefact."""
++
++
++def _looks_like_pickle(data: bytes) -> bool:
++    if data.startswith(b"\xef\xbb\xbf"):
++        data = data[3:]
++
++    if data.startswith(b"\x80"):
++        return True
++
++    try:
++        for opcode, _, _ in pickletools.genops(data):
++            if opcode.name == "STOP":
++                return True
++    except Exception:
++        pass
++
++    # A truncated text-protocol pickle may have no STOP opcode. These
++    # prefixes identify protocol 0 data without treating ordinary CSV
++    # headers that happen to start with an opcode letter as pickles.
++    return bool(
++        re.match(rb"^(?:\((?:lp|dp|[IVSFNc])|I(?:00|01|[-+]?\d+)\n|F[-+]?\d|V[^\n]*\np\d+\n|S['\"]|c[^\n]+\n[^\n]+\n)", data)
++    )
++
++
++def _reject_container(data: bytes) -> bool:
++    return (
++        data.startswith((b"PK\x03\x04", b"PK\x05\x06", b"PK\x07\x08"))
++        or data.startswith((b"\x1f\x8b", b"BZh", b"\xfd7zXZ\x00"))
++        or data.startswith((b"7z\xbc\xaf\x27\x1c", b"Rar!\x1a\x07"))
++        or data.startswith((b"\x28\xb5\x2f\xfd", b"\x04\x22\x4d\x18"))
++        or data[257:262] == b"ustar"
++    )
++
++
++def _validate_required(value: dict | list, required_keys: Collection[str]) -> None:
++    if not required_keys:
++        return
++
++    records = [value] if isinstance(value, dict) else value
++
++    for record in records:
++        if not isinstance(record, dict) or any(
++            key not in record for key in required_keys
++        ):
++            raise UnsafeArtifactError("An artefact record is missing a required key.")
++
++
++def load_artifact(
++    path, *, max_bytes: int = 10_000_000, required_keys: Collection[str] = ()
++) -> dict | list:
++    """Load a bounded UTF-8 JSON document or comma-delimited CSV table."""
++    if isinstance(max_bytes, bool) or not isinstance(max_bytes, int) or max_bytes < 0:
++        raise ValueError("max_bytes must be a nonnegative integer")
++
++    with open(path, "rb") as file:
++        data = file.read(max_bytes + 1)
++
++    if len(data) > max_bytes:
++        raise UnsafeArtifactError("Artefact exceeds max_bytes.")
++    if _reject_container(data) or _looks_like_pickle(data):
++        raise UnsafeArtifactError("Unsupported artefact format.")
++
++    try:
++        text = data.decode("utf-8-sig")
++    except UnicodeDecodeError as e:
++        raise UnsafeArtifactError("Artefact is not UTF-8 text.") from e
++
++    if any(ord(char) < 32 and char not in "\t\r\n" for char in text):
++        raise UnsafeArtifactError("Artefact contains binary control characters.")
++
++    stripped = text.lstrip()
++
++    if not stripped:
++        raise UnsafeArtifactError("Artefact is empty.")
++
++    if stripped[0] in "[{":
++        try:
++            value = json.loads(text)
++        except (ValueError, RecursionError) as e:
++            raise UnsafeArtifactError("Malformed JSON artefact.") from e
++
++        if not isinstance(value, (dict, list)):
++            raise UnsafeArtifactError("JSON artefact must be an object or array.")
++
++        _validate_required(value, required_keys)
++        return value
++
++    try:
++        rows = csv.reader(io.StringIO(text, newline=""), strict=True)
++        header = next(rows)
++        value = [
++            {name: row[index] if index < len(row) else "" for index, name in enumerate(header)}
++            for row in rows
++            if row
++        ]
++    except (StopIteration, csv.Error) as e:
++        raise UnsafeArtifactError("Malformed CSV artefact.") from e
++
++    _validate_required(value, required_keys)
++    return value
+diff --git a/src/click/core.py b/src/click/core.py
+--- a/src/click/core.py
++++ b/src/click/core.py
+@@ -360,7 +360,15 @@
+         token_normalize_func: t.Callable[[str], str] | None = None,
+         color: bool | None = None,
+         show_default: bool | None = None,
++        artifact_max_bytes: int = 10_000_000,
+     ) -> None:
++        if (
++            isinstance(artifact_max_bytes, bool)
++            or not isinstance(artifact_max_bytes, int)
++            or artifact_max_bytes < 0
++        ):
++            raise ValueError("artifact_max_bytes must be a nonnegative integer")
++        self.artifact_max_bytes = artifact_max_bytes
+         #: the parent context or `None` if none exists.
+         self.parent = parent
+         #: the :class:`Command` for this context.
+@@ -733,6 +741,67 @@
+ 
+             rv = f"{' '.join(parent_command_path)} {rv}"
+         return rv.lstrip()
++
++    def load_artifact(
++        self, path, *, required_keys: cabc.Collection[str] = ()
++    ) -> dict | list:
++        """Load an artefact using this context's size and document policy."""
++        import csv
++        import io
++        import json
++
++        from .artifacts import UnsafeArtifactError
++        from .artifacts import load_artifact
++
++        value = load_artifact(
++            path, max_bytes=self.artifact_max_bytes, required_keys=required_keys
++        )
++
++        with open(path, "rb") as file:
++            data = file.read(self.artifact_max_bytes + 1)
++
++        if len(data) > self.artifact_max_bytes:
++            raise UnsafeArtifactError("Artefact exceeds artifact_max_bytes.")
++
++        try:
++            text = data.decode("utf-8-sig")
++        except UnicodeDecodeError as e:
++            raise UnsafeArtifactError("Artefact is not UTF-8 text.") from e
++
++        stripped = text.lstrip()
++
++        if stripped.startswith(("{", "[")):
++            def reject_constant(constant: str) -> t.NoReturn:
++                raise UnsafeArtifactError(
++                    f"Nonstandard JSON constant {constant} is not allowed."
++                )
++
++            try:
++                json.loads(text, parse_constant=reject_constant)
++            except (ValueError, RecursionError) as e:
++                raise UnsafeArtifactError("Invalid JSON artefact.") from e
++        else:
++            try:
++                rows = csv.reader(io.StringIO(text, newline=""), strict=True)
++                header = next(rows)
++
++                if (
++                    len(header) < 2
++                    or any(not name.strip() for name in header)
++                    or len(set(header)) != len(header)
++                ):
++                    raise UnsafeArtifactError("CSV needs distinct, nonempty headers.")
++
++                if any(key not in header for key in required_keys):
++                    raise UnsafeArtifactError("CSV header is missing a required key.")
++
++                for row in rows:
++                    if row and len(row) != len(header):
++                        raise UnsafeArtifactError("CSV row does not match header width.")
++            except (StopIteration, csv.Error) as e:
++                raise UnsafeArtifactError("Malformed CSV artefact.") from e
++
++        return value
+ 
+     def find_root(self) -> Context:
+         """Finds the outermost context."""

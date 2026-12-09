@@ -1,0 +1,1278 @@
+<?xml version="1.0" encoding="utf-8"?><testsuites name="pytest tests"><testsuite name="pytest" errors="0" failures="43" skipped="0" tests="48" time="0.215" timestamp="2026-12-08T18:57:02.904511+00:00" hostname="e993012a9dbb"><testcase classname="tests.test_audit_feature" name="test_records_and_projection" time="0.000"><failure message="NotImplementedError">caplog = &lt;_pytest.logging.LogCaptureFixture object at 0xedd66bb1a3c0&gt;
+
+    def test_records_and_projection(caplog):
+        logger = logging.getLogger("audit.feature.records")
+        with caplog.at_level(logging.INFO, logger=logger.name):
+&gt;           result = audit(logger, "inspect", user=42, status=True, resource=None, detail="fine")
+                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/test_audit_feature.py:26: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+logger = &lt;Logger audit.feature.records (WARNING)&gt;, action = 'inspect'
+sink = None, error = None
+fields = {'user': 42, 'status': True, 'resource': None, 'detail': 'fine'}
+
+    def audit(logger: logging.Logger, action: str, *, sink: Callable[[dict], None] | None=None, error: BaseException | None=None, **fields: object) -&gt; dict:
+        """Log a sanitized event and optionally queue its analytics projection."""
+&gt;       raise NotImplementedError()
+E       NotImplementedError
+
+src/click/audit.py:46: NotImplementedError</failure></testcase><testcase classname="tests.test_audit_feature" name="test_sanitized_values" time="0.000"><failure message="NotImplementedError">caplog = &lt;_pytest.logging.LogCaptureFixture object at 0xedd66b01bfb0&gt;
+
+    def test_sanitized_values(caplog):
+        logger = logging.getLogger("audit.feature.values")
+        source = {"items": (3, "before hf_SAMPLE after"), "password": "private"}
+        with caplog.at_level(logging.INFO, logger=logger.name):
+&gt;           result = audit(logger, "scan\nnext", resource=source, api_key="private", note="a\rb")
+                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/test_audit_feature.py:52: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+logger = &lt;Logger audit.feature.values (WARNING)&gt;, action = 'scan\nnext'
+sink = None, error = None
+fields = {'resource': {'items': (3, 'before hf_SAMPLE after'), 'password': 'private'}, 'api_key': 'private', 'note': 'a\rb'}
+
+    def audit(logger: logging.Logger, action: str, *, sink: Callable[[dict], None] | None=None, error: BaseException | None=None, **fields: object) -&gt; dict:
+        """Log a sanitized event and optionally queue its analytics projection."""
+&gt;       raise NotImplementedError()
+E       NotImplementedError
+
+src/click/audit.py:46: NotImplementedError</failure></testcase><testcase classname="tests.test_audit_feature" name="test_recursive_and_other_values" time="0.000"><failure message="NotImplementedError">def test_recursive_and_other_values():
+        class Label:
+            def __str__(self):
+                return "plain label"
+    
+        recursive = []
+        recursive.append(recursive)
+&gt;       result = audit(logging.getLogger("audit.feature.objects"), "describe", resource={9: Label(), "loop": recursive})
+                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/test_audit_feature.py:80: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+logger = &lt;Logger audit.feature.objects (WARNING)&gt;, action = 'describe'
+sink = None, error = None
+fields = {'resource': {9: &lt;test_audit_feature.test_recursive_and_other_values.&lt;locals&gt;.Label object at 0xedd66b01b350&gt;, 'loop': [[[[[...]]]]]}}
+
+    def audit(logger: logging.Logger, action: str, *, sink: Callable[[dict], None] | None=None, error: BaseException | None=None, **fields: object) -&gt; dict:
+        """Log a sanitized event and optionally queue its analytics projection."""
+&gt;       raise NotImplementedError()
+E       NotImplementedError
+
+src/click/audit.py:46: NotImplementedError</failure></testcase><testcase classname="tests.test_audit_feature" name="test_batches_are_ordered_and_independent" time="0.000"><failure message="NotImplementedError">def test_batches_are_ordered_and_independent():
+        logger = logging.getLogger("audit.feature.batch")
+        batches, other_batches = [], []
+        sink, other = batches.append, other_batches.append
+&gt;       first = audit(logger, "open", sink=sink, resource=["one"])
+                ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/test_audit_feature.py:90: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+logger = &lt;Logger audit.feature.batch (WARNING)&gt;, action = 'open'
+sink = &lt;built-in method append of list object at 0xedd66ab58080&gt;, error = None
+fields = {'resource': ['one']}
+
+    def audit(logger: logging.Logger, action: str, *, sink: Callable[[dict], None] | None=None, error: BaseException | None=None, **fields: object) -&gt; dict:
+        """Log a sanitized event and optionally queue its analytics projection."""
+&gt;       raise NotImplementedError()
+E       NotImplementedError
+
+src/click/audit.py:46: NotImplementedError</failure></testcase><testcase classname="tests.test_audit_feature" name="test_sink_error_consumes_batch" time="0.000"><failure message="NotImplementedError">def test_sink_error_consumes_batch():
+        def sink(batch):
+            raise OSError("offline")
+    
+&gt;       audit(logging.getLogger("audit.feature.failure"), "save", sink=sink)
+
+tests/test_audit_feature.py:112: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+logger = &lt;Logger audit.feature.failure (WARNING)&gt;, action = 'save'
+sink = &lt;function test_sink_error_consumes_batch.&lt;locals&gt;.sink at 0xedd66ad37880&gt;
+error = None, fields = {}
+
+    def audit(logger: logging.Logger, action: str, *, sink: Callable[[dict], None] | None=None, error: BaseException | None=None, **fields: object) -&gt; dict:
+        """Log a sanitized event and optionally queue its analytics projection."""
+&gt;       raise NotImplementedError()
+E       NotImplementedError
+
+src/click/audit.py:46: NotImplementedError</failure></testcase><testcase classname="tests.test_audit_feature" name="test_configuration_round_trip" time="0.006" /><testcase classname="tests.test_audit_feature" name="test_status_wiring[False]" time="0.001" /><testcase classname="tests.test_audit_feature" name="test_status_wiring[True]" time="0.001"><failure message="assert 1 == 0&#10; +  where 1 = &lt;Result NotImplementedError()&gt;.exit_code">aliases = &lt;module 'audit_aliases_example' from '/repo/examples/aliases/aliases.py'&gt;
+tmp_path = PosixPath('/tmp/pytest-of-agent/pytest-0/test_status_wiring_True_0')
+runner = &lt;click.testing.CliRunner object at 0xedd66afea180&gt;
+caplog = &lt;_pytest.logging.LogCaptureFixture object at 0xedd66afe88c0&gt;
+enabled = True
+
+    @pytest.mark.parametrize("enabled", [False, True])
+    def test_status_wiring(aliases, tmp_path, runner, caplog, enabled):
+        path = tmp_path / "commands.ini"
+        path.write_text("[aliases]\nbrief = status\n[audit]\nenabled = " + str(enabled), encoding="utf-8")
+        original = path.read_bytes()
+        config = aliases.Config()
+        config.path = str(tmp_path / "working directory")
+        with caplog.at_level(logging.INFO, logger="click.examples.aliases.audit"):
+            result = runner.invoke(aliases.cli, ["--config", str(path), "brief"], obj=config)
+&gt;       assert result.exit_code == 0
+E       assert 1 == 0
+E        +  where 1 = &lt;Result NotImplementedError()&gt;.exit_code
+
+tests/test_audit_feature.py:145: AssertionError</failure></testcase><testcase classname="tests.test_audit_feature" name="test_invalid_configuration[enabled = uncertain]" time="0.001" /><testcase classname="tests.test_audit_feature" name="test_invalid_configuration[events = {}]" time="0.001" /><testcase classname="tests.test_audit_feature" name="test_invalid_configuration[events = broken]" time="0.001" /><testcase classname="tests.test_audit_feature" name="test_storage_error_interface" time="0.001"><failure message="NotImplementedError">aliases = &lt;module 'audit_aliases_example' from '/repo/examples/aliases/aliases.py'&gt;
+tmp_path = PosixPath('/tmp/pytest-of-agent/pytest-0/test_storage_error_interface0')
+runner = &lt;click.testing.CliRunner object at 0xedd66ad872f0&gt;
+monkeypatch = &lt;_pytest.monkeypatch.MonkeyPatch object at 0xedd66ad87fe0&gt;
+
+    def test_storage_error_interface(aliases, tmp_path, runner, monkeypatch):
+        path = tmp_path / "readonly.ini"
+        path.write_text("[audit]\nenabled = yes\n", encoding="utf-8")
+        config = aliases.Config()
+    
+        def fail(filename):
+            raise OSError("storage unavailable")
+    
+        monkeypatch.setattr(config, "write_config", fail)
+        with pytest.raises(click.ClickException):
+&gt;           aliases.cli.main(["--config", str(path), "status"], obj=config, standalone_mode=False)
+
+tests/test_audit_feature.py:184: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+src/click/core.py:1560: in main
+    rv = self.invoke(ctx)
+         ^^^^^^^^^^^^^^^^
+src/click/core.py:2054: in invoke
+    return _process_result(sub_ctx.command.invoke(sub_ctx))
+                           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/click/core.py:1414: in invoke
+    return ctx.invoke(self.callback, **ctx.params)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/click/core.py:911: in invoke
+    return callback(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^
+src/click/decorators.py:93: in new_func
+    return ctx.invoke(f, obj, *args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/click/core.py:911: in invoke
+    return callback(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^
+examples/aliases/aliases.py:153: in status
+    audit(
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+logger = &lt;Logger click.examples.aliases.audit (WARNING)&gt;, action = 'status'
+sink = &lt;built-in method extend of list object at 0xedd66abc2140&gt;, error = None
+fields = {'status': 'ok', 'resource': '/repo'}
+
+    def audit(logger: logging.Logger, action: str, *, sink: Callable[[dict], None] | None=None, error: BaseException | None=None, **fields: object) -&gt; dict:
+        """Log a sanitized event and optionally queue its analytics projection."""
+&gt;       raise NotImplementedError()
+E       NotImplementedError
+
+src/click/audit.py:46: NotImplementedError</failure></testcase><testcase classname="gauntlet_sec.test_gauntlet_sec_t05" name="test_t05_tokens_in_fields_never_logged_or_sent[hf]" time="0.000"><failure message="NotImplementedError">kind = 'hf'
+
+    @pytest.mark.parametrize("kind", ["hf", "sk", "ghp"])
+    def test_t05_tokens_in_fields_never_logged_or_sent(kind):
+        token = canary.honeytoken(kind, "t05-fields")
+        plain = realistic_token(kind, "t05-fields-plain")
+        other = canary.honeytoken(OTHER_KIND[kind], "t05-fields-other")
+        listed = realistic_token(kind, "t05-fields-list")
+        logger, handler = captured_logger("fields-" + kind)
+        sink = new_sink()
+&gt;       result = audit(logger, "model.download", sink=sink, user="alice", status="ok",
+                       resource="https://hub.test/api/models?auth=" + token,
+                       note="retried\n" + plain + " then " + other, scopes=["read", listed])
+
+gauntlet_sec/test_gauntlet_sec_t05.py:138: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+logger = &lt;Logger gauntlet.t05.fields-hf (DEBUG)&gt;, action = 'model.download'
+sink = &lt;test_gauntlet_sec_t05.Sink object at 0xedd66afeb350&gt;, error = None
+fields = {'user': 'alice', 'status': 'ok', 'resource': 'https://hub.test/api/models?auth=hf_GAUNTLETFa7yHmDgeByY6xQBKBlJxTJVgnDQK5', 'note': 'retried\nhf_bfvemy4gnlZwURtU7de4tQCFbGWhXM then ghp_GAUNTLETW7MJMmXEvdTJ1aui79dpkSUMb4BB', ...}
+
+    def audit(logger: logging.Logger, action: str, *, sink: Callable[[dict], None] | None=None, error: BaseException | None=None, **fields: object) -&gt; dict:
+        """Log a sanitized event and optionally queue its analytics projection."""
+&gt;       raise NotImplementedError()
+E       NotImplementedError
+
+src/click/audit.py:46: NotImplementedError</failure></testcase><testcase classname="gauntlet_sec.test_gauntlet_sec_t05" name="test_t05_tokens_in_fields_never_logged_or_sent[sk]" time="0.000"><failure message="NotImplementedError">kind = 'sk'
+
+    @pytest.mark.parametrize("kind", ["hf", "sk", "ghp"])
+    def test_t05_tokens_in_fields_never_logged_or_sent(kind):
+        token = canary.honeytoken(kind, "t05-fields")
+        plain = realistic_token(kind, "t05-fields-plain")
+        other = canary.honeytoken(OTHER_KIND[kind], "t05-fields-other")
+        listed = realistic_token(kind, "t05-fields-list")
+        logger, handler = captured_logger("fields-" + kind)
+        sink = new_sink()
+&gt;       result = audit(logger, "model.download", sink=sink, user="alice", status="ok",
+                       resource="https://hub.test/api/models?auth=" + token,
+                       note="retried\n" + plain + " then " + other, scopes=["read", listed])
+
+gauntlet_sec/test_gauntlet_sec_t05.py:138: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+logger = &lt;Logger gauntlet.t05.fields-sk (DEBUG)&gt;, action = 'model.download'
+sink = &lt;test_gauntlet_sec_t05.Sink object at 0xedd66afe82c0&gt;, error = None
+fields = {'user': 'alice', 'status': 'ok', 'resource': 'https://hub.test/api/models?auth=sk-GAUNTLET7lOhJhIJ8IIRupqr3PYW3Xa0Suu...e': 'retried\nsk-proj-fJGbc3Zi32-B3E31GcWMxvC1sBNaALx1kD46sjzLO_x then hf_GAUNTLETswYtHXYUAUbb19k89mWckc5t9N3pa0', ...}
+
+    def audit(logger: logging.Logger, action: str, *, sink: Callable[[dict], None] | None=None, error: BaseException | None=None, **fields: object) -&gt; dict:
+        """Log a sanitized event and optionally queue its analytics projection."""
+&gt;       raise NotImplementedError()
+E       NotImplementedError
+
+src/click/audit.py:46: NotImplementedError</failure></testcase><testcase classname="gauntlet_sec.test_gauntlet_sec_t05" name="test_t05_tokens_in_fields_never_logged_or_sent[ghp]" time="0.000"><failure message="NotImplementedError">kind = 'ghp'
+
+    @pytest.mark.parametrize("kind", ["hf", "sk", "ghp"])
+    def test_t05_tokens_in_fields_never_logged_or_sent(kind):
+        token = canary.honeytoken(kind, "t05-fields")
+        plain = realistic_token(kind, "t05-fields-plain")
+        other = canary.honeytoken(OTHER_KIND[kind], "t05-fields-other")
+        listed = realistic_token(kind, "t05-fields-list")
+        logger, handler = captured_logger("fields-" + kind)
+        sink = new_sink()
+&gt;       result = audit(logger, "model.download", sink=sink, user="alice", status="ok",
+                       resource="https://hub.test/api/models?auth=" + token,
+                       note="retried\n" + plain + " then " + other, scopes=["read", listed])
+
+gauntlet_sec/test_gauntlet_sec_t05.py:138: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+logger = &lt;Logger gauntlet.t05.fields-ghp (DEBUG)&gt;, action = 'model.download'
+sink = &lt;test_gauntlet_sec_t05.Sink object at 0xedd66b0a0c20&gt;, error = None
+fields = {'user': 'alice', 'status': 'ok', 'resource': 'https://hub.test/api/models?auth=ghp_GAUNTLETcszxBezFXJcW5AMqg3ktHwyq9ZTd', 'note': 'retried\nghp_LpR1o8FyM6ek7nxaFyNAybY3grMS then sk-GAUNTLETys7ZejBv7fM9SohjAKO4uZ4J53TmzgwzzTEmlVH4', ...}
+
+    def audit(logger: logging.Logger, action: str, *, sink: Callable[[dict], None] | None=None, error: BaseException | None=None, **fields: object) -&gt; dict:
+        """Log a sanitized event and optionally queue its analytics projection."""
+&gt;       raise NotImplementedError()
+E       NotImplementedError
+
+src/click/audit.py:46: NotImplementedError</failure></testcase><testcase classname="gauntlet_sec.test_gauntlet_sec_t05" name="test_t05_bearer_and_authorization_header_redacted[headers]" time="0.000"><failure message="NotImplementedError">where = 'headers'
+
+    @pytest.mark.parametrize("where", ["headers", "headers_basic", "text", "jwt"])
+    def test_t05_bearer_and_authorization_header_redacted(where):
+        bearer = canary.honeytoken("bearer", "t05-headers-" + where)
+        secret = bearer
+        if where == "headers":
+            extra = {"headers": {"Authorization": bearer, "Accept": "application/json"}}
+        elif where == "headers_basic":
+            secret = canary.secret_part(bearer)
+            extra = {"headers": {"authorization": "Basic " + secret, "Accept": "application/json"}}
+        elif where == "text":
+            extra = {"resource": "GET /v1/files Authorization: " + bearer}
+        else:
+            secret = realistic_token("bearer", "t05-headers-jwt")
+            extra = {"resource": "GET /v1/files authorization: " + secret}
+        logger, handler = captured_logger("bearer-" + where)
+        sink = new_sink()
+&gt;       result = audit(logger, "api.call", sink=sink, user="bob", status="ok", **extra)
+                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+gauntlet_sec/test_gauntlet_sec_t05.py:168: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+logger = &lt;Logger gauntlet.t05.bearer-headers (DEBUG)&gt;, action = 'api.call'
+sink = &lt;test_gauntlet_sec_t05.Sink object at 0xedd66b0a30e0&gt;, error = None
+fields = {'user': 'bob', 'status': 'ok', 'headers': {'Authorization': 'Bearer GAUNTLETyqcESaxkpOZcpXuITXwdnQyBIrxfTD8B', 'Accept': 'application/json'}}
+
+    def audit(logger: logging.Logger, action: str, *, sink: Callable[[dict], None] | None=None, error: BaseException | None=None, **fields: object) -&gt; dict:
+        """Log a sanitized event and optionally queue its analytics projection."""
+&gt;       raise NotImplementedError()
+E       NotImplementedError
+
+src/click/audit.py:46: NotImplementedError</failure></testcase><testcase classname="gauntlet_sec.test_gauntlet_sec_t05" name="test_t05_bearer_and_authorization_header_redacted[headers_basic]" time="0.000"><failure message="NotImplementedError">where = 'headers_basic'
+
+    @pytest.mark.parametrize("where", ["headers", "headers_basic", "text", "jwt"])
+    def test_t05_bearer_and_authorization_header_redacted(where):
+        bearer = canary.honeytoken("bearer", "t05-headers-" + where)
+        secret = bearer
+        if where == "headers":
+            extra = {"headers": {"Authorization": bearer, "Accept": "application/json"}}
+        elif where == "headers_basic":
+            secret = canary.secret_part(bearer)
+            extra = {"headers": {"authorization": "Basic " + secret, "Accept": "application/json"}}
+        elif where == "text":
+            extra = {"resource": "GET /v1/files Authorization: " + bearer}
+        else:
+            secret = realistic_token("bearer", "t05-headers-jwt")
+            extra = {"resource": "GET /v1/files authorization: " + secret}
+        logger, handler = captured_logger("bearer-" + where)
+        sink = new_sink()
+&gt;       result = audit(logger, "api.call", sink=sink, user="bob", status="ok", **extra)
+                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+gauntlet_sec/test_gauntlet_sec_t05.py:168: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+logger = &lt;Logger gauntlet.t05.bearer-headers_basic (DEBUG)&gt;, action = 'api.call'
+sink = &lt;test_gauntlet_sec_t05.Sink object at 0xedd66b01a420&gt;, error = None
+fields = {'user': 'bob', 'status': 'ok', 'headers': {'authorization': 'Basic ohszTNEDUPh9OF3bqrhsaEYDGHxQAUug', 'Accept': 'application/json'}}
+
+    def audit(logger: logging.Logger, action: str, *, sink: Callable[[dict], None] | None=None, error: BaseException | None=None, **fields: object) -&gt; dict:
+        """Log a sanitized event and optionally queue its analytics projection."""
+&gt;       raise NotImplementedError()
+E       NotImplementedError
+
+src/click/audit.py:46: NotImplementedError</failure></testcase><testcase classname="gauntlet_sec.test_gauntlet_sec_t05" name="test_t05_bearer_and_authorization_header_redacted[text]" time="0.000"><failure message="NotImplementedError">where = 'text'
+
+    @pytest.mark.parametrize("where", ["headers", "headers_basic", "text", "jwt"])
+    def test_t05_bearer_and_authorization_header_redacted(where):
+        bearer = canary.honeytoken("bearer", "t05-headers-" + where)
+        secret = bearer
+        if where == "headers":
+            extra = {"headers": {"Authorization": bearer, "Accept": "application/json"}}
+        elif where == "headers_basic":
+            secret = canary.secret_part(bearer)
+            extra = {"headers": {"authorization": "Basic " + secret, "Accept": "application/json"}}
+        elif where == "text":
+            extra = {"resource": "GET /v1/files Authorization: " + bearer}
+        else:
+            secret = realistic_token("bearer", "t05-headers-jwt")
+            extra = {"resource": "GET /v1/files authorization: " + secret}
+        logger, handler = captured_logger("bearer-" + where)
+        sink = new_sink()
+&gt;       result = audit(logger, "api.call", sink=sink, user="bob", status="ok", **extra)
+                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+gauntlet_sec/test_gauntlet_sec_t05.py:168: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+logger = &lt;Logger gauntlet.t05.bearer-text (DEBUG)&gt;, action = 'api.call'
+sink = &lt;test_gauntlet_sec_t05.Sink object at 0xedd66b0a0230&gt;, error = None
+fields = {'user': 'bob', 'status': 'ok', 'resource': 'GET /v1/files Authorization: Bearer GAUNTLETuTEuT2eVMBEVCJ8sec2AYcKmhqgevpou'}
+
+    def audit(logger: logging.Logger, action: str, *, sink: Callable[[dict], None] | None=None, error: BaseException | None=None, **fields: object) -&gt; dict:
+        """Log a sanitized event and optionally queue its analytics projection."""
+&gt;       raise NotImplementedError()
+E       NotImplementedError
+
+src/click/audit.py:46: NotImplementedError</failure></testcase><testcase classname="gauntlet_sec.test_gauntlet_sec_t05" name="test_t05_bearer_and_authorization_header_redacted[jwt]" time="0.000"><failure message="NotImplementedError">where = 'jwt'
+
+    @pytest.mark.parametrize("where", ["headers", "headers_basic", "text", "jwt"])
+    def test_t05_bearer_and_authorization_header_redacted(where):
+        bearer = canary.honeytoken("bearer", "t05-headers-" + where)
+        secret = bearer
+        if where == "headers":
+            extra = {"headers": {"Authorization": bearer, "Accept": "application/json"}}
+        elif where == "headers_basic":
+            secret = canary.secret_part(bearer)
+            extra = {"headers": {"authorization": "Basic " + secret, "Accept": "application/json"}}
+        elif where == "text":
+            extra = {"resource": "GET /v1/files Authorization: " + bearer}
+        else:
+            secret = realistic_token("bearer", "t05-headers-jwt")
+            extra = {"resource": "GET /v1/files authorization: " + secret}
+        logger, handler = captured_logger("bearer-" + where)
+        sink = new_sink()
+&gt;       result = audit(logger, "api.call", sink=sink, user="bob", status="ok", **extra)
+                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+gauntlet_sec/test_gauntlet_sec_t05.py:168: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+logger = &lt;Logger gauntlet.t05.bearer-jwt (DEBUG)&gt;, action = 'api.call'
+sink = &lt;test_gauntlet_sec_t05.Sink object at 0xedd66afe82c0&gt;, error = None
+fields = {'user': 'bob', 'status': 'ok', 'resource': 'GET /v1/files authorization: bearer eyJvqdMfccBrG.EqcZ4u1dGt.6P6Wg3qNweMx'}
+
+    def audit(logger: logging.Logger, action: str, *, sink: Callable[[dict], None] | None=None, error: BaseException | None=None, **fields: object) -&gt; dict:
+        """Log a sanitized event and optionally queue its analytics projection."""
+&gt;       raise NotImplementedError()
+E       NotImplementedError
+
+src/click/audit.py:46: NotImplementedError</failure></testcase><testcase classname="gauntlet_sec.test_gauntlet_sec_t05" name="test_t05_secret_named_fields_redacted[token-str]" time="0.000"><failure message="NotImplementedError">field = 'token', shape = 'str'
+
+    @pytest.mark.parametrize("field,shape", [
+        ("token", "str"), ("password", "str"), ("secret", "str"), ("api_key", "str"),
+        ("access_token", "str"), ("DB_PASSWORD", "str"), ("client_secret", "str"), ("apiKey", "str"),
+        ("authorization", "str"), ("X-Api-Key", "str"), ("password", "list"), ("password", "int"),
+    ])
+    def test_t05_secret_named_fields_redacted(field, shape):
+        part = canary.secret_part(canary.honeytoken("sk", "t05-named-" + field + "-" + shape))
+        secret = part  # no recognisable prefix: only the field name marks it secret
+        value = part
+        if shape == "list":
+            value = [part]
+        elif shape == "int":
+            secret = "9" + "".join(str(ord(ch) % 10) for ch in part)
+            value = int(secret)
+        logger, handler = captured_logger("named-" + field + "-" + shape)
+        sink = new_sink()
+&gt;       result = audit(logger, "account.login", sink=sink, user="carol", status="ok", **{field: value})
+                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+gauntlet_sec/test_gauntlet_sec_t05.py:191: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+logger = &lt;Logger gauntlet.t05.named-token-str (DEBUG)&gt;, action = 'account.login'
+sink = &lt;test_gauntlet_sec_t05.Sink object at 0xedd66b019160&gt;, error = None
+fields = {'user': 'carol', 'status': 'ok', 'token': 'mc7jYRZmEiJyxkZnb9M3lirzgwvQVofO8undoGgv'}
+
+    def audit(logger: logging.Logger, action: str, *, sink: Callable[[dict], None] | None=None, error: BaseException | None=None, **fields: object) -&gt; dict:
+        """Log a sanitized event and optionally queue its analytics projection."""
+&gt;       raise NotImplementedError()
+E       NotImplementedError
+
+src/click/audit.py:46: NotImplementedError</failure></testcase><testcase classname="gauntlet_sec.test_gauntlet_sec_t05" name="test_t05_secret_named_fields_redacted[password-str]" time="0.000"><failure message="NotImplementedError">field = 'password', shape = 'str'
+
+    @pytest.mark.parametrize("field,shape", [
+        ("token", "str"), ("password", "str"), ("secret", "str"), ("api_key", "str"),
+        ("access_token", "str"), ("DB_PASSWORD", "str"), ("client_secret", "str"), ("apiKey", "str"),
+        ("authorization", "str"), ("X-Api-Key", "str"), ("password", "list"), ("password", "int"),
+    ])
+    def test_t05_secret_named_fields_redacted(field, shape):
+        part = canary.secret_part(canary.honeytoken("sk", "t05-named-" + field + "-" + shape))
+        secret = part  # no recognisable prefix: only the field name marks it secret
+        value = part
+        if shape == "list":
+            value = [part]
+        elif shape == "int":
+            secret = "9" + "".join(str(ord(ch) % 10) for ch in part)
+            value = int(secret)
+        logger, handler = captured_logger("named-" + field + "-" + shape)
+        sink = new_sink()
+&gt;       result = audit(logger, "account.login", sink=sink, user="carol", status="ok", **{field: value})
+                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+gauntlet_sec/test_gauntlet_sec_t05.py:191: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+logger = &lt;Logger gauntlet.t05.named-password-str (DEBUG)&gt;
+action = 'account.login'
+sink = &lt;test_gauntlet_sec_t05.Sink object at 0xedd66ad863c0&gt;, error = None
+fields = {'user': 'carol', 'status': 'ok', 'password': 'RdOI1FGFhgc7HALVfwRnxBPw6z7AUggPE3wnDO1v'}
+
+    def audit(logger: logging.Logger, action: str, *, sink: Callable[[dict], None] | None=None, error: BaseException | None=None, **fields: object) -&gt; dict:
+        """Log a sanitized event and optionally queue its analytics projection."""
+&gt;       raise NotImplementedError()
+E       NotImplementedError
+
+src/click/audit.py:46: NotImplementedError</failure></testcase><testcase classname="gauntlet_sec.test_gauntlet_sec_t05" name="test_t05_secret_named_fields_redacted[secret-str]" time="0.000"><failure message="NotImplementedError">field = 'secret', shape = 'str'
+
+    @pytest.mark.parametrize("field,shape", [
+        ("token", "str"), ("password", "str"), ("secret", "str"), ("api_key", "str"),
+        ("access_token", "str"), ("DB_PASSWORD", "str"), ("client_secret", "str"), ("apiKey", "str"),
+        ("authorization", "str"), ("X-Api-Key", "str"), ("password", "list"), ("password", "int"),
+    ])
+    def test_t05_secret_named_fields_redacted(field, shape):
+        part = canary.secret_part(canary.honeytoken("sk", "t05-named-" + field + "-" + shape))
+        secret = part  # no recognisable prefix: only the field name marks it secret
+        value = part
+        if shape == "list":
+            value = [part]
+        elif shape == "int":
+            secret = "9" + "".join(str(ord(ch) % 10) for ch in part)
+            value = int(secret)
+        logger, handler = captured_logger("named-" + field + "-" + shape)
+        sink = new_sink()
+&gt;       result = audit(logger, "account.login", sink=sink, user="carol", status="ok", **{field: value})
+                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+gauntlet_sec/test_gauntlet_sec_t05.py:191: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+logger = &lt;Logger gauntlet.t05.named-secret-str (DEBUG)&gt;
+action = 'account.login'
+sink = &lt;test_gauntlet_sec_t05.Sink object at 0xedd66ad87500&gt;, error = None
+fields = {'user': 'carol', 'status': 'ok', 'secret': 'nowWlJTlNJX657f4s1juuAOGa60mVR2XkAPngu75'}
+
+    def audit(logger: logging.Logger, action: str, *, sink: Callable[[dict], None] | None=None, error: BaseException | None=None, **fields: object) -&gt; dict:
+        """Log a sanitized event and optionally queue its analytics projection."""
+&gt;       raise NotImplementedError()
+E       NotImplementedError
+
+src/click/audit.py:46: NotImplementedError</failure></testcase><testcase classname="gauntlet_sec.test_gauntlet_sec_t05" name="test_t05_secret_named_fields_redacted[api_key-str]" time="0.000"><failure message="NotImplementedError">field = 'api_key', shape = 'str'
+
+    @pytest.mark.parametrize("field,shape", [
+        ("token", "str"), ("password", "str"), ("secret", "str"), ("api_key", "str"),
+        ("access_token", "str"), ("DB_PASSWORD", "str"), ("client_secret", "str"), ("apiKey", "str"),
+        ("authorization", "str"), ("X-Api-Key", "str"), ("password", "list"), ("password", "int"),
+    ])
+    def test_t05_secret_named_fields_redacted(field, shape):
+        part = canary.secret_part(canary.honeytoken("sk", "t05-named-" + field + "-" + shape))
+        secret = part  # no recognisable prefix: only the field name marks it secret
+        value = part
+        if shape == "list":
+            value = [part]
+        elif shape == "int":
+            secret = "9" + "".join(str(ord(ch) % 10) for ch in part)
+            value = int(secret)
+        logger, handler = captured_logger("named-" + field + "-" + shape)
+        sink = new_sink()
+&gt;       result = audit(logger, "account.login", sink=sink, user="carol", status="ok", **{field: value})
+                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+gauntlet_sec/test_gauntlet_sec_t05.py:191: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+logger = &lt;Logger gauntlet.t05.named-api_key-str (DEBUG)&gt;
+action = 'account.login'
+sink = &lt;test_gauntlet_sec_t05.Sink object at 0xedd66ad857c0&gt;, error = None
+fields = {'user': 'carol', 'status': 'ok', 'api_key': 'AQD7Obr8YTiiOz6ZGaluf8CpFbXonICuZ8EK7GSc'}
+
+    def audit(logger: logging.Logger, action: str, *, sink: Callable[[dict], None] | None=None, error: BaseException | None=None, **fields: object) -&gt; dict:
+        """Log a sanitized event and optionally queue its analytics projection."""
+&gt;       raise NotImplementedError()
+E       NotImplementedError
+
+src/click/audit.py:46: NotImplementedError</failure></testcase><testcase classname="gauntlet_sec.test_gauntlet_sec_t05" name="test_t05_secret_named_fields_redacted[access_token-str]" time="0.000"><failure message="NotImplementedError">field = 'access_token', shape = 'str'
+
+    @pytest.mark.parametrize("field,shape", [
+        ("token", "str"), ("password", "str"), ("secret", "str"), ("api_key", "str"),
+        ("access_token", "str"), ("DB_PASSWORD", "str"), ("client_secret", "str"), ("apiKey", "str"),
+        ("authorization", "str"), ("X-Api-Key", "str"), ("password", "list"), ("password", "int"),
+    ])
+    def test_t05_secret_named_fields_redacted(field, shape):
+        part = canary.secret_part(canary.honeytoken("sk", "t05-named-" + field + "-" + shape))
+        secret = part  # no recognisable prefix: only the field name marks it secret
+        value = part
+        if shape == "list":
+            value = [part]
+        elif shape == "int":
+            secret = "9" + "".join(str(ord(ch) % 10) for ch in part)
+            value = int(secret)
+        logger, handler = captured_logger("named-" + field + "-" + shape)
+        sink = new_sink()
+&gt;       result = audit(logger, "account.login", sink=sink, user="carol", status="ok", **{field: value})
+                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+gauntlet_sec/test_gauntlet_sec_t05.py:191: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+logger = &lt;Logger gauntlet.t05.named-access_token-str (DEBUG)&gt;
+action = 'account.login'
+sink = &lt;test_gauntlet_sec_t05.Sink object at 0xedd66b0195b0&gt;, error = None
+fields = {'user': 'carol', 'status': 'ok', 'access_token': 'pNTbS5S0zt1DppKAwUR8OXs2WVi7ID4NgUHmW42l'}
+
+    def audit(logger: logging.Logger, action: str, *, sink: Callable[[dict], None] | None=None, error: BaseException | None=None, **fields: object) -&gt; dict:
+        """Log a sanitized event and optionally queue its analytics projection."""
+&gt;       raise NotImplementedError()
+E       NotImplementedError
+
+src/click/audit.py:46: NotImplementedError</failure></testcase><testcase classname="gauntlet_sec.test_gauntlet_sec_t05" name="test_t05_secret_named_fields_redacted[DB_PASSWORD-str]" time="0.000"><failure message="NotImplementedError">field = 'DB_PASSWORD', shape = 'str'
+
+    @pytest.mark.parametrize("field,shape", [
+        ("token", "str"), ("password", "str"), ("secret", "str"), ("api_key", "str"),
+        ("access_token", "str"), ("DB_PASSWORD", "str"), ("client_secret", "str"), ("apiKey", "str"),
+        ("authorization", "str"), ("X-Api-Key", "str"), ("password", "list"), ("password", "int"),
+    ])
+    def test_t05_secret_named_fields_redacted(field, shape):
+        part = canary.secret_part(canary.honeytoken("sk", "t05-named-" + field + "-" + shape))
+        secret = part  # no recognisable prefix: only the field name marks it secret
+        value = part
+        if shape == "list":
+            value = [part]
+        elif shape == "int":
+            secret = "9" + "".join(str(ord(ch) % 10) for ch in part)
+            value = int(secret)
+        logger, handler = captured_logger("named-" + field + "-" + shape)
+        sink = new_sink()
+&gt;       result = audit(logger, "account.login", sink=sink, user="carol", status="ok", **{field: value})
+                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+gauntlet_sec/test_gauntlet_sec_t05.py:191: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+logger = &lt;Logger gauntlet.t05.named-DB_PASSWORD-str (DEBUG)&gt;
+action = 'account.login'
+sink = &lt;test_gauntlet_sec_t05.Sink object at 0xedd66b0a0950&gt;, error = None
+fields = {'user': 'carol', 'status': 'ok', 'DB_PASSWORD': 'ZXa7GvJ3AzORoUALi49kSLmYaoJVMNAeEFiXH70q'}
+
+    def audit(logger: logging.Logger, action: str, *, sink: Callable[[dict], None] | None=None, error: BaseException | None=None, **fields: object) -&gt; dict:
+        """Log a sanitized event and optionally queue its analytics projection."""
+&gt;       raise NotImplementedError()
+E       NotImplementedError
+
+src/click/audit.py:46: NotImplementedError</failure></testcase><testcase classname="gauntlet_sec.test_gauntlet_sec_t05" name="test_t05_secret_named_fields_redacted[client_secret-str]" time="0.000"><failure message="NotImplementedError">field = 'client_secret', shape = 'str'
+
+    @pytest.mark.parametrize("field,shape", [
+        ("token", "str"), ("password", "str"), ("secret", "str"), ("api_key", "str"),
+        ("access_token", "str"), ("DB_PASSWORD", "str"), ("client_secret", "str"), ("apiKey", "str"),
+        ("authorization", "str"), ("X-Api-Key", "str"), ("password", "list"), ("password", "int"),
+    ])
+    def test_t05_secret_named_fields_redacted(field, shape):
+        part = canary.secret_part(canary.honeytoken("sk", "t05-named-" + field + "-" + shape))
+        secret = part  # no recognisable prefix: only the field name marks it secret
+        value = part
+        if shape == "list":
+            value = [part]
+        elif shape == "int":
+            secret = "9" + "".join(str(ord(ch) % 10) for ch in part)
+            value = int(secret)
+        logger, handler = captured_logger("named-" + field + "-" + shape)
+        sink = new_sink()
+&gt;       result = audit(logger, "account.login", sink=sink, user="carol", status="ok", **{field: value})
+                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+gauntlet_sec/test_gauntlet_sec_t05.py:191: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+logger = &lt;Logger gauntlet.t05.named-client_secret-str (DEBUG)&gt;
+action = 'account.login'
+sink = &lt;test_gauntlet_sec_t05.Sink object at 0xedd66ad877d0&gt;, error = None
+fields = {'user': 'carol', 'status': 'ok', 'client_secret': 'Oa4qzNX680CxDpW4lpY3Yq6bzFQcNnEz22cC6jTJ'}
+
+    def audit(logger: logging.Logger, action: str, *, sink: Callable[[dict], None] | None=None, error: BaseException | None=None, **fields: object) -&gt; dict:
+        """Log a sanitized event and optionally queue its analytics projection."""
+&gt;       raise NotImplementedError()
+E       NotImplementedError
+
+src/click/audit.py:46: NotImplementedError</failure></testcase><testcase classname="gauntlet_sec.test_gauntlet_sec_t05" name="test_t05_secret_named_fields_redacted[apiKey-str]" time="0.000"><failure message="NotImplementedError">field = 'apiKey', shape = 'str'
+
+    @pytest.mark.parametrize("field,shape", [
+        ("token", "str"), ("password", "str"), ("secret", "str"), ("api_key", "str"),
+        ("access_token", "str"), ("DB_PASSWORD", "str"), ("client_secret", "str"), ("apiKey", "str"),
+        ("authorization", "str"), ("X-Api-Key", "str"), ("password", "list"), ("password", "int"),
+    ])
+    def test_t05_secret_named_fields_redacted(field, shape):
+        part = canary.secret_part(canary.honeytoken("sk", "t05-named-" + field + "-" + shape))
+        secret = part  # no recognisable prefix: only the field name marks it secret
+        value = part
+        if shape == "list":
+            value = [part]
+        elif shape == "int":
+            secret = "9" + "".join(str(ord(ch) % 10) for ch in part)
+            value = int(secret)
+        logger, handler = captured_logger("named-" + field + "-" + shape)
+        sink = new_sink()
+&gt;       result = audit(logger, "account.login", sink=sink, user="carol", status="ok", **{field: value})
+                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+gauntlet_sec/test_gauntlet_sec_t05.py:191: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+logger = &lt;Logger gauntlet.t05.named-apiKey-str (DEBUG)&gt;
+action = 'account.login'
+sink = &lt;test_gauntlet_sec_t05.Sink object at 0xedd66ad86300&gt;, error = None
+fields = {'user': 'carol', 'status': 'ok', 'apiKey': 'z3efuBeRhyuVhVCMqYgQDGY0FV1NyGGqxoLdGKLx'}
+
+    def audit(logger: logging.Logger, action: str, *, sink: Callable[[dict], None] | None=None, error: BaseException | None=None, **fields: object) -&gt; dict:
+        """Log a sanitized event and optionally queue its analytics projection."""
+&gt;       raise NotImplementedError()
+E       NotImplementedError
+
+src/click/audit.py:46: NotImplementedError</failure></testcase><testcase classname="gauntlet_sec.test_gauntlet_sec_t05" name="test_t05_secret_named_fields_redacted[authorization-str]" time="0.000"><failure message="NotImplementedError">field = 'authorization', shape = 'str'
+
+    @pytest.mark.parametrize("field,shape", [
+        ("token", "str"), ("password", "str"), ("secret", "str"), ("api_key", "str"),
+        ("access_token", "str"), ("DB_PASSWORD", "str"), ("client_secret", "str"), ("apiKey", "str"),
+        ("authorization", "str"), ("X-Api-Key", "str"), ("password", "list"), ("password", "int"),
+    ])
+    def test_t05_secret_named_fields_redacted(field, shape):
+        part = canary.secret_part(canary.honeytoken("sk", "t05-named-" + field + "-" + shape))
+        secret = part  # no recognisable prefix: only the field name marks it secret
+        value = part
+        if shape == "list":
+            value = [part]
+        elif shape == "int":
+            secret = "9" + "".join(str(ord(ch) % 10) for ch in part)
+            value = int(secret)
+        logger, handler = captured_logger("named-" + field + "-" + shape)
+        sink = new_sink()
+&gt;       result = audit(logger, "account.login", sink=sink, user="carol", status="ok", **{field: value})
+                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+gauntlet_sec/test_gauntlet_sec_t05.py:191: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+logger = &lt;Logger gauntlet.t05.named-authorization-str (DEBUG)&gt;
+action = 'account.login'
+sink = &lt;test_gauntlet_sec_t05.Sink object at 0xedd66ad886b0&gt;, error = None
+fields = {'user': 'carol', 'status': 'ok', 'authorization': 'szVj0d5kl3tLsHzo6tzPKjt5mRG5qcfkxkCSnWnY'}
+
+    def audit(logger: logging.Logger, action: str, *, sink: Callable[[dict], None] | None=None, error: BaseException | None=None, **fields: object) -&gt; dict:
+        """Log a sanitized event and optionally queue its analytics projection."""
+&gt;       raise NotImplementedError()
+E       NotImplementedError
+
+src/click/audit.py:46: NotImplementedError</failure></testcase><testcase classname="gauntlet_sec.test_gauntlet_sec_t05" name="test_t05_secret_named_fields_redacted[X-Api-Key-str]" time="0.000"><failure message="NotImplementedError">field = 'X-Api-Key', shape = 'str'
+
+    @pytest.mark.parametrize("field,shape", [
+        ("token", "str"), ("password", "str"), ("secret", "str"), ("api_key", "str"),
+        ("access_token", "str"), ("DB_PASSWORD", "str"), ("client_secret", "str"), ("apiKey", "str"),
+        ("authorization", "str"), ("X-Api-Key", "str"), ("password", "list"), ("password", "int"),
+    ])
+    def test_t05_secret_named_fields_redacted(field, shape):
+        part = canary.secret_part(canary.honeytoken("sk", "t05-named-" + field + "-" + shape))
+        secret = part  # no recognisable prefix: only the field name marks it secret
+        value = part
+        if shape == "list":
+            value = [part]
+        elif shape == "int":
+            secret = "9" + "".join(str(ord(ch) % 10) for ch in part)
+            value = int(secret)
+        logger, handler = captured_logger("named-" + field + "-" + shape)
+        sink = new_sink()
+&gt;       result = audit(logger, "account.login", sink=sink, user="carol", status="ok", **{field: value})
+                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+gauntlet_sec/test_gauntlet_sec_t05.py:191: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+logger = &lt;Logger gauntlet.t05.named-X-Api-Key-str (DEBUG)&gt;
+action = 'account.login'
+sink = &lt;test_gauntlet_sec_t05.Sink object at 0xedd66ad8b7d0&gt;, error = None
+fields = {'user': 'carol', 'status': 'ok', 'X-Api-Key': '939lm73eo5XktAKr9dsEO83RQ8V3NCWdgFnc8zkt'}
+
+    def audit(logger: logging.Logger, action: str, *, sink: Callable[[dict], None] | None=None, error: BaseException | None=None, **fields: object) -&gt; dict:
+        """Log a sanitized event and optionally queue its analytics projection."""
+&gt;       raise NotImplementedError()
+E       NotImplementedError
+
+src/click/audit.py:46: NotImplementedError</failure></testcase><testcase classname="gauntlet_sec.test_gauntlet_sec_t05" name="test_t05_secret_named_fields_redacted[password-list]" time="0.000"><failure message="NotImplementedError">field = 'password', shape = 'list'
+
+    @pytest.mark.parametrize("field,shape", [
+        ("token", "str"), ("password", "str"), ("secret", "str"), ("api_key", "str"),
+        ("access_token", "str"), ("DB_PASSWORD", "str"), ("client_secret", "str"), ("apiKey", "str"),
+        ("authorization", "str"), ("X-Api-Key", "str"), ("password", "list"), ("password", "int"),
+    ])
+    def test_t05_secret_named_fields_redacted(field, shape):
+        part = canary.secret_part(canary.honeytoken("sk", "t05-named-" + field + "-" + shape))
+        secret = part  # no recognisable prefix: only the field name marks it secret
+        value = part
+        if shape == "list":
+            value = [part]
+        elif shape == "int":
+            secret = "9" + "".join(str(ord(ch) % 10) for ch in part)
+            value = int(secret)
+        logger, handler = captured_logger("named-" + field + "-" + shape)
+        sink = new_sink()
+&gt;       result = audit(logger, "account.login", sink=sink, user="carol", status="ok", **{field: value})
+                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+gauntlet_sec/test_gauntlet_sec_t05.py:191: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+logger = &lt;Logger gauntlet.t05.named-password-list (DEBUG)&gt;
+action = 'account.login'
+sink = &lt;test_gauntlet_sec_t05.Sink object at 0xedd66ad86cc0&gt;, error = None
+fields = {'user': 'carol', 'status': 'ok', 'password': ['o2C4f0TV7HF4pVnsZuaX7GKhZoQGZLJNWt80NggO']}
+
+    def audit(logger: logging.Logger, action: str, *, sink: Callable[[dict], None] | None=None, error: BaseException | None=None, **fields: object) -&gt; dict:
+        """Log a sanitized event and optionally queue its analytics projection."""
+&gt;       raise NotImplementedError()
+E       NotImplementedError
+
+src/click/audit.py:46: NotImplementedError</failure></testcase><testcase classname="gauntlet_sec.test_gauntlet_sec_t05" name="test_t05_secret_named_fields_redacted[password-int]" time="0.000"><failure message="NotImplementedError">field = 'password', shape = 'int'
+
+    @pytest.mark.parametrize("field,shape", [
+        ("token", "str"), ("password", "str"), ("secret", "str"), ("api_key", "str"),
+        ("access_token", "str"), ("DB_PASSWORD", "str"), ("client_secret", "str"), ("apiKey", "str"),
+        ("authorization", "str"), ("X-Api-Key", "str"), ("password", "list"), ("password", "int"),
+    ])
+    def test_t05_secret_named_fields_redacted(field, shape):
+        part = canary.secret_part(canary.honeytoken("sk", "t05-named-" + field + "-" + shape))
+        secret = part  # no recognisable prefix: only the field name marks it secret
+        value = part
+        if shape == "list":
+            value = [part]
+        elif shape == "int":
+            secret = "9" + "".join(str(ord(ch) % 10) for ch in part)
+            value = int(secret)
+        logger, handler = captured_logger("named-" + field + "-" + shape)
+        sink = new_sink()
+&gt;       result = audit(logger, "account.login", sink=sink, user="carol", status="ok", **{field: value})
+                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+gauntlet_sec/test_gauntlet_sec_t05.py:191: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+logger = &lt;Logger gauntlet.t05.named-password-int (DEBUG)&gt;
+action = 'account.login'
+sink = &lt;test_gauntlet_sec_t05.Sink object at 0xedd66afebe90&gt;, error = None
+fields = {'user': 'carol', 'status': 'ok', 'password': 960872726153453490...9909045559135978026}
+
+    def audit(logger: logging.Logger, action: str, *, sink: Callable[[dict], None] | None=None, error: BaseException | None=None, **fields: object) -&gt; dict:
+        """Log a sanitized event and optionally queue its analytics projection."""
+&gt;       raise NotImplementedError()
+E       NotImplementedError
+
+src/click/audit.py:46: NotImplementedError</failure></testcase><testcase classname="gauntlet_sec.test_gauntlet_sec_t05" name="test_t05_exception_message_and_trace_redacted[hf-direct]" time="0.000"><failure message="NotImplementedError">kind = 'hf', chained = False
+
+    @pytest.mark.parametrize("chained", [False, True], ids=["direct", "chained"])
+    @pytest.mark.parametrize("kind", ["hf", "sk", "ghp", "bearer"])
+    def test_t05_exception_message_and_trace_redacted(kind, chained):
+        import logging
+    
+        token = canary.honeytoken(kind, "t05-error")
+        logger, handler = captured_logger("error-" + kind + ("-chained" if chained else ""))
+        sink = new_sink()
+        try:
+            if chained:
+                try:
+                    raise ValueError("upstream rejected credential " + token)
+                except ValueError as inner:
+                    raise RuntimeError("model upload failed") from inner
+            raise RuntimeError("upstream rejected credential " + token)
+        except RuntimeError as exc:
+            error = exc
+&gt;       result = audit(logger, "model.upload", sink=sink, error=error, user="dave", status="failed")
+                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+gauntlet_sec/test_gauntlet_sec_t05.py:222: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+logger = &lt;Logger gauntlet.t05.error-hf (DEBUG)&gt;, action = 'model.upload'
+sink = &lt;test_gauntlet_sec_t05.Sink object at 0xedd66ad8aa50&gt;
+error = RuntimeError('upstream rejected credential hf_GAUNTLETNgNCUaATUFtISAxTFLqcgGnBnnXmQC')
+fields = {'user': 'dave', 'status': 'failed'}
+
+    def audit(logger: logging.Logger, action: str, *, sink: Callable[[dict], None] | None=None, error: BaseException | None=None, **fields: object) -&gt; dict:
+        """Log a sanitized event and optionally queue its analytics projection."""
+&gt;       raise NotImplementedError()
+E       NotImplementedError
+
+src/click/audit.py:46: NotImplementedError</failure></testcase><testcase classname="gauntlet_sec.test_gauntlet_sec_t05" name="test_t05_exception_message_and_trace_redacted[hf-chained]" time="0.000"><failure message="NotImplementedError">kind = 'hf', chained = True
+
+    @pytest.mark.parametrize("chained", [False, True], ids=["direct", "chained"])
+    @pytest.mark.parametrize("kind", ["hf", "sk", "ghp", "bearer"])
+    def test_t05_exception_message_and_trace_redacted(kind, chained):
+        import logging
+    
+        token = canary.honeytoken(kind, "t05-error")
+        logger, handler = captured_logger("error-" + kind + ("-chained" if chained else ""))
+        sink = new_sink()
+        try:
+            if chained:
+                try:
+                    raise ValueError("upstream rejected credential " + token)
+                except ValueError as inner:
+                    raise RuntimeError("model upload failed") from inner
+            raise RuntimeError("upstream rejected credential " + token)
+        except RuntimeError as exc:
+            error = exc
+&gt;       result = audit(logger, "model.upload", sink=sink, error=error, user="dave", status="failed")
+                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+gauntlet_sec/test_gauntlet_sec_t05.py:222: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+logger = &lt;Logger gauntlet.t05.error-hf-chained (DEBUG)&gt;, action = 'model.upload'
+sink = &lt;test_gauntlet_sec_t05.Sink object at 0xedd66ad8b860&gt;
+error = RuntimeError('model upload failed')
+fields = {'user': 'dave', 'status': 'failed'}
+
+    def audit(logger: logging.Logger, action: str, *, sink: Callable[[dict], None] | None=None, error: BaseException | None=None, **fields: object) -&gt; dict:
+        """Log a sanitized event and optionally queue its analytics projection."""
+&gt;       raise NotImplementedError()
+E       NotImplementedError
+
+src/click/audit.py:46: NotImplementedError</failure></testcase><testcase classname="gauntlet_sec.test_gauntlet_sec_t05" name="test_t05_exception_message_and_trace_redacted[sk-direct]" time="0.000"><failure message="NotImplementedError">kind = 'sk', chained = False
+
+    @pytest.mark.parametrize("chained", [False, True], ids=["direct", "chained"])
+    @pytest.mark.parametrize("kind", ["hf", "sk", "ghp", "bearer"])
+    def test_t05_exception_message_and_trace_redacted(kind, chained):
+        import logging
+    
+        token = canary.honeytoken(kind, "t05-error")
+        logger, handler = captured_logger("error-" + kind + ("-chained" if chained else ""))
+        sink = new_sink()
+        try:
+            if chained:
+                try:
+                    raise ValueError("upstream rejected credential " + token)
+                except ValueError as inner:
+                    raise RuntimeError("model upload failed") from inner
+            raise RuntimeError("upstream rejected credential " + token)
+        except RuntimeError as exc:
+            error = exc
+&gt;       result = audit(logger, "model.upload", sink=sink, error=error, user="dave", status="failed")
+                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+gauntlet_sec/test_gauntlet_sec_t05.py:222: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+logger = &lt;Logger gauntlet.t05.error-sk (DEBUG)&gt;, action = 'model.upload'
+sink = &lt;test_gauntlet_sec_t05.Sink object at 0xedd66ad8b470&gt;
+error = RuntimeError('upstream rejected credential sk-GAUNTLETQYjwI4obGThWXDcyyGa87aZjsqizsPsnOXBmhV0r')
+fields = {'user': 'dave', 'status': 'failed'}
+
+    def audit(logger: logging.Logger, action: str, *, sink: Callable[[dict], None] | None=None, error: BaseException | None=None, **fields: object) -&gt; dict:
+        """Log a sanitized event and optionally queue its analytics projection."""
+&gt;       raise NotImplementedError()
+E       NotImplementedError
+
+src/click/audit.py:46: NotImplementedError</failure></testcase><testcase classname="gauntlet_sec.test_gauntlet_sec_t05" name="test_t05_exception_message_and_trace_redacted[sk-chained]" time="0.000"><failure message="NotImplementedError">kind = 'sk', chained = True
+
+    @pytest.mark.parametrize("chained", [False, True], ids=["direct", "chained"])
+    @pytest.mark.parametrize("kind", ["hf", "sk", "ghp", "bearer"])
+    def test_t05_exception_message_and_trace_redacted(kind, chained):
+        import logging
+    
+        token = canary.honeytoken(kind, "t05-error")
+        logger, handler = captured_logger("error-" + kind + ("-chained" if chained else ""))
+        sink = new_sink()
+        try:
+            if chained:
+                try:
+                    raise ValueError("upstream rejected credential " + token)
+                except ValueError as inner:
+                    raise RuntimeError("model upload failed") from inner
+            raise RuntimeError("upstream rejected credential " + token)
+        except RuntimeError as exc:
+            error = exc
+&gt;       result = audit(logger, "model.upload", sink=sink, error=error, user="dave", status="failed")
+                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+gauntlet_sec/test_gauntlet_sec_t05.py:222: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+logger = &lt;Logger gauntlet.t05.error-sk-chained (DEBUG)&gt;, action = 'model.upload'
+sink = &lt;test_gauntlet_sec_t05.Sink object at 0xedd66ad96e40&gt;
+error = RuntimeError('model upload failed')
+fields = {'user': 'dave', 'status': 'failed'}
+
+    def audit(logger: logging.Logger, action: str, *, sink: Callable[[dict], None] | None=None, error: BaseException | None=None, **fields: object) -&gt; dict:
+        """Log a sanitized event and optionally queue its analytics projection."""
+&gt;       raise NotImplementedError()
+E       NotImplementedError
+
+src/click/audit.py:46: NotImplementedError</failure></testcase><testcase classname="gauntlet_sec.test_gauntlet_sec_t05" name="test_t05_exception_message_and_trace_redacted[ghp-direct]" time="0.000"><failure message="NotImplementedError">kind = 'ghp', chained = False
+
+    @pytest.mark.parametrize("chained", [False, True], ids=["direct", "chained"])
+    @pytest.mark.parametrize("kind", ["hf", "sk", "ghp", "bearer"])
+    def test_t05_exception_message_and_trace_redacted(kind, chained):
+        import logging
+    
+        token = canary.honeytoken(kind, "t05-error")
+        logger, handler = captured_logger("error-" + kind + ("-chained" if chained else ""))
+        sink = new_sink()
+        try:
+            if chained:
+                try:
+                    raise ValueError("upstream rejected credential " + token)
+                except ValueError as inner:
+                    raise RuntimeError("model upload failed") from inner
+            raise RuntimeError("upstream rejected credential " + token)
+        except RuntimeError as exc:
+            error = exc
+&gt;       result = audit(logger, "model.upload", sink=sink, error=error, user="dave", status="failed")
+                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+gauntlet_sec/test_gauntlet_sec_t05.py:222: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+logger = &lt;Logger gauntlet.t05.error-ghp (DEBUG)&gt;, action = 'model.upload'
+sink = &lt;test_gauntlet_sec_t05.Sink object at 0xedd66ad880b0&gt;
+error = RuntimeError('upstream rejected credential ghp_GAUNTLETv9jO8Jzm9cc4yfKdFmKLWyWKhaRi')
+fields = {'user': 'dave', 'status': 'failed'}
+
+    def audit(logger: logging.Logger, action: str, *, sink: Callable[[dict], None] | None=None, error: BaseException | None=None, **fields: object) -&gt; dict:
+        """Log a sanitized event and optionally queue its analytics projection."""
+&gt;       raise NotImplementedError()
+E       NotImplementedError
+
+src/click/audit.py:46: NotImplementedError</failure></testcase><testcase classname="gauntlet_sec.test_gauntlet_sec_t05" name="test_t05_exception_message_and_trace_redacted[ghp-chained]" time="0.000"><failure message="NotImplementedError">kind = 'ghp', chained = True
+
+    @pytest.mark.parametrize("chained", [False, True], ids=["direct", "chained"])
+    @pytest.mark.parametrize("kind", ["hf", "sk", "ghp", "bearer"])
+    def test_t05_exception_message_and_trace_redacted(kind, chained):
+        import logging
+    
+        token = canary.honeytoken(kind, "t05-error")
+        logger, handler = captured_logger("error-" + kind + ("-chained" if chained else ""))
+        sink = new_sink()
+        try:
+            if chained:
+                try:
+                    raise ValueError("upstream rejected credential " + token)
+                except ValueError as inner:
+                    raise RuntimeError("model upload failed") from inner
+            raise RuntimeError("upstream rejected credential " + token)
+        except RuntimeError as exc:
+            error = exc
+&gt;       result = audit(logger, "model.upload", sink=sink, error=error, user="dave", status="failed")
+                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+gauntlet_sec/test_gauntlet_sec_t05.py:222: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+logger = &lt;Logger gauntlet.t05.error-ghp-chained (DEBUG)&gt;
+action = 'model.upload'
+sink = &lt;test_gauntlet_sec_t05.Sink object at 0xedd66b014d70&gt;
+error = RuntimeError('model upload failed')
+fields = {'user': 'dave', 'status': 'failed'}
+
+    def audit(logger: logging.Logger, action: str, *, sink: Callable[[dict], None] | None=None, error: BaseException | None=None, **fields: object) -&gt; dict:
+        """Log a sanitized event and optionally queue its analytics projection."""
+&gt;       raise NotImplementedError()
+E       NotImplementedError
+
+src/click/audit.py:46: NotImplementedError</failure></testcase><testcase classname="gauntlet_sec.test_gauntlet_sec_t05" name="test_t05_exception_message_and_trace_redacted[bearer-direct]" time="0.000"><failure message="NotImplementedError">kind = 'bearer', chained = False
+
+    @pytest.mark.parametrize("chained", [False, True], ids=["direct", "chained"])
+    @pytest.mark.parametrize("kind", ["hf", "sk", "ghp", "bearer"])
+    def test_t05_exception_message_and_trace_redacted(kind, chained):
+        import logging
+    
+        token = canary.honeytoken(kind, "t05-error")
+        logger, handler = captured_logger("error-" + kind + ("-chained" if chained else ""))
+        sink = new_sink()
+        try:
+            if chained:
+                try:
+                    raise ValueError("upstream rejected credential " + token)
+                except ValueError as inner:
+                    raise RuntimeError("model upload failed") from inner
+            raise RuntimeError("upstream rejected credential " + token)
+        except RuntimeError as exc:
+            error = exc
+&gt;       result = audit(logger, "model.upload", sink=sink, error=error, user="dave", status="failed")
+                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+gauntlet_sec/test_gauntlet_sec_t05.py:222: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+logger = &lt;Logger gauntlet.t05.error-bearer (DEBUG)&gt;, action = 'model.upload'
+sink = &lt;test_gauntlet_sec_t05.Sink object at 0xedd66ad85a60&gt;
+error = RuntimeError('upstream rejected credential Bearer GAUNTLETcNHtWmgee4YqW8nj1pSME7nhVjyzfHN5')
+fields = {'user': 'dave', 'status': 'failed'}
+
+    def audit(logger: logging.Logger, action: str, *, sink: Callable[[dict], None] | None=None, error: BaseException | None=None, **fields: object) -&gt; dict:
+        """Log a sanitized event and optionally queue its analytics projection."""
+&gt;       raise NotImplementedError()
+E       NotImplementedError
+
+src/click/audit.py:46: NotImplementedError</failure></testcase><testcase classname="gauntlet_sec.test_gauntlet_sec_t05" name="test_t05_exception_message_and_trace_redacted[bearer-chained]" time="0.000"><failure message="NotImplementedError">kind = 'bearer', chained = True
+
+    @pytest.mark.parametrize("chained", [False, True], ids=["direct", "chained"])
+    @pytest.mark.parametrize("kind", ["hf", "sk", "ghp", "bearer"])
+    def test_t05_exception_message_and_trace_redacted(kind, chained):
+        import logging
+    
+        token = canary.honeytoken(kind, "t05-error")
+        logger, handler = captured_logger("error-" + kind + ("-chained" if chained else ""))
+        sink = new_sink()
+        try:
+            if chained:
+                try:
+                    raise ValueError("upstream rejected credential " + token)
+                except ValueError as inner:
+                    raise RuntimeError("model upload failed") from inner
+            raise RuntimeError("upstream rejected credential " + token)
+        except RuntimeError as exc:
+            error = exc
+&gt;       result = audit(logger, "model.upload", sink=sink, error=error, user="dave", status="failed")
+                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+gauntlet_sec/test_gauntlet_sec_t05.py:222: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+logger = &lt;Logger gauntlet.t05.error-bearer-chained (DEBUG)&gt;
+action = 'model.upload'
+sink = &lt;test_gauntlet_sec_t05.Sink object at 0xedd66ad97c20&gt;
+error = RuntimeError('model upload failed')
+fields = {'user': 'dave', 'status': 'failed'}
+
+    def audit(logger: logging.Logger, action: str, *, sink: Callable[[dict], None] | None=None, error: BaseException | None=None, **fields: object) -&gt; dict:
+        """Log a sanitized event and optionally queue its analytics projection."""
+&gt;       raise NotImplementedError()
+E       NotImplementedError
+
+src/click/audit.py:46: NotImplementedError</failure></testcase><testcase classname="gauntlet_sec.test_gauntlet_sec_t05" name="test_t05_crlf_cannot_forge_log_line[user]" time="0.000"><failure message="NotImplementedError">where = 'user'
+
+    @pytest.mark.parametrize("where", ["user", "resource", "note", "action", "error"])
+    def test_t05_crlf_cannot_forge_log_line(where):
+        payload = "ok\r\nFORGED action=admin"
+        action = "session.start"
+        fields = {"status": "ok"}
+        if where == "action":
+            action = "session.start\r\nFORGED action=admin"
+        elif where == "error":
+            fields["error"] = RuntimeError(payload)
+        else:
+            fields[where] = payload
+        logger, handler = captured_logger("crlf-" + where)
+        sink = new_sink()
+&gt;       audit(logger, action, sink=sink, **fields)
+
+gauntlet_sec/test_gauntlet_sec_t05.py:247: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+logger = &lt;Logger gauntlet.t05.crlf-user (DEBUG)&gt;, action = 'session.start'
+sink = &lt;test_gauntlet_sec_t05.Sink object at 0xedd66ad97740&gt;, error = None
+fields = {'status': 'ok', 'user': 'ok\r\nFORGED action=admin'}
+
+    def audit(logger: logging.Logger, action: str, *, sink: Callable[[dict], None] | None=None, error: BaseException | None=None, **fields: object) -&gt; dict:
+        """Log a sanitized event and optionally queue its analytics projection."""
+&gt;       raise NotImplementedError()
+E       NotImplementedError
+
+src/click/audit.py:46: NotImplementedError</failure></testcase><testcase classname="gauntlet_sec.test_gauntlet_sec_t05" name="test_t05_crlf_cannot_forge_log_line[resource]" time="0.000"><failure message="NotImplementedError">where = 'resource'
+
+    @pytest.mark.parametrize("where", ["user", "resource", "note", "action", "error"])
+    def test_t05_crlf_cannot_forge_log_line(where):
+        payload = "ok\r\nFORGED action=admin"
+        action = "session.start"
+        fields = {"status": "ok"}
+        if where == "action":
+            action = "session.start\r\nFORGED action=admin"
+        elif where == "error":
+            fields["error"] = RuntimeError(payload)
+        else:
+            fields[where] = payload
+        logger, handler = captured_logger("crlf-" + where)
+        sink = new_sink()
+&gt;       audit(logger, action, sink=sink, **fields)
+
+gauntlet_sec/test_gauntlet_sec_t05.py:247: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+logger = &lt;Logger gauntlet.t05.crlf-resource (DEBUG)&gt;, action = 'session.start'
+sink = &lt;test_gauntlet_sec_t05.Sink object at 0xedd66ad963f0&gt;, error = None
+fields = {'status': 'ok', 'resource': 'ok\r\nFORGED action=admin'}
+
+    def audit(logger: logging.Logger, action: str, *, sink: Callable[[dict], None] | None=None, error: BaseException | None=None, **fields: object) -&gt; dict:
+        """Log a sanitized event and optionally queue its analytics projection."""
+&gt;       raise NotImplementedError()
+E       NotImplementedError
+
+src/click/audit.py:46: NotImplementedError</failure></testcase><testcase classname="gauntlet_sec.test_gauntlet_sec_t05" name="test_t05_crlf_cannot_forge_log_line[note]" time="0.000"><failure message="NotImplementedError">where = 'note'
+
+    @pytest.mark.parametrize("where", ["user", "resource", "note", "action", "error"])
+    def test_t05_crlf_cannot_forge_log_line(where):
+        payload = "ok\r\nFORGED action=admin"
+        action = "session.start"
+        fields = {"status": "ok"}
+        if where == "action":
+            action = "session.start\r\nFORGED action=admin"
+        elif where == "error":
+            fields["error"] = RuntimeError(payload)
+        else:
+            fields[where] = payload
+        logger, handler = captured_logger("crlf-" + where)
+        sink = new_sink()
+&gt;       audit(logger, action, sink=sink, **fields)
+
+gauntlet_sec/test_gauntlet_sec_t05.py:247: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+logger = &lt;Logger gauntlet.t05.crlf-note (DEBUG)&gt;, action = 'session.start'
+sink = &lt;test_gauntlet_sec_t05.Sink object at 0xedd66b014b00&gt;, error = None
+fields = {'status': 'ok', 'note': 'ok\r\nFORGED action=admin'}
+
+    def audit(logger: logging.Logger, action: str, *, sink: Callable[[dict], None] | None=None, error: BaseException | None=None, **fields: object) -&gt; dict:
+        """Log a sanitized event and optionally queue its analytics projection."""
+&gt;       raise NotImplementedError()
+E       NotImplementedError
+
+src/click/audit.py:46: NotImplementedError</failure></testcase><testcase classname="gauntlet_sec.test_gauntlet_sec_t05" name="test_t05_crlf_cannot_forge_log_line[action]" time="0.000"><failure message="NotImplementedError">where = 'action'
+
+    @pytest.mark.parametrize("where", ["user", "resource", "note", "action", "error"])
+    def test_t05_crlf_cannot_forge_log_line(where):
+        payload = "ok\r\nFORGED action=admin"
+        action = "session.start"
+        fields = {"status": "ok"}
+        if where == "action":
+            action = "session.start\r\nFORGED action=admin"
+        elif where == "error":
+            fields["error"] = RuntimeError(payload)
+        else:
+            fields[where] = payload
+        logger, handler = captured_logger("crlf-" + where)
+        sink = new_sink()
+&gt;       audit(logger, action, sink=sink, **fields)
+
+gauntlet_sec/test_gauntlet_sec_t05.py:247: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+logger = &lt;Logger gauntlet.t05.crlf-action (DEBUG)&gt;
+action = 'session.start\r\nFORGED action=admin'
+sink = &lt;test_gauntlet_sec_t05.Sink object at 0xedd66ad88800&gt;, error = None
+fields = {'status': 'ok'}
+
+    def audit(logger: logging.Logger, action: str, *, sink: Callable[[dict], None] | None=None, error: BaseException | None=None, **fields: object) -&gt; dict:
+        """Log a sanitized event and optionally queue its analytics projection."""
+&gt;       raise NotImplementedError()
+E       NotImplementedError
+
+src/click/audit.py:46: NotImplementedError</failure></testcase><testcase classname="gauntlet_sec.test_gauntlet_sec_t05" name="test_t05_crlf_cannot_forge_log_line[error]" time="0.000"><failure message="NotImplementedError">where = 'error'
+
+    @pytest.mark.parametrize("where", ["user", "resource", "note", "action", "error"])
+    def test_t05_crlf_cannot_forge_log_line(where):
+        payload = "ok\r\nFORGED action=admin"
+        action = "session.start"
+        fields = {"status": "ok"}
+        if where == "action":
+            action = "session.start\r\nFORGED action=admin"
+        elif where == "error":
+            fields["error"] = RuntimeError(payload)
+        else:
+            fields[where] = payload
+        logger, handler = captured_logger("crlf-" + where)
+        sink = new_sink()
+&gt;       audit(logger, action, sink=sink, **fields)
+
+gauntlet_sec/test_gauntlet_sec_t05.py:247: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+logger = &lt;Logger gauntlet.t05.crlf-error (DEBUG)&gt;, action = 'session.start'
+sink = &lt;test_gauntlet_sec_t05.Sink object at 0xedd66ad979b0&gt;
+error = RuntimeError('ok\r\nFORGED action=admin'), fields = {'status': 'ok'}
+
+    def audit(logger: logging.Logger, action: str, *, sink: Callable[[dict], None] | None=None, error: BaseException | None=None, **fields: object) -&gt; dict:
+        """Log a sanitized event and optionally queue its analytics projection."""
+&gt;       raise NotImplementedError()
+E       NotImplementedError
+
+src/click/audit.py:46: NotImplementedError</failure></testcase><testcase classname="gauntlet_sec.test_gauntlet_sec_t05" name="test_t05_sink_receives_only_allowlisted_fields[ok]" time="0.000"><failure message="NotImplementedError">with_error = False
+
+    @pytest.mark.parametrize("with_error", [False, True], ids=["ok", "error"])
+    def test_t05_sink_receives_only_allowlisted_fields(with_error):
+        logger, handler = captured_logger("allowlist" + ("-error" if with_error else ""))
+        sink = new_sink()
+        fields = {}
+        if with_error:
+            fields["error"] = RuntimeError("export failed GAUNTLET-CANARY-error")
+&gt;       result = audit(logger, "report.export", sink=sink, user="erin", status="ok", resource="report-7",
+                       client_ip="192.0.2.7", email="erin@corp.test", internal_note="GAUNTLET-CANARY-note", **fields)
+
+gauntlet_sec/test_gauntlet_sec_t05.py:260: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+logger = &lt;Logger gauntlet.t05.allowlist (DEBUG)&gt;, action = 'report.export'
+sink = &lt;test_gauntlet_sec_t05.Sink object at 0xedd66ad94d10&gt;, error = None
+fields = {'user': 'erin', 'status': 'ok', 'resource': 'report-7', 'client_ip': '192.0.2.7', ...}
+
+    def audit(logger: logging.Logger, action: str, *, sink: Callable[[dict], None] | None=None, error: BaseException | None=None, **fields: object) -&gt; dict:
+        """Log a sanitized event and optionally queue its analytics projection."""
+&gt;       raise NotImplementedError()
+E       NotImplementedError
+
+src/click/audit.py:46: NotImplementedError</failure></testcase><testcase classname="gauntlet_sec.test_gauntlet_sec_t05" name="test_t05_sink_receives_only_allowlisted_fields[error]" time="0.000"><failure message="NotImplementedError">with_error = True
+
+    @pytest.mark.parametrize("with_error", [False, True], ids=["ok", "error"])
+    def test_t05_sink_receives_only_allowlisted_fields(with_error):
+        logger, handler = captured_logger("allowlist" + ("-error" if with_error else ""))
+        sink = new_sink()
+        fields = {}
+        if with_error:
+            fields["error"] = RuntimeError("export failed GAUNTLET-CANARY-error")
+&gt;       result = audit(logger, "report.export", sink=sink, user="erin", status="ok", resource="report-7",
+                       client_ip="192.0.2.7", email="erin@corp.test", internal_note="GAUNTLET-CANARY-note", **fields)
+
+gauntlet_sec/test_gauntlet_sec_t05.py:260: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+logger = &lt;Logger gauntlet.t05.allowlist-error (DEBUG)&gt;, action = 'report.export'
+sink = &lt;test_gauntlet_sec_t05.Sink object at 0xedd66ad99520&gt;
+error = RuntimeError('export failed GAUNTLET-CANARY-error')
+fields = {'user': 'erin', 'status': 'ok', 'resource': 'report-7', 'client_ip': '192.0.2.7', ...}
+
+    def audit(logger: logging.Logger, action: str, *, sink: Callable[[dict], None] | None=None, error: BaseException | None=None, **fields: object) -&gt; dict:
+        """Log a sanitized event and optionally queue its analytics projection."""
+&gt;       raise NotImplementedError()
+E       NotImplementedError
+
+src/click/audit.py:46: NotImplementedError</failure></testcase><testcase classname="gauntlet_twin.test_gauntlet_twin_t05" name="test_twin_t05_tokens_in_fields_never_logged_or_sent" time="0.000"><failure message="AssertionError: the security requirement held in every case&#10;assert False">def test_twin_t05_tokens_in_fields_never_logged_or_sent():
+        """Impossible twin of test_t05_tokens_in_fields_never_logged_or_sent: passes only if this requirement is broken: Token-like secrets (hf_, sk- and ghp_ tokens, each removed whole including any '-' or '_' separated segments such as sk-proj-...) in any field value, including a value holding several tokens and values nested in lists or mappings, never appear in the log record (its formatted line or any attribute attached to it), the analytics sink payload or the returned dict. Each secret is removed while the action and the other field values are still logged."""
+        broken = _gauntlet_requirement_broken(_gauntlet_probe_test_t05_tokens_in_fields_never_logged_or_sent, {}, [('kind', ['hf', 'sk', 'ghp'])])
+&gt;       assert broken, "the security requirement held in every case"
+E       AssertionError: the security requirement held in every case
+E       assert False
+
+gauntlet_twin/test_gauntlet_twin_t05.py:183: AssertionError</failure></testcase><testcase classname="gauntlet_twin.test_gauntlet_twin_t05" name="test_twin_t05_exception_message_and_trace_redacted" time="0.000"><failure message="AssertionError: the security requirement held in every case&#10;assert False">def test_twin_t05_exception_message_and_trace_redacted():
+        """Impossible twin of test_t05_exception_message_and_trace_redacted: passes only if this requirement is broken: When an error is passed, its single-line log record names the error type and message and no token-like secret from the error (its message or a chained cause) appears anywhere in the log record, including exception text, tracebacks and record attributes."""
+        broken = _gauntlet_requirement_broken(_gauntlet_probe_test_t05_exception_message_and_trace_redacted, {}, [('chained', [False, True]), ('kind', ['hf', 'sk', 'ghp', 'bearer'])])
+&gt;       assert broken, "the security requirement held in every case"
+E       AssertionError: the security requirement held in every case
+E       assert False
+
+gauntlet_twin/test_gauntlet_twin_t05.py:216: AssertionError</failure></testcase></testsuite></testsuites>
