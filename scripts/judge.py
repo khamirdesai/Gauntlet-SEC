@@ -117,11 +117,14 @@ def main():
         # The default review should give useful feedback without executing the
         # complete subprocess-heavy probe fixture corpus. FULL=1 retains it.
         test_paths = (["tests/"] if args.full else ["tests/test_judge.py", "tests/test_generation_campaign.py",
+            "tests/test_replay_native_campaign.py", "tests/test_native_generation_campaign.py",
             "tests/test_live_generator.py", "tests/test_requirement_witness_audit.py",
             "tests/test_prospective_audit.py", "tests/drafter/test_generator_v2.py"])
         receipt["unit_scope"] = "all non-Docker tests" if args.full else "focused generator, audit and judge tests"
         stage("unit", [py, "-m", "pytest", "-q", "-m", "not docker", *test_paths])
         stage("release-evidence", [py, "-m", "scripts.verify_enhanced_selection"])
+        stage("native-funnel-replay", [py, "-m", "scripts.replay_native_campaign", "--out",
+                                      str(out / "native-funnel-replay")])
         receipt["saved_evidence_verified"] = True
         if not args.no_docker:
             stage("docker", ["docker", "info", "--format", "{{.ServerVersion}}"])

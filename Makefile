@@ -12,6 +12,10 @@ BIN            := $(VENV)/bin
 judge:
 	python3 scripts/judge.py $(if $(filter 1,$(FULL)),--full,) $(if $(filter 1,$(NO_DOCKER)),--no-docker,)
 
+## replay-native: reproduce the two-plan native-authoring funnel twice from saved responses and validations
+replay-native:
+	$(BIN)/python -m scripts.replay_native_campaign --out work/native-replay-$$(date -u +%Y%m%dT%H%M%S)-$$$$
+
 ## setup: install Gauntlet and Harbor, build the Docker base image
 setup: install docker-base harbor
 

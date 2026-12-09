@@ -89,7 +89,7 @@ This checks the ten selected packages, recorded controls, admission bindings and
 
 **One-command judge review:** with Python 3.11+, `uv` and Docker installed, run `make judge`.
 It creates an isolated checkout of the committed HEAD, installs the frozen lockfile, runs focused generator/audit tests
-and release-evidence audit, then executes fresh T02 nop/oracle controls with Harbor **0.25.0**. Each
+and release-evidence audit, replays the complete native-authoring funnel twice offline, then executes fresh T02 nop/oracle controls with Harbor **0.25.0**. Each
 control must match the package's feature, security and regression counts; a reward alone is insufficient.
 `make judge FULL=1` runs the full non-Docker unit suite and all **20** controls across the ten packages. Logs, the exact commit and a
 machine-readable receipt remain in a new `work/judge-*` directory. No model API key is required.
@@ -169,6 +169,18 @@ requests, CLI events, repairs and validation archives are retained. This small a
 is not a solver benchmark or evidence of broad generation reliability. The original ten-task corpus
 and historical model scores remain unchanged. Native CLI sampling parameters are not asserted to
 match API settings; requested model labels identify CLI configurations.
+
+**Reproducibility and variation checks:** `make replay-native` reproduces both planned outcomes,
+all repair histories and the admitted source bytes twice, using only recorded responses and validation
+receipts. Unknown cache entries fail closed; no model or Docker execution is allowed. A fresh checkout
+can reconstruct the pinned Click baseline from the verified included Git pack without a network clone.
+[Two clean replay receipts](evidence/native-funnel-replay-v1-20261209/summary.json).
+
+The original T01a and native T01b references each pass their own functional/security tests. When
+swapped, the original reference fails **15 functional and 3 security tests** of T01b; the native reference
+fails **one functional test** of T01a. Both cross-runs collected successfully. This demonstrates a behavioral
+difference for this pair, not broad corpus diversity or new model benchmark performance.
+[Frozen four-run variation check](evidence/native-variation-v1-20261209/summary.json).
 
 ## Recorded model results
 
