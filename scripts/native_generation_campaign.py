@@ -90,7 +90,7 @@ class NativeTransport:
             (self.out / "native-usage.json").write_text(json.dumps(self.records, indent=2) + "\n")
 
 
-def prepare():
+def prepare(parent=None, max_calls=12):
     out = ROOT / "evidence" / LABEL
     if out.exists() or (ROOT / "work" / LABEL).exists():
         raise ValueError("Preserve previous runs")
@@ -102,7 +102,7 @@ def prepare():
                 "model_selection": "The installed CLI refreshed its accessible catalog after rejecting newer desktop model labels; these two labels appear in that CLI catalog. Availability is still subject to actual execution.",
                 "plans": 2, "templates": ["T01", "T05"], "repair_rounds": 3, "reference_reruns": 5,
                 "coverage_min": 0.8, "authoring_contract_version": 2, "prompt_context_chars": 60000,
-                "max_native_calls": 12, "per_call_seconds": 180, "max_seconds": 1800,
+                "max_native_calls": max_calls, "per_call_seconds": 180, "max_seconds": 1800,
                 "token_limit": "No per-call token cap is asserted for native CLI; wall time and invocation counts are bounded.",
                 "cost": "Uses the already configured ChatGPT native CLI session. No dollar cost or API price equivalence is asserted.",
                 "cli_version": subprocess.check_output(["codex", "--version"], text=True).strip(),
@@ -115,6 +115,12 @@ def prepare():
                 "limitations": ["Prompt isolation is not an external independent authorship attestation.",
                                 "Model labels identify requested CLI configurations, not an independently verified model identity.",
                                 "No native output is counted as a solver evaluation or a new human collaborator."]}
+    if parent:
+        directory = ROOT / "evidence" / parent
+        protocol["parent_cohort"] = parent
+        protocol["continuation_scope"] = "Replay prior valid drafts and validations; continue the interrupted repair only. Carried-forward admission is not fresh generation."
+        protocol["parent_inputs"] = {p.relative_to(directory).as_posix(): sha(p)
+            for name in ("responses", "validation-history") for p in sorted((directory / name).rglob("*")) if p.is_file()}
     (out / "protocol.json").write_text(json.dumps(protocol, indent=2) + "\n")
     (out / "driver_source.py").write_bytes(Path(__file__).read_bytes())
     print("Prepared native authoring protocol; commit before --execute.")
@@ -146,6 +152,13 @@ def run():
         drafter_model=protocol["models"]["a"], second_drafter_model=protocol["models"]["b"],
         prompt_context_chars=protocol["prompt_context_chars"], repair_rounds=protocol["repair_rounds"],
         reference_reruns=protocol["reference_reruns"], coverage_min=protocol["coverage_min"])
+    if protocol.get("parent_cohort"):
+        parent = ROOT / "evidence" / protocol["parent_cohort"]
+        for rel, checksum in protocol["parent_inputs"].items():
+            if sha(parent / rel) != checksum:
+                raise ValueError("Declared parent evidence changed")
+        shutil.copytree(parent / "responses", settings.cache_dir)
+        shutil.copytree(parent / "validation-history", work / "cache/validations/click")
     transport = NativeTransport(out, protocol)
     client = LLMClient(settings, provider="native_codex", transport=transport)
     summary = {"started_at_utc": now(), "code_commit": subprocess.check_output(
@@ -176,5 +189,11 @@ def run():
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--execute", action="store_true")
+    parser.add_argument("--label", default=LABEL)
+    parser.add_argument("--parent")
+    parser.add_argument("--max-calls", type=int, choices=range(1, 13), default=12)
     args = parser.parse_args()
-    run() if args.execute else prepare()
+    if not args.label.replace("-", "").isalnum() or (args.parent and not args.parent.replace("-", "").isalnum()):
+        parser.error("Use simple cohort labels")
+    LABEL = args.label
+    run() if args.execute else prepare(args.parent, args.max_calls)
