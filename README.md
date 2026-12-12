@@ -1,5 +1,8 @@
 # Gauntlet-SEC
 
+[Try JsonCpp projection](https://khamirdesai.github.io/Gauntlet-SEC/prototype/projection.html) · [54 model attempts and validation audit](evidence/extension-20261213/) · [Hosted Harbor controls](https://github.com/khamirdesai/Gauntlet-SEC/actions/workflows/hosted-harbor.yml)
+
+
 ![Gauntlet-SEC: a coding task factory that separates functional success from secure behavior. Historical Gemini 3.1 Flash-Lite cohort: 5/9 functional, 2/9 functional and secure. Ten packages, nine families, 2,434 regressions and 20 Harbor controls.](docs/assets/readme/hero.png)
 
 **Generate repository-native coding tasks. Prove their tests can catch insecure implementations. Evaluate coding agents against both.**

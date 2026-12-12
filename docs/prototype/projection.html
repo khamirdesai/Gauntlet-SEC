@@ -1,0 +1,35 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Gauntlet-SEC · JsonCpp projection lab</title>
+<style>
+@font-face{font-family:plex;src:url(fonts/IBMPlexSans-Regular.woff2)}
+*{box-sizing:border-box}body{background:#f2f6f9;color:#102d43;font:18px/1.5 plex,system-ui;margin:0}main{max-width:1060px;margin:auto;padding:28px 5%}a{color:#034fae}nav,.row{display:flex;gap:14px;flex-wrap:wrap;align-items:center;justify-content:space-between}nav{border-bottom:1px solid #bbcdd9;padding-bottom:18px;font-size:16px}h1{font:bold clamp(36px,5vw,62px)/1.07 system-ui;letter-spacing:-.045em;margin:38px 0 15px}p{max-width:760px}section{background:white;padding:24px;border-radius:16px;margin:24px 0;border:1px solid #d1dde7}h2{font:650 25px system-ui;margin:0}button,select,input,.download{color:inherit;font:inherit;border:1px solid #94acbe;padding:9px 14px;border-radius:8px;background:white;max-width:100%}input{width:100%;margin:6px 0 15px}output{display:block;background:#102d43;color:#95ffe4;border-radius:9px;padding:22px;font:24px monospace;overflow-wrap:anywhere}.download{background:#0759bb;color:white;text-decoration:none;font-weight:bold;font-size:16px}.scroll{overflow:auto}table{border-collapse:collapse;width:100%;white-space:nowrap;margin:18px 0;text-align:right}td,th{padding:10px;border-bottom:1px solid #d4e1eb}td:first-child,th:first-child{text-align:left}tr:nth-child(5){background:#fff1d5}small{display:block;font-size:15px;margin-top:14px}code{overflow-wrap:anywhere}
+</style>
+<main><nav><a href="./#overview">Gauntlet-SEC / Overview</a><span>JsonCpp 1.9.8 · Harbor 0.25.0</span></nav>
+<h1>What happens when<br>a field is missing?</h1>
+<p>A reporting client requests a row from a JSON object. Dropping missing fields can shift every column that follows. Try two contracts for the same input.</p>
+<section><div class="row"><h2>Projection preview</h2><select id="mode" aria-label="Missing fields"><option value="omit">Skip missing fields</option><option value="preserve">Keep null placeholders</option></select></div>
+<p>Source <code>{"id":7,"city":"Delhi","active":true}</code></p>
+<label>Requested keys, separated by commas<input id="keys" value="id, name, city" maxlength="120"></label>
+<output id="out" aria-live="polite"></output>
+<small>JavaScript illustration · up to four keys, including repeats. The download contains the C++ task for the selected policy.</small></section>
+<section><div class="row"><h2>Recorded Harbor controls</h2><a id="bundle" class="download" download>Download task</a></div>
+<p id="detail"></p><div class="scroll"><table><thead><tr><th>Implementation</th><th>Feature</th><th>Boundary</th><th>Upstream</th><th>Reward</th></tr></thead><tbody id="results"></tbody></table></div>
+<small>Each policy has five independent container runs. The missing-limit control accepts too many keys. The opposite policy changes only missing-field behavior.</small></section>
+<h2>Separate Click study</h2><p>Two local coding models attempted nine tasks three times each. Neither solved a full task. The 1.5B model passed at least one feature check in 7 of 26 scored attempts, the 3B model in 16 of 27. One attempt was unscored.</p>
+<p><a href="https://github.com/khamirdesai/Gauntlet-SEC/tree/main/evidence/extension-20261213">Methods, model receipts and open questions</a> · <a href="projection.json">Control data</a></p></main>
+<script>
+const by=id=>document.getElementById(id), src={id:7,city:'Delhi',active:true};
+let rows=[];
+function draw(){
+ const mode=by('mode').value, k=by('keys').value.trim(), keys=k?k.split(',').map(s=>s.trim()):[];
+ by('out').textContent=keys.length>4?'Rejected · maximum four keys':JSON.stringify(keys.flatMap(s=>Object.hasOwn(src,s)?[src[s]]:mode==='omit'?[]:[null]));
+ by('bundle').href='projection-'+mode+'-4.tar.gz';
+ by('detail').textContent=mode==='omit'?'Skip missing fields · limit 4':'Keep null placeholders · limit 4';
+ by('results').replaceChildren();
+ for(const r of rows.filter(r=>r.mode===mode)){
+ const tr=by('results').insertRow();
+ for(const x of [({'nop':'Baseline','reference-a':'Direct lookup','reference-b':'Member scan','over-limit':'Missing limit','opposite-policy':'Opposite policy'})[r.control],r.compiled?r.feature+'/12':'Absent',r.compiled?r.boundary+'/8':'Absent',r.upstream+'/127',r.reward])tr.insertCell().textContent=x;
+ }}
+by('keys').oninput=by('mode').onchange=draw;draw();
+fetch('projection.json').then(r=>r.json()).then(data=>{rows=data.controls;draw()}).catch(()=>by('detail').textContent='Control data unavailable. Reload to retry.');
+</script></html>
