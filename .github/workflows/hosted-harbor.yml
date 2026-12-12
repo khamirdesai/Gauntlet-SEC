@@ -1,0 +1,53 @@
+name: Hosted Harbor controls
+on:
+  workflow_dispatch:
+    inputs:
+      seed:
+        description: Integer from 0 through 999
+        required: true
+        type: string
+        default: '42'
+      mode:
+        description: Duplicate policy
+        required: true
+        type: choice
+        options: [strict, stable-set, canonical]
+permissions:
+  contents: read
+jobs:
+  controls:
+    runs-on: ubuntu-latest
+    timeout-minutes: 35
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: astral-sh/setup-uv@v5
+      - run: uv sync --frozen --python 3.12 && uv tool install "harbor==0.25.0"
+      - name: Generate and verify four offline controls
+        env:
+          INPUT_SEED: ${{ inputs.seed }}
+          INPUT_MODE: ${{ inputs.mode }}
+        run: |
+          .venv/bin/python -u - <<'PY'
+          import os
+          from pathlib import Path
+          from live_runner.generator import policy
+          from live_runner.jobs import execute_job
+          seed,mode=int(os.environ['INPUT_SEED']),os.environ['INPUT_MODE']
+          policy(seed,mode)
+          result=execute_job(Path("work/hosted01").resolve(),seed,mode,print)
+          with open(os.environ['GITHUB_STEP_SUMMARY'],'a') as f:
+              print(f"## Click · {mode} · seed {seed}",file=f)
+              for name, ok in result["admission_gates"].items():
+                  print(f"- {name} = {ok}",file=f)
+          if not result["admitted"]: raise SystemExit(1)
+          PY
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: hosted-controls
+          path: |
+            work/hosted01/report.json
+            work/hosted01/package.tar.gz
+            work/hosted01/controls/*/harbor-output.log
