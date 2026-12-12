@@ -90,7 +90,7 @@ class Handler(BaseHTTPRequestHandler):
  def do_GET(self):
   if self.path=='/health':
    ready=self.manager.docker_ready()
-   return self.json(200,{'schema_version':1,'service':'gauntlet-live-runner','docker_ready':ready,'capabilities':['procedural-int-list-v1','fresh-harbor-controls'],'hosting':'owner-hosted CPU; temporary HTTPS tunnel','uptime_guarantee':False,'limits':{'concurrent_jobs':1,'queued_plus_running':2,'max_hourly':self.manager.max_hourly,'max_daily':self.manager.max_daily}})
+   return self.json(200,{'schema_version':1,'service':'gauntlet-live-runner','docker_ready':ready,'capabilities':['procedural-int-list-v2','fresh-harbor-controls'],'hosting':'owner-hosted CPU; temporary HTTPS tunnel','uptime_guarantee':False,'limits':{'concurrent_jobs':1,'queued_plus_running':2,'max_hourly':self.manager.max_hourly,'max_daily':self.manager.max_daily}})
   if self.path=='/v1/jobs':return self.json(200,{'jobs':self.manager.recent()})
   match=JOB_PATTERN.fullmatch(self.path)
   if not match:return self.json(404,{'error':'Unknown API route'})

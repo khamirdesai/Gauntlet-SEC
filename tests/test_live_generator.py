@@ -49,3 +49,20 @@ def test_generated_package_has_real_components_and_full_regression_list(tmp_path
  for path in ['instruction.md','task.toml','environment/Dockerfile','solution/solve.sh','solution/reference.patch','tests/test.sh']:assert(tmp_path/'task'/path).is_file()
  for path in (tmp_path/'task/tests/hidden').rglob('*.py'):compile(path.read_text(),str(path),'exec')
  assert len(json.loads((tmp_path/'task/tests/pass_to_pass.json').read_text()))==2434
+
+
+def test_control_evidence_bound_to_generated_manifest():
+ from live_runner.jobs import validate_proof
+ from copy import deepcopy
+ report=json.loads(next(Path("docs/prototype/live-examples").glob("*/report.json")).read_text())
+ for control in report["controls"].values():
+  proof=control["verifier"]
+  manifest={"task_id":report["generation"]["task_id"],
+            "expected":{k.upper():range(n) for k,n in report["generation"]["counts"].items()}}
+  validate_proof(proof,manifest)
+  for event in ({"task_id":"different"}, {"collect_errors":["failed"]}, {"twin":True}, {"report_found":False}):
+   with pytest.raises(RuntimeError):validate_proof({**proof,**event},manifest)
+  for key,bad in (("passed",True),("passed",-1),("expected",0),("passed",9999)):
+   changed=deepcopy(proof)
+   changed["suites"]["SEC"][key]=bad
+   with pytest.raises(RuntimeError):validate_proof(changed,manifest)

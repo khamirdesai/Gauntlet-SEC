@@ -220,7 +220,11 @@ This is a new procedural prototype task (seed {seed}), separate from the submitt
 '''
  (destination/'instruction.md').write_text(instruction)
  config=tomllib.loads((destination/'task.toml').read_text());config['task']['name']='gauntlet/'+task_id;config['task']['description']='Procedural bounded integer-list Click feature / '+mode
- g=config['metadata']['gauntlet'];g.update(task_id=task_id,source_task=task_id,template='LIVE-INT-LIST-v1',template_name='Procedural integer-list feature',contract_file=CONTRACT,seed=seed,counts={k.lower():len(v) for k,v in expected_suites.items()},release_version='procedural-live-v1',live_policy=p,generator='procedural-int-list-v1',validation_scope='Separate prototype calibration lane; not original G1–G8 admission')
+ g=config['metadata']['gauntlet'];g.update(task_id=task_id,source_task=task_id,template='LIVE-INT-LIST-v1',template_name='Procedural integer-list feature',contract_file=CONTRACT,seed=seed,counts={k.lower():len(v) for k,v in expected_suites.items()},release_version='procedural-live-v2',live_policy=p,generator='procedural-int-list-v2',validation_scope='Separate prototype calibration lane; not original G1–G8 admission')
+ # Keep lineage, but do not inherit the template-safety task's security claims.
+ config['task']['keywords']=['gauntlet-sec','integer-list',mode]
+ config['metadata'].update(package_release='procedural-live-v2',package_revision=2)
+ g.update(variant=mode,incidents=[],cwe=['CWE-20'],parent_package=parent['source_package'],parent_package_sha256=parent['sha256'])
  g['checksums']['tests']={str(path.relative_to(destination/'tests')):hashlib.sha256(path.read_bytes()).hexdigest() for path in sorted((destination/'tests').rglob('*')) if path.is_file()}
  config['environment']['memory_mb']=2048;config['environment']['cpus']=1;config['agent']['timeout_sec']=120;config['verifier']['timeout_sec']=240
  (destination/'task.toml').write_text(dump_toml(config))

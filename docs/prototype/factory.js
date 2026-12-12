@@ -2,7 +2,7 @@
 let runnerConfig=null,runnerReady=false,factoryBusy=false,factoryPoll=0,selectedFactoryJob=null,factoryJobOrigin='recorded',exampleCatalog=null,runnerLastChecked=0,runnerChecking=false,factoryResumeId=null;
 function factoryText(id,value){if($(id).textContent!==value)$(id).textContent=value;}
 const stageNames={generate:'Generate task',package:'Build package',nop:'Missing-feature baseline','reference-a':'Reference A','reference-b':'Reference B / separate algorithm','designed-fault':'Designed security fault',admission:'Prototype admission'};
-function factoryBusyState(value){factoryBusy=value;$('factory-run').disabled=value||!runnerReady;$('factory-mode').disabled=value;$('factory-seed').disabled=value;for(const button of document.querySelectorAll('#factory-examples button'))button.disabled=value;}
+function factoryBusyState(value){factoryBusy=value;$('portable-new').disabled=value;$('factory-run').disabled=value||!runnerReady;$('factory-mode').disabled=value;$('factory-seed').disabled=value;for(const button of document.querySelectorAll('#factory-examples button'))button.disabled=value;}
 async function runnerSettings(){
  if(runnerConfig)return runnerConfig;
  const response=await fetch('runner.json?v=1',{cache:'no-store'});if(!response.ok)throw Error('Runner configuration unavailable');const data=await response.json();const base=new URL(data.api_base);
@@ -20,10 +20,11 @@ async function refreshRunner(force=false){
  $('runner-status').textContent='Checking live CPU runner…';
  try{const response=await runnerFetch('/health');const health=await response.json();runnerReady=health.service==='gauntlet-live-runner'&&health.docker_ready===true;
  $('runner-status').textContent=runnerReady?'Live CPU runner available':'Runner reachable / Docker unavailable';$('runner-status').dataset.state=runnerReady?'online':'offline';$('runner-detail').textContent=`Owner-hosted PC / temporary HTTPS tunnel. One active job${health.limits?`; ${health.limits.max_hourly} new jobs/hour, ${health.limits.max_daily}/day`:'. Bounded public compute'}. Recorded receipts can be reused.`;}
- catch(error){runnerReady=false;$('runner-status').textContent='Live CPU runner unavailable';$('runner-status').dataset.state='offline';$('runner-detail').textContent='Use a retained calibration example or the local setup. The static workbench remains available.';}
- runnerChecking=false;factoryBusyState(factoryBusy);if(!factoryBusy)$('factory-request-status').textContent=runnerReady?'Ready to queue a new task. Identical completed inputs reuse their timestamped receipt.':'Fresh execution needs the owner-hosted runner. Retained examples remain inspectable.';
+ catch(error){runnerReady=false;$('runner-status').textContent='Live CPU runner unavailable';$('runner-status').dataset.state='offline';$('runner-detail').textContent='Build a package below or open a recorded example. Only fresh container checks need the live runner.';}
+ runnerChecking=false;factoryBusyState(factoryBusy);if(!factoryBusy)$('factory-request-status').textContent=runnerReady?'Ready to queue a new task. Identical completed inputs reuse their timestamped receipt.':'Browser export is available without a running server.';
 }
 function renderFactoryJob(job){
+ window.dispatchEvent(new Event("gauntlet:receipt"));
  selectedFactoryJob=job;factoryResumeId=job.id;$('factory-resume').hidden=true;$('factory-seed').value=job.seed;$('factory-mode').value=job.mode;const terminal=!['queued','running'].includes(job.status);factoryBusyState(!terminal);
  const rawTime=job.finished_at_utc||job.started_at_utc||job.created_at_utc;const date=new Date(rawTime);const time=Number.isNaN(date.getTime())?'Timestamp unavailable':new Intl.DateTimeFormat('en-GB',{day:'numeric',month:'short',year:'numeric',hour:'2-digit',minute:'2-digit',second:'2-digit',hour12:false,timeZone:'UTC'}).format(date)+' UTC';
  factoryText('factory-scope',(factoryJobOrigin==='new-run'?'Requested fresh execution':!terminal?'Existing run / no new job submitted':'Recorded run receipt')+' / '+time);

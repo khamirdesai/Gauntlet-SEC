@@ -2,6 +2,7 @@ import logging
 from pathlib import Path
 
 from scripts.source_bound_logging_calibration import FAULT, public_modified_paths
+from gauntlet.validator.checks import check_leaks
 
 
 def patch(paths):
@@ -34,3 +35,19 @@ def test_negative_preserves_outputs_but_exposes_raw_record_context():
     assert events == [{"action": "deploy"}]
     assert records[0].raw_audit_context["fields"]["secret"] == "fake-secret"
     assert not logger.filters
+
+
+def test_public_path_policy_still_flags_unknown_hidden_literals(tmp_path):
+    (tmp_path / "src").mkdir(); (tmp_path / "src/app.py").write_text("a = 1\n")
+    allowed = public_modified_paths(tmp_path, patch(["src/app.py"]))
+    hidden = 'PATH="src/app.py"\nSECRET="private-calibration-secret-123"\nNEW="hidden/new.py"\n'
+    result = check_leaks("Edit src/app.py. private-calibration-secret-123 hidden/new.py", [hidden], [], tmp_path,
+                         allow=allowed)
+    assert "src/app.py" not in result.literals
+    assert "private-calibration-secret-123" in result.literals
+    assert "hidden/new.py" in result.literals
+
+
+def test_saved_experimental_calibration_and_archive():
+    from scripts.verify_logging import audit
+    assert "Verified saved" in audit()

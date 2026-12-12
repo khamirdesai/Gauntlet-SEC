@@ -6,13 +6,15 @@
 
 [Try the working prototype](https://khamirdesai.github.io/Gauntlet-SEC/prototype/) · [Watch the 95-second prototype walkthrough](https://khamirdesai.github.io/Gauntlet-SEC/prototype/video.html) · [Read the 11-slide deck](submission/Gauntlet-SEC_final_submission.pdf) · [Download the Harbor tasks](https://github.com/khamirdesai/Gauntlet-SEC/releases/download/submission-20261206-enhanced-v7/Gauntlet-SEC_harbor_tasks_v7.tar.gz) · [Inspect the results](evidence/report-final-20261205/results.md)
 
-The deployed portal exposes Claude, OpenAI/GPT, Gemini and Gemma across **13 recorded configurations in 4 separate cohorts**, with table/chart/matrix views, optional uncertainty intervals, complete verified Harbor package downloads, source verification, exports and a [judge/developer guide](https://khamirdesai.github.io/Gauntlet-SEC/prototype/#guide). The newest campaign has only **6 usable observations out of 36 attempts**; its 30 infrastructure exclusions remain visible. Practice-repository attempts remain separate from Click evaluations.
+### Try it in one minute
 
-The prototype opens with a [judge-first overview](https://khamirdesai.github.io/Gauntlet-SEC/prototype/#overview): inspect a source-bound feature-passing security fault, compare its retained reference controls, then follow a three-step route through the factory and a verified package. Detailed result tables remain one click away. [Presentation design and exact evidence scope](docs/JUDGE_PRESENTATION_20261208.md).
+1. [Open the task factory](https://khamirdesai.github.io/Gauntlet-SEC/prototype/#factory). Leave seed **17** selected. With the input `2, 1, 0, 2`, strict rejects duplicates, stable set returns `(2, 1, 0)` and canonical returns `(0, 1, 2)`. These are contract predictions.
+2. Choose **Build & download package**. The browser assembles a complete Harbor task from verified components. No account, model key or live CPU service is needed for the download. [Browser and Python parity checks](evidence/portable-v1-20261212/parity.json)
+3. Choose **Run four Harbor controls** for a measured result. The optional runner uses the owner's PC and a temporary tunnel. If offline, open a timestamped example or run the package locally with Docker and Harbor 0.25.0. [Fresh control evidence and reproduction](evidence/portable-v1-20261212/README.md)
 
-The workbench uses consistent light surfaces, compact cohort/search controls, a single share/export menu and clearer per-control outcomes. Interrupted progress can reconnect to the same job. The PC-hosted API has tested session-level crash recovery. [Operating limits and validation scope](docs/UI_REFINEMENT_20261208.md).
+The generator offers three ordering rules and 81 combinations of bounds. Multiple seeds can describe the same behavior. These procedural variants are separate from the original ten tasks and the LLM-authored experiments.
 
-**New: [live task factory](https://khamirdesai.github.io/Gauntlet-SEC/prototype/#factory).** Select an integer-list policy and seed, generate a new Click feature package, execute four fresh Harbor controls, and download the admitted package and receipt. Three preregistered calibration cases and a fresh browser-originated case passed all prototype gates. This fixed procedural lane is separate from LLM drafting and the original ten-task corpus. The CPU runner depends on the owner's PC, Docker and temporary HTTPS tunnel; timestamped examples remain available if it is offline. [Execution receipts and operating instructions](docs/LIVE_FACTORY_20261208.md).
+[Inspect the recorded model results](https://khamirdesai.github.io/Gauntlet-SEC/prototype/#results) for Claude, OpenAI/GPT, Gemini and Gemma. The portal separates **13 configurations across four cohorts**. The broad campaign yielded only **6 usable observations from 36 attempts**. All 30 infrastructure exclusions remain visible.
 
 [![Actual judge overview showing the retained T02 fault: 29/29 feature assertions pass, 172/179 security assertions pass, and the full contract rejects it. This is recorded calibration, not fresh execution.](docs/assets/readme/judge-overview.png)](https://khamirdesai.github.io/Gauntlet-SEC/prototype/#overview)
 
@@ -89,7 +91,7 @@ This checks the ten selected packages, recorded controls, admission bindings and
 
 **One-command judge review:** with Python 3.11+, `uv` and Docker installed, run `make judge`.
 It creates an isolated checkout of the committed HEAD, installs the frozen lockfile, runs focused generator/audit tests
-and release-evidence audit, replays the complete native-authoring funnel twice offline, then executes fresh T02 nop/oracle controls with Harbor **0.25.0**. Each
+and checks release evidence and the experimental logging archive, replays the complete native-authoring funnel twice offline, then executes fresh T02 nop/oracle controls with Harbor **0.25.0**. Each
 control must match the package's feature, security and regression counts; a reward alone is insufficient.
 `make judge FULL=1` runs the full non-Docker unit suite and all **20** controls across the ten packages. Logs, the exact commit and a
 machine-readable receipt remain in a new `work/judge-*` directory. No model API key is required.
@@ -181,6 +183,24 @@ swapped, the original reference fails **15 functional and 3 security tests** of 
 fails **one functional test** of T01a. Both cross-runs collected successfully. This demonstrates a behavioral
 difference for this pair, not broad corpus diversity or new model benchmark performance.
 [Frozen four-run variation check](evidence/native-variation-v1-20261209/summary.json).
+
+## Experimental source-bound logging policy
+
+A separately preregistered, post-hoc validator revision addresses two earlier T05c rejection causes:
+legacy negative controls lacked the new sink-specific batching behavior, and a required existing public
+source path was treated as a hidden literal. The revision adds a reference-bound raw-log-context fault
+and exempts only existing modified non-test source paths as literals. Unknown hidden literals and
+reference solution lines remain checked. Original references, instructions and tests are unchanged.
+
+Under this new policy, all eight gates passed. Both references pass **12 functional, 34 security and
+2,434 regression tests**. The designed fault passes all functional/regression tests but fails **23 of 34
+security assertions**. The export preserves the exact upstream Git commit and passed fresh Harbor
+nop/oracle controls. [Protocol and limitations](evidence/source-bound-logging-v2-20261209/summary.json)
+· [Download experimental package](docs/prototype/downloads/Gauntlet-SEC_experimental_logging_v2.tar.gz).
+
+T05c remains unadmitted under its original validator. This is one experimental calibration, not a second
+original-policy admission, a new solver benchmark, or evidence of unseen attack detection. The prior
+experimental run that omitted regression execution for the negative control remains recorded as failed.
 
 ## Recorded model results
 

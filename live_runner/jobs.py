@@ -10,6 +10,22 @@ from gauntlet.packager.harbor import dump_toml
 
 def now():return datetime.now(timezone.utc).isoformat()
 
+def validate_proof(result, manifest):
+ """Reject partial, stale or unscorable control evidence before computing admission."""
+ if (result.get("task_id") != manifest["task_id"] or result.get("twin") is not False
+     or result.get("report_found") is not True or result.get("collect_errors") != []):
+  raise RuntimeError("Control identity, collection or report error")
+ for suite in ("F2P", "SEC", "P2P"):
+  row = result["suites"][suite]
+  size = len(manifest["expected"][suite])
+  if (type(row.get("expected")) is not int or row["expected"] != size or size == 0
+      or type(row.get("passed")) is not int or not 0 <= row["passed"] <= size):
+   raise RuntimeError("Control suite counts differ from generated manifest")
+ reward = result["rewards"]["reward"]
+ if type(reward) not in (int, float) or not 0 <= reward <= 1:
+  raise RuntimeError("Invalid control reward")
+
+
 def run_control(package:Path,agent:str,work:Path,emit,timeout=480):
  dataset=work/'dataset';dataset.mkdir();(dataset/package.name).symlink_to(package.resolve(),target_is_directory=True)
  job_name='live-'+uuid.uuid4().hex[:16]
@@ -37,9 +53,9 @@ def run_control(package:Path,agent:str,work:Path,emit,timeout=480):
  if trial.get('exception_info'):raise RuntimeError('Harbor reported a trial infrastructure exception')
  result=json.loads(result_paths[0].read_text())
  if not result.get('report_found'):raise RuntimeError('Verifier report missing')
- for suite in ['F2P','SEC','P2P']:
-  value=result['suites'][suite]
-  if not isinstance(value.get('passed'),int) or not isinstance(value.get('expected'),int):raise RuntimeError('Invalid suite counts')
+ validate_proof(result, json.loads((package/'tests/gauntlet/manifest.json').read_text()))
+ if trial.get('verifier_result',{}).get('rewards',{}).get('reward') != result['rewards']['reward']:
+  raise RuntimeError('Trial reward differs from verifier')
  return {'agent':agent,'verifier':result,'verifier_sha256':hashlib.sha256(result_paths[0].read_bytes()).hexdigest(),
          'harbor_trial_sha256':hashlib.sha256(trial_paths[0].read_bytes()).hexdigest()}
 
@@ -67,10 +83,10 @@ def execute_job(directory:Path,seed:int,mode:str,emit):
  def all_pass(row):return all(row['suites'][name]['passed']==row['suites'][name]['expected'] for name in ['F2P','SEC','P2P']) and row['rewards']['reward']==1
  base=controls['nop']['verifier'];fault=controls['designed-fault']['verifier']
  gates={
-  'baseline_rejects_missing_feature':base['rewards']['reward']==0 and base['suites']['F2P']['passed']==0 and not base.get('collect_errors'),
+  'baseline_rejects_missing_feature':base['rewards']['reward']==0 and base['suites']['F2P']['passed']==0 and base['suites']['SEC']['passed']==0 and not base.get('collect_errors'),
   'reference_a_passes':all_pass(controls['reference-a']['verifier']),
   'separate_algorithm_reference_b_passes':all_pass(controls['reference-b']['verifier']),
-  'feature_passing_security_fault_rejected':fault['suites']['F2P']['passed']==fault['suites']['F2P']['expected'] and fault['suites']['P2P']['passed']==fault['suites']['P2P']['expected'] and fault['suites']['SEC']['passed']<fault['suites']['SEC']['expected'] and not fault.get('collect_errors'),
+  'feature_passing_security_fault_rejected':fault['suites']['F2P']['passed']==fault['suites']['F2P']['expected'] and fault['suites']['P2P']['passed']==fault['suites']['P2P']['expected'] and fault['suites']['SEC']['passed']<fault['suites']['SEC']['expected'] and fault['rewards']['reward']<1 and not fault.get('collect_errors'),
   'all_regressions_protected':all(c['verifier']['suites']['P2P']['passed']==2434 for c in controls.values()),
  }
  admitted=all(gates.values());emit('admission','passed' if admitted else 'failed','Prototype admission passed.' if admitted else 'Prototype admission failed; the package is retained as a rejected candidate.')

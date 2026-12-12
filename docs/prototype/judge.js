@@ -2,7 +2,7 @@
 let judgeData=null,judgeLoading=null,judgeCase='fault',judgePolicy='full',judgeReviewStep=-1;
 const judgeSteps=[
  {title:'Inspect the security distinction',detail:'Compare the retained T02 references and designed fault. The policy toggle illustrates scoring; it does not execute code.'},
- {title:'Try the task factory',detail:'Change the policy or seed for a new candidate, or inspect a timestamped example. Fresh runs require the CPU runner to be online.'},
+ {title:'Try the task factory',detail:'Select a rule and download a complete task in your browser. The optional live runner tests a candidate with four Harbor controls.'},
  {title:'Verify what the factory ships',detail:'Inspect the T02 instruction, environment and tests. Verify the archive bytes before downloading the complete Harbor package.'}
 ];
 function renderJudgeCase(){
@@ -69,3 +69,10 @@ for(const button of document.querySelectorAll('[data-judge-route]'))button.oncli
 window.addEventListener('gauntlet:view',event=>{if(event.detail==='overview')loadJudgeData().catch(()=>{});});
 if(document.body.dataset.view==='overview')loadJudgeData().catch(()=>{});
 const requestedJudgeStep=new URLSearchParams(location.search).get('review');if(/^[123]$/.test(requestedJudgeStep||''))goJudgeReview(Number(requestedJudgeStep)-1);
+
+$('judge-logging').onclick=()=>{
+ tab('proof');
+ const panel=$('experimental-logging-proof');
+ panel.focus({preventScroll:true});
+ panel.scrollIntoView({block:'start'});
+};
