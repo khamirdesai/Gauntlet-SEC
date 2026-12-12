@@ -9,9 +9,22 @@ function renderJudgeCase(){
  if(!judgeData)return;
  const record=judgeData.cases.find(item=>item.id===judgeCase),f=record.suites.F2P,s=record.suites.SEC,p=record.suites.P2P;
  const functional=f.passed===f.expected&&p.passed===p.expected,secure=s.passed===s.expected,failures=s.expected-s.passed;
- $('judge-case-heading').textContent=record.id==='fault'?'A feature-passing security fault.':record.label+' passes the full contract.';
+ $('judge-case-heading').textContent=record.id==='fault'?'Would the fault pass?':record.label+' passes all checks.';
  $('judge-feature-count').textContent=`${f.passed}/${f.expected}`;$('judge-feature-state').textContent='All feature assertions pass';
  $('judge-security-count').textContent=`${s.passed}/${s.expected}`;$('judge-security-state').textContent=secure?'All security assertions pass':`${failures} security assertions fail`;
+ const matrix=$('security-matrix'),list=$('failed-names');
+ matrix.replaceChildren();list.replaceChildren();
+ for(let i=0;i<s.expected;i++){
+   const cell=document.createElement('i');
+   if(i>=s.passed)cell.className='miss';
+   matrix.append(cell);
+ }
+ $('failed-nodes').hidden=secure;
+ $('failed-nodes').open=false;
+ $('failed-nodes').querySelector('summary').textContent='Inspect '+failures+' failed security checks';
+ for(const key of Object.keys(s.not_passed)){
+   const li=document.createElement('li');li.textContent=key.split('::').pop().replace(/^test_t02_/,'').replaceAll('_',' ');list.append(li);
+ }
  $('judge-security-gate').dataset.state=secure?'pass':'fail';
  $('judge-regression-count').textContent=`Upstream regressions: ${p.passed.toLocaleString('en-US')}/${p.expected.toLocaleString('en-US')} pass.`;
  const accepted=functional&&(judgePolicy==='functional'||secure),counterfactual=judgePolicy==='functional'&&!secure;

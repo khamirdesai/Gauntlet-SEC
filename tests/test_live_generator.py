@@ -66,3 +66,19 @@ def test_control_evidence_bound_to_generated_manifest():
    changed=deepcopy(proof)
    changed["suites"]["SEC"][key]=bad
    with pytest.raises(RuntimeError):validate_proof(changed,manifest)
+
+
+def test_recorded_grid_matches_every_distinct_policy_and_source():
+ import hashlib
+ data=json.loads(Path("docs/prototype/data/policy-grid-v1.json").read_text())
+ assert hashlib.sha256(Path("live_runner/generator.py").read_bytes()).hexdigest()==data["generator_sha256"]
+ def signature(p):
+  return tuple(sorted((k,v) for k,v in p.items() if k!="seed"))
+ wanted={signature(policy(seed,m)) for seed in range(1000) for m in ["strict","stable-set","canonical"]}
+ assert {signature(row["policy"]) for row in data["rows"]}==wanted
+ assert len(data["rows"])==len(wanted)==243
+ for row in data["rows"]:
+  obs=row["observations"]
+  assert all(not obs[name]["F2P"]["failures"] for name in ("a","b","fault"))
+  assert all(not obs[name]["SEC"]["failures"] for name in ("a","b"))
+  assert obs["fault"]["SEC"]["failures"]

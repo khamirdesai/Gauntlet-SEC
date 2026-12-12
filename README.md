@@ -4,15 +4,16 @@
 
 **Generate repository-native coding tasks. Prove their tests can catch insecure implementations. Evaluate coding agents against both.**
 
-[Try the working prototype](https://khamirdesai.github.io/Gauntlet-SEC/prototype/) · [Watch the 95-second prototype walkthrough](https://khamirdesai.github.io/Gauntlet-SEC/prototype/video.html) · [Read the 11-slide deck](submission/Gauntlet-SEC_final_submission.pdf) · [Download the Harbor tasks](https://github.com/khamirdesai/Gauntlet-SEC/releases/download/submission-20261206-enhanced-v7/Gauntlet-SEC_harbor_tasks_v7.tar.gz) · [Inspect the results](evidence/report-final-20261205/results.md)
+[Try the working prototype](https://khamirdesai.github.io/Gauntlet-SEC/prototype/) · [Watch the 64-second prototype walkthrough](https://khamirdesai.github.io/Gauntlet-SEC/prototype/video.html) · [Read the 11-slide deck](submission/Gauntlet-SEC_final_submission.pdf) · [Download the Harbor tasks](https://github.com/khamirdesai/Gauntlet-SEC/releases/download/submission-20261206-enhanced-v7/Gauntlet-SEC_harbor_tasks_v7.tar.gz) · [Inspect the results](evidence/report-final-20261205/results.md)
 
 ### Try it in one minute
 
 1. [Open the task factory](https://khamirdesai.github.io/Gauntlet-SEC/prototype/#factory). Leave seed **17** selected. With the input `2, 1, 0, 2`, strict rejects duplicates, stable set returns `(2, 1, 0)` and canonical returns `(0, 1, 2)`. These are contract predictions.
-2. Choose **Build & download package**. The browser assembles a complete Harbor task from verified components. No account, model key or live CPU service is needed for the download. [Browser and Python parity checks](evidence/portable-v1-20261212/parity.json)
-3. Choose **Run four Harbor controls** for a measured result. The optional runner uses the owner's PC and a temporary tunnel. If offline, open a timestamped example or run the package locally with Docker and Harbor 0.25.0. [Fresh control evidence and reproduction](evidence/portable-v1-20261212/README.md)
+2. Select **Run Python checks**. Both references should pass 16 feature and 13 security checks on strict seed 17. The designed fault accepts a plus sign. Download the results to inspect each test.
+3. Choose **Build & download package**. The browser assembles a complete Harbor task from verified components. No account, model key or live CPU service is needed for the download. [Browser and Python parity checks](evidence/portable-v1-20261212/parity.json)
+4. Choose **Run four Harbor controls** for a measured result. The optional runner uses the owner's PC and a temporary tunnel. If offline, open a timestamped example or run the package locally with Docker and Harbor 0.25.0. [Fresh control evidence and reproduction](evidence/portable-v1-20261212/README.md)
 
-The generator offers three ordering rules and 81 combinations of bounds. Multiple seeds can describe the same behavior. These procedural variants are separate from the original ten tasks and the LLM-authored experiments.
+The generator offers three ordering rules and 81 combinations of bounds. [Local Python checks](docs/prototype/data/policy-grid-v1.json) covered all 243 combinations. Both references passed every time. The same designed fault always passed the feature checks and failed at least one security check. Multiple seeds can describe the same behavior. These procedural variants are separate from the original ten tasks and the LLM-authored experiments.
 
 [Inspect the recorded model results](https://khamirdesai.github.io/Gauntlet-SEC/prototype/#results) for Claude, OpenAI/GPT, Gemini and Gemma. The portal separates **13 configurations across four cohorts**. The broad campaign yielded only **6 usable observations from 36 attempts**. All 30 infrastructure exclusions remain visible.
 
@@ -58,7 +59,7 @@ The ten-package release covers **nine security families**, two logging variants 
 
 ## See the working product
 
-**Latest video:** [95-second deployed-prototype walkthrough](https://khamirdesai.github.io/Gauntlet-SEC/prototype/video.html), updated 8 December, with large result views and chapter controls. The original 165-second evidence video remains below. Neither video adds new model observations.
+**Latest video:** [64-second deployed-prototype walkthrough](https://khamirdesai.github.io/Gauntlet-SEC/prototype/video.html), updated 12 December, with Python and Harbor results and chapter controls. The original 165-second evidence video remains below. Neither video adds new model observations.
 
 The [interactive task laboratory](https://khamirdesai.github.io/Gauntlet-SEC/prototype/) shows separate recorded benchmark cohorts, runs the verified archived Python reference through browser WebAssembly, compares it with a bounded designed fault, exports check reports, and lets you inspect all ten original packages. The separate live factory submits bounded policy inputs to an owner-hosted CPU runner for fresh procedural generation and Harbor calibration. The public app does not execute model inference or accept arbitrary code.
 

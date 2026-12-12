@@ -1,3 +1,21 @@
+# Prototype update — 12 December 2026
+
+Choose **Run Python checks** in the task factory. A dedicated browser worker downloads Pyodide 0.27.7 and pytest, opens the same verified archive offered for download and calls the generated Python test functions. These include the Click CLI integration test. The worker uses Click source from the exact baseline and runs reference A, the generator's manual-scanner reference B and a designed fault. Only trusted procedural output is supported. No user Python upload is accepted.
+
+Each downloaded report identifies the baseline, archive hash, Python and pytest versions, implementation digests and per-test outcomes. A missing runtime or mismatched component stops execution. Harbor runs, regression tests, original corpus admission and model benchmarks are separate. Offline use requires previously loaded assets. The optional live runner depends on owner hardware and a temporary tunnel.
+
+**Recorded local evidence.** [Policy grid v1](data/policy-grid-v1.json) retains one seed per unique rule and bounds combination. All 243 cases passed both references and rejected the same designed fault on security checks after feature success. These observations are correlated. They measure a single known fault across one procedural family.
+
+To regenerate with the pinned Click checkout, run the following from the repository root.
+
+```sh
+PYTHONPATH="$PWD/repos/click/src" .venv/bin/python -m scripts.verify_policy_grid > /tmp/gauntlet-grid.json
+cmp /tmp/gauntlet-grid.json docs/prototype/data/policy-grid-v1.json
+BASE_URL=http://localhost:8770/prototype/ node tests/browser/generated-checks.cjs
+```
+
+The bundled [Click sources and BSD license](data/click-browser-v1.json) come from commit `cf19179e8e2fd54c601378cec9e0d21bb12b6fb1`. See [the film project](../../demo-video/field-20261212/REVIEW.md) for media sources and scope.
+
 # Prototype version history — 8 December 2026
 
 **Current:** the results portal and verified browser-Python engine are documented in [the deployment record](../DEPLOYED_PROTOTYPE_20261208.md). The original JavaScript-only v2 scope below is retained as historical documentation.
@@ -63,7 +81,7 @@ the archived T02 reference module. The original v2 description and receipts rema
 the JavaScript engine is still available as an explicitly labeled alternate. See
 [the deployment record](../DEPLOYED_PROTOTYPE_20261208.md) for current scope, compute and reproduction.
 
-The current 95-second walkthrough is at `video.html`; its native player has chapter controls and a readable
+The earlier 95-second walkthrough is at `walkthrough-v4.mp4`. The new video is at `video.html` and its native player has chapter controls and a readable
 transcript. Original evidence video remains linked separately.
 
 
