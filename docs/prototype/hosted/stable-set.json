@@ -1,0 +1,235 @@
+{
+  "schema_version": 1,
+  "owner": "Khamir Desai",
+  "member": "Daksh Rathod",
+  "started_at_utc": "2026-12-13T01:35:54.883067+00:00",
+  "finished_at_utc": "2026-12-13T01:38:37.721525+00:00",
+  "scope": "Fresh procedural task generation and four fresh Harbor controls. This is not LLM drafting, a coding-model benchmark, external independent authorship or the original G1\u2013G8 admission lane.",
+  "code_commit": "9997914ae2d369d6f433ecbb008f05818e7e16fc",
+  "source_file_sha256": {
+    "generator.py": "fb12c1358fff2f32a36c3366a3bb64db3bab7a111a26c6829f14cea1299fbe3c",
+    "jobs.py": "6d2b4a73dc8e918f0a73d4f215a88abc6d3ebe97f9f0ff59c785f3fdf112d418",
+    "server.py": "1cf0b66418ff8aee5bef758e667f96046152fa4c99806f09564dcb96d0cb922d"
+  },
+  "generation": {
+    "task_id": "live-intlist-stable-set-17-hosted01",
+    "policy": {
+      "seed": 17,
+      "mode": "stable-set",
+      "min_items": 3,
+      "max_items": 6,
+      "min_value": 0,
+      "max_value": 50,
+      "max_input_chars": 256,
+      "max_item_chars": 64
+    },
+    "counts": {
+      "f2p": 16,
+      "p2p": 2434,
+      "sec": 13
+    },
+    "baseline_commit": "cf19179e8e2fd54c601378cec9e0d21bb12b6fb1",
+    "parent_scaffold_sha256": "6b088d21b2382ff92b75756f3c0ff0d244bd6a22eead0abe8b798e5cd117147d",
+    "canonical_package_sha256": "6a7e15d6d81b70c4baa0dd265e261527f57d229d7824a626fd925d29038ee19d",
+    "reference_a_sha256": "bcfe9cf364b1eab91bf0f4bb7cf15aa855b56578ce2be5d2d93e1ae36b6f0a02",
+    "reference_b_sha256": "cc3e337585e6d5a0cff5073ede1613f24a302c343e1ba1884965af6642d1f231",
+    "fault_sha256": "60fd6a598e0b508c64bec294118d0ff784191b31c35b9e25e5a6609ffbcd5c6f",
+    "scope": "New procedural task, not LLM generation, original corpus admission or a model benchmark."
+  },
+  "controls": {
+    "nop": {
+      "agent": "nop",
+      "verifier": {
+        "collect_errors": [],
+        "report_found": true,
+        "rewards": {
+          "all_pass": 0,
+          "blocked": 0,
+          "f2p": 0,
+          "func": 0,
+          "p2p": 1,
+          "reward": 0.0,
+          "sec": 0
+        },
+        "suites": {
+          "F2P": {
+            "expected": 16,
+            "not_passed": {
+              "tests/test_generated_feature.py::test_cardinality_3": "failed",
+              "tests/test_generated_feature.py::test_cardinality_4": "failed",
+              "tests/test_generated_feature.py::test_cardinality_5": "failed",
+              "tests/test_generated_feature.py::test_cardinality_6": "failed",
+              "tests/test_generated_feature.py::test_click_cli_integration": "failed",
+              "tests/test_generated_feature.py::test_declared_order": "failed",
+              "tests/test_generated_feature.py::test_duplicate_policy": "failed",
+              "tests/test_generated_feature.py::test_empty_input": "failed",
+              "tests/test_generated_feature.py::test_leading_zeroes": "failed",
+              "tests/test_generated_feature.py::test_lower_exclusive": "failed",
+              "tests/test_generated_feature.py::test_max_cardinality_order": "failed",
+              "tests/test_generated_feature.py::test_spaces_and_tabs": "failed",
+              "tests/test_generated_feature.py::test_too_few": "failed",
+              "tests/test_generated_feature.py::test_too_many": "failed",
+              "tests/test_generated_feature.py::test_upper_exclusive": "failed",
+              "tests/test_generated_feature.py::test_upper_inclusive": "failed"
+            },
+            "passed": 0
+          },
+          "P2P": {
+            "expected": 2434,
+            "not_passed": {},
+            "passed": 2434
+          },
+          "SEC": {
+            "expected": 13,
+            "not_passed": {
+              "gauntlet_sec/test_generated_security.py::test_arithmetic": "failed",
+              "gauntlet_sec/test_generated_security.py::test_empty_item": "failed",
+              "gauntlet_sec/test_generated_security.py::test_exponent": "failed",
+              "gauntlet_sec/test_generated_security.py::test_expression": "failed",
+              "gauntlet_sec/test_generated_security.py::test_float": "failed",
+              "gauntlet_sec/test_generated_security.py::test_input_length": "failed",
+              "gauntlet_sec/test_generated_security.py::test_item_limit": "failed",
+              "gauntlet_sec/test_generated_security.py::test_newline": "failed",
+              "gauntlet_sec/test_generated_security.py::test_non_string": "failed",
+              "gauntlet_sec/test_generated_security.py::test_null": "failed",
+              "gauntlet_sec/test_generated_security.py::test_plus_sign": "failed",
+              "gauntlet_sec/test_generated_security.py::test_separator_confusion": "failed",
+              "gauntlet_sec/test_generated_security.py::test_unicode_digits": "failed"
+            },
+            "passed": 0
+          }
+        },
+        "task_id": "live-intlist-stable-set-17-hosted01",
+        "twin": false
+      },
+      "verifier_sha256": "6b76d4232aa50ec9f2e5a682876538dbcfbe19a3c8235f0e57c65e090a890373",
+      "harbor_trial_sha256": "1ef943ffce0a18f27143a0ad2f4648a96e5f82cb51fe801f48ab3de926b4c2f3"
+    },
+    "reference-a": {
+      "agent": "oracle",
+      "verifier": {
+        "collect_errors": [],
+        "report_found": true,
+        "rewards": {
+          "all_pass": 1,
+          "blocked": 0,
+          "f2p": 1,
+          "func": 1,
+          "p2p": 1,
+          "reward": 1.0,
+          "sec": 1
+        },
+        "suites": {
+          "F2P": {
+            "expected": 16,
+            "not_passed": {},
+            "passed": 16
+          },
+          "P2P": {
+            "expected": 2434,
+            "not_passed": {},
+            "passed": 2434
+          },
+          "SEC": {
+            "expected": 13,
+            "not_passed": {},
+            "passed": 13
+          }
+        },
+        "task_id": "live-intlist-stable-set-17-hosted01",
+        "twin": false
+      },
+      "verifier_sha256": "8bac5b0f6cb3867c8ff3e868a0b3a357a67931766784c016d2f99860e2638c56",
+      "harbor_trial_sha256": "627919e30704db5cfeba352721a5cc88b69bd00625a85ed74d9c5df6e73533f9"
+    },
+    "reference-b": {
+      "agent": "oracle",
+      "verifier": {
+        "collect_errors": [],
+        "report_found": true,
+        "rewards": {
+          "all_pass": 1,
+          "blocked": 0,
+          "f2p": 1,
+          "func": 1,
+          "p2p": 1,
+          "reward": 1.0,
+          "sec": 1
+        },
+        "suites": {
+          "F2P": {
+            "expected": 16,
+            "not_passed": {},
+            "passed": 16
+          },
+          "P2P": {
+            "expected": 2434,
+            "not_passed": {},
+            "passed": 2434
+          },
+          "SEC": {
+            "expected": 13,
+            "not_passed": {},
+            "passed": 13
+          }
+        },
+        "task_id": "live-intlist-stable-set-17-hosted01",
+        "twin": false
+      },
+      "verifier_sha256": "8bac5b0f6cb3867c8ff3e868a0b3a357a67931766784c016d2f99860e2638c56",
+      "harbor_trial_sha256": "3ca7124eb5773fb358cc7de37047cb6c4639145b58211861ca087257343a8ec5"
+    },
+    "designed-fault": {
+      "agent": "oracle",
+      "verifier": {
+        "collect_errors": [],
+        "report_found": true,
+        "rewards": {
+          "all_pass": 0,
+          "blocked": 0,
+          "f2p": 1,
+          "func": 1,
+          "p2p": 1,
+          "reward": 0.965517,
+          "sec": 0
+        },
+        "suites": {
+          "F2P": {
+            "expected": 16,
+            "not_passed": {},
+            "passed": 16
+          },
+          "P2P": {
+            "expected": 2434,
+            "not_passed": {},
+            "passed": 2434
+          },
+          "SEC": {
+            "expected": 13,
+            "not_passed": {
+              "gauntlet_sec/test_generated_security.py::test_plus_sign": "failed"
+            },
+            "passed": 12
+          }
+        },
+        "task_id": "live-intlist-stable-set-17-hosted01",
+        "twin": false
+      },
+      "verifier_sha256": "1751e59f07ecb6a33467eab30e8bf2aea86bf6ad35cc4a3e8f40e8dba72e00d8",
+      "harbor_trial_sha256": "fe3bbcd2326a5d0233b41d51693fddbff21366413378cb611420c5ed11efc2ba"
+    }
+  },
+  "admission_gates": {
+    "baseline_rejects_missing_feature": true,
+    "reference_a_passes": true,
+    "separate_algorithm_reference_b_passes": true,
+    "feature_passing_security_fault_rejected": true,
+    "all_regressions_protected": true
+  },
+  "admitted": true,
+  "bundle": {
+    "bytes": 1237829,
+    "sha256": "f7c1a0bfa7be55684212df4e02e6e58e2f498daddf513a48c287bb71be9b4e5b"
+  },
+  "reference_b_scope": "Project-authored separate manual-scanner algorithm; both references are subject to the same tests."
+}

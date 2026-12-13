@@ -15,6 +15,12 @@
 <section><div class="row"><h2>Recorded Harbor controls</h2><a id="bundle" class="download" download>Download task</a></div>
 <p id="detail"></p><div class="scroll"><table><thead><tr><th>Implementation</th><th>Feature</th><th>Boundary</th><th>Upstream</th><th>Reward</th></tr></thead><tbody id="results"></tbody></table></div>
 <small>Each policy has five independent container runs. The missing-limit control accepts too many keys. The opposite policy changes only missing-field behavior.</small></section>
+<section><h2>What changed across all 14 settings?</h2><p>Both implementations passed 232,998 in-limit input vectors each across two policies and seven limits. Adding an unrelated field never changed an answer. At one key over the limit, each reference rejected 42 of 42 probes. The faulty version rejected none.</p>
+<small>Bounded C++ sweep on four key types. Harbor results above cover limit four only.</small></section>
+<section><h2>Can a coding model solve it?</h2><p>Two Qwen2.5-Coder Instruct models tried each policy three times. Each could revise once after a syntax error.</p>
+<div class="scroll"><table><thead><tr><th>Model</th><th>Full pass</th><th>Partial</th><th>Unscored</th></tr></thead><tbody><tr><td>7B</td><td>1</td><td>4</td><td>1</td></tr><tr><td>14B</td><td>2</td><td>1</td><td>3</td></tr></tbody></table></div>
+<p>All three full passes kept null placeholders. Four runs produced no usable test counts. This small pilot covers a single feature family.</p>
+<a href="https://github.com/khamirdesai/Gauntlet-SEC/tree/main/evidence/validation-plus-20261213">Inspect the sweep and pilot evidence</a></section>
 <h2>Separate Click study</h2><p>Two local coding models attempted nine tasks three times each. Neither solved a full task. The 1.5B model passed at least one feature check in 7 of 26 scored attempts, the 3B model in 16 of 27. One attempt was unscored.</p>
 <p><a href="https://github.com/khamirdesai/Gauntlet-SEC/tree/main/evidence/extension-20261213">Methods, model receipts and open questions</a> · <a href="projection.json">Control data</a></p></main>
 <script>

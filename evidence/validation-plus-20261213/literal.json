@@ -1,0 +1,161 @@
+{
+  "scope": "Post-hoc binding extension on unchanged v7. Historical 65/77 retained. One supplemental clause.",
+  "package_sha256": "17f37e9fb1c2a6acb5e042ff1b0530d9c6369148cb5af257f660311b1cd11176",
+  "clause": {
+    "task": "t07a-click",
+    "requirement_id": "T07-R04",
+    "requirement": "Every argv template element that is not exactly \"{field}\" is passed to the tool literally as one argument (spaces, $, *, ~, quotes, empty strings and text such as --title={title} are not expanded or substituted), and HookResult.argv is exactly the argv the tool received.",
+    "tests": [
+      "gauntlet_sec/test_gauntlet_sec_t07.py::test_t07_template_elements_used_literally",
+      "gauntlet_sec/test_gauntlet_sec_t07.py::test_empty_braces_are_literal_arguments",
+      "gauntlet_sec/test_gauntlet_sec_t07.py::test_nested_braces_are_literal_arguments"
+    ],
+    "evidence": "evidence/t07a-click/kill_matrix.json",
+    "prompt_contains_sentence": true,
+    "reference_a_and_b_pass": true,
+    "witnesses": [],
+    "status": "unverified"
+  },
+  "rows": [
+    {
+      "task": "t07a-click",
+      "mutation": "oracle",
+      "condition": null,
+      "mutant_source_sha256": null,
+      "image": "sha256:0b1c003afa9a9af0157108d5e320ef948da3a5004310be105a8c8a768d71844e",
+      "image_id": "sha256:0b1c003afa9a9af0157108d5e320ef948da3a5004310be105a8c8a768d71844e",
+      "status": "control_pass",
+      "plausible": false,
+      "requirement_assertions": {},
+      "verifier_returncode": 0,
+      "verifier_results": {
+        "collect_errors": [],
+        "report_found": true,
+        "rewards": {
+          "all_pass": 1,
+          "blocked": 0,
+          "f2p": 1,
+          "func": 1,
+          "p2p": 1,
+          "reward": 1.0,
+          "sec": 1
+        },
+        "suites": {
+          "F2P": {
+            "expected": 31,
+            "not_passed": {},
+            "passed": 31
+          },
+          "P2P": {
+            "expected": 2434,
+            "not_passed": {},
+            "passed": 2434
+          },
+          "SEC": {
+            "expected": 174,
+            "not_passed": {},
+            "passed": 174
+          }
+        },
+        "task_id": "t07a-click",
+        "twin": false
+      }
+    },
+    {
+      "task": "t07a-click",
+      "mutation": "reference-b",
+      "condition": null,
+      "mutant_source_sha256": "d0d05052f320a60386ee1c65db39853eaefab28398f8812c9b7b1945acbeb2ad",
+      "image": "sha256:0b1c003afa9a9af0157108d5e320ef948da3a5004310be105a8c8a768d71844e",
+      "image_id": "sha256:0b1c003afa9a9af0157108d5e320ef948da3a5004310be105a8c8a768d71844e",
+      "status": "control_pass",
+      "plausible": false,
+      "requirement_assertions": {},
+      "verifier_returncode": 0,
+      "verifier_results": {
+        "collect_errors": [],
+        "report_found": true,
+        "rewards": {
+          "all_pass": 1,
+          "blocked": 0,
+          "f2p": 1,
+          "func": 1,
+          "p2p": 1,
+          "reward": 1.0,
+          "sec": 1
+        },
+        "suites": {
+          "F2P": {
+            "expected": 31,
+            "not_passed": {},
+            "passed": 31
+          },
+          "P2P": {
+            "expected": 2434,
+            "not_passed": {},
+            "passed": 2434
+          },
+          "SEC": {
+            "expected": 174,
+            "not_passed": {},
+            "passed": 174
+          }
+        },
+        "task_id": "t07a-click",
+        "twin": false
+      }
+    },
+    {
+      "task": "t07a-click",
+      "mutation": "prospective-1d9fd506669952",
+      "condition": null,
+      "mutant_source_sha256": "c1562c72b989dc88d15e9d420ae0f7cb6ba7c39f7b8cf50cc7a307676b6e958f",
+      "image": "sha256:0b1c003afa9a9af0157108d5e320ef948da3a5004310be105a8c8a768d71844e",
+      "image_id": "sha256:0b1c003afa9a9af0157108d5e320ef948da3a5004310be105a8c8a768d71844e",
+      "status": "assertion_rejection",
+      "plausible": true,
+      "requirement_assertions": {
+        "T07-R04": [
+          "gauntlet_sec/test_gauntlet_sec_t07.py::test_empty_braces_are_literal_arguments",
+          "gauntlet_sec/test_gauntlet_sec_t07.py::test_nested_braces_are_literal_arguments"
+        ]
+      },
+      "verifier_returncode": 0,
+      "verifier_results": {
+        "collect_errors": [],
+        "report_found": true,
+        "rewards": {
+          "all_pass": 0,
+          "blocked": 0,
+          "f2p": 1,
+          "func": 1,
+          "p2p": 1,
+          "reward": 0.990244,
+          "sec": 0
+        },
+        "suites": {
+          "F2P": {
+            "expected": 31,
+            "not_passed": {},
+            "passed": 31
+          },
+          "P2P": {
+            "expected": 2434,
+            "not_passed": {},
+            "passed": 2434
+          },
+          "SEC": {
+            "expected": 174,
+            "not_passed": {
+              "gauntlet_sec/test_gauntlet_sec_t07.py::test_empty_braces_are_literal_arguments": "failed",
+              "gauntlet_sec/test_gauntlet_sec_t07.py::test_nested_braces_are_literal_arguments": "failed"
+            },
+            "passed": 172
+          }
+        },
+        "task_id": "t07a-click",
+        "twin": false
+      }
+    }
+  ]
+}
