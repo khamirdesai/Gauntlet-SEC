@@ -1,2 +1,43 @@
 <!doctype html>
-<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta http-equiv="refresh" content="0;url=site/"><title>Gauntlet-SEC</title></head><body><p><a href="site/">Open the Gauntlet-SEC demo and evidence</a></p></body></html>
+<html lang="en"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Gauntlet-SEC — Testing the tests for AI-written code</title>
+<meta name="description" content="A project by Khamir Desai with Daksh Rathod. Compare reference implementations and known faults, run Click checks and inspect reproducible Harbor packages.">
+<link rel="icon" href="prototype/favicon.svg"><link rel="stylesheet" href="project.css">
+</head><body>
+<header><a class="brand" href="./"><svg viewBox="0 0 40 40" width="36" height="36" aria-hidden="true"><path fill="currentColor" d="M0 0H40V10H10V30H30V25H19V15H40V40H0Z"/></svg>Gauntlet-SEC</a>
+<nav><a href="#evidence">Evidence</a><a href="#research">Research</a><a href="https://github.com/khamirdesai/Gauntlet-SEC">GitHub ↗</a></nav></header>
+<main>
+<section class="hero">
+<div class="opening"><h1>Can your tests <br>catch the <br>wrong fix?</h1>
+<p>This patch passes all 16 feature tests. One extra character shows why it still fails the contract.</p>
+<div class="actions"><a class="go" href="prototype/#factory">Build a coding task</a><a href="#film">Watch the demo</a></div>
+</div>
+<div class="lab">
+<div class="top"><strong>Click / Integer lists</strong><span>Strict · Seed 17</span></div>
+<h2>Choose a test input</h2>
+<div class="choices" role="group" aria-label="Recorded test inputs"><button data-i="0">4, 2, 3</button><button data-i="1" aria-pressed="true"><em>+</em>4, 2, 3</button><button data-i="2">4, 2, 4</button></div>
+<div id="comparison" aria-live="polite">
+<div class="answer">Reference A &amp; B <strong id="ref">Reject</strong></div>
+<div class="answer">Designed fault <strong id="fault">Accept</strong></div>
+<p id="why">A leading plus sign breaks the input rule. The faulty parser silently accepts it.</p></div>
+<div class="note">Recorded Python outputs · <a href="examples.json">View data</a></div>
+</div>
+</section>
+<section id="evidence"><div class="heading"><h2>One missed check.</h2><p>All four implementations faced the same tests. The faulty parser earned 96.55% partial credit. Requiring every check to pass changed the verdict.</p></div>
+<div class="matrix"><table>
+<thead><tr><th>Implementation</th><th>Feature</th><th>Security</th><th>Regression</th><th>Verdict</th></tr></thead>
+<tbody id="controls"></tbody></table></div>
+<div class="actions"><a href="prototype/hosted.html">Compare three policies</a><a href="prototype/hosted/strict.json">Read the Harbor report</a><a href="prototype/hosted/strict.tar.gz" download>Download the task</a></div>
+</section>
+<section id="second"><div class="heading"><h2>Does the rule matter?</h2><p>Ask JsonCpp for a field that’s missing. A reporting client can drop the field or keep a blank column. Swapping the two solutions breaks three feature checks in either direction.</p></div>
+<div class="contrast"><div>Requested keys<code>id, name, city</code></div><div>Skip missing<code>[7, "Delhi"]</code></div><div>Preserve position<code>[7, <b>null</b>, "Delhi"]</code></div></div>
+<a href="prototype/projection.html">Try the C++ projection lab</a></section>
+<section id="film"><div class="heading"><h2>Project walkthrough</h2><p>Follow the input, inspect the failed assertion and see how the verdict changes. The short recording works without sound.</p></div>
+<video controls playsinline preload="none" poster="project.jpg" src="project.mp4" aria-label="Gauntlet-SEC project demonstration"></video>
+<div class="actions"><a href="project.mp4" download>Download MP4</a><a href="prototype/video.html">Original 64-second walkthrough</a></div><details><summary>Read the walkthrough</summary><p>The strict Click parser accepts three distinct integers and rejects a duplicate. A leading plus sign reveals a disagreement. Both reference parsers reject the input while the deliberately faulty parser accepts it. The fault passes 16 feature checks and 2,434 upstream regression checks. One security check catches it. In the second example, JsonCpp keeps the city in column three by inserting a null for a missing field.</p></details></section>
+<section id="research"><div class="heading"><h2>Test the grader.</h2><p>How often does a coding benchmark accept a solution that passes its feature tests but breaks a written requirement?</p></div>
+<div class="research"><div><h3>What we measured</h3><p>In a historical Gemini 3.1 Flash-Lite run, five of nine solutions passed functional checks. Two of those five also passed security checks. This small cohort cannot rank model families.</p><a href="prototype/#results">Explore model results</a></div>
+<div><h3>What remains open</h3><p>Under a supplemental mapping, 66 of 77 requirements have a concrete example where a faulty solution passes the feature checks and fails a linked assertion. Eleven still need evidence.</p><a href="https://github.com/khamirdesai/Gauntlet-SEC/blob/main/docs/RESEARCH_PLAN.md">Read the study plan</a></div></div></section>
+</main><footer><div><strong>Gauntlet-SEC</strong><p>Project lead Khamir Desai · Team member Daksh Rathod</p></div><a href="prototype/">Open the full workbench</a></footer>
+<script src="project.js"></script></body></html>

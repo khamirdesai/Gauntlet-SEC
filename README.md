@@ -1,13 +1,26 @@
 # Gauntlet-SEC
 
-[Compare hosted policies](https://khamirdesai.github.io/Gauntlet-SEC/prototype/hosted.html) · [Supplemental audit and larger-model pilot](evidence/validation-plus-20261213/) · [Try JsonCpp projection](https://khamirdesai.github.io/Gauntlet-SEC/prototype/projection.html) · [54 model attempts and validation audit](evidence/extension-20261213/) · [Hosted Harbor controls](https://github.com/khamirdesai/Gauntlet-SEC/actions/workflows/hosted-harbor.yml)
+**Can the tests catch a wrong fix?** Gauntlet-SEC builds coding tasks and checks whether their graders can distinguish a working implementation from one that quietly violates a requirement.
 
+[Interactive project](https://khamirdesai.github.io/Gauntlet-SEC/) · [39-second demo](https://khamirdesai.github.io/Gauntlet-SEC/#film) · [Build a task](https://khamirdesai.github.io/Gauntlet-SEC/prototype/#factory) · [Research plan](docs/RESEARCH_PLAN.md)
 
-![Gauntlet-SEC: a coding task factory that separates functional success from secure behavior. Historical Gemini 3.1 Flash-Lite cohort: 5/9 functional, 2/9 functional and secure. Ten packages, nine families, 2,434 regressions and 20 Harbor controls.](docs/assets/readme/hero.png)
+Project lead **Khamir Desai** · Team member **Daksh Rathod**
 
-**Generate repository-native coding tasks. Prove their tests can catch insecure implementations. Evaluate coding agents against both.**
+[![Compare two parsers after adding a plus sign to the first integer](docs/project.jpg)](https://khamirdesai.github.io/Gauntlet-SEC/#film)
 
-[Try the working prototype](https://khamirdesai.github.io/Gauntlet-SEC/prototype/) · [Watch the 64-second prototype walkthrough](https://khamirdesai.github.io/Gauntlet-SEC/prototype/video.html) · [Read the 11-slide deck](submission/Gauntlet-SEC_final_submission.pdf) · [Download the Harbor tasks](https://github.com/khamirdesai/Gauntlet-SEC/releases/download/submission-20261206-enhanced-v7/Gauntlet-SEC_harbor_tasks_v7.tar.gz) · [Inspect the results](evidence/report-final-20261205/results.md)
+## One character changes the verdict
+
+Click should accept `4, 2, 3` under the strict seed-17 contract. The input `+4, 2, 3` breaks its ASCII integer rule. A deliberately faulty parser accepts both.
+
+| Implementation | Feature | Security | Upstream regression | Decision |
+|---|---:|---:|---:|---|
+| Reference A | 16/16 | 13/13 | 2,434/2,434 | Accept |
+| Reference B | 16/16 | 13/13 | 2,434/2,434 | Accept |
+| Designed fault | 16/16 | 12/13 | 2,434/2,434 | Reject |
+
+[Inspect the recorded Harbor run](docs/prototype/hosted/strict.json) · [Compare three policies](https://khamirdesai.github.io/Gauntlet-SEC/prototype/hosted.html) · [Try a different contract in JsonCpp](https://khamirdesai.github.io/Gauntlet-SEC/prototype/projection.html)
+
+This is a controlled example. The [validation follow-up](evidence/validation-plus-20261213/) and [model pilot](evidence/projection-pilot-20261213/) document what has been measured and where evidence is still missing.
 
 ### Try it in one minute
 
@@ -22,7 +35,9 @@ The generator offers three ordering rules and 81 combinations of bounds. [Local 
 
 [![Actual judge overview showing the retained T02 fault: 29/29 feature assertions pass, 172/179 security assertions pass, and the full contract rejects it. This is recorded calibration, not fresh execution.](docs/assets/readme/judge-overview.png)](https://khamirdesai.github.io/Gauntlet-SEC/prototype/#overview)
 
-Innodata AI Hackathon 2026 · **Track 1: Coding Task Factory**<br>
+### Project origins
+
+Originally developed for the Innodata AI Hackathon 2026, Coding Task Factory track. [Original walkthrough](https://khamirdesai.github.io/Gauntlet-SEC/prototype/video.html)<br>
 Team **Gauntlet-SEC** · **Khamir Desai**, submission owner and team leader · **Daksh Rathod**, team member
 
 ## Why this benchmark exists
@@ -93,7 +108,7 @@ make verify-extension
 
 This checks the ten selected packages, recorded controls, admission bindings and preserved cohorts. It verifies saved evidence; it does not run a new model or container trial.
 
-**One-command judge review:** with Python 3.11+, `uv` and Docker installed, run `make judge`.
+**Local reproduction** — with Python 3.11+, `uv` and Docker installed, run `make judge`.
 It creates an isolated checkout of the committed HEAD, installs the frozen lockfile, runs focused generator/audit tests
 and checks release evidence and the experimental logging archive, replays the complete native-authoring funnel twice offline, then executes fresh T02 nop/oracle controls with Harbor **0.25.0**. Each
 control must match the package's feature, security and regression counts; a reward alone is insufficient.
